@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Parts of a page's content that stand in a measured relation to each other: a heatmap's labels on its
@@ -8,14 +8,13 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ContentPartsTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("heatmap", "")]
     [InlineData("heatmap heatmap--sm", "")]
     [InlineData("heatmap heatmap--lg", "")]
     [InlineData("heatmap", "--heatmap-cell: 20px")]
     public async Task A_heatmaps_labels_stand_on_its_columns_and_rows(string heatmap, string plot)
     {
-        if (NoBrowser) return;
         var cells = string.Concat(Enumerable.Range(0, 28).Select(i => $"<span class=\"heatmap-cell\" id=\"c{i}\"></span>"));
         var rows = string.Concat(Enumerable.Range(0, 7).Select(i => $"<span id=\"r{i}\">{(i % 2 == 0 ? "Mon" : "")}</span>"));
         var (page, errors) = await OpenStyled($"""
@@ -35,10 +34,9 @@ public class ContentPartsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Markdown_and_prose_differ_in_size_and_spacing_only()
     {
-        if (NoBrowser) return;
         const string Text = """<h1>One</h1><h2>Two</h2><h3>Three</h3><h4>Four</h4><p>A <a href="#">link</a> and <code>code</code>.</p><ul><li>Item</li></ul><blockquote><p>Quote</p></blockquote>""";
         var (page, errors) = await OpenStyled($"""<div class="prose" id="a">{Text}</div><div class="markdown-body" id="b">{Text}</div>""");
         var differ = await page.EvaluateAsync<string[]>("""
@@ -59,10 +57,9 @@ public class ContentPartsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_far_down_a_long_list_is_left_out_until_the_keyboard_reaches_it()
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(0, 300).Select(i => $"<li><a class=\"list-row\" id=\"a{i}\" href=\"#\"><span class=\"list-main\"><span class=\"list-title\">ORD-{i}</span></span></a></li>"));
         var (page, errors) = await OpenStyled($"""<div class="sedna-scroll" style="max-height:300px"><ul class="list list--long" id="list">{rows}</ul></div>""");
         await Js.Frames(page, 3);
@@ -76,10 +73,9 @@ public class ContentPartsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Small_text_on_a_filled_surface_and_the_head_of_a_busy_table_keep_their_contrast()
     {
-        if (NoBrowser) return;
         const string Bubble = """<span class="file-item"><span class="file-item-name">label.pdf</span> <span class="file-item-size" data-ink>84 KB</span></span><a class="link-preview" href="#"><strong>Dock schedule</strong><small data-ink>ops.example.com</small></a>""";
         var (page, errors) = await OpenStyled($"""
             <div class="card"><table class="table" aria-busy="true"><thead><tr><th scope="col" data-ink>Order</th></tr></thead><tbody><tr><td>ORD-4209</td></tr></tbody></table></div>

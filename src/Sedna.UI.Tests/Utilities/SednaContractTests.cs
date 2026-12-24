@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// <see cref="SednaContract"/> lists exactly what the shipped stylesheet declares, so an app

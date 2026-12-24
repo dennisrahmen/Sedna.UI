@@ -2,7 +2,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Xunit.Abstractions;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A large graph drawn within a bound: the size an app reaches for the graph to read by
@@ -54,10 +54,9 @@ public class GraphPerformanceTests : GraphTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Fifteen_hundred_records_and_three_thousand_links_are_laid_out_as_islands_in_time()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: "", attrs: "data-graph-eager data-graph-deferred data-graph-layout=\"islands\""));
         await Ready(page);
 

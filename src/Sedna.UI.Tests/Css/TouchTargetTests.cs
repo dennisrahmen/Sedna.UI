@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// The sizes behind a touch target: what grows on a coarse pointer and what is a target in itself.

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>The caret of a control that opens something is one shape in one ink, drawn by one rule.</summary>
 public class CaretTests

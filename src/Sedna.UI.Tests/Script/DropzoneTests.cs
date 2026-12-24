@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.dropzone</c>: a <c>data-dropzone</c> zone's highlight and the file a drop hands its
@@ -67,10 +67,9 @@ public class DropzoneTests : ScriptTestBase
 
     // ── An ordinary zone ──────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zone_stays_lit_while_the_drag_moves_between_its_children()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(Zone);
 
         Assert.True(await Drag(page, "dragenter", "#icon"));
@@ -84,10 +83,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.False(await Over(page, "zone"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zone_takes_the_drop_into_its_own_input_as_a_change()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(Zone);
 
         Assert.True(await Drag(page, "dragover", "#label"));   // or the browser opens the file
@@ -99,10 +97,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.Equal(["zone-input:first.pdf"], await Heard(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Reset_clears_a_zone_left_lit()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(Zone);
         await Drag(page, "dragenter", "#label");
         Assert.True(await Over(page, "zone"));
@@ -116,10 +113,9 @@ public class DropzoneTests : ScriptTestBase
     private static Task<string> Display(IPage page) =>
         page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('overlay')).display");
 
-    [Fact]
+    [BrowserFact]
     public async Task Files_dragged_over_the_window_show_the_apps_overlay_and_leaving_hides_it()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(PageTarget);
         Assert.Equal("none", await Display(page));
 
@@ -138,10 +134,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.Equal("none", await Display(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drag_with_no_files_in_it_does_not_show_the_overlay()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(PageTarget);
 
         Assert.False(await Drag(page, "dragenter", "#main", noFiles: true));
@@ -149,10 +144,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.False(await Over(page, "overlay"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_and_the_end_of_the_drag_hide_the_overlay()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(PageTarget);
 
         await Drag(page, "dragenter", "#main");
@@ -171,10 +165,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.False(await Over(page, "overlay"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drop_anywhere_goes_to_the_named_input_as_a_change()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(PageTarget);
 
         await Drag(page, "dragenter", "#text");
@@ -185,10 +178,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.Equal(["attach:dock-1.jpg,dock-2.jpg"], await Heard(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_a_named_input_the_overlays_own_takes_the_drop()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop("""
             <p id="text">The order</p>
             <div class="dropzone dropzone--page" data-dropzone="page" id="overlay" aria-hidden="true">
@@ -202,10 +194,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.Equal(["own:note.txt"], await Heard(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_ordinary_zone_under_the_overlay_keeps_its_own_drop()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(PageTarget + Zone);
 
         await Drag(page, "dragenter", "#label");
@@ -218,10 +209,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.Equal(["zone-input:note.txt"], await Heard(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_overlay_mirrors_nothing_and_covers_the_window_inside_its_margin_in_rtl()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop("<div dir=\"rtl\">" + PageTarget + "</div>");
 
         await Drag(page, "dragenter", "#main");
@@ -234,10 +224,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.True(box[0] > 0, "The overlay keeps a margin from the window's edge.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zone_whose_input_is_disabled_refuses_the_drop_and_the_browser_does_not_open_the_file()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(Zone);
         await Js.Run(page, "() => { document.getElementById('zone-input').disabled = true; }");
         await Drag(page, "dragenter", "#icon");
@@ -248,10 +237,9 @@ public class DropzoneTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => document.getElementById('zone-input').files.length"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_target_whose_input_is_disabled_stays_down_and_takes_nothing()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(PageTarget);
         await Js.Run(page, "() => { document.getElementById('attach').disabled = true; }");
         await Drag(page, "dragenter", "#text");
@@ -261,20 +249,18 @@ public class DropzoneTests : ScriptTestBase
         Assert.Empty(await Heard(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zone_leaves_a_drag_without_files_alone()
     {
-        if (NoBrowser) return;
         var page = await OpenDrop(Zone);
         foreach (var type in new[] { "dragenter", "dragover", "drop" })
             Assert.False(await Drag(page, type, "#icon", noFiles: true), type + " was taken.");
         Assert.False(await Over(page, "zone"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_file_accept_does_not_name_reaches_the_app_which_says_why_it_refuses_it()
     {
-        if (NoBrowser) return;
         // The browser's own rule for a file dropped on an input: `accept` narrows the picker only.
         var page = await OpenDrop(Zone);
         await Js.Run(page, "() => { document.getElementById('zone-input').accept = '.pdf'; }");

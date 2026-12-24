@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every frame that holds a picture reads one ratio token, <c>--media-ratio</c>, and takes one
@@ -72,10 +72,9 @@ public class MediaFrameTests : ScriptTestBase
         }))
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_frame_defaults_to_its_ratio_and_a_container_sets_them_all()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div id="plain">{Frames}</div>
             <div id="set" style="--media-ratio: 4 / 3">{Frames}</div>
@@ -109,10 +108,9 @@ public class MediaFrameTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_transparency_frame_paints_a_checkerboard_behind_the_picture_alone()
     {
-        if (NoBrowser) return;
         const string Pixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
         var (page, errors) = await OpenStyled($"""
             <div style="width:320px">
@@ -158,10 +156,9 @@ public class MediaFrameTests : ScriptTestBase
         Assert.True(rules.Count == 0, "These change how a .media-frame lays out what it holds: " + string.Join(" | ", rules));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_frame_centres_a_file_icon_wherever_it_is()
     {
-        if (NoBrowser) return;
         const string Icon = """<span class="media-frame" data-f><span class="file-icon file-icon--lg file-icon--pdf"><i class="ri-file-pdf-2-line"></i></span></span>""";
         var (page, errors) = await OpenStyled($"""
             <div style="width:480px">

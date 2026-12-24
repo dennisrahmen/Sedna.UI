@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A one-time code is ONE input in a box of cells: the box is exactly its cells wide, a click anywhere in it is a click
@@ -60,7 +60,7 @@ public class OneTimeCodeTests : ScriptTestBase
             m.GetProperty("advances").EnumerateArray().Select(e => e.GetDouble()).ToArray());
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("md")]
     [InlineData("sm")]
     [InlineData("lg")]
@@ -68,7 +68,6 @@ public class OneTimeCodeTests : ScriptTestBase
     [InlineData("rtl")]
     public async Task The_box_is_exactly_its_cells_and_each_character_is_centred_in_its_cell(string id)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         var m = await MeasureOf(page, id);
 
@@ -79,13 +78,12 @@ public class OneTimeCodeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("md")]
     [InlineData("sm")]
     [InlineData("lg")]
     public async Task A_click_two_pixels_inside_either_end_lands_in_the_first_or_the_last_cell(string id)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         var m = await MeasureOf(page, id);
         var box = await page.Locator("#" + id + "-box").BoundingBoxAsync();
@@ -108,10 +106,9 @@ public class OneTimeCodeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_full_code_does_not_scroll_the_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.FocusAsync("#md");
         await page.Keyboard.TypeAsync("482913");
@@ -121,10 +118,9 @@ public class OneTimeCodeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_field_posts_and_validates_with_no_script_on_the_page()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, withMainScript: false);
         var valid = "() => document.getElementById('md').checkValidity()";
         await page.FocusAsync("#md");
@@ -139,10 +135,9 @@ public class OneTimeCodeTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>(valid));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_box_takes_its_edge_ring_and_dividers_from_the_state_of_the_input_and_keeps_its_order_in_rtl()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         Assert.Equal("ltr", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('rtl-box')).direction"));
 
@@ -234,18 +229,16 @@ public class OneTimeCodeEdgeTests : ScriptTestBase
         await AssertDividersShow(page, "f");
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_disabled_codes_dividers_still_show_in_forced_colours()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Field, head: StylesheetTag, forcedColors: ForcedColors.Active);
         await AssertDividersShow(page, "d");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_disabled_codes_dividers_show_outside_forced_colours()
     {
-        if (NoBrowser) return;
         var page = await Open(Field, head: StylesheetTag);
         await AssertDividersShow(page, "d");
     }

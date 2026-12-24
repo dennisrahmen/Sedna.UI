@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// Every filled <c>--muted</c> modifier written outside the tone system names its own label and

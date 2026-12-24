@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// The state helpers: <see cref="SednaSort"/>, <see cref="SednaPager"/> and

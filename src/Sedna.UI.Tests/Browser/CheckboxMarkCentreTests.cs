@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The mark inside every drawn checkbox — a tick, or the dash of a half-ticked one — is centred in
@@ -58,11 +58,10 @@ public class CheckboxMarkCentreTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_mark_is_centred_in_its_box_at_every_fractional_position(string variant, int scale)
     {
-        if (NoBrowser) return;
         var failures = new List<string>();
         foreach (var offset in Offsets)
         {
@@ -92,12 +91,11 @@ public class CheckboxMarkCentreTests : ScriptTestBase
         Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_mark_sits_where_it_does_whatever_fraction_the_box_falls_on()
     {
         // The defect itself: in Chromium the same box at 0.25px and at 0.5px put the tick a whole
         // pixel apart. The same box, so the spread of its offsets must be a fraction of a pixel.
-        if (NoBrowser) return;
         var dys = new List<double>();
         foreach (var offset in Offsets)
         {
@@ -118,13 +116,12 @@ public class CheckboxMarkCentreTests : ScriptTestBase
           <button class="menu-item" type="button">Owner <span class="menu-item-note">⌘O</span></button></div></div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_tick_of_a_menus_current_item_is_centred_in_its_box_at_every_fractional_position(string variant, int scale)
     {
         // A menu's current item carries the same tick, on the item's tint instead of a fill of its own,
         // so its box is the one the stylesheet places — read from the pseudo-element's used geometry.
-        if (NoBrowser) return;
         var failures = new List<string>();
         foreach (var offset in Offsets)
         {

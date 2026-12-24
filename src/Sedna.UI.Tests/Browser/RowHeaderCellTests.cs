@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A row header — <c>&lt;th scope="row"&gt;</c>, the cell that names its record — is a body
@@ -71,11 +71,10 @@ public class RowHeaderCellTests : ScriptTestBase
             }
             """, properties))!;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(States))]
     public async Task A_row_header_computes_as_the_body_cell_in_its_place(string classes, string rowAttributes, int width)
     {
-        if (NoBrowser) return;
         var results = new List<Dictionary<string, string>>();
         foreach (var cell in new[] { "td", "th scope=\"row\"" })
         {
@@ -100,10 +99,9 @@ public class RowHeaderCellTests : ScriptTestBase
     }
 
     // A group row's heading is a th in the body too, and keeps the look it has of its own.
-    [Fact]
+    [BrowserFact]
     public async Task A_group_row_keeps_its_own_heading()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Table("table table--zebra", "", "td"));
         var weight = await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('.tr-group > th')).fontWeight");
         Assert.Equal("600", weight);

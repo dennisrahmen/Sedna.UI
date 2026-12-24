@@ -3,7 +3,7 @@ using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// The two extension methods a page actually writes, over a real

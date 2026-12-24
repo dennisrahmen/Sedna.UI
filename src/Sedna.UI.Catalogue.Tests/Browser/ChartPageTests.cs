@@ -29,10 +29,9 @@ public class ChartPageTests(CatalogueAppFixture app)
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_chart_on_the_page_draws_once()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
 
@@ -46,10 +45,9 @@ public class ChartPageTests(CatalogueAppFixture app)
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chosen_column_reaches_the_component_and_a_new_row_is_drawn()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         var chart = page.Locator("#chart-returns");

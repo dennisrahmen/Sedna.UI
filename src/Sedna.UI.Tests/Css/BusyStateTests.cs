@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// The busy state is written once for every control and every surface (69-busy.css): each
@@ -26,7 +26,7 @@ public class BusyStateTests
     }
 
     /// <summary>
-    /// A control that draws the focus ring is one a reader activates, and so one whose action
+    /// A control of the library, and whatever draws a focus ring of its own, is one a reader activates, and so one whose action
     /// can be running. These have no running action of their own, or show their busy
     /// state some other way, and are left out on purpose.
     /// </summary>
@@ -34,21 +34,19 @@ public class BusyStateTests
     [
         "btn",                                  // its own label-hiding busy state, 33-buttons.css
         "form-combo-btn", "input-clear",
-        "form-code", "dropzone", "form-file",   // fields: read-only, not busy
-        "chip-dismiss", "modal-close", "th-sort", "th-filter", "skip-link", "swatch",
-        "deck-dot", "drag-item", "drag-handle", "card-resize", "split-resize", "col-resize", "value-trigger",
-        "accordion", "tree", "listbox", "nav-group", "nav-area", "topbar-nav-link", "reasoning",
-        "agent-tool",                           // opens on a call; the call's state is its badge
-        "output-details", "media-transcript", "media-transcript-time", "media-open", "lightbox-prev",
-        "lightbox-next", "code-block-copy", "code-block-expand", "file-item", "file-tile",
-        "link-preview", "source-card", "gallery", "chat-reaction", "chat-emoji", "chat-jump", "chat-launcher",
-        "chat-pane", "cal-event", "cal-block", "cal-pick", "cal-day", "cal-weeknum", "datepicker-title",
-        "workflow", "graph", "stat", "list--cards", "input-group",
+        "dropzone", "form-file",   // fields: read-only, not busy
+        "chip-dismiss", "modal-close", "th-sort", "th-filter", "swatch",
+        "drag-handle", "value-trigger",
+        "tree", "nav-area", "topbar-nav-link",
+        "media-transcript-time", "lightbox-prev",
+        "lightbox-next", "code-block-copy", "code-block-expand", "file-tile",
+        "link-preview", "source-card", "gallery", "chat-reaction", "chat-emoji", "chat-jump",
+        "cal-event", "cal-block", "cal-pick", "cal-day", "cal-weeknum", "datepicker-title",
+        "graph", "stat",
         "form-combo-group-action",
         "choice-tile",                          // a choice, read-only not busy
         "cal-mark",                             // opens a list; nothing of its own runs
         "cal-more",                             // opens a day's list; nothing of its own runs
-        "cal-agenda-title",                     // a link to an event, as a list row's title is
         "cal-resize",                           // a grip, as card-resize is
         "sticky-group-toggle",                  // folds a group; nothing of its own runs
         "badge-ai",                             // opens an explanation; nothing of its own runs
@@ -85,7 +83,9 @@ public class BusyStateTests
             .Where(c => c.Length > 0 && !c.StartsWith("btn--", StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        var missing = Exemptions.Apply(nameof(NotBusy), rings.Where(c => !busy.Contains(c)), NotBusy);
+        // The ring itself is one rule for everything, so the list of controls says what is pressed.
+        var controls = ControlFamily.All.Select(c => c.Class).Where(c => !c.StartsWith("btn--", StringComparison.Ordinal));
+        var missing = Exemptions.Apply(nameof(NotBusy), rings.Concat(controls).Where(c => !busy.Contains(c)), NotBusy);
         Assert.True(missing.Count == 0,
             "These controls take the focus ring and have no busy state in 69-busy.css, and no reason "
             + "in NotBusy: " + string.Join(", ", missing));

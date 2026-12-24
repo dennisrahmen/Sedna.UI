@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Every value of <c>popover</c> gives the focus back to what opened the panel and closes on Escape: the
@@ -20,12 +20,11 @@ public class StayingPanelTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("auto")]
     [InlineData("manual")]
     public async Task Closing_from_inside_gives_the_focus_back_to_the_opener(string kind)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Body(kind));
         foreach (var way in new[] { "Enter on Close", "Escape" })
         {
@@ -40,10 +39,9 @@ public class StayingPanelTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_closes_what_is_open_inside_first_and_outside_leaves_the_panel()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Body("manual"));
         await page.ClickAsync("#opener");
         await page.ClickAsync("#more");

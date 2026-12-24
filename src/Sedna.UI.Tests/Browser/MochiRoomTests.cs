@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.mochi-host--room</c> keeps clear the room a perch reaches into, at every size.
@@ -69,10 +69,9 @@ public class MochiRoomTests : ScriptTestBase
             """;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_mochi_paints_falls_outside_the_room_its_host_keeps()
     {
-        if (NoBrowser) return;
         var page = await Open(
             Sprite + string.Concat(Cases.Select(Fixture)),
             head: StylesheetTag,
@@ -145,10 +144,9 @@ public class MochiRoomTests : ScriptTestBase
         Assert.True(failures.Count == 0, $"{Engine}:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_room_follows_the_size_the_host_is_given()
     {
-        if (NoBrowser) return;
         var page = await Open(
             Sprite + $"""
             <div class="mochi-host mochi-host--room" id="a"><div class="card"><div class="card-body">x</div></div><span class="mochi" data-perch="sit">{Svg}</span></div>

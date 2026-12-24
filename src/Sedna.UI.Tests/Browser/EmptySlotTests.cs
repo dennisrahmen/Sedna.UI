@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A leading or trailing slot an app renders with nothing in it takes no room: what stands around
@@ -86,11 +86,10 @@ public class EmptySlotTests : ScriptTestBase
         })
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task An_empty_slot_moves_nothing(string name, string content)
     {
-        if (NoBrowser) return;
         var (slot, markup) = Fixtures[name];
         string Box(string id, string fill) => $"""<div id="{id}" style="width:600px">{markup.Replace("SLOT", fill, StringComparison.Ordinal)}</div>""";
         var (page, errors) = await OpenStyled(Box("a", "") + Box("b", $"""<div class="{slot}">{content}</div>"""));
@@ -102,12 +101,11 @@ public class EmptySlotTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_filled_lead_keeps_its_gap_to_the_title_and_between_its_items(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div dir="{dir}" style="width:600px"><div class="card"><div class="card-head">
               <span class="card-head-lead"><i id="one" style="width:16px">a</i><i id="two" style="width:16px">b</i></span><h3 id="title">Open orders</h3>

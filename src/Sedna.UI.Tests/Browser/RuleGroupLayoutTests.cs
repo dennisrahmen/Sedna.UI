@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The query builder's frame measured in a layout engine: a nested group indented from its
@@ -66,12 +66,11 @@ public class RuleGroupLayoutTests : ScriptTestBase
 
     private static double D(JsonElement e, string name) => e.GetProperty(name).GetDouble();
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_nested_group_is_indented_from_its_parent_on_the_inline_start(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture(dir, 760));
         var m = await page.EvaluateAsync<JsonElement>(Measure);
 
@@ -100,12 +99,11 @@ public class RuleGroupLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_wide_row_is_one_line_of_field_operator_value_and_remove(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(dir, 760));
         var m = await page.EvaluateAsync<JsonElement>(Measure);
 
@@ -126,12 +124,11 @@ public class RuleGroupLayoutTests : ScriptTestBase
         Assert.True(Width(row[2]) > Width(row[0]));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_narrow_group_stacks_its_fields_with_the_remove_button_beside_the_first(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(dir, 360));
         var m = await page.EvaluateAsync<JsonElement>(Measure);
 

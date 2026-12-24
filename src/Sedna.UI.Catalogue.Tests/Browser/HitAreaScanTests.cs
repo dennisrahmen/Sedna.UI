@@ -61,11 +61,11 @@ public class HitAreaScanTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task Every_control_is_a_target_for_a_finger(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var context = await app.Browser!.NewContextAsync(new()
         {
             ViewportSize = new() { Width = 820, Height = 1100 }, HasTouch = true, IsMobile = true,

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>[data-selection-toolbar]</c>: selecting text opens the app's toolbar over the selection,
@@ -59,10 +59,9 @@ public class SelectionToolbarTests : ScriptTestBase
         }
         """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_selection_opens_the_toolbar_centred_above_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await Select(page, "p1", 17, 33);
         await Opened(page);
@@ -75,10 +74,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Near_the_top_of_the_viewport_it_flips_below_the_selection()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture("padding-top:2px"));
         await Select(page, "p1", 4, 16);
         await Opened(page);
@@ -89,10 +87,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task At_the_edge_it_is_clamped_into_the_viewport_in_either_direction()
     {
-        if (NoBrowser) return;
         foreach (var dir in new[] { "ltr", "rtl" })
         {
             var (page, errors) = await OpenStyled(Fixture("padding-top:200px", dir));
@@ -108,10 +105,9 @@ public class SelectionToolbarTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_opens_for_a_selection_outside_the_host_across_hosts_or_in_a_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await Select(page, "outside", 0, 4);
         await Js.Frames(page);
@@ -122,10 +118,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_double_click_on_a_word_opens_it_and_collapsing_the_selection_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         var box = (await page.Locator("#p2").BoundingBoxAsync())!;
         await page.Mouse.DblClickAsync(box.X + 30, box.Y + box.Height / 2);
@@ -136,10 +131,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_closes_it_and_leaves_the_selection()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await Select(page, "p1", 4, 16);
         await Opened(page);
@@ -150,10 +144,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture("padding-top:200px; height:3000px"));
         await Select(page, "p1", 4, 16);
         await Opened(page);
@@ -163,10 +156,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_action_reports_the_action_the_text_the_item_and_the_host_and_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await Select(page, "p1", 4, 16);
         await Opened(page);
@@ -181,10 +173,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_selection_across_two_messages_has_no_item()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await Select(page, "p1", 40, 0, "p2", 7);
         await Opened(page);
@@ -195,10 +186,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Alt_F10_moves_into_it_the_arrows_move_along_it_and_Escape_gives_focus_back()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await Select(page, "p1", 4, 16);
         await Opened(page);
@@ -219,10 +209,9 @@ public class SelectionToolbarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_arrows_are_mirrored()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture("padding-top:200px", "rtl").Replace("""class="selection-toolbar" """, """class="selection-toolbar" dir="rtl" """, StringComparison.Ordinal));
         await Select(page, "p1", 4, 16);
         await Opened(page);

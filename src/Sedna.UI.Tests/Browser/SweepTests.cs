@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What sweeps across a track — the indeterminate progress bar, the busy bar along a card's top edge
@@ -66,11 +66,10 @@ public class SweepTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_sweep_starts_wholly_outside_the_inline_start_and_ends_wholly_outside_the_inline_end(string kind, string dir)
     {
-        if (NoBrowser) return;
         var page = await Open(dir);
         var start = await At(page, kind, "start");
         var middle = await At(page, kind, "middle");
@@ -94,10 +93,9 @@ public class SweepTests : ScriptTestBase
             $"{kind}: it does not run from the inline start to the inline end.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_nothing_sweeps()
     {
-        if (NoBrowser) return;
         var page = await Open("ltr", ReducedMotion.Reduce);
         var running = await page.EvaluateAsync<string[]>("""
             () => ['progress', 'busy', 'skeleton'].flatMap(id => document.getElementById(id).getAnimations({ subtree: true }).map(a => a.animationName))

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The layouts and the plugins — each imported from beside the engine the first time a
@@ -33,10 +33,9 @@ public class GraphPluginTests : GraphTestBase
         </ul>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Dagre_lays_a_hierarchy_out_in_rank_order_in_its_direction()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(id: "down", inside: Chart, attrs: "data-graph-eager data-graph-layout=\"dagre\"")
             + Graph(id: "across", inside: Chart, attrs: "data-graph-eager data-graph-layout=\"dagre\" data-graph-direction=\"LR\""));
@@ -57,10 +56,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_that_uses_no_plugin_loads_none()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
@@ -87,10 +85,9 @@ public class GraphPluginTests : GraphTestBase
         </ul>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Fcose_lays_out_nested_groups_the_same_way_every_time()
     {
-        if (NoBrowser) return;
         // fcose starts from random positions; the drawing a reader learned yesterday has
         // to be the one that comes back, so the start is seeded.
         var page = await OpenGraph(
@@ -118,7 +115,7 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("force")]
     [InlineData("islands")]
     [InlineData("rings")]
@@ -128,7 +125,6 @@ public class GraphPluginTests : GraphTestBase
     [InlineData("circle")]
     public async Task Every_layout_draws_the_same_records_the_same_way_every_time(string layout)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(id: "one", attrs: $"data-graph-eager data-graph-layout=\"{layout}\"")
             + Graph(id: "two", attrs: $"data-graph-eager data-graph-layout=\"{layout}\""));
@@ -145,10 +141,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Islands_give_each_group_an_island_of_its_own()
     {
-        if (NoBrowser) return;
         var records = string.Concat(Enumerable.Range(0, 24).Select(i =>
             $"""<li data-node="n{i}" data-group="{(i % 3 == 0 ? "orders" : i % 3 == 1 ? "shop" : "platform")}">Record {i}</li>"""));
         var links = string.Concat(Enumerable.Range(3, 21).Select(i => $"""<li data-edge data-source="n{i}" data-target="n{i % 3}"></li>"""));
@@ -175,10 +170,9 @@ public class GraphPluginTests : GraphTestBase
 
     // ── Outlines ──────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Hulls_outline_every_group_of_two_or_more_and_the_toggle_takes_them_away()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-hulls", inside: Services + """
             <div class="graph-tools"><button type="button" data-graph-action="hulls" aria-pressed="false" id="hulls" aria-label="Outlines"></button></div>
             """));
@@ -232,10 +226,9 @@ public class GraphPluginTests : GraphTestBase
     private static Task<bool> Drawn(IPage page, string id) =>
         page.EvaluateAsync<bool>("id => cyOf('g').getElementById(id).inside()", id);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_starts_folded_with_data_collapsed_and_the_actions_fold_and_unfold()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Folding, attrs: "data-graph-eager data-graph-collapse"));
         await Ready(page);
 
@@ -270,10 +263,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_menu_offers_unfold_on_a_folded_group_and_fold_on_an_open_one()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Folding, attrs: "data-graph-eager data-graph-collapse"));
         await Ready(page);
 
@@ -295,10 +287,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_marked_collapsed_is_folded_when_it_arrives_by_call()
     {
-        if (NoBrowser) return;
         // ISednaGraphs.SetDataAsync sends Collapsed; the page has no data-graph-collapse,
         // so the fold plugin is loaded for it.
         var page = await OpenGraph(Graph(inside: "", attrs: "data-graph-eager data-graph-deferred"));
@@ -329,10 +320,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task New_data_keeps_a_folded_group_folded()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Folding, attrs: "data-graph-eager data-graph-collapse"));
         await Ready(page);
 
@@ -348,10 +338,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_record_added_to_a_folded_group_is_filed_inside_it_and_the_group_stays_folded()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Folding, attrs: "data-graph-eager data-graph-collapse"));
         await Ready(page);
 
@@ -392,10 +381,9 @@ public class GraphPluginTests : GraphTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Dragging_from_one_record_to_another_asks_the_app_for_the_link_and_draws_none_itself()
     {
-        if (NoBrowser) return;
         // A drawn link is the app's to add, as a drop is: the line on screen goes, and the
         // record of it comes back through the app's own data.
         var page = await OpenGraph(Graph(inside: Triangle, attrs: "data-graph-eager data-graph-layout=\"preset\" data-graph-connect"));
@@ -423,10 +411,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_graph_keeps_the_link_the_reader_drew()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Triangle, attrs: "data-graph-eager data-graph-layout=\"preset\" data-graph-connect data-graph-managed"));
         await Ready(page);
 
@@ -438,10 +425,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_connect_toggle_switches_between_drawing_links_and_moving_records()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Triangle, attrs: "data-graph-eager data-graph-layout=\"preset\""));
         await Ready(page);
         Assert.Null(await page.Locator("#g").GetAttributeAsync("data-graph-drawing"));
@@ -468,10 +454,9 @@ public class GraphPluginTests : GraphTestBase
 
     private const string WithMinimap = Services + """<canvas class="graph-minimap" data-graph-minimap aria-hidden="true" id="minimap"></canvas>""";
 
-    [Fact]
+    [BrowserFact]
     public async Task The_minimap_draws_the_drawing_in_miniature()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: WithMinimap));
         await Ready(page);
 
@@ -486,10 +471,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Pressing_the_minimap_moves_the_view_there()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: WithMinimap));
         await Ready(page);
         // The minimap repaints on a timer once the records' drawn size has settled.
@@ -520,10 +504,9 @@ public class GraphPluginTests : GraphTestBase
 
     // ── Export ────────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_svg_export_is_a_well_formed_file_of_the_whole_drawing_with_a_title_per_record()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         // Zoomed in on one corner: the export is still the whole drawing.
@@ -567,10 +550,9 @@ public class GraphPluginTests : GraphTestBase
 
     private static string Squash(string? s) => Regex.Replace(s ?? "", @"\s+", "");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_png_export_is_a_png_of_the_whole_drawing_at_twice_its_size()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.zoom(4))");
@@ -592,10 +574,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_export_buttons_download_a_file_named_by_data_graph_filename_else_the_graphs_id()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + """
             <div class="graph-tools">
               <button type="button" data-graph-action="export-svg" data-graph-filename="service-map" id="svg">SVG</button>
@@ -618,10 +599,9 @@ public class GraphPluginTests : GraphTestBase
 
     // ── Outlines under a filter, folds and what comes back ────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Outlines_follow_a_filter_without_an_error()
     {
-        if (NoBrowser) return;
         // bubblesets leaves an empty object behind in each element as it removes an outline,
         // and read it as a measurement on the next one.
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-hulls", inside: Services + """
@@ -654,10 +634,9 @@ public class GraphPluginTests : GraphTestBase
             }
             """, id, new() { PollingInterval = 100 });
 
-    [Fact]
+    [BrowserFact]
     public async Task A_double_click_folds_a_group_and_unfolds_it_again()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Folding, attrs: "data-graph-eager data-graph-collapse"));
         await Ready(page);
         // Aimed where the group has come to rest, not where it was a frame ago.
@@ -680,10 +659,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_record_back_from_a_fold_is_drawn_as_the_rest_are_now()
     {
-        if (NoBrowser) return;
         // Out of the drawing while the records were switched to boxes, it came back a dot.
         var page = await OpenGraph(Graph(inside: Folding, attrs: "data-graph-eager data-graph-collapse"));
         await Ready(page);
@@ -695,10 +673,9 @@ public class GraphPluginTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Unfolding_a_group_arranges_the_drawing_again_around_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Folding, attrs: "data-graph-eager data-graph-collapse"));
         await Ready(page);
         await page.Locator("#collapse-all").ClickAsync();

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every determinate progress glides to a new value and lands at once under reduced motion — the
@@ -26,10 +26,9 @@ public class ProgressGlideTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_determinate_progress_glides_to_a_new_value()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.NoPreference);
         var running = await page.EvaluateAsync<object[]>(Change);
         Assert.Equal(1, Convert.ToInt32(running[0], System.Globalization.CultureInfo.InvariantCulture));
@@ -37,20 +36,18 @@ public class ProgressGlideTests : ScriptTestBase
         Assert.Equal("--progress", running[2]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_every_progress_lands_at_once()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
         var running = await page.EvaluateAsync<object[]>(Change);
         Assert.Equal(0, Convert.ToInt32(running[0], System.Globalization.CultureInfo.InvariantCulture));
         Assert.Equal(0, Convert.ToInt32(running[1], System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Blazors_load_percentage_still_drives_the_ring()
     {
-        if (NoBrowser) return;
         var page = await Open("""<span class="progress-ring" id="ring" style="--progress: var(--blazor-load-percentage, 0%)"></span>""",
             head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
         await Js.Run(page, "() => document.documentElement.style.setProperty('--blazor-load-percentage', '40%')");
@@ -58,13 +55,12 @@ public class ProgressGlideTests : ScriptTestBase
         Assert.Equal("40%", value);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", 40, 4)]
     [InlineData("progress-ring--sm", 24, 3)]
     [InlineData("progress-ring--lg", 64, 6)]
     public async Task A_round_ring_puts_both_ends_on_its_centre_line(string size, double diameter, double width)
     {
-        if (NoBrowser) return;
         var rings = string.Concat(new[] { 0, 25, 50, 62, 100 }.Select(p =>
             $"""<span class="progress-ring progress-ring--round {size}" data-p="{p}" style="--progress: {p}%"></span>"""));
         var page = await Open($"<div dir=\"rtl\">{rings}</div>", head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);

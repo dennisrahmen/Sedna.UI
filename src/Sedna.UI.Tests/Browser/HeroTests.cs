@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.page-head--hero</c>: a page head with a picture. The words on it clear WCAG AA over the
@@ -69,7 +69,7 @@ public class HeroTests : ScriptTestBase
         return page;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark", "")]
     [InlineData("light", "")]
     [InlineData("dark", "data-cvd")]
@@ -77,7 +77,6 @@ public class HeroTests : ScriptTestBase
     [InlineData("light", "data-contrast")]
     public async Task The_words_clear_AA_over_the_brightest_photograph(string variant, string setting)
     {
-        if (NoBrowser) return;
         var page = await Hero(variant);
         if (setting.Length > 0)
             await Js.Run(page, $"() => document.documentElement.setAttribute('{setting}', '{(setting == "data-cvd" ? "1" : "more")}')");
@@ -87,10 +86,9 @@ public class HeroTests : ScriptTestBase
             Assert.True(ratio >= 4.5, $"#{id} measures {ratio:0.00}:1 over the scrim on a white picture in {variant}{(setting.Length > 0 ? " with " + setting : "")}; AA text is 4.5:1.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_picture_is_an_image_that_fills_the_head_and_is_cropped_to_it()
     {
-        if (NoBrowser) return;
         var page = await Hero("light");
         var report = await page.EvaluateAsync<double[]>(@"() => {
             const h = document.getElementById('hero').getBoundingClientRect();
@@ -100,10 +98,9 @@ public class HeroTests : ScriptTestBase
         Assert.All(report, d => Assert.Equal(0, d, 0.5));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_very_wide_screen_the_head_stops_at_the_content_width_and_is_centred()
     {
-        if (NoBrowser) return;
         var page = await Hero("light", width: 2800);
         var report = await page.EvaluateAsync<double[]>(@"() => {
             const h = document.getElementById('hero').getBoundingClientRect();
@@ -116,12 +113,11 @@ public class HeroTests : ScriptTestBase
         Assert.Equal(report[2], report[3], 1);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_scrim_is_strongest_at_the_inline_start(string dir)
     {
-        if (NoBrowser) return;
         var page = await Hero("light", dir, width: 1800);
         // Hide the words so only the picture and its scrim are in the screenshot.
         await page.AddStyleTagAsync(new() { Content = "#text, .page-head-actions { visibility: hidden; }" });
@@ -134,10 +130,9 @@ public class HeroTests : ScriptTestBase
         Assert.True(nearStart.R < nearEnd.R, $"In {dir} the scrim should be darker at the inline start: {nearStart} against {nearEnd}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_it_fits_and_the_whole_head_is_the_strong_part()
     {
-        if (NoBrowser) return;
         var page = await Hero("light", width: 360);
         var report = await page.EvaluateAsync<double[]>(@"() => {
             const h = document.getElementById('hero');
@@ -151,10 +146,9 @@ public class HeroTests : ScriptTestBase
         Assert.Equal(360, report[1], 1);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_put_the_words_on_the_users_canvas()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Fixture(), head: StylesheetTag, forcedColors: ForcedColors.Active);
         var report = await page.EvaluateAsync<string[]>(@"() => {
             const t = getComputedStyle(document.getElementById('text'));
@@ -165,10 +159,9 @@ public class HeroTests : ScriptTestBase
         Assert.Equal(report[1], report[0]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_text_column_paints_nothing_over_the_scrim()
     {
-        if (NoBrowser) return;
         foreach (var variant in new[] { "dark", "light" })
         {
             var page = await Hero(variant);
@@ -178,10 +171,9 @@ public class HeroTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_hero_token_reaches_the_head()
     {
-        if (NoBrowser) return;
         var page = await Hero("light", width: 2000,
             style: "--hero-radius: 0px; --hero-max: none; --hero-focus: 20% 80%; --hero-pad-block: 10px; --hero-pad-inline: 12px; --hero-gap: 7px; --hero-text-shadow: 0 1px 2px var(--hero-scrim-strong)");
         var r = await page.EvaluateAsync<string[]>(@"() => {
@@ -199,10 +191,9 @@ public class HeroTests : ScriptTestBase
         Assert.NotEqual("none", r[7]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_scrim_holds_and_ends_where_its_tokens_say()
     {
-        if (NoBrowser) return;
         var page = await Hero("light", width: 1600, style: "--hero-scrim-hold: 20%; --hero-scrim-end: 40%");
         await page.AddStyleTagAsync(new() { Content = "#text, .page-head-actions { visibility: hidden; }" });
         var box = (await page.Locator("#hero").BoundingBoxAsync())!;
@@ -215,10 +206,9 @@ public class HeroTests : ScriptTestBase
         Assert.True(At(0.60) > At(0.30), "Past its end the scrim is not at its soft end.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Centred_words_sit_on_a_strong_band_down_the_middle()
     {
-        if (NoBrowser) return;
         var page = await Hero("light", width: 1800, classes: "page-head--hero-center page-head--hero-middle");
         var placement = await page.EvaluateAsync<double[]>(@"() => {
             const h = document.getElementById('hero').getBoundingClientRect(), t = document.getElementById('text').getBoundingClientRect();
@@ -242,13 +232,12 @@ public class HeroTests : ScriptTestBase
         Assert.InRange(Math.Abs(left - right), 0, 2);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("page-head--hero-top", -1)]
     [InlineData("page-head--hero-middle", 0)]
     [InlineData("", 1)]
     public async Task The_words_sit_at_the_top_the_middle_or_the_bottom(string classes, int where)
     {
-        if (NoBrowser) return;
         var page = await Hero("light", classes: classes, style: "--hero-height: 40rem");
         var r = await page.EvaluateAsync<double[]>(@"() => {
             const h = document.getElementById('hero').getBoundingClientRect(), t = document.getElementById('text').getBoundingClientRect();
@@ -264,13 +253,12 @@ public class HeroTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("img")]
     [InlineData("canvas")]
     [InlineData("video")]
     public async Task A_fullscreen_head_fills_the_window_with_any_picture_and_does_not_scroll(string picture)
     {
-        if (NoBrowser) return;
         var markup = picture == "img"
             ? """<img class="page-head-image" id="pic" alt="" src="https://example.com/p.png">"""
             : $"""<{picture} class="page-head-image" id="pic"></{picture}>""";

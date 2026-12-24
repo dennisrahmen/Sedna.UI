@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The assistant panels: a <c>.drawer--dock</c> that pushes the content from 900px wide and is
@@ -79,10 +79,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task From_900px_the_open_dock_is_a_column_that_narrows_the_content()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame());
         await page.SetViewportSizeAsync(1200, 700);
         var closed = await Measure(page);
@@ -102,10 +101,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Below_900px_the_dock_is_a_drawer_over_the_page_and_the_content_keeps_its_width()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame());
         await OpenDock(page, 700);
         var g = await Measure(page);
@@ -116,10 +114,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_the_dock_is_the_width_of_the_screen()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame());
         await OpenDock(page, 390);
         var g = await Measure(page);
@@ -129,10 +126,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_docked_column_is_on_the_left()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame("rtl"));
         await OpenDock(page, 1200);
         var g = await Measure(page);
@@ -143,10 +139,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Docked_it_stays_inside_the_safe_area_and_keeps_the_home_indicator_clear()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame(head: Notched));
         await OpenDock(page, 1200);
         var g = await Measure(page);
@@ -157,10 +152,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_chat_takes_the_height_under_the_header_with_the_composer_at_the_foot()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame());
         await OpenDock(page, 1200);
         var m = await page.EvaluateAsync<double[]>("""
@@ -178,10 +172,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_toggle_says_whether_the_dock_is_open_however_it_closes()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame());
         await OpenDock(page, 1200);
         await page.WaitForFunctionAsync("() => document.getElementById('toggle').getAttribute('aria-expanded') === 'true'");
@@ -230,10 +223,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         </section>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task An_artifacts_title_stands_on_the_line_of_its_actions_and_its_body_scrolls()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Artifact);
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -254,10 +246,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_narrow_artifact_the_actions_drop_under_the_title_at_the_end_edge()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Artifact.Replace("width:520px", "width:300px", StringComparison.Ordinal));
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -273,10 +264,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_drawer_an_artifact_gives_up_its_frame_and_fills_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<dialog class="drawer" data-modeless id="d">{Artifact}</dialog>""");
         await Js.Run(page, "() => { sednaUi.modal.show('d'); }");
         await page.WaitForFunctionAsync("() => document.getElementById('d').open");
@@ -318,10 +308,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_icon_label_is_a_square_the_height_of_a_word_badge_at_every_size()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Labels);
         var m = await page.EvaluateAsync<double[]>("""
             () => ['in-field', 'word', 'word-sm', 'icon-sm', 'word-lg', 'icon-lg'].flatMap(id => {
@@ -336,10 +325,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_label_sits_inside_a_field_and_on_a_cells_line_and_opens_its_explanation()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Labels);
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -363,10 +351,9 @@ public class AssistantPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_the_label_sits_at_the_fields_start_side_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="rtl">{Labels}</div>""");
         var m = await page.EvaluateAsync<double[]>("""
             () => {

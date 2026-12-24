@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The pointer on the canvas, the events it sends, and the app's own markup the graph
@@ -80,10 +80,9 @@ public class GraphInteractionTests : GraphTestBase
 
     // ── Selecting ─────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Clicking_a_record_selects_it_and_the_event_carries_the_record_as_plain_data()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
         await ClearLog(page);
@@ -123,10 +122,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_side_panel_shows_the_selection_with_a_row_for_each_neighbour_and_its_direction()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="api" data-meta="orders-console-01" data-owner="Alex Fischer">Orders API</li>
@@ -252,10 +250,9 @@ public class GraphInteractionTests : GraphTestBase
         return await LayoutOf(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_full_screen_the_side_panel_is_held_to_the_graphs_row_whatever_it_holds()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Explorer());
         await Ready(page);
         await Js.Run(page, "() => sednaUi.graph.get('g').then(g => g.select('hub'))");
@@ -297,10 +294,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_data_graph_select_none_a_click_selects_nothing()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed(attrs: "data-graph-eager data-graph-select=\"none\""));
         await Ready(page);
         await ClearLog(page);
@@ -324,10 +320,9 @@ public class GraphInteractionTests : GraphTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_record_can_be_dragged_unless_data_graph_drag_is_false()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(id: "free") + Graph(id: "fixed", attrs: "data-graph-eager data-graph-drag=\"false\""));
         await Ready(page, "free");
         await Ready(page, "fixed");
@@ -342,10 +337,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_wheel_scrolls_the_page_until_the_canvas_is_pressed_and_zooms_it_after()
     {
-        if (NoBrowser) return;
         // A graph in a scrolling page must not swallow the scroll of a reader passing over it.
         var page = await OpenGraph(Framed() + """<div style="height: 200vh"></div>""", onClock: true);
         await Ready(page);
@@ -384,10 +378,9 @@ public class GraphInteractionTests : GraphTestBase
 
     // ── Opening ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Double_clicking_opens_a_record_and_a_cancelled_open_goes_nowhere()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
         await Js.Run(page, "() => document.addEventListener('sedna-graph-open', e => e.preventDefault())");
@@ -405,10 +398,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task One_click_opens_a_placeholder_where_a_record_is_only_selected()
     {
-        if (NoBrowser) return;
         // A placeholder is the "add a step" affordance: one click is the app's to act on.
         var page = await OpenGraph(Graph(inside: Services.Replace("</ul>", """
               <li data-node="add" data-placeholder>Add a step</li>
@@ -437,10 +429,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_open_nobody_cancels_follows_data_href_through_a_real_link_a_router_can_take()
     {
-        if (NoBrowser) return;
         // Blazor's router, like every client-side router, listens for clicks on anchors.
         // A location.assign() would reload the page under it.
         var page = await OpenGraph(Framed());
@@ -462,10 +453,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_a_router_an_open_navigates_to_data_href()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
 
@@ -500,10 +490,9 @@ public class GraphInteractionTests : GraphTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task With_data_graph_open_tap_a_single_click_opens_rather_than_selects()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed(attrs: "data-graph-eager data-graph-open=\"tap\""));
         await Ready(page);
         await Js.Run(page, "() => document.addEventListener('sedna-graph-open', e => e.preventDefault())");
@@ -518,10 +507,9 @@ public class GraphInteractionTests : GraphTestBase
 
     // ── Pointing ──────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Pointing_at_a_record_lights_its_neighbourhood_and_the_apps_tooltip_says_what_it_is()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
         await ClearLog(page);
@@ -564,10 +552,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tooltip_slot_is_filled_as_text_even_when_the_name_looks_like_markup()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="x" data-meta="&lt;img src=x onerror=&quot;window.injected=1&quot;&gt;">&lt;b&gt;Bold&lt;/b&gt; service</li>
@@ -587,10 +574,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_a_tooltip_of_its_own_the_graph_uses_the_librarys_hover_hint()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
 
@@ -612,14 +598,13 @@ public class GraphInteractionTests : GraphTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("#tip", "size")]
     [InlineData("#tip", "pan")]
     [InlineData("#sedna-tip", "size")]
     [InlineData("#sedna-tip", "pan")]
     public async Task What_says_the_record_follows_it_while_it_shows(string tip, string change)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(tip == "#tip" ? Framed() : Graph());
         await Ready(page);
         await Hover(page, "api");
@@ -640,10 +625,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hint_that_was_dismissed_is_not_brought_back_by_the_next_frame()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         await Hover(page, "api");
@@ -665,10 +649,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Pointing_at_a_link_shows_the_link_tooltip_with_its_label()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed(attrs: "data-graph-eager data-graph-layout=\"preset\"", inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="api" data-x="0" data-y="0">Orders API</li>
@@ -694,10 +677,9 @@ public class GraphInteractionTests : GraphTestBase
 
     // ── The context menu ──────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_right_click_opens_the_apps_menu_filled_for_that_record_where_the_pointer_is()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
         await ClearLog(page);
@@ -736,10 +718,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_menu_hides_open_for_a_record_with_nowhere_to_go()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
 
@@ -755,10 +736,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_cancelled_context_event_leaves_the_apps_menu_closed()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
         await Js.Run(page, "() => document.addEventListener('sedna-graph-context', e => e.preventDefault())");
@@ -770,10 +750,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_closes_a_menu_opened_by_the_pointer_and_leaves_focus_on_the_graph()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
 
@@ -786,10 +765,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_in_the_menu_closes_it_and_gives_focus_back_to_the_graph()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed());
         await Ready(page);
 
@@ -804,10 +782,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroll_closes_the_menu()
     {
-        if (NoBrowser) return;
         // The menu is placed at a point on the canvas; once the page scrolls, that point is
         // somewhere else, so it closes as every other .menu does.
         var page = await OpenGraph(Framed() + """<div style="height: 200vh"></div>""");
@@ -824,10 +801,9 @@ public class GraphInteractionTests : GraphTestBase
 
     // ── Events over a graph's life ────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Ready_is_sent_once_and_change_after_every_filter_search_and_new_data()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph() + """
             <div data-graph-for="g">
               <button class="chip" type="button" data-graph-filter="kind" value="store" aria-pressed="true" id="stores">Stores</button>
@@ -855,10 +831,9 @@ public class GraphInteractionTests : GraphTestBase
 
     // ── Leaving, groups, slots, separators ────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Leaving_the_canvas_in_one_jump_ends_the_lighting_and_the_tooltip()
     {
-        if (NoBrowser) return;
         // A pointer that leaves in one move never passes a record's edge on the way out.
         var page = await OpenGraph(Framed());
         await Ready(page);
@@ -875,10 +850,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Pointing_at_a_group_lights_what_is_inside_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Framed(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="team">Platform team</li>
@@ -901,10 +875,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_label_written_beside_a_field_leaves_with_it()
     {
-        if (NoBrowser) return;
         // A value the record does not have takes its label with it: the <dt> before a <dd>
         // slot, and anything marked data-graph-if with that field's name.
         var page = await OpenGraph(Framed(inside: Services + """
@@ -928,10 +901,9 @@ public class GraphInteractionTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_shows_a_separator_only_between_items_that_are_showing()
     {
-        if (NoBrowser) return;
         // Opened on the background, the items that need a record hide — and the separator
         // that stood between them and the rest has nothing left to separate.
         var page = await OpenGraph(Framed(inside: Services + """

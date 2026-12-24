@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A pinned group row of a <c>.table--sticky</c> sits directly under the head however tall the head
@@ -26,12 +26,11 @@ public class StickyGroupRowTests : ScriptTestBase
         "<tr><th>Order</th><th>Reason</th></tr><tr class=\"tr-filter\"><th><input class=\"form-input form-input--sm\" aria-label=\"Order\"></th><th><input class=\"form-input form-input--sm\" aria-label=\"Reason\"></th></tr>",
     ];
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(0)]
     [InlineData(1)]
     public async Task The_pinned_group_row_starts_where_the_head_ends_and_is_opaque(int head)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Page(Heads[head]));
         await Js.Run(page, "() => { document.getElementById('scroller').scrollTop = 300; }");
         await Js.Frames(page, 3);

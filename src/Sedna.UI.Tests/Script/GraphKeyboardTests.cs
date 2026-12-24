@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The graph without a pointer: one tab stop, a ring moved between records by the keys,
@@ -76,10 +76,9 @@ public class GraphKeyboardTests : GraphTestBase
         Assert.Equal(expected, await Ringed(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_graph_is_one_tab_stop_and_a_keyboard_focus_puts_the_ring_on_the_root()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
 
         Assert.Equal("0", await page.Locator("#g").GetAttributeAsync("tabindex"));
@@ -101,10 +100,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tabindex_and_role_the_app_wrote_are_kept()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager tabindex=\"-1\" role=\"figure\" aria-roledescription=\"graph\""));
         await Ready(page);
 
@@ -114,10 +112,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_the_canvas_focuses_the_graph_without_a_ring()
     {
-        if (NoBrowser) return;
         // The ring is for the keyboard; a click has already chosen what it wanted.
         var page = await OpenCompass();
 
@@ -131,10 +128,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_press_held_before_it_is_let_go_focuses_the_graph_without_a_ring()
     {
-        if (NoBrowser) return;
         // However long the press: a reader holding it, or a slow device between the two.
         var page = await OpenCompass();
 
@@ -149,10 +145,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrows_move_the_ring_to_the_nearest_record_in_that_direction()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await TabIn(page);
 
@@ -175,10 +170,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_announcement_leaves_out_a_field_the_record_does_not_have_and_can_name_the_apps_own()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await Js.Run(page, "() => document.getElementById('live').setAttribute('data-graph-announce', '{label}, {kind}, {owner}. {links} links.')");
         await TabIn(page);
@@ -190,10 +184,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Page_Down_walks_along_the_links()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await TabIn(page);
 
@@ -212,10 +205,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Page_Up_goes_the_other_way_round_the_links_from_Page_Down()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await TabIn(page);
         await Press(page, "ArrowRight", "east");
@@ -233,10 +225,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Home_brings_the_ring_back_to_the_root()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await TabIn(page);
         await Press(page, "ArrowRight", "east");
@@ -246,10 +237,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Home_without_a_root_goes_to_the_most_connected_record()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph("""<button type="button" id="before">Before</button>"""
             + Graph(inside: Compass.Replace(" data-root", "", StringComparison.Ordinal), attrs: "data-graph-eager data-graph-layout=\"preset\""));
         await Ready(page);
@@ -261,10 +251,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Space_selects_the_ringed_record_and_Space_again_clears_it()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await TabIn(page);
         await page.Keyboard.PressAsync("ArrowRight");
@@ -281,10 +270,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_clears_the_selection_first_then_the_ring()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await TabIn(page);
         await page.Keyboard.PressAsync("ArrowRight");
@@ -303,10 +291,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_opens_the_ringed_record_and_says_the_keyboard_did_it()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await Js.Run(page, "() => document.addEventListener('sedna-graph-open', e => e.preventDefault())");
         await TabIn(page);
@@ -321,10 +308,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Plus_and_minus_zoom_about_the_ring_zero_fits_and_Shift_and_an_arrow_pans()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass();
         await TabIn(page);
         var fitted = await Eval<double>(page, "() => cyOf('g').zoom()");
@@ -353,10 +339,9 @@ public class GraphKeyboardTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_context_menu_key_opens_the_menu_on_the_ringed_record_with_its_first_item_focused()
     {
-        if (NoBrowser) return;
         var page = await OpenCompass(extra: Menu);
         await TabIn(page);
         await page.Keyboard.PressAsync("ArrowRight");

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// Where a control ends is visible: every control that draws an edge draws it in a role that clears

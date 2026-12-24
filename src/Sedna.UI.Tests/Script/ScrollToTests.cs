@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.scrollTo</c> stands an element in the upper third of what scrolls round it (40-scroll-to.js):
@@ -43,13 +43,12 @@ public class ScrollToTests : ScriptTestBase
     private static Task<bool> Reveal(IPage page, string args = "'passage'") =>
         page.EvaluateAsync<bool>($"() => sednaUi.scrollTo({args})");
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("")]
     [InlineData("zoom: 1.5")]
     [InlineData("zoom: 0.8")]
     public async Task The_nearest_scroller_stands_the_element_in_its_upper_third_and_nothing_else_moves(string wrap)
     {
-        if (NoBrowser) return;
         var page = await OpenStill(Panel(wrap));
         await page.FocusAsync("#cite");
 
@@ -66,10 +65,9 @@ public class ScrollToTests : ScriptTestBase
     }
 
     /// <summary>Panes that stand under each other are scrolled by their layout, which is the page there and moves only when asked.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task The_layout_of_stacked_panes_is_the_page()
     {
-        if (NoBrowser) return;
         var page = await OpenStill("""
             <div style="height: 400px; width: 340px; display: flex; flex-direction: column"><div class="full-layout full-layout--panes" id="layout"><div class="layout-panes">
               <section class="card card--fill"><div class="card-body"><p style="height: 900px">Orders are checked at the bench.</p></div></section>
@@ -82,10 +80,9 @@ public class ScrollToTests : ScriptTestBase
         Assert.InRange(await page.EvaluateAsync<double>("() => document.getElementById('layout').scrollTop"), 700, 1000);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_element_goes_by_reference_as_well_and_the_page_follows_when_asked()
     {
-        if (NoBrowser) return;
         var page = await OpenStill(Panel());
 
         Assert.True(await Reveal(page, "document.getElementById('passage'), true"));
@@ -96,10 +93,9 @@ public class ScrollToTests : ScriptTestBase
         Assert.InRange(at[4], 0, at[5] / 3);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_page_alone_scrolls_only_when_asked()
     {
-        if (NoBrowser) return;
         var page = await OpenStill("""<div style="height: 1500px"></div><p id="passage">Refunds are paid.</p><div style="height: 2000px"></div>""");
         Assert.True(await Reveal(page));
         Assert.Equal(0, await page.EvaluateAsync<double>("() => document.scrollingElement.scrollTop"));
@@ -108,22 +104,20 @@ public class ScrollToTests : ScriptTestBase
         Assert.InRange(top, 0, 1 / 3.0);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("zoom: 1.25")]
     [InlineData("zoom: 0.8")]
     public async Task The_page_is_scrolled_right_under_a_zoom_of_its_own(string zoom)
     {
-        if (NoBrowser) return;
         var page = await OpenStill($"""<style>html {"{"} {zoom} {"}"}</style><div style="height: 1500px"></div><p id="passage">Refunds are paid.</p><div style="height: 2000px"></div>""");
         Assert.True(await Reveal(page, "'passage', true"));
         var middle = await page.EvaluateAsync<double>("() => { const r = document.getElementById('passage').getBoundingClientRect(); return (r.top + r.bottom) / 2 / innerHeight; }");
         Assert.Equal(1 / 6.0, middle, 0.02);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_element_in_the_upper_third_stays_and_one_further_down_in_view_moves_up()
     {
-        if (NoBrowser) return;
         var page = await OpenStill(Panel());
 
         await Js.Run(page, "() => { const p = document.getElementById('panel'); p.scrollTop = Math.round(document.getElementById('passage').getBoundingClientRect().top - p.getBoundingClientRect().top) - 6; }");
@@ -139,21 +133,19 @@ public class ScrollToTests : ScriptTestBase
         Assert.Equal(1 / 6.0, (await Read(page))[0], 0.1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task One_taller_than_the_third_starts_at_the_top()
     {
-        if (NoBrowser) return;
         var page = await OpenStill(Panel(before: """<p style="height: 400px"></p><div id="long" style="height: 220px">A long passage</div>"""));
         Assert.True(await Reveal(page, "'long'"));
         Assert.Equal(0, (await Read(page, "long"))[0], 0.01);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", 1)]
     [InlineData("zoom: 1.5", 1.5)]
     public async Task Scroll_padding_and_the_element_s_own_margin_are_kept_clear(string wrap, double zoom)
     {
-        if (NoBrowser) return;
         var page = await OpenStill(Panel(wrap, "scroll-padding-top: 20%", """<p style="height: 400px"></p><div id="long" style="height: 220px; scroll-margin-top: 10px">A long passage</div>"""));
         Assert.True(await Reveal(page, "'long'"));
         // A fifth of the 300px, and the ten.
@@ -161,12 +153,11 @@ public class ScrollToTests : ScriptTestBase
         Assert.Equal("height: 220px; scroll-margin-top: 10px;", (await page.GetAttributeAsync("#long", "style"))!.TrimEnd(';') + ";");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("")]
     [InlineData("zoom: 1.5")]
     public async Task A_sticky_head_is_kept_clear_for_a_passage_the_keyboard_never_reaches(string wrap)
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(0, 60).Select(i => $"<tr><td>{(i == 40 ? "<mark class='hit'>ORD-4182</mark>" : $"ORD-{4100 + i}")}</td></tr>"));
         var page = await OpenStill($"""
             <div style="{wrap}"><div class="sedna-scroll" id="panel" tabindex="0" style="height: 300px; overflow-y: auto">
@@ -182,10 +173,9 @@ public class ScrollToTests : ScriptTestBase
         Assert.Equal(1 / 6.0, (read[0] - read[1]) / (read[2] - read[1]), 0.02);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task What_is_round_a_dialog_does_not_move_for_what_is_in_it()
     {
-        if (NoBrowser) return;
         var page = await OpenStill("""
             <div style="height: 3000px"></div>
             <dialog class="modal" id="d" aria-label="Policy"><div class="modal-body" id="panel" tabindex="0" style="height: 200px">
@@ -198,10 +188,9 @@ public class ScrollToTests : ScriptTestBase
         Assert.Equal(0, at[3]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_glides_unless_the_reader_asked_for_less_motion()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Panel());
         await Js.Run(page, """
             () => {
@@ -220,10 +209,9 @@ public class ScrollToTests : ScriptTestBase
         Assert.Equal(["smooth", "instant", "instant"], await page.EvaluateAsync<string[]>("() => window.asked"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_to_show_answers_false()
     {
-        if (NoBrowser) return;
         var page = await OpenStill("""<p id="hidden" hidden>Refunds</p><p id="shown">Orders</p>""");
         var answers = await page.EvaluateAsync<bool[]>(
             "() => ['none', 'hidden', null, document.createElement('p'), 'shown'].map(t => sednaUi.scrollTo(t))");

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.kv</c> row in a narrow box wraps its value and keeps its key's words whole;
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class KeyValueTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_narrow_row_keeps_a_short_key_on_one_line()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:180px">
               <div class="kv kv--mono"><span class="k" id="k">Checksum</span><span class="v">9f86d081884c7d659a2feaa0c55ad015</span></div>
@@ -24,10 +23,9 @@ public class KeyValueTests : ScriptTestBase
         Assert.True(lines < 1.5, $"The key broke onto {lines:0.0} lines.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_is_set_in_the_body_font_and_breaks_between_words_and_an_id_is_mono()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:200px">
               <div class="kv"><span class="k">Role</span><span class="v" id="v">Administrator of every region</span></div>
@@ -91,10 +89,9 @@ public class KeyValueTests : ScriptTestBase
 
     private sealed record Geometry(double[] Row, double[] Key, double[] Value, double[] Action, double[] Baseline, string[] Margin, string[] Divider);
 
-    [Fact]
+    [BrowserFact]
     public async Task An_action_column_lines_every_value_up_and_stands_on_the_first_line()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Answers("640px"));
         var g = await Read<Geometry>(page, Measure);
 
@@ -119,10 +116,9 @@ public class KeyValueTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_action_column_mirrors_in_a_right_to_left_page()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Answers("640px", "rtl"));
         var g = await Read<Geometry>(page, Measure);
 
@@ -138,10 +134,9 @@ public class KeyValueTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_narrow_screen_the_key_goes_above_its_answer_and_the_action_stays_beside_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Answers("300px"));
         var g = await Read<Geometry>(page, Measure);
 
@@ -158,10 +153,9 @@ public class KeyValueTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_without_actions_beside_it_keeps_its_own_layout()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:320px">
               <div class="kv"><span class="k">Priority</span><span class="v" id="v">P3</span></div>

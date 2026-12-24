@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Every control that can sit in a row with another control takes its height from
@@ -158,13 +158,12 @@ public class ControlHeightTests
 /// </summary>
 public class CellControlHeightTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("comfortable")]
     [InlineData("compact")]
     [InlineData("touch")]
     public async Task An_editor_in_a_cell_keeps_the_row_height_and_covers_the_cell(string density)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <table class="table" role="grid" aria-label="Order lines" style="width:640px">
               <thead><tr><th>Line</th><th class="col-num">Quantity</th><th>Store</th><th>Note</th></tr></thead>

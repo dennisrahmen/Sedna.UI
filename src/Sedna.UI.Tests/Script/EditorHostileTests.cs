@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Documents written to run a script, loaded, pasted and read back. Quill's HTML export writes a
@@ -88,11 +88,10 @@ public class EditorHostileTests : EditorTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => window.hits"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Documents))]
     public async Task A_document_written_to_run_a_script_is_loaded_and_read_back_without_one(string name, string html)
     {
-        if (NoBrowser) return;
         var page = await OpenGuarded();
 
         await Js.Run(page, "html => { document.getElementById('note-value').value = html; }", html);
@@ -106,11 +105,10 @@ public class EditorHostileTests : EditorTestBase
         await Clean(page, $"{name}, again");
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Documents))]
     public async Task A_paste_written_to_run_a_script_brings_none(string name, string html)
     {
-        if (NoBrowser) return;
         var page = await OpenGuarded();
 
         await Js.Run(page, """
@@ -126,22 +124,20 @@ public class EditorHostileTests : EditorTestBase
         await Clean(page, name);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_formula_is_no_format_of_an_editor_even_when_the_app_names_it()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor.Replace("formats=\"bold", "formats=\"formula bold", StringComparison.Ordinal));
         await Js.Run(page, "() => sednaUi.editor.get('note').then(e => e.set('<p>a<span class=\"ql-formula\" data-value=\"&lt;b&gt;\">b</span></p>'))");
         Assert.DoesNotContain("ql-formula", await Html(page), StringComparison.Ordinal);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("<form id=\"f\" novalidate>", "", false)]
     [InlineData("<form id=\"f\">", "formnovalidate", false)]
     [InlineData("<form id=\"f\">", "", true)]
     public async Task A_required_editor_stops_a_submit_only_where_the_browser_would_check(string form, string button, bool stopped)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor($"{form}{Editor.Replace("data-editor-value", "data-editor-value required", StringComparison.Ordinal)}<button {button} id=\"go\">Save</button></form>");
         await Js.Run(page, "() => { window.sent = 0; document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); sent++; }); }");
         await page.ClickAsync("#go");

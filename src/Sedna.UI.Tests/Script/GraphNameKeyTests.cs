@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A field, a tone or a filter named like a member every object has — <c>constructor</c>,
@@ -21,10 +21,9 @@ public class GraphNameKeyTests : GraphTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_slot_named_like_an_object_member_stays_empty_and_hidden_for_a_record_without_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tip));
         await Ready(page);
 
@@ -42,10 +41,9 @@ public class GraphNameKeyTests : GraphTestBase
         Assert.True(await page.Locator("#tip-if").EvaluateAsync<bool>("el => el.hidden"), "the label written beside a constructor is shown");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_or_a_colouring_named_like_an_object_member_does_not_stop_the_drawing()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services, attrs: "data-graph-eager data-graph-colour=\"constructor\""));
         await Ready(page);
         var all = await Shown(page);

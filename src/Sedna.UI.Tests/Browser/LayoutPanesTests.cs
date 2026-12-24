@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.full-layout--panes</c>: two or three cards side by side, each as tall as the window leaves and
@@ -61,11 +61,10 @@ public class LayoutPanesTests : ScriptTestBase
         { "ltr", "", "" }, { "rtl", "", "" }, { "ltr", "compact", "" }, { "ltr", "touch", "" }, { "ltr", "", "125%" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Environments))]
     public async Task Panes_fill_the_window_and_scroll_on_their_own(string dir, string density, string root)
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Three), 1500, dir: dir);
         await Js.Run(page, "([density, root]) => { const h = document.documentElement; if (density) h.dataset.density = density; h.style.fontSize = root; }", new[] { density, root });
         await Js.Settle(page);
@@ -88,20 +87,18 @@ public class LayoutPanesTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_named_width_is_the_panes_width()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Three, style: "--pane-first: 18rem; --pane-second: 2fr; --pane-third: 1fr"), 1500);
         var (a, b, c) = (await At(page, "a"), await At(page, "b"), await At(page, "c"));
         Same(288, a.W, "The first pane");
         Same(2 * c.W, b.W, "The second pane");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stack_shares_the_height_of_its_pane()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Halves), 1280);
         var (a, b, c) = (await At(page, "a"), await At(page, "b"), await At(page, "c"));
         Same(b.H, c.H, "The lower card's height");
@@ -111,10 +108,9 @@ public class LayoutPanesTests : ScriptTestBase
         Assert.True((await At(page, "b-body")).Scroll > 500 && (await At(page, "c-body")).Scroll > 500);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_reaches_and_scrolls_each_pane()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Halves), 1280);
         foreach (var id in new[] { "a", "b", "c" })
         {
@@ -125,23 +121,21 @@ public class LayoutPanesTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_low_window_the_layout_scrolls_and_no_pane_is_squeezed()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Halves), 1280, 300);
         Same(320, (await At(page, "a")).H, "The pane");
         Assert.True((await At(page, "full")).Scroll > 0);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", 1280, false)]
     [InlineData("", 800, true)]
     [InlineData("layout-panes--stack-sm", 800, false)]
     [InlineData("layout-panes--stack-sm", 500, true)]
     public async Task Below_the_set_width_the_panes_stack_and_the_layout_scrolls(string classes, int width, bool stacked)
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Halves, classes), width);
         var (a, b, c, full) = (await At(page, "a"), await At(page, "b"), await At(page, "c"), await At(page, "full"));
         if (!stacked)
@@ -160,10 +154,9 @@ public class LayoutPanesTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.documentElement.scrollHeight > innerHeight"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Twice_the_text_size_stacks_the_panes_on_a_laptop()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Two), 1280);
         await Js.Run(page, "() => { document.documentElement.style.fontSize = '200%'; }");
         await Js.Settle(page);
@@ -172,10 +165,9 @@ public class LayoutPanesTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => { const f = document.getElementById('full'); return f.scrollWidth > f.clientWidth; }"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_flowing_layout_on_a_phone_the_document_scrolls()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Halves, "layout-panes--stack-sm", layout: "layout--flow"), 375, 700);
         Assert.Equal(0, (await At(page, "full")).Scroll);
         Assert.True((await At(page, "a")).H > 1500);
@@ -188,10 +180,9 @@ public class LayoutPanesTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.documentElement.scrollHeight > innerHeight"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task What_sticks_in_a_stacked_pane_sticks_to_the_layouts_edge()
     {
-        if (NoBrowser) return;
         var body = Shell("""
             <section class="card card--fill" id="a"><div class="card-body" id="a-body" tabindex="0" role="group" aria-label="Orders">
               <div class="toolbar toolbar--sticky" id="bar"><button class="btn" type="button">Filter</button></div><div style="block-size: 2000px">Text</div></div></section>
@@ -203,10 +194,9 @@ public class LayoutPanesTests : ScriptTestBase
         Assert.True(bar.Y >= full.Y && bar.Y - full.Y < 12, $"The toolbar stands {bar.Y - full.Y:0}px from the layout's edge.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_paper_every_pane_is_whole()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Halves), 1280);
         await page.EmulateMediaAsync(new() { Media = Media.Print });
         await Js.Settle(page);
@@ -217,10 +207,9 @@ public class LayoutPanesTests : ScriptTestBase
         Assert.Equal("auto", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('a')).breakInside"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_new_page_starts_at_the_top_of_the_layout()
     {
-        if (NoBrowser) return;
         var page = await Open(Shell(Two), 800);
         var tops = await page.EvaluateAsync<double[]>("() => { const f = document.getElementById('full'); f.scrollTop = 500; const was = f.scrollTop; sednaUi.scrollPageTop(); return [was, f.scrollTop]; }");
         Assert.Equal([500d, 0d], tops);

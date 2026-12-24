@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-graph-arrive="pop"</c>: a record added after the first drawing shows a halo that
@@ -19,12 +19,11 @@ public class GraphArriveTests : GraphTestBase
         () => sednaUi.graph.get('g').then(g => g.set({ nodes: [{ id: 'a', label: 'Orders API' }, { id: 'n', label: 'Note on refunds' }], edges: [{ source: 'n', target: 'a' }] }))
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false, true)]
     [InlineData(true, false)]
     public async Task A_record_added_live_shows_a_halo_unless_motion_is_reduced_and_is_announced(bool reduce, bool halo)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Live, attrs: "data-graph-eager data-graph-deferred data-graph-arrive=\"pop\""), reduceMotion: reduce);
         await Ready(page);
         await Js.Run(page, First);

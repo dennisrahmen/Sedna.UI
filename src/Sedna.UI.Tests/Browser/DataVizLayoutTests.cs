@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Bars and meters measured: every row of a bar list draws its bar on one track length
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class DataVizLayoutTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task Every_bar_list_row_has_the_same_track_length_whatever_its_value()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="bar-list" style="width:480px">
               <div class="bar-list-row">
@@ -35,10 +34,9 @@ public class DataVizLayoutTests : ScriptTestBase
         Assert.Equal(widths[0], widths[1], 0.01);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_mark_label_moved_above_the_meter_does_not_overlap_the_one_below()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:320px; padding:40px 0">
               <div id="meter" class="meter meter--labelled">
@@ -63,10 +61,9 @@ public class DataVizLayoutTests : ScriptTestBase
     }
 
     // A row in parts keeps its length against the widest, and its segments split that length.
-    [Fact]
+    [BrowserFact]
     public async Task A_bar_list_row_in_parts_keeps_its_length_and_its_segments_split_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="bar-list" style="width:480px">
               <div class="bar-list-row">
@@ -115,14 +112,13 @@ public class DataVizLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", "stack-bar--sm")]
     [InlineData("ltr", "")]
     [InlineData("ltr", "stack-bar--lg")]
     [InlineData("rtl", "")]
     public async Task A_mark_on_a_stack_bar_spans_the_bar_at_its_value_and_the_labels_sit_on_their_boundaries(string dir, string barClass)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="{dir}">{StackBarFigure(barClass)}</div>""");
 
         var m = await page.EvaluateAsync<double[]>("""
@@ -162,13 +158,12 @@ public class DataVizLayoutTests : ScriptTestBase
 
     // ── Tracker ───────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("tracker--sm", 16)]
     [InlineData("", 28)]
     [InlineData("tracker--lg", 40)]
     public async Task A_tracker_divides_its_row_evenly_and_dims_the_blocks_a_hint_is_not_about(string size, double height)
     {
-        if (NoBrowser) return;
         var blocks = string.Concat(Enumerable.Range(0, 30).Select(i =>
             $"""<span class="tracker-block {(i == 12 ? "series-danger" : i % 9 == 4 ? "series-warn" : "series-go")}" data-tip="Day {i + 1}"></span>"""));
         var (page, errors) = await OpenStyled($"""
@@ -205,7 +200,7 @@ public class DataVizLayoutTests : ScriptTestBase
 
     // ── Gauge ─────────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("gauge--sm", 80, false)]
     [InlineData("", 120, false)]
     [InlineData("gauge--lg", 180, false)]
@@ -214,7 +209,6 @@ public class DataVizLayoutTests : ScriptTestBase
     [InlineData("gauge--lg gauge--arc", 180, true)]
     public async Task A_gauge_fills_its_sweep_to_the_value_and_keeps_its_figure_inside(string classes, double size, bool arc)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div class="card" style="padding:24px; display:inline-block">
               <div class="gauge series-danger {classes}" id="g" style="--value: 50%" role="img" aria-label="Score 50 of 100">
@@ -272,10 +266,9 @@ public class DataVizLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_gauge_glides_to_a_new_value_and_lands_at_once_under_reduced_motion()
     {
-        if (NoBrowser) return;
         const string Fixture = """<div class="gauge" id="g" style="--value: 10%"><span class="gauge-value">10%</span></div>""";
         const string Change = """
             () => {

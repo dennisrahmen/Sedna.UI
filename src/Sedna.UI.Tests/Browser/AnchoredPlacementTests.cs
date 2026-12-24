@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every panel anchored to a trigger opens on the side <c>--panel-placement</c> names,
@@ -136,11 +136,10 @@ public class AnchoredPlacementTests : ScriptTestBase
     /// <summary>How far in from the panel's own edge the measured box sits: the option inside a select's padding.</summary>
     private static double Inset(string panel) => panel == "select" ? 8 : 1;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task The_panel_opens_on_the_side_the_token_names(string panel, string placement, string dir)
     {
-        if (NoBrowser) return;
         var box = await Measure(panel, placement, dir, "top:300px; inset-inline-start:500px");
         var inset = Inset(panel);
         var name = $"{panel} {placement} {dir}: ";
@@ -172,11 +171,10 @@ public class AnchoredPlacementTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Flips))]
     public async Task With_no_room_on_its_side_the_panel_turns_round(string panel, string placement)
     {
-        if (NoBrowser) return;
         // Pressed against the edge the placement faces: no room above, or none beside.
         var where = placement switch
         {
@@ -199,14 +197,13 @@ public class AnchoredPlacementTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("popover", "inline-end")]
     [InlineData("popover", "inline-start")]
     [InlineData("mention", "inline-end")]
     [InlineData("mention", "inline-start")]
     public async Task With_no_room_on_either_side_a_side_panel_opens_below(string panel, string placement)
     {
-        if (NoBrowser) return;
         // A popover and a mention list stay anchored on a narrow screen, where a menu and a
         // combo field are sheets. In the middle of a 600px window neither side holds 320px.
         var (page, errors) = await OpenStyled($"""
@@ -229,10 +226,9 @@ public class AnchoredPlacementTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Below_768px_an_upward_menu_is_still_a_sheet()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="--panel-placement: block-start; margin-top:300px">
               <div class="menu-anchor">
@@ -256,10 +252,9 @@ public class AnchoredPlacementTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_placement_set_nearer_the_panel_wins_over_the_bars()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="--panel-placement: block-start; position:absolute; top:300px; left:500px">
               <div class="menu-anchor" style="--panel-placement: block-end">

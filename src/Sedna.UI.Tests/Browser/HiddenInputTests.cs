@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A control that hides its native input is that input's containing block, so the keyboard
@@ -18,11 +18,10 @@ public class HiddenInputTests : ScriptTestBase
         { "rating-half", """<div class="rating" role="radiogroup" aria-label="Rate the fit"><span class="rating-star"><label class="rating-half"><input type="radio" name="h" id="hidden" aria-label="Half a star"></label><label class="rating-half"><input type="radio" name="h" aria-label="1 star"></label></span></div>""" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Controls))]
     public async Task Focusing_a_hidden_input_low_in_a_modal_scrolls_its_body_not_the_dialog(string control, string markup)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <dialog class="modal" id="d" style="--modal-max-height: 320px" aria-label="Attach">
               <div class="modal-header"><h3>Attach</h3></div>

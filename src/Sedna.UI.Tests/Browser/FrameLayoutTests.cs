@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Frame geometry that only a layout engine can answer: whether the rail scrolls,
@@ -36,10 +36,9 @@ public class FrameLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_collapsed_rail_scrolls_and_keeps_its_tools_on_screen()
     {
-        if (NoBrowser) return;
         // overflow: visible on .nav-scroll let the rail's flyout escape the 56px
         // column, and took the scrolling with it: the nav grew to its content
         // height, pushed .nav-tools past the bottom of the sidebar, and made every
@@ -70,10 +69,9 @@ public class FrameLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_nav_scroller_starts_at_the_header_divider()
     {
-        if (NoBrowser) return;
         // A margin above .nav put the scroll container below the divider, so scrolled
         // content slid under a strip of empty sidebar rather than under the divider —
         // and the scrollbar and the scroll shadow both started late.
@@ -131,10 +129,9 @@ public class FrameLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_nav_group_indents_with_its_siblings_at_whatever_depth_it_sits()
     {
-        if (NoBrowser) return;
         // `.nav-section .nav-link` set the depth on links alone, so a .nav-group inside
         // a section sat 8px to the left of the links either side of it, and its
         // sub-items indented off the outer depth rather than the section's. Both halves
@@ -170,10 +167,9 @@ public class FrameLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_popover_opens_anchored_under_the_control_that_opened_it()
     {
-        if (NoBrowser) return;
         // popovertarget makes the button the popover's implicit anchor, which is what
         // lets position-area place it with no anchor-name anywhere. Without that,
         // every popover in an app needs a unique --dashed-ident in an inline style.
@@ -217,12 +213,11 @@ public class FrameLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("sidebar-logo", 30)]
     [InlineData("bare-logo", 28)]
     public async Task The_brand_tile_sizes_and_clips_a_logo_image(string id, int size)
     {
-        if (NoBrowser) return;
         // A tile filled with a colour is what every example showed, and an app puts its
         // actual logo in it — an image whose intrinsic size is its own and whose corners
         // are square. So the tile has to clip and the image has to fill it, or every
@@ -285,10 +280,9 @@ public class FrameLayoutTests : ScriptTestBase
         double.Parse(value.Replace("px", "", StringComparison.Ordinal),
             System.Globalization.CultureInfo.InvariantCulture);
 
-    [Fact]
+    [BrowserFact]
     public async Task The_rail_keeps_its_labels_while_the_width_moves_and_snaps_only_at_the_end()
     {
-        if (NoBrowser) return;
         // Collapsing used to hide the labels at once and then shrink an empty column;
         // expanding showed them at once, re-wrapped to every width on the way. Now the
         // content keeps the expanded layout under a clipping edge while the width moves,
@@ -360,10 +354,9 @@ public class FrameLayoutTests : ScriptTestBase
         Assert.Equal("static", (string)opening[2]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_area_rail_panel_holds_its_width_while_the_sidebar_closes_over_it()
     {
-        if (NoBrowser) return;
         // The area panel's own rule, (0,4,0), had overridden the held width with its
         // display transition, so the panel narrowed with the sidebar and its labels
         // re-wrapped on the way — the exact jerk the plain rail no longer has.
@@ -407,10 +400,9 @@ public class FrameLayoutTests : ScriptTestBase
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('.sidebar > .nav')).display"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_bottom_bar_rounds_to_its_radius_and_its_inner_corners_stay_concentric()
     {
-        if (NoBrowser) return;
         // --bottombar-radius rounds the card, and everything inside follows it in by the
         // card's padding and border, never going squarer than a control. The default must
         // stay exactly what shipped before the property existed.

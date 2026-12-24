@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The toggle of a tree grid row is a slot of its own: its caret or its spinner is centred on the
@@ -31,7 +31,7 @@ public class TreeGridToggleTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("a", true)]
     [InlineData("b", true)]
     [InlineData("c", true)]
@@ -39,7 +39,6 @@ public class TreeGridToggleTests : ScriptTestBase
     [InlineData("a", false)]
     public async Task The_caret_and_the_spinner_stand_on_the_labels_capitals_in_a_slot_of_one_width(string row, bool _)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Table, deviceScaleFactor: Ink.Scale);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
@@ -64,10 +63,9 @@ public class TreeGridToggleTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_label_stands_a_gap_from_the_slot_on_every_row_whatever_the_slot_holds()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Table);
         await Js.Settle(page);
 

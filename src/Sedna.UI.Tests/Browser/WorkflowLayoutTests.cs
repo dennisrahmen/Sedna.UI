@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.workflow</c>: every wire, bracket and label is hung on one line through the heads of
@@ -124,10 +124,9 @@ public class WorkflowLayoutTests : ScriptTestBase
 
     private static Task<double> Eval(IPage page, string js) => page.EvaluateAsync<double>(js);
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_wire_meets_its_step_on_the_head_s_centre_line()
     {
-        if (NoBrowser) return;
         var page = await OpenRun();
 
         // A wire is 2px; its middle is the port line, and the node's head is centred on it.
@@ -147,10 +146,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(await Eval(page, "() => box('d0-label').cy") - line) < 0.6, "A branch's label is off the line.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wire_runs_from_the_step_before_to_the_node_it_leads_into()
     {
-        if (NoBrowser) return;
         var page = await OpenRun();
 
         // After a fork, the wire starts at the join's bracket, half a gap past the fork,
@@ -167,10 +165,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('s-start'), '::before').content"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_branch_draws_its_whole_way_in_and_out_of_the_fork_round_every_corner()
     {
-        if (NoBrowser) return;
         var page = await OpenRun();
 
         var line0 = await Eval(page, "() => port('p0n')");
@@ -228,10 +225,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(round[3] - await Eval(page, "() => box('p2-path', '::before').y")) < 0.6, "The join's bracket does not run on into its curve.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Where_a_curve_meets_a_line_of_another_colour_the_two_fade_into_each_other()
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <ol class="workflow" id="wf">
                 <li class="workflow-step" data-state="done">{Node("t", "Ticket")}</li>
@@ -264,14 +260,13 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Contains(go, bend, StringComparison.Ordinal);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(true, true)]
     public async Task A_branch_s_line_reaches_its_curve_before_it_fades_into_the_one_below(bool down, bool reduce)
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <ol class="workflow{(down ? " workflow--down" : "")}" id="wf">
                 <li class="workflow-step" data-state="done">{Node("t", "Ticket")}</li>
@@ -306,10 +301,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Contains(light, fade[0], StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_wires_and_the_ways_light_up_the_way_the_run_went()
     {
-        if (NoBrowser) return;
         var page = await OpenRun();
         var go = await page.EvaluateAsync<string>("() => colour('--go-mark')");
         var quiet = await page.EvaluateAsync<string>("() => colour('--border-strong')");
@@ -344,10 +338,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.EndsWith($"linear-gradient({quiet}, {quiet})", await page.EvaluateAsync<string>(Background("p1-path")), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_skipped_branch_quiets_every_step_in_it_and_its_word()
     {
-        if (NoBrowser) return;
         var page = await OpenRun();
 
         Assert.Equal("dashed", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('d0n')).borderTopStyle"));
@@ -358,10 +351,9 @@ public class WorkflowLayoutTests : ScriptTestBase
             await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('d1-label')).color"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_loop_draws_its_way_back_under_its_tallest_step()
     {
-        if (NoBrowser) return;
         var page = await OpenRun();
 
         var back = await page.EvaluateAsync<double[]>("() => { const b = box('loop', '::after'); return [b.x, b.right, b.y, b.bottom]; }");
@@ -379,10 +371,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(count - (back[3] - 1)) < 0.6, $"The count is at {count}, the way back at {back[3] - 1}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Fill_shares_the_width_out_between_the_steps()
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <div style="width: 900px">
                 <ol class="workflow workflow--fill" id="wf">
@@ -437,11 +428,6 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal("wf", await page.EvaluateAsync<string>("() => document.activeElement.id"));
         // The ring is drawn inside the diagram, which clips anything outside it.
         Assert.Equal("solid -2px", await page.EvaluateAsync<string>("() => { const s = getComputedStyle(document.getElementById('wf')); return s.outlineStyle + ' ' + s.outlineOffset; }"));
-
-        // Scrolling it is the browser's own default for a focused scroll container.
-        if (!BrowserEngine.ScrollsWithArrowKeys) return;
-        await page.Keyboard.PressAsync("ArrowRight");
-        await page.WaitForFunctionAsync("() => document.getElementById('wf').scrollLeft > 0");
     }
 
     private const string AddNode = """
@@ -472,10 +458,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         <span id="probe"></span>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_step_to_add_is_a_dashed_unfilled_control_on_the_line_with_a_dashed_way_in()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(Adding);
 
         // Dashed, unfilled, and no state mark: it is no step the run will take.
@@ -501,20 +486,18 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal("add", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_step_to_add_is_left_off_the_printed_page()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(Adding);
         await page.EmulateMediaAsync(new() { Media = Media.Print });
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('s-add')).display"));
         Assert.NotEqual("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('s-plain')).display"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_state_is_drawn_on_the_node_s_mark()
     {
-        if (NoBrowser) return;
         var page = await OpenRun();
 
         var go = await page.EvaluateAsync<string>("() => colour('--go-mark')");
@@ -590,10 +573,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         <span id="probe"></span>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_light_runs_along_every_way_into_the_step_at_work_in_one_piece()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(Ways);
         static string Anim(string id, string pseudo) => $"() => getComputedStyle(document.getElementById('{id}'), '{pseudo}').animationName";
         static string AnimOf(string selector, string pseudo) => $"() => getComputedStyle(document.querySelector('{selector}'), '{pseudo}').animationName";
@@ -650,10 +632,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.StartsWith("240px 240px", pieces[0], StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_fork_can_open_a_branch_and_one_that_ends_a_branch_joins_with_its_fork()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(Ways);
 
         // Opening a branch: no wire of its own, and its bracket falls on the outer one,
@@ -671,14 +652,13 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.NotEqual("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('ends1'), '::before').content"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("workflow--sm")]
     [InlineData("")]
     [InlineData("workflow--lg")]
     [InlineData("workflow--xl")]
     public async Task Every_size_hangs_its_wires_on_the_head_s_centre_line(string size)
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <ol class="workflow {size}" id="wf">
                 <li class="workflow-step" data-state="done">{Node("s1", "One")}</li>
@@ -693,10 +673,9 @@ public class WorkflowLayoutTests : ScriptTestBase
             Assert.True(Math.Abs(await Eval(page, js) - line) < 0.6, $"{js} is off the line at {line} for '{size}'.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Focus_opens_only_the_step_at_work()
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <ol class="workflow workflow--focus" id="wf">
                 <li class="workflow-step" data-state="done">{Node("f-done", "Done", "<p class='workflow-node-now' id='done-body'>Detail</p>")}</li>
@@ -713,10 +692,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(widths[1] - widths[0] * 1.5) < 0.6, $"The step at work is {widths[1]} wide beside {widths[0]}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_trail_and_the_light_take_the_app_s_colours()
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <ol class="workflow" id="wf" style="--workflow-trail: var(--info-solid); --workflow-flow: var(--brand-solid)">
                 <li class="workflow-step" data-state="done">{Node("c1", "One")}</li>
@@ -752,10 +730,9 @@ public class WorkflowLayoutTests : ScriptTestBase
     /// <summary>The centre of a node's icon, across: where the rail runs down.</summary>
     private const string RailX = "id => window.box(document.querySelector('#' + id + ' .workflow-node-head > :first-child')).cx";
 
-    [Fact]
+    [BrowserFact]
     public async Task Top_to_bottom_hangs_every_wire_on_a_rail_through_the_icons()
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"<div style=\"width: 380px\">{Down("workflow--down")}</div>");
         await Js.Run(page, $"() => {{ window.railX = {RailX}; }}");
 
@@ -795,10 +772,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal("workflow-flow", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('db-step'), '::before').animationName"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Auto_runs_across_on_a_wide_screen_and_down_on_a_narrow_one()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(Down("workflow--auto"));
 
         await page.SetViewportSizeAsync(1600, 900);
@@ -823,13 +799,12 @@ public class WorkflowLayoutTests : ScriptTestBase
         <span id="probe"></span>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
     public async Task Top_to_bottom_the_light_comes_down_the_rail_in_one_piece_and_turns_into_the_branch_at_work(int running)
     {
-        if (NoBrowser) return;
         var page = await OpenRun(DownFork(running));
 
         // The branch at work's way runs from the wire into the fork down the rail and
@@ -856,10 +831,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.True(Math.Abs(trunk - branch) < 0.6, $"The wire into the fork's light starts at {trunk}, the branch's at {branch}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Top_to_bottom_the_rail_after_a_fork_is_the_wire_into_the_step_after_it()
     {
-        if (NoBrowser) return;
         // At work: the rail from the last branch's line on to the step moves, as one piece,
         // and the step draws no wire of its own.
         var page = await OpenRun(DownFork(3));
@@ -876,10 +850,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.StartsWith("repeating-linear-gradient", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('b2'), '::after').backgroundImage"), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Once_a_branch_has_finished_the_light_starts_where_its_way_leaves_the_finished_one()
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <ol class="workflow" id="wf">
                 <li class="workflow-step" data-state="done">{Node("t", "Ticket")}</li>
@@ -904,10 +877,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.True(z[2] > z[1], "The wire into the fork does not lie over the start of the light's curve.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_meta_line_keeps_its_descenders()
     {
-        if (NoBrowser) return;
         var page = await OpenRun($"""
             <ol class="workflow workflow--sm" id="wf"><li class="workflow-step">{Node("m", "Meta")}</li></ol>
             <span id="probe"></span>
@@ -917,10 +889,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal("clip", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#m .workflow-node-meta')).overflowX"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Flow_off_stills_the_light_to_a_lit_line()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(Ways);
         const string Play = "(id, p) => getComputedStyle(document.getElementById(id), p).animationPlayState";
         var light = await page.EvaluateAsync<string>("() => colour('--flow-light')");
@@ -935,10 +906,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.EndsWith($"linear-gradient({light}, {light})", paint, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Speed_changes_the_pace_and_packets_the_spacing_at_the_same_pace()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(Ways);
         const string Wire = """
             () => {
@@ -968,10 +938,9 @@ public class WorkflowLayoutTests : ScriptTestBase
             await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('sf2'), '::before').animationDuration"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_nothing_moves_and_nothing_is_lost()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(motion: ReducedMotion.Reduce);
 
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('s-p1b'), '::before').animationName"));
@@ -985,10 +954,9 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal(light, await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('p1b')).borderTopColor"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_to_left_runs_the_diagram_from_the_right_and_turns_every_wire()
     {
-        if (NoBrowser) return;
         var page = await OpenRun(rtl: true);
 
         Assert.True(await Eval(page, "() => box('b').x") < await Eval(page, "() => box('a').x"), "The run does not go right to left.");

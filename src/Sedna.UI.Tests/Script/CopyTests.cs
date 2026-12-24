@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Declarative copy: the outcome is an attribute on the app's button, and the app's own
@@ -18,10 +18,9 @@ public class CopyTests : ScriptTestBase
         </button>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Copy_marks_the_button_and_never_rewrites_it()
     {
-        if (NoBrowser) return;
         // The script used to swap the button's content for an English "Copied": drawing
         // markup inside an element the app owns, which a framework can revert mid-flash.
         //
@@ -71,10 +70,9 @@ public class CopyTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => window.childChanges"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Copy_target_reads_the_code_block_it_belongs_to()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <div class="code-block">
                 <div class="code-block-head">

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// AddSednaUi is the one line an app writes in Program.cs.

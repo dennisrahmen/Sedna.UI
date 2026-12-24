@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every drawn value takes its colour from the same <c>.series-*</c> classes: each part that
@@ -44,10 +44,9 @@ public class DrawnValueToneTests : ScriptTestBase
         Assert.Empty(own);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_drawn_value_changes_its_fill_with_every_series_class()
     {
-        if (NoBrowser) return;
         var series = Series();
         var parts = Parts.Keys.ToList();
         var markup = string.Concat(parts.Select((p, i) =>
@@ -73,10 +72,9 @@ public class DrawnValueToneTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_ring_keeps_its_figure_readable_and_takes_no_colour_from_around_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <span class="progress-ring" id="plain" style="--progress: 40%">40%</span>
             <span class="progress-ring series-danger" id="toned" style="--progress: 40%">40%</span>

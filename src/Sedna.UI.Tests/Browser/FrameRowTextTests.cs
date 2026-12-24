@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A frame row one --topbar-height high keeps its words on one line each, cut short with an
@@ -44,11 +44,10 @@ public class FrameRowTextTests : ScriptTestBase
 
     public static TheoryData<string> Rows() => new() { "topbar", "brand", "title" };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Rows))]
     public async Task Every_word_in_a_fixed_height_row_stays_inside_it(string id)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Markup);
         await Js.Settle(page);
 
@@ -91,10 +90,9 @@ public class FrameRowTextTests : ScriptTestBase
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_opened_from_the_bar_sets_its_own_lines()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Markup);
         await Js.Settle(page);
         var whiteSpace = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('menu')).whiteSpace");

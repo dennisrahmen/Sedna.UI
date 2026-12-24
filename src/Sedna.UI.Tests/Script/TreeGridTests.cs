@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A <c>table[role=treegrid]</c> is the keyboard grid over rows in a hierarchy: the tree cell
@@ -51,10 +51,9 @@ public class TreeGridTests : ScriptTestBase
 
     private static Task<JsonElement> Log(IPage page) => page.EvaluateAsync<JsonElement>("() => window.log");
 
-    [Fact]
+    [BrowserFact]
     public async Task Rows_under_a_closed_branch_are_hidden_and_the_tree_cell_is_indented_by_level()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Teams());
 
         // Network is closed, so Core and Edge are hidden although the markup did not say so.
@@ -80,10 +79,9 @@ public class TreeGridTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_opens_left_closes_and_then_climbs_to_the_parent()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Teams());
         await Js.Run(page, Logger);
         await page.Locator("#t-network").FocusAsync();
@@ -127,10 +125,9 @@ public class TreeGridTests : ScriptTestBase
         Assert.Equal(["ops", "finance"], await Shown(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_right_to_left_tree_grid_left_opens_and_right_climbs()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"<div dir=\"rtl\">{Teams()}</div>");
         await page.Locator("#t-network").FocusAsync();
 
@@ -149,10 +146,9 @@ public class TreeGridTests : ScriptTestBase
         Assert.True(pad > start);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_and_a_click_on_the_toggle_open_and_close_and_closing_brings_the_focus_up()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Teams());
         await Js.Run(page, Logger);
 
@@ -175,10 +171,9 @@ public class TreeGridTests : ScriptTestBase
         Assert.Equal(2, (await Log(page)).GetArrayLength());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_lazy_branch_is_busy_until_the_app_renders_its_rows_and_the_open_branches_are_readable()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <table class="table" role="treegrid" id="g" aria-label="Archive">
               <thead><tr><th>Year</th><th class="col-num">Orders</th></tr></thead>
@@ -217,10 +212,9 @@ public class TreeGridTests : ScriptTestBase
         Assert.Equal("-1", await page.EvaluateAsync<string>("() => document.querySelector('tr[data-value=\"2024-10\"] td').getAttribute('tabindex')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_branch_the_app_closes_hides_its_rows_after_the_render()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Teams());
 
         await Js.Run(page, "() => document.querySelector('tr[data-value=\"ops\"]').setAttribute('aria-expanded', 'false')");

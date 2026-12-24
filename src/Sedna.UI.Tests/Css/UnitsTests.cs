@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Every size is in the unit that suits what it holds (<c>css-parts/CLAUDE.md</c>, "Units"): text
@@ -283,18 +283,8 @@ public class UnitsTests
         ".empty-state--page.empty-state--pending > .spinner, .empty-state--page.empty-state--pending > .spinner--lg|width",
         ".empty-state--pending > .spinner, .empty-state--pending > .spinner--lg|height",
         ".empty-state--pending > .spinner, .empty-state--pending > .spinner--lg|width",
-        ".form-check input[type=\"checkbox\"]|height",
-        ".form-check input[type=\"checkbox\"]|width",
-        ".form-check input[type=\"radio\"]|height",
-        ".form-check input[type=\"radio\"]|width",
-        ".form-check-skeleton > .skeleton:first-child|block-size",
-        ".form-check-skeleton > .skeleton:first-child|inline-size",
         ".form-check-skeleton > .skeleton:not(:first-child)|block-size",
         ".form-color-picker|--picker-area",
-        ".form-combo-option::before|height",
-        ".form-combo-option::before|width",
-        ".form-combo-option[aria-selected=\"true\"]::after|height",
-        ".form-combo-option[aria-selected=\"true\"]::after|width",
         ".form-range-box--vertical > .form-range|block-size",
         ".gauge--lg|--gauge-width",
         ".gauge|--gauge-width",
@@ -308,10 +298,6 @@ public class UnitsTests
         ".heatmap-plot|--heatmap-cell",
         ".heatmap-plot:has(> .heatmap--lg)|--heatmap-cell",
         ".link-preview > img|width",
-        ".listbox [role=\"option\"][aria-selected=\"true\"]::after|height",
-        ".listbox [role=\"option\"][aria-selected=\"true\"]::after|width",
-        ".menu-item[aria-current]:not([aria-current=\"false\"])::after|height",
-        ".menu-item[aria-current]:not([aria-current=\"false\"])::after|width",
         ".meter--lg|height",
         ".mochi--lg|--size",
         ".mochi--md|--size",

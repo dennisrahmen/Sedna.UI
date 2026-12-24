@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A boxed section, measured: the legend and a folding box's title on the same frame line at the
@@ -38,12 +38,11 @@ public class BoxedSectionTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_legend_and_a_folding_title_sit_on_the_same_frame_line_at_the_same_inset_with_the_action_on_it_at_the_far_end(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Boxes(dir), NoTransitions);
 
         var failures = await page.EvaluateAsync<string[]>("""
@@ -77,10 +76,9 @@ public class BoxedSectionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_folding_box_shows_its_summary_line_only_while_closed_and_its_caret_turns_to_point_down()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Boxes(), NoTransitions);
 
         var closed = await page.EvaluateAsync<string[]>("""
@@ -99,12 +97,11 @@ public class BoxedSectionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("switch")]
     [InlineData("form-check")]
     public async Task A_checkable_box_dims_its_body_and_makes_it_inert_while_the_control_in_its_legend_is_off(string control)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <fieldset class="form-section form-section--box" style="width:420px">
               <legend><label class="{control}" id="toggle"><input type="checkbox" id="on" checked> <span>Proxy</span></label></legend>
@@ -138,10 +135,9 @@ public class BoxedSectionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_box_in_error_turns_its_frame_a_disabled_box_greys_its_legend_and_a_filled_box_tints_inside()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="card" style="width:460px"><div class="card-body">
               <fieldset class="form-section form-section--box" id="bad"><legend>Schedule</legend>
@@ -185,10 +181,9 @@ public class BoxedSectionTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Under_forced_colours_a_folding_title_and_an_action_still_hide_the_frame_line_behind_them()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await Open(Boxes(), head: StylesheetTag, forcedColors: ForcedColors.Active);
 
         var painted = await page.EvaluateAsync<string[]>("""

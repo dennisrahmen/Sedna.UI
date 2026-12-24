@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// When the editor writes its document back to the textarea: at every change while the document is
@@ -44,10 +44,9 @@ public class EditorWriteBackTests : ScriptTestBase
         await page.Keyboard.TypeAsync(text);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_short_document_is_written_back_at_every_change()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor("<p>short</p>");
 
         await TypeAtEnd(page, "abc");
@@ -56,10 +55,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("abc", await Field(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_document_is_written_back_once_after_a_pause_in_the_typing()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
         await Js.Run(page, "() => { window.__inputs = 0; document.getElementById('note-value').addEventListener('input', () => window.__inputs++); }");
 
@@ -74,10 +72,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("abcdefghij", await Field(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_textarea_holds_the_current_document_whenever_something_reads_it()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
 
         // Each of these asks before the pause is over, so each one finds the typing still waiting.
@@ -102,10 +99,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("onetwothreefour", submitted, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Leaving_the_editor_writes_what_is_waiting_and_then_says_the_field_changed()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument, form: """<button type="button" id="after">After</button>""");
         await Js.Run(page, """
             () => { window.__order = []; const ta = document.getElementById('note-value');
@@ -127,10 +123,9 @@ public class EditorWriteBackTests : ScriptTestBase
                               el.addEventListener(type, () => { window.__seen = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').get.call(document.getElementById('note-value')); }); }
         """, new[] { target, type });
 
-    [Fact]
+    [BrowserFact]
     public async Task A_button_pressed_inside_the_editor_finds_the_document_written()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
         await Watch(page, "[data-editor-format=bold]", "pointerdown");
         await TypeAtEnd(page, "pressed");
@@ -140,10 +135,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("pressed", await Seen(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_inside_the_editor_finds_the_document_written()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
         await Watch(page, "[data-editor-format=bold]", "click");
         await TypeAtEnd(page, "clicked");
@@ -153,10 +147,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("clicked", await Seen(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_shortcut_with_a_modifier_or_enter_finds_the_document_written()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
         await Watch(page, "document", "keydown");
         await TypeAtEnd(page, "shortcut");
@@ -166,10 +159,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("shortcut", await Seen(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_document_of_exactly_the_limit_is_written_at_once_and_one_character_more_waits()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         var result = await page.EvaluateAsync<bool[]>("""
@@ -190,10 +182,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Equal([true, false, true], result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pasted_document_and_a_crafted_change_are_written_back()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
 
         var html = await page.EvaluateAsync<string>("""
@@ -209,10 +200,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("crafted", html, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Only_this_editors_entry_is_replaced_in_the_form_data_and_a_disabled_one_is_left_alone()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument, form: """<input name="note" value="before"><input name="note" value="after"><fieldset id="off" disabled><textarea name="gone">x</textarea></fieldset>""");
         await TypeAtEnd(page, "typed");
 
@@ -225,10 +215,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.DoesNotContain(disabled, v => v.Contains("typed", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Leaving_the_page_writes_what_is_waiting_even_while_it_still_shows()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
         await Watch(page, "document", "pagehide");
         await Js.Run(page, "() => window.addEventListener('pagehide', () => {}, true)");
@@ -239,10 +228,9 @@ public class EditorWriteBackTests : ScriptTestBase
         Assert.Contains("leaving", await Field(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Destroying_the_editor_with_a_write_waiting_writes_it_and_starts_no_timer()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(LongDocument);
         await TypeAtEnd(page, "gone");
 

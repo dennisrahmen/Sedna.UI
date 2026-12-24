@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>.form-range-box</c> (21-range.js): the low end of a span never passes the high end, by
@@ -43,10 +43,9 @@ public class RangeTests : ScriptTestBase
         Js.Run(page, "([id, v]) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }",
             new object[] { id, value });
 
-    [Fact]
+    [BrowserFact]
     public async Task The_fill_and_the_bubbles_start_where_the_values_are()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Span);
 
         Assert.Equal(["0.2", "0.8"], await Fill(page));
@@ -57,10 +56,9 @@ public class RangeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_low_end_never_passes_the_high_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Span);
 
         await Drag(page, "lo", 950);
@@ -80,10 +78,9 @@ public class RangeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_stops_each_end_at_the_other()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Span);
 
         await page.FocusAsync("#lo");
@@ -105,10 +102,9 @@ public class RangeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_bubble_shows_its_value_over_its_thumb()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Span);
         await Drag(page, "lo", 350);
         await Drag(page, "hi", 650);
@@ -124,10 +120,9 @@ public class RangeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_rtl_the_track_runs_from_the_right_and_the_fill_and_bubbles_follow()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Span);
         await Js.Run(page, "() => document.documentElement.dir = 'rtl'");
         await Drag(page, "lo", 250);
@@ -147,10 +142,9 @@ public class RangeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_reset_and_a_render_are_followed()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Span);
         await Drag(page, "lo", 600);
         await Js.Run(page, "() => document.getElementById('f').reset()");
@@ -166,10 +160,9 @@ public class RangeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_bubble_written_by_the_app_keeps_its_text()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="form-range-box" style="width:300px">
               <output class="form-range-bubble" for="r" id="b">Half</output>
@@ -200,10 +193,9 @@ public class RangeTests : ScriptTestBase
         return (m[0], rtl ? m[2] - along : m[1] + along);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_range_is_worth_its_readout_in_words_for_a_screen_reader_unit_included()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="padding:24px">
               <input class="form-range" id="solo" type="range" min="0" max="100" value="85" aria-label="Confidence">
@@ -224,10 +216,9 @@ public class RangeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_readout_outside_the_box_follows_a_range_in_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="form-range-box"><input class="form-range" id="r" type="range" value="10" aria-label="Share"></div>
             <output for="r" data-range-value id="o"></output>

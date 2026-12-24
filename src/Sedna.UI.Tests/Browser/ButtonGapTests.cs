@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The room between an icon and its label is <c>--btn-gap</c> in every button, at every size, on
@@ -47,10 +47,9 @@ public class ButtonGapTests : ScriptTestBase
 
     private static double D(JsonElement e, string name) => e.GetProperty(name).GetDouble();
 
-    [Fact]
+    [BrowserFact]
     public async Task The_gap_between_an_icon_and_its_label_is_the_token_in_every_button()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         var token = await page.EvaluateAsync<double>("""
             () => { const p = document.createElement('div'); p.style.width = 'var(--btn-gap)'; document.body.append(p);
@@ -65,10 +64,9 @@ public class ButtonGapTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_icons_own_side_of_the_padding_is_four_pixels_less_so_a_wrapped_label_is_balanced()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         foreach (var id in new[] { "count", "md", "sm", "lg", "trail", "wrap1", "wrap2" })
@@ -85,10 +83,9 @@ public class ButtonGapTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_icon_only_button_keeps_its_square()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         var box = await page.Locator("#only").BoundingBoxAsync();

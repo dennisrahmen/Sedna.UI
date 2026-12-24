@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-enter-submit</c> on a <c>.chat-composer</c> (23-composer.js): Enter presses the submit button,
@@ -36,10 +36,9 @@ public class ComposerEnterTests : ScriptTestBase
 
     private static Task<string[]> Heard(IPage page) => page.EvaluateAsync<string[]>("() => window.heard");
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_sends_what_was_typed_and_shift_enter_starts_a_line()
     {
-        if (NoBrowser) return;
         var page = await OpenComposer(Composer());
 
         await page.Keyboard.TypeAsync("Held");
@@ -53,20 +52,18 @@ public class ComposerEnterTests : ScriptTestBase
         Assert.Null(await page.EvaluateAsync<bool?>("() => window.attached ?? null"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_composer_without_a_form_hears_the_click()
     {
-        if (NoBrowser) return;
         var page = await OpenComposer(Composer(tag: "div"));
         await page.Keyboard.TypeAsync("Held");
         await page.Keyboard.PressAsync("Enter");
         Assert.Equal(["change Held", "click"], await Heard(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_the_attribute_enter_starts_a_line()
     {
-        if (NoBrowser) return;
         var page = await OpenComposer(Composer(attributes: ""));
         await page.Keyboard.TypeAsync("Held");
         await page.Keyboard.PressAsync("Enter");
@@ -74,7 +71,7 @@ public class ComposerEnterTests : ScriptTestBase
         Assert.Empty(await Heard(page));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("data-enter-submit", """<button type="submit" id="send" disabled>S</button>""")]
     [InlineData("data-enter-submit", """<button type="submit" id="send" aria-disabled="true">S</button>""")]
     [InlineData("data-enter-submit", """<button type="submit" id="send" aria-busy="true">S</button>""")]
@@ -84,7 +81,6 @@ public class ComposerEnterTests : ScriptTestBase
     [InlineData("data-enter-submit", """<span class="chat-composer-send" data-state="submitted"><button type="submit" id="send" aria-label="Stop">S</button></span>""")]
     public async Task A_send_that_cannot_be_pressed_is_not_and_no_line_is_started(string attributes, string send)
     {
-        if (NoBrowser) return;
         var page = await OpenComposer(Composer(attributes, send));
         await page.Keyboard.TypeAsync("Held");
         await page.Keyboard.PressAsync("Enter");
@@ -92,10 +88,9 @@ public class ComposerEnterTests : ScriptTestBase
         Assert.Equal("Held", await page.InputValueAsync("#field"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_held_key_sends_once()
     {
-        if (NoBrowser) return;
         var page = await OpenComposer(Composer());
         await page.Keyboard.TypeAsync("Held");
         await page.Keyboard.DownAsync("Enter");
@@ -105,13 +100,12 @@ public class ComposerEnterTests : ScriptTestBase
         Assert.Equal("Held", await page.InputValueAsync("#field"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("isComposing: true")]
     [InlineData("keyCode: 229")]
     [InlineData("ctrlKey: true")]
     public async Task An_enter_that_ends_a_word_or_carries_a_modifier_is_left_alone(string shape)
     {
-        if (NoBrowser) return;
         var page = await OpenComposer(Composer());
         await page.Keyboard.TypeAsync("Held");
         Assert.False(await page.EvaluateAsync<bool>($$"""
@@ -121,10 +115,9 @@ public class ComposerEnterTests : ScriptTestBase
         Assert.Empty(await Heard(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_open_mention_list_keeps_its_enter_and_the_next_one_sends()
     {
-        if (NoBrowser) return;
         var page = await OpenComposer("""
             <form class="chat-composer" id="composer" data-enter-submit style="margin-top: 300px"><div class="chat-composer-row">
               <div class="mention-field"><textarea class="form-input" rows="1" id="field" data-mention="people" aria-label="Message"></textarea>
@@ -141,12 +134,11 @@ public class ComposerEnterTests : ScriptTestBase
         Assert.Contains("click", await Heard(page));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("""aria-expanded="true" """)]
     [InlineData("""aria-activedescendant="command-1" """)]
     public async Task An_open_list_of_the_app_s_own_keeps_its_enter(string open)
     {
-        if (NoBrowser) return;
         var page = await OpenComposer(Composer().Replace("id=\"field\"", "id=\"field\" " + open, StringComparison.Ordinal));
         await page.Keyboard.TypeAsync("/res");
         await page.Keyboard.PressAsync("Enter");

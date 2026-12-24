@@ -1,7 +1,8 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
+using Sedna.UI.Tests.Script;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// Shipped code carries no feature query, vendor prefix or platform feature check unless a current

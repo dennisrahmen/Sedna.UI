@@ -11,10 +11,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class ListReplayTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task Replay_plays_the_rows_arriving_again_after_they_have_arrived()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/list"), new() { WaitUntil = WaitUntilState.Load });

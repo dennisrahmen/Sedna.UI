@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// <see cref="SednaRamp.FromMain"/>: every step has the relative luminance its table row gives it,

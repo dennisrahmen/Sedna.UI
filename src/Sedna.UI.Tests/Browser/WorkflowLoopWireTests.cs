@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The wire out of a loop is one wire, in the colour of the step it leads into — not the loop's
@@ -28,14 +28,13 @@ public class WorkflowLoopWireTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("running", "")]
     [InlineData("running", "done")]
     [InlineData("done", "")]
     [InlineData("waiting", "")]
     public async Task The_wire_out_of_a_loop_is_one_colour(string loopState, string nextState)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Flow(loopState, nextState), deviceScaleFactor: Ink.Scale);
         await Js.Settle(page);
 

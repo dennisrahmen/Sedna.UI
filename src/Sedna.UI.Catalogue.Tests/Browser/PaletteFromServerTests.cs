@@ -21,10 +21,9 @@ public class PaletteFromServerTests(CatalogueAppFixture app)
         }
         """, id);
 
-    [Fact]
+    [BrowserFact]
     public async Task An_answer_from_the_server_keeps_the_readers_row_and_enter_runs_its_handler()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/palette");
         await page.GetByRole(AriaRole.Button, new() { Name = "Find a record" }).ClickAsync();
         var dialog = page.Locator("#find-record[open]");
@@ -57,10 +56,9 @@ public class PaletteFromServerTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_open_palette_passes_axe_empty_and_with_grouped_rows()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/palette");
         await page.GetByRole(AriaRole.Button, new() { Name = "Find a record" }).ClickAsync();
         await page.Locator("#find-record[open]").WaitForAsync();

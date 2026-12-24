@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What a <c>.form-range-box</c> paints, read from screenshots: each thumb is centred on the
@@ -87,7 +87,7 @@ public class RangeLayoutTests : ScriptTestBase
         return new(m[0], m[1], m[2], m[3], m[4], m[5]);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", false)]
     [InlineData("form-range--sm", false)]
     [InlineData("form-range--lg", false)]
@@ -96,7 +96,6 @@ public class RangeLayoutTests : ScriptTestBase
     [InlineData("form-range--lg", true)]
     public async Task Each_thumb_is_centred_on_the_track_where_its_value_is(string size, bool vertical)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Box(size, vertical), deviceScaleFactor: Ink.Scale);
         var g = await Geometry(page);
         var shot = await Take(page);
@@ -132,12 +131,11 @@ public class RangeLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task The_ticks_and_the_bubbles_stand_over_their_values(bool vertical)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Box("", vertical));
         var g = await Geometry(page);
         var length = vertical ? g.Height : g.Width;
@@ -169,10 +167,9 @@ public class RangeLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Only_the_thumbs_of_a_span_take_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Box("", false).Replace("step=\"250\"", "step=\"10\"", StringComparison.Ordinal));
         var g = await Geometry(page);
         float X(double ratio) => (float)(g.Left + g.Thumb / 2 + ratio * (g.Width - g.Thumb));

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.page-head-actions--fold</c> and <c>.toolbar-actions--fold</c> fold their actions into the
@@ -49,11 +49,10 @@ public class ActionsFoldTests : ScriptTestBase
 
     private static string Fixture(string group, int width) => group == "toolbar" ? Toolbar(width) : PageHead(width);
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Groups))]
     public async Task A_narrow_row_folds_its_actions_into_the_menu_and_keeps_the_marked_one(string group)
     {
-        if (NoBrowser) return;
         // A narrow column on a wide window: the fold reads the row's width, not the viewport's.
         var (page, errors) = await OpenStyled(Fixture(group, 360));
         await page.SetViewportSizeAsync(1280, 800);
@@ -65,11 +64,10 @@ public class ActionsFoldTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Groups))]
     public async Task A_wide_row_shows_its_buttons_and_no_menu(string group)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(group, 900));
         await page.SetViewportSizeAsync(1280, 800);
 
@@ -78,10 +76,9 @@ public class ActionsFoldTests : ScriptTestBase
         Assert.False(shown[2], $"The {group}'s menu button shows at 900px.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_folded_menu_opens_from_its_button()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(PageHead(360));
         await page.ClickAsync("#toggle");
         await page.WaitForFunctionAsync("() => !document.getElementById('menu').hidden");

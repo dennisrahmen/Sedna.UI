@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The buttons of the reconnect and error bars work from <c>data-status-action</c>, wired by the
@@ -76,10 +76,9 @@ public class StatusBarActionTests : ScriptTestBase
     private const string Refuses = "window.Blazor = { resumeCircuit: () => { calls.push('resume'); return Promise.resolve(false); }, reconnect: () => { calls.push('reconnect'); return Promise.resolve(false); } };";
     private const string Rejects = "window.Blazor = { resumeCircuit: () => { calls.push('resume'); return Promise.reject(new Error('gone')); }, reconnect: () => { calls.push('reconnect'); return Promise.reject(new Error('gone')); } };";
 
-    [Fact]
+    [BrowserFact]
     public async Task Resume_keeps_the_page_when_the_circuit_comes_back()
     {
-        if (NoBrowser) return;
         var page = await Open(Settles);
 
         await page.ClickAsync("#resume");
@@ -88,10 +87,9 @@ public class StatusBarActionTests : ScriptTestBase
         await NotReloaded(page);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Resume_reloads_when_the_circuit_cannot_be_resumed_or_the_call_fails()
     {
-        if (NoBrowser) return;
         foreach (var stub in new[] { Refuses, Rejects })
         {
             var page = await Open(stub);
@@ -99,10 +97,9 @@ public class StatusBarActionTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Retry_reconnects_then_resumes_and_reloads_only_when_both_fail()
     {
-        if (NoBrowser) return;
         var page = await Open(Settles);
         await page.ClickAsync("#retry");
         Assert.Equal(["reconnect"], await Calls(page));
@@ -119,10 +116,9 @@ public class StatusBarActionTests : ScriptTestBase
         await ClickAndReload(page, "#retry");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Reload_reloads_and_dismiss_hides_the_error_bar()
     {
-        if (NoBrowser) return;
         var page = await Open(Settles);
 
         await page.ClickAsync("#dismiss");
@@ -133,10 +129,9 @@ public class StatusBarActionTests : ScriptTestBase
         await ClickAndReload(page, "#reload");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_that_is_not_an_action_does_nothing()
     {
-        if (NoBrowser) return;
         var page = await Open(Settles);
         await Js.Run(page, "() => document.getElementById('resume').setAttribute('data-status-action', 'constructor')");
 

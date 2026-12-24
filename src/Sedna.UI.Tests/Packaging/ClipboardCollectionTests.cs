@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>Every test class that touches the clipboard, in either test project, is in the one collection that runs them one at a time.</summary>
 public class ClipboardCollectionTests

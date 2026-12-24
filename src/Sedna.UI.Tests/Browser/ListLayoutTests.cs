@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A list row measured in a layout engine: its density-driven padding, the line-count
@@ -79,10 +79,9 @@ public class ListLayoutTests : ScriptTestBase
         };
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_follows_density_outside_a_card()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var report = await page.EvaluateAsync<string[]>("() => {" + Helpers + """
@@ -107,10 +106,9 @@ public class ListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_line_count_knob_clamps_wraps_and_aligns_the_row()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var report = await page.EvaluateAsync<string[]>("() => {" + Helpers + """
@@ -147,10 +145,9 @@ public class ListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Cards_are_a_presentation_of_the_same_rows()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         const string Surface = """

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-spy</c> on a <c>.page-toc</c> marks the link to the section in view
@@ -55,10 +55,9 @@ public class ScrollSpyTests : ScriptTestBase
         page.WaitForFunctionAsync(
             "id => document.getElementById(id).getAttribute('aria-current') === 'location'", linkId);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_jump_past_several_sections_marks_the_one_that_is_read_in_both_directions()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await WaitFor(page, "l-one");
 
@@ -70,10 +69,9 @@ public class ScrollSpyTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task At_the_top_the_first_section_is_current()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await WaitFor(page, "l-one");
@@ -82,10 +80,9 @@ public class ScrollSpyTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Scrolling_marks_each_section_as_its_heading_reaches_the_top()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await WaitFor(page, "l-one");
 
@@ -106,10 +103,9 @@ public class ScrollSpyTests : ScriptTestBase
         Assert.Equal(1, await CurrentCount(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sub_section_is_marked_in_the_nested_list()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await WaitFor(page, "l-one");
 
@@ -118,10 +114,9 @@ public class ScrollSpyTests : ScriptTestBase
         Assert.Equal(1, await CurrentCount(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task At_the_end_the_last_section_is_current_though_its_heading_never_reaches_the_top()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await WaitFor(page, "l-one");
 
@@ -131,10 +126,9 @@ public class ScrollSpyTests : ScriptTestBase
         Assert.Equal(1, await CurrentCount(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_followed_link_is_current_until_the_reader_scrolls_again()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture, BaseTag);
         await WaitFor(page, "l-one");
 
@@ -154,10 +148,9 @@ public class ScrollSpyTests : ScriptTestBase
         await WaitFor(page, "l-two");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_contents_list_rendered_later_is_picked_up_and_one_removed_is_let_go()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<div id=\"host\"></div>");
 
         await Js.Run(page, "html => { document.getElementById('host').innerHTML = html; }", Fixture);

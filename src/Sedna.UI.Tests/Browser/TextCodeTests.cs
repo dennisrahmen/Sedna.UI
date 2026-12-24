@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.text-code</c> is a code to read out: the groups are spaced by the stylesheet, a copy holds the digits
@@ -17,10 +17,9 @@ public class TextCodeTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_gap_between_groups_is_the_stylesheets_and_a_copy_holds_the_digits_only()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var gap = await page.EvaluateAsync<double[]>("""
@@ -37,20 +36,18 @@ public class TextCodeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_screen_reader_gets_the_digits_one_by_one_and_not_the_run()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         var tree = await page.Locator("#md").AriaSnapshotAsync();
         Assert.Contains("4 8 2 9 1 3", tree, StringComparison.Ordinal);
         Assert.DoesNotContain("482", tree, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_sizes_follow_the_type_scale_and_a_code_runs_left_to_right_on_a_right_to_left_page()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         var sizes = await page.EvaluateAsync<double[]>("() => ['sm', 'md', 'lg'].map(id => parseFloat(getComputedStyle(document.getElementById(id)).fontSize))");
         Assert.True(sizes[0] < sizes[1] && sizes[1] < sizes[2], string.Join(", ", sizes));
@@ -70,10 +67,9 @@ public class TextCodeTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_code_centres_exactly_because_no_tracking_follows_its_last_character()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame);
         var shot = await page.Locator("#box").ScreenshotAsync();
         var margins = await page.EvaluateAsync<double[]>("""
@@ -92,10 +88,9 @@ public class TextCodeTests : ScriptTestBase
         Assert.True(Math.Abs(margins[0] - margins[1]) <= 1.5, $"Ink is {margins[0]}px from the left and {margins[1]}px from the right.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_never_breaks_and_a_long_code_wraps_between_groups()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame);
         var r = await page.EvaluateAsync<double[]>("""
             () => { const g = [...document.querySelectorAll('#w [aria-hidden] > span')];

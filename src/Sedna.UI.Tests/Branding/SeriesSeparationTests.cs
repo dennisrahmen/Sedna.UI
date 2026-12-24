@@ -1,7 +1,7 @@
 using System.Globalization;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// The six series colours stay told apart: every pair, in both variants and every built-in

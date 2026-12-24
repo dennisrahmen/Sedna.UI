@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Follow-tail on a <c>data-follow</c> output pane: where the reader has scrolled is the
@@ -51,10 +51,9 @@ public class OutputFollowTests : ScriptTestBase
     private static Task<string> JumpDisplay(IPage page) =>
         page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('jump')).display");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pane_opens_on_its_newest_line_and_follows_what_is_appended()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Pane(30));
         await page.WaitForFunctionAsync(AtBottom);
 
@@ -64,10 +63,9 @@ public class OutputFollowTests : ScriptTestBase
         Assert.Equal("none", await JumpDisplay(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Scrolling_up_pauses_marks_the_pane_and_shows_the_jump_button()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Pane(30));
         await page.WaitForFunctionAsync(AtBottom);
         await Js.Run(page, RecordEvents);
@@ -82,10 +80,9 @@ public class OutputFollowTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<double>("() => document.getElementById('p').scrollTop"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_jump_button_follows_again()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Pane(30));
         await page.WaitForFunctionAsync(AtBottom);
         await Js.Run(page, RecordEvents);
@@ -101,10 +98,9 @@ public class OutputFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(AtBottom);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Removing_data_follow_stops_following_and_adding_it_jumps_to_the_newest_line()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Pane(30));
         await page.WaitForFunctionAsync(AtBottom);
         await ScrollToTop(page);
@@ -123,10 +119,9 @@ public class OutputFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(AtBottom);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Opening_a_row_that_grows_past_the_bottom_lets_go_of_the_tail()
     {
-        if (NoBrowser) return;
         const string row = """
             <li class="output-line"><details class="output-details" id="d">
                 <summary><span class="output-msg">failed</span></summary>
@@ -149,10 +144,9 @@ public class OutputFollowTests : ScriptTestBase
         Assert.Equal(top, await page.EvaluateAsync<double>("() => document.getElementById('p').scrollTop"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_open_menu_in_the_pane_holds_it_still()
     {
-        if (NoBrowser) return;
         const string row = """
             <li class="output-line"><span class="output-msg">has a menu</span>
                 <div class="output-actions"><div class="menu-anchor">
@@ -175,10 +169,9 @@ public class OutputFollowTests : ScriptTestBase
         await page.WaitForFunctionAsync(AtBottom);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Row_actions_show_on_hover_and_while_their_menu_is_open()
     {
-        if (NoBrowser) return;
         const string row = """
             <li class="output-line" id="row"><span class="output-msg">has actions</span>
                 <div class="output-actions" id="actions"><div class="menu-anchor">

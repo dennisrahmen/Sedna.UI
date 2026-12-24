@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A size an app reasonably changes is a custom property on the element: the output pane's
@@ -14,10 +14,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class SizeKnobTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_output_pane_takes_its_height_from_its_knob()
     {
-        if (NoBrowser) return;
         var lines = string.Concat(Enumerable.Range(1, 60).Select(i => $"<li class=\"output-line\">06:12:{i:00} order ORD-{4100 + i} synced</li>"));
         var (page, errors) = await OpenStyled(
             $"""
@@ -38,10 +37,9 @@ public class SizeKnobTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_skeleton_shape_is_sized_by_the_same_knobs()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""<div id="host" style="width:600px"></div>""");
 
         var failures = await page.EvaluateAsync<string[]>(

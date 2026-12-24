@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The rich-text editor on a real page: the textarea it reads and writes, the app's toolbar driving
@@ -60,10 +60,9 @@ public class EditorTests : EditorTestBase
 
     // ── Loading and writing back ──────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task It_loads_the_textarea_and_cuts_away_what_it_cannot_hold()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(
             "&lt;p&gt;Hello &lt;strong&gt;world&lt;/strong&gt;&lt;/p&gt;&lt;script&gt;window.ran = true&lt;/script&gt;&lt;p style=\"color:red\" onclick=\"window.ran = true\"&gt;styled&lt;/p&gt;"));
 
@@ -72,10 +71,9 @@ public class EditorTests : EditorTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => !!window.ran"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_writes_the_html_back_to_the_textarea_with_the_events_a_textarea_sends()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;Three lines reserved.&lt;/p&gt;") + """<button type="button" id="after">After</button>""");
         await Js.Run(page, """
             () => {
@@ -100,10 +98,9 @@ public class EditorTests : EditorTestBase
         Assert.Single(await page.EvaluateAsync<string[]>("() => heard.filter(h => h === 'change')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_value_written_to_the_textarea_from_outside_is_loaded_and_its_own_echo_is_not()
     {
-        if (NoBrowser) return;
         // Blazor writes a bound textarea by setting its value; the editor follows it, and ignores a
         // value it wrote itself arriving back.
         var page = await OpenEditor(Editor());
@@ -118,10 +115,9 @@ public class EditorTests : EditorTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.editor.get('note').then(e => e.quill.history.stack.undo.length > 0)"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_empty_document_is_the_empty_string()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;x&lt;/p&gt;"));
         await page.Locator(".ql-editor").ClickAsync();
         await page.Keyboard.PressAsync(Keys.SelectAll);
@@ -133,10 +129,9 @@ public class EditorTests : EditorTestBase
 
     // ── The toolbar ───────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_format_button_toggles_its_format_and_shows_the_text_under_the_caret()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;Hold two lines&lt;/p&gt;"));
         await page.Locator(".ql-editor").ClickAsync();
         await page.Keyboard.PressAsync(Keys.DocumentEnd);
@@ -158,10 +153,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("<ul><li><strong>Hold two lines</strong></li></ul>", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Only_the_formats_the_toolbar_offers_survive_a_paste()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(toolbar: """
             <div class="editor-toolbar" role="toolbar" aria-label="Formatting">
               <button type="button" data-editor-format="bold" aria-label="Bold" id="bold"></button>
@@ -172,10 +166,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("<p>Title</p><p><strong>bold</strong> and italic and a link</p>", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Undo_is_disabled_until_there_is_something_to_undo()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;A&lt;/p&gt;"));
         Assert.True(await page.Locator("#undo").IsDisabledAsync());
 
@@ -185,10 +178,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("<p>A</p>", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_toolbar_is_one_tab_stop_with_arrow_keys_and_alt_f10_reaches_it()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;A&lt;/p&gt;"));
         // Undo is disabled and cannot hold the stop, so the first enabled button does.
         var stops = await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('.editor-toolbar button')].filter(b => b.tabIndex === 0).map(b => b.id)");
@@ -205,10 +197,9 @@ public class EditorTests : EditorTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement.classList.contains('ql-editor')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_leaves_the_document_as_it_leaves_a_textarea()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;A&lt;/p&gt;") + """<button type="button" id="after">After</button>""");
         await page.Locator(".ql-editor").ClickAsync();
         await page.Keyboard.PressAsync(Keys.Tab);
@@ -218,10 +209,9 @@ public class EditorTests : EditorTestBase
 
     // ── The link form ─────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Ctrl_k_opens_the_apps_link_form_and_enter_saves_the_address()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;See the guide&lt;/p&gt;"));
         await page.Locator(".ql-editor").ClickAsync();
         await page.Keyboard.PressAsync(Keys.DocumentEnd);
@@ -247,10 +237,9 @@ public class EditorTests : EditorTestBase
         Assert.DoesNotContain("<a ", await Value(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Ctrl_k_in_the_document_is_the_link_form_not_the_command_palette()
     {
-        if (NoBrowser) return;
         // The palette's shortcut is global; a key the focused editor has already handled is not its.
         var page = await OpenEditor(Editor("&lt;p&gt;See the guide&lt;/p&gt;") + """
             <dialog class="palette" data-palette aria-label="Commands" id="palette">
@@ -274,10 +263,9 @@ public class EditorTests : EditorTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('palette').open");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_address_quill_does_not_accept_is_not_kept()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor("&lt;p&gt;x&lt;/p&gt;"));
         await page.Locator(".ql-editor").ClickAsync();
         await page.Keyboard.PressAsync(Keys.SelectAll);
@@ -316,10 +304,9 @@ public class EditorTests : EditorTestBase
     /// Quill writes the value of its own formula and video into the HTML as it is, unescaped. The editor holds no formula, and its video is
     /// its own, so markup in either value does not reach the field.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task Markup_in_the_value_of_a_formula_or_a_video_never_reaches_the_field()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor());
         await Js.Run(page, """
             () => { document.getElementById('note-value').value =
@@ -337,10 +324,9 @@ public class EditorTests : EditorTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_image_and_a_video_in_the_value_survive_the_round_trip()
     {
-        if (NoBrowser) return;
         const string html = """<p>Before <img src="https://example.com/chart.png" alt="Orders by week" width="320"> after</p><video controls="" src="https://example.com/clip.mp4" aria-label="The new checkout"></video><p>End</p>""";
         var page = await OpenEditor(MediaEditor(System.Net.WebUtility.HtmlEncode(html)));
 
@@ -351,10 +337,9 @@ public class EditorTests : EditorTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.querySelector('.ql-editor video').autoplay"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_video_written_with_a_source_element_keeps_its_address()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor(System.Net.WebUtility.HtmlEncode(
             """<video controls autoplay><source src="/media/clip.webm" type="video/webm"></video>""")));
         Assert.Equal("""<video controls="" src="/media/clip.webm"></video>""", await Html(page));
@@ -363,19 +348,17 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<video controls="" src="/media/clip.webm"></video>""", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_editor_whose_toolbar_offers_no_media_cuts_it_away()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(System.Net.WebUtility.HtmlEncode(
             """<p>A<img src="https://example.com/a.png">picture</p><video controls src="https://example.com/a.mp4"></video>""")));
         Assert.Equal("<p>Apicture</p>", await Html(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pasted_image_or_video_from_an_address_the_editor_cannot_show_is_dropped()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor());
         await Js.Run(page, """
             () => sednaUi.editor.get('note').then(e => e.set(
@@ -385,10 +368,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<p>abc<img src="/kept.png">d</p><video controls="" src="https://example.com/kept.mp4"></video>""", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pasted_file_is_not_inlined_and_a_pasted_picture_keeps_its_address()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;x&lt;/p&gt;"));
         await page.Locator(".ql-editor").ClickAsync();
         await page.Keyboard.PressAsync(Keys.DocumentEnd);
@@ -412,10 +394,9 @@ public class EditorTests : EditorTestBase
         }
         """, html);
 
-    [Fact]
+    [BrowserFact]
     public async Task The_image_control_opens_the_apps_media_form_and_enter_inserts_at_the_caret()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;Week 12&lt;/p&gt;"));
         await Js.Run(page, "() => { window.asked = []; document.addEventListener('sedna-editor-media', e => asked.push(e.detail)); }");
         await TypeAtEnd(page, ":");
@@ -453,10 +434,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<p>Week 12:<img src="/charts/week-12.png" alt="Orders in week 12"></p>""", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_video_control_inserts_a_video_block_with_controls()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;Watch this&lt;/p&gt;"));
         await TypeAtEnd(page, "");
         await page.Locator("#video").ClickAsync();
@@ -468,10 +448,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<p>Watch this</p><video controls="" src="https://example.com/tour.webm" aria-label="A tour of the queue"></video>""", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_app_that_cancels_the_media_event_answers_with_its_own_address()
     {
-        if (NoBrowser) return;
         // The app opens its own dialog — an upload — instead of the form, then inserts.
         var page = await OpenEditor(MediaEditor("&lt;p&gt;Ab&lt;/p&gt;"));
         await Js.Run(page, "() => document.addEventListener('sedna-editor-media', e => e.preventDefault())");
@@ -491,10 +470,9 @@ public class EditorTests : EditorTestBase
         Assert.EndsWith("""<video controls="" src="https://example.com/a.mp4"></video><p>b</p>""", await Value(page), StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_insert_the_editor_cannot_keep_answers_null_and_changes_nothing()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;x&lt;/p&gt;"));
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.editor.invoke('note', 'image', ['javascript:alert(1)', '']).then(r => r === null)"));
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.editor.invoke('note', 'video', ['data:video/mp4;base64,AAAA', '']).then(r => r === null)"));
@@ -507,10 +485,9 @@ public class EditorTests : EditorTestBase
 
     // ── The size of an image or a video ───────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_media_form_reads_and_writes_the_size_and_empty_removes_the_attribute()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;Week 12&lt;/p&gt;"));
         await Js.Run(page, "() => { window.asked = []; document.addEventListener('sedna-editor-media', e => asked.push(e.detail)); }");
         await TypeAtEnd(page, ":");
@@ -545,14 +522,13 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<p>Week 12:<img src="https://example.com/poster.png"></p>""", await Value(page));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("0")]
     [InlineData("-5")]
     [InlineData("12.5")]
     [InlineData("1e3")]
     public async Task A_size_that_is_not_a_whole_number_of_pixels_marks_its_field_and_keeps_the_form_open(string typed)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;x&lt;/p&gt;"));
         await TypeAtEnd(page, "");
         await page.Locator("#image").ClickAsync();
@@ -574,10 +550,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<p>x<img src="https://example.com/a.png" height="90"></p>""", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_video_takes_a_size_through_the_form_and_the_size_fields_follow_the_kind()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;Watch&lt;/p&gt;"));
         await TypeAtEnd(page, "");
         await page.Locator("#video").ClickAsync();
@@ -587,10 +562,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<p>Watch</p><video controls="" src="https://example.com/a.mp4" width="640"></video>""", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_form_without_the_size_fields_keeps_the_size_of_the_media_it_replaces()
     {
-        if (NoBrowser) return;
         var form = MediaForm
             .Replace("""<input class="form-input" type="number" min="1" data-editor-media-width aria-label="Width" id="media-width" />""", "", StringComparison.Ordinal)
             .Replace("""<input class="form-input" type="number" min="1" data-editor-media-height aria-label="Height" id="media-height" />""", "", StringComparison.Ordinal);
@@ -605,10 +579,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("""<p>a<img src="/b.png" alt="A" width="320" height="200">b</p>""", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_handle_inserts_with_a_size_keeps_it_when_none_is_given_and_removes_it_when_null()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;Ab&lt;/p&gt;"));
         await Js.Run(page, "() => document.addEventListener('sedna-editor-media', e => e.preventDefault())");
         await page.Locator(".ql-editor").ClickAsync();
@@ -632,7 +605,7 @@ public class EditorTests : EditorTestBase
         Assert.Contains("""<video controls="" src="https://example.com/a.mp4" aria-label="A tour" width="640" height="360"></video>""", await Value(page), StringComparison.Ordinal);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("0")]
     [InlineData("-1")]
     [InlineData("12.5")]
@@ -640,7 +613,6 @@ public class EditorTests : EditorTestBase
     [InlineData("wide")]
     public async Task A_size_the_editor_cannot_write_answers_null_and_inserts_nothing(string size)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor("&lt;p&gt;x&lt;/p&gt;"));
         Assert.True(await page.EvaluateAsync<bool>(
             "s => sednaUi.editor.invoke('note', 'image', ['/a.png', '', s, null]).then(r => r === null)", size));
@@ -649,10 +621,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("<p>x</p>", await Html(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_size_in_a_pasted_or_loaded_document_is_kept_and_a_size_removed_stays_removed()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor());
         await Js.Run(page, """
             () => sednaUi.editor.get('note').then(e => e.set(
@@ -669,10 +640,9 @@ public class EditorTests : EditorTestBase
 
     private static string Encoded(string html) => System.Net.WebUtility.HtmlEncode(html);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_an_image_chooses_it_and_the_image_control_changes_that_image_not_a_second_one()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor(Encoded(Sized)));
         await Js.Run(page, "() => { window.changes = 0; document.addEventListener('sedna-editor-change', () => changes++); }");
 
@@ -696,10 +666,9 @@ public class EditorTests : EditorTestBase
         Assert.Null(await page.Locator(".ql-editor img").GetAttributeAsync("data-editor-selected"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_elsewhere_or_typing_lets_the_image_go_and_the_control_then_adds_one()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor(Encoded(Sized)));
         await page.Locator(".ql-editor img").ClickAsync();
         Assert.Equal("", await page.Locator(".ql-editor img").GetAttributeAsync("data-editor-selected"));
@@ -718,10 +687,9 @@ public class EditorTests : EditorTestBase
         await Assertions.Expect(page.Locator("#media-url")).ToHaveValueAsync("");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_the_frame_of_a_video_chooses_it_and_the_video_control_changes_that_video()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor(Encoded(SizedVideo)));
 
         // The top of the frame, clear of the browser's own controls along the bottom.
@@ -740,10 +708,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal(1, await page.Locator(".ql-editor video").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Shift_arrow_from_the_line_after_a_video_or_before_it_chooses_it()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor(Encoded(SizedVideo)));
 
         // From the line after it, towards it.
@@ -756,10 +723,9 @@ public class EditorTests : EditorTestBase
         await page.Keyboard.PressAsync("Escape");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Shift_right_from_the_end_of_the_line_before_a_video_chooses_it()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor(Encoded(SizedVideo)));
         await page.Locator(".ql-editor > p").First.ClickAsync();
         await page.Keyboard.PressAsync(Keys.LineEnd);
@@ -769,12 +735,11 @@ public class EditorTests : EditorTestBase
         await Assertions.Expect(page.Locator(".ql-editor video")).Not.ToHaveAttributeAsync("data-editor-selected", "");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task The_chosen_media_is_outlined_in_the_focus_ring_in_both_variants(string variant)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(MediaEditor(Encoded(Sized)));
         await Js.Run(page, "v => document.documentElement.setAttribute('data-variant', v)", variant);
         await page.Locator(".ql-editor img").ClickAsync();
@@ -789,10 +754,9 @@ public class EditorTests : EditorTestBase
 
     // ── The textarea's own state ──────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_document_takes_the_textareas_label_placeholder_and_state()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(textarea: "aria-describedby=\"hint\"") + """<span id="hint">Two sentences.</span>""");
         var a11y = await page.EvaluateAsync<string[]>("""
             () => { const r = document.querySelector('.ql-editor');
@@ -809,10 +773,9 @@ public class EditorTests : EditorTestBase
 
     // ── A form ────────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_form_posts_the_document_under_the_textareas_name()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor($"""<form method="post" action="/notes" id="f">{Editor("&lt;p&gt;Hi&lt;/p&gt;")}<button type="submit" id="send">Send</button></form>""");
         await TypeAtEnd(page, " there");
         var posted = page.WaitForRequestAsync(r => r.Method == "POST" && r.Url.EndsWith("/notes", StringComparison.Ordinal));
@@ -821,10 +784,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("note=<p>Hi there</p>", body);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_required_editor_that_is_empty_stops_the_submit_and_takes_the_focus()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor($"""<form method="post" action="/notes" id="f">{Editor(textarea: "required")}<button type="submit" id="send">Send</button></form>""");
         Assert.Equal("true", await page.EvaluateAsync<string>("() => document.querySelector('.ql-editor').getAttribute('aria-required')"));
 
@@ -837,10 +799,9 @@ public class EditorTests : EditorTestBase
         Assert.Null(await page.Locator("#note").GetAttributeAsync("aria-invalid"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_form_reset_puts_the_document_back()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor($"""<form id="f">{Editor("&lt;p&gt;Start&lt;/p&gt;")}<button type="reset" id="reset">Reset</button></form>""");
         await TypeAtEnd(page, " and more");
         await page.Locator("#reset").ClickAsync();
@@ -849,10 +810,9 @@ public class EditorTests : EditorTestBase
 
     // ── Loading ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_without_an_editor_never_fetches_the_engine()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>No editor here.</p>", head: StylesheetTag);
         // Every request the page makes has been made once the network has been quiet.
         await page.WaitForLoadStateAsync(Microsoft.Playwright.LoadState.NetworkIdle);
@@ -860,18 +820,16 @@ public class EditorTests : EditorTestBase
         Assert.DoesNotContain(Requests, r => r.Url.Contains("/lib/quill/", StringComparison.Ordinal) || r.Url.EndsWith("Sedna.UI.editor.js", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Markup_without_a_textarea_is_an_error_state_not_an_exception_on_the_page()
     {
-        if (NoBrowser) return;
         var page = await Open("""<div class="editor" data-editor data-editor-eager id="broken"><div class="editor-body"></div></div>""", head: StylesheetTag);
         await page.WaitForFunctionAsync("() => document.getElementById('broken').dataset.editorState === 'error'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_id_with_no_editor_answers_null()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>No editor here.</p>", head: StylesheetTag);
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.editor.invoke('nothing', 'state').then(r => r === null)"));
     }
@@ -906,10 +864,9 @@ public class EditorTests : EditorTestBase
     private static Task<string?> SlashActive(IPage page) =>
         page.EvaluateAsync<string?>("() => document.querySelector('#slash [data-active]')?.id ?? null");
 
-    [Fact]
+    [BrowserFact]
     public async Task Slash_at_the_start_of_a_line_opens_the_apps_menu_with_only_what_the_editor_takes()
     {
-        if (NoBrowser) return;
         var page = await OpenSlash();
         Assert.False(await SlashOpen(page));
 
@@ -928,10 +885,9 @@ public class EditorTests : EditorTestBase
         Assert.True(menu.Y >= caret - 0.5, $"The menu at {menu.Y} is not under the line ending at {caret}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_after_the_slash_filters_the_menu_and_hides_its_headings()
     {
-        if (NoBrowser) return;
         var page = await OpenSlash();
         await page.Keyboard.TypeAsync("/he");
         await page.WaitForFunctionAsync("() => !document.getElementById('slash').hidden");
@@ -945,10 +901,9 @@ public class EditorTests : EditorTestBase
         Assert.Null(await page.EvaluateAsync<string?>("() => document.querySelector('.ql-editor').getAttribute('aria-activedescendant')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_turns_the_line_into_the_chosen_block_and_takes_the_slash_away()
     {
-        if (NoBrowser) return;
         var page = await OpenSlash();
         await page.Keyboard.TypeAsync("/head");
         await page.WaitForFunctionAsync("() => !document.getElementById('slash').hidden");
@@ -960,10 +915,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("true", await Pressed(page, "h2"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrows_choose_and_the_rest_of_the_line_keeps_its_text()
     {
-        if (NoBrowser) return;
         var page = await OpenSlash("&lt;p&gt;Reserve lines&lt;/p&gt;");
         await page.Keyboard.TypeAsync(" /");
         await page.WaitForFunctionAsync("() => !document.getElementById('slash').hidden");
@@ -979,10 +933,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("<ul><li>Reserve lines </li></ul>", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_closes_it_and_Enter_is_a_new_line_again()
     {
-        if (NoBrowser) return;
         var page = await OpenSlash();
         await page.Keyboard.TypeAsync("/he");
         await page.WaitForFunctionAsync("() => !document.getElementById('slash').hidden");
@@ -998,10 +951,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("<p>/hea</p><p>next</p>", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_slash_inside_a_word_opens_nothing_and_a_press_on_an_item_applies_it()
     {
-        if (NoBrowser) return;
         var page = await OpenSlash();
         await page.Keyboard.TypeAsync("and/or");
         await Js.Frames(page);
@@ -1018,10 +970,9 @@ public class EditorTests : EditorTestBase
         Assert.Equal("<p>and/or</p><ul><li>first</li></ul>", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_rtl_the_menu_lines_up_with_the_slash_from_the_right()
     {
-        if (NoBrowser) return;
         var page = await OpenSlash(dir: "rtl");
         await page.Keyboard.TypeAsync("/");
         await page.WaitForFunctionAsync("() => !document.getElementById('slash').hidden");
@@ -1033,20 +984,18 @@ public class EditorTests : EditorTestBase
         Assert.True(Math.Abs(right[0] - right[1]) < 40, $"The menu ends at {right[1]}, the line at {right[0]}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_character_of_two_units_that_does_not_fit_is_left_out_whole()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor(textarea: "maxlength=\"5\""));
         await TypeAtEnd(page, "abcd");
         await page.Keyboard.InsertTextAsync("\U0001F600");
         Assert.Equal("<p>abcd</p>", await Value(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_label_is_wired_once_however_often_the_textarea_changes_and_not_while_it_is_disabled()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor());
         await Js.Run(page, """
             () => {
@@ -1070,10 +1019,9 @@ public class EditorTests : EditorTestBase
         Assert.True(await page.EvaluateAsync<bool>(Taken));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chord_with_an_arrow_on_the_toolbar_is_the_browsers()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor(Editor());
         await page.FocusAsync("#bold");
         Assert.Empty(await page.EvaluateAsync<string[]>("""

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Controls that sit in a row with each other are the same height, measured in a
@@ -111,11 +111,10 @@ public class ControlRowTests : ScriptTestBase
         return Ids.Zip(measured).ToDictionary(p => p.First, p => p.Second, StringComparer.Ordinal);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Tiers))]
     public async Task Every_control_in_a_tier_is_the_same_height(string tier, string[] members)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Row);
 
         var heights = await Heights(page);
@@ -128,10 +127,9 @@ public class ControlRowTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_three_tiers_are_ordered()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Row);
         var heights = await Heights(page);
 
@@ -141,10 +139,9 @@ public class ControlRowTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_control_height_token_is_the_height_that_is_used()
     {
-        if (NoBrowser) return;
         // A min-height the content already exceeds is not a height. If this fails, some
         // control's own padding or line box has outgrown the token and the token has
         // quietly stopped deciding anything.
@@ -171,10 +168,9 @@ public class ControlRowTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_icon_only_button_is_square()
     {
-        if (NoBrowser) return;
         // .btn--icon takes its width from the same token as its height, so "square" is
         // by construction rather than by two numbers that happen to agree.
         var (page, errors) = await OpenStyled(Row);

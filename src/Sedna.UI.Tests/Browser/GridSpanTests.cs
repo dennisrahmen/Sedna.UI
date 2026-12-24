@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.sedna-span-full</c> takes the whole row of whichever grid it is in.
@@ -38,10 +38,9 @@ public class GridSpanTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task It_spans_the_row_of_a_grid_of_fields_and_of_a_grid_of_cards()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var width = await page.EvaluateAsync<double[]>(

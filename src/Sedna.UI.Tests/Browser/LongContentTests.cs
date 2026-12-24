@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A long unbroken string — a file name, an address, an id — never pushes a component
@@ -38,11 +38,10 @@ public class LongContentTests : ScriptTestBase
         { "callout", $"""<div class="callout callout--info"><i class="ri-information-line"></i><div class="callout-body"><span class="callout-title">{Token}</span>{Token}</div></div>""" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Roles))]
     public async Task A_long_token_stays_inside_its_box(string role, string markup)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div id="box" style="width:280px">{markup}</div>""");
 
         var spill = await page.EvaluateAsync<double>("""
@@ -67,10 +66,9 @@ public class LongContentTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toast_holds_a_long_token()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<p>x</p>");
         await page.SetViewportSizeAsync(360, 640);
         await Js.Run(page, $"() => sednaUi.toast('Saved as {Token}', {{ timeout: 0 }})");
@@ -81,10 +79,9 @@ public class LongContentTests : ScriptTestBase
         Assert.True(overflow <= 1, $"The toast's text runs {overflow:0}px out of it.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_code_token_in_a_squeezed_table_keeps_its_word_and_the_table_scrolls()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="sedna-scroll-x" id="scroll" style="width:300px">
                 <table class="table"><thead><tr><th>File</th><th>SHA-256</th></tr></thead>
@@ -98,10 +95,9 @@ public class LongContentTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => { const s = document.getElementById('scroll'); return s.scrollWidth > s.clientWidth; }"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_detail_row_keeps_wide_content_inside_the_table()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <table class="table" id="t" style="width:400px">
                 <tbody>
@@ -116,10 +112,9 @@ public class LongContentTests : ScriptTestBase
             "The wide content does not scroll inside the detail row.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filled_page_scrolls_instead_of_squeezing_a_clipping_child()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="page page--fill" id="p" style="height:300px; overflow:auto">
                 <div class="card" id="c" style="overflow:hidden"><div style="height:800px">tall</div></div>
@@ -130,10 +125,9 @@ public class LongContentTests : ScriptTestBase
             "The card was squeezed to fit the page instead of the page scrolling.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_button_in_a_narrow_alert_keeps_its_label_inside_it()
     {
-        if (NoBrowser) return;
         // Every child of an alert may shrink so its text can wrap; a button that shrank with
         // them pushed its own label out of its border at a phone's width.
         var (page, _) = await OpenStyled("""

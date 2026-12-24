@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.segmented</c> is as wide as its options wherever it sits, except in a table's
@@ -15,13 +15,12 @@ public class SegmentedWidthTests : ScriptTestBase
 
     // A column stretches its children, so under a .form-label an On/Off switch used to
     // run the full width of the field.
-    [Theory]
+    [BrowserTheory]
     [InlineData("form-field")]
     [InlineData("form-section")]
     [InlineData("sedna-col")]
     public async Task A_column_does_not_stretch_it(string container)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div class="{container}" id="box" style="width:600px">
               <span class="form-label">Enabled</span>
@@ -39,10 +38,9 @@ public class SegmentedWidthTests : ScriptTestBase
 
     // A kind switch at the top of a capture dialog, whose body is a column: the shape
     // several consuming apps wrote, and the one that made the bug look universal.
-    [Fact]
+    [BrowserFact]
     public async Task A_modal_body_that_is_a_column_does_not_stretch_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <dialog class="modal" id="dlg">
               <div class="modal-header"><h3>Capture</h3></div>
@@ -63,10 +61,9 @@ public class SegmentedWidthTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_row_cell_still_fills()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <table class="table" style="width:600px">
               <thead>

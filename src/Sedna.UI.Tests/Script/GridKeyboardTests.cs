@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A <c>table[role=grid]</c> is one tab stop with arrow-key movement between cells, a
@@ -24,10 +24,9 @@ public class GridKeyboardTests : ScriptTestBase
         <button id="after">After</button>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_grid_is_one_tab_stop_and_its_controls_are_out_of_the_tab_order()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid);
 
         await page.Locator("#before").FocusAsync();
@@ -54,10 +53,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Arrows_Home_End_and_the_primary_chords_move_between_cells_without_wrapping()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         await page.Locator("#c00").FocusAsync();
 
@@ -89,10 +87,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("-1", await page.GetAttributeAsync("#c22", "tabindex"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_right_to_left_grid_the_left_arrow_goes_to_the_next_cell()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"<div dir=\"rtl\">{Grid}</div>");
         await page.Locator("#c00").FocusAsync();
 
@@ -102,10 +99,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("c00", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Page_keys_move_by_the_rows_the_scroller_shows_and_stop_at_the_ends()
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(0, 40).Select(i =>
             $"""<tr><td id="r{i}">Line {i}</td><td>{i * 3}</td></tr>"""));
         var (page, _) = await OpenStyled($"""
@@ -147,10 +143,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("r39", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Shift_with_a_move_selects_a_range_the_app_reads_and_a_plain_move_clears_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         await page.Locator("#c00").FocusAsync();
 
@@ -190,10 +185,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal(["c00", "c01", "c10", "c11"], await page.EvaluateAsync<string[]>(Selected));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grid_that_is_not_multiselectable_moves_on_Shift_and_selects_nothing()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid.Replace(" aria-multiselectable=\"true\"", "", StringComparison.Ordinal));
         await page.Locator("#c00").FocusAsync();
 
@@ -202,10 +196,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal(0, await page.Locator("#g [aria-selected]").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_edits_a_cell_and_commits_with_one_change_and_Escape_puts_the_value_back()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         await Js.Run(page, """
             () => {
@@ -255,10 +248,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("6", await page.InputValueAsync("#e12"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tab_while_editing_commits_and_edits_the_next_cell_that_can_be()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         await page.Locator("#c02").FocusAsync();
 
@@ -284,10 +276,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("e12", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_moves_into_a_cells_control_the_arrows_move_on_from_it_and_Escape_comes_back()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         await page.Locator("#c21").FocusAsync();
 
@@ -304,10 +295,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("c11", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task After_the_app_re_renders_its_rows_the_cell_in_the_same_place_has_the_tab_stop_and_the_focus()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         await page.Locator("#c00").FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
@@ -338,10 +328,9 @@ public class GridKeyboardTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.activeElement.id === 'nc01'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_render_while_the_reader_is_elsewhere_moves_the_tab_stop_and_leaves_the_focus_alone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         await page.Locator("#c10").FocusAsync();
         await page.Locator("#after").FocusAsync();
@@ -351,10 +340,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("after", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_in_edit_mode_gets_the_focus_in_its_first_editor_and_Enter_and_Escape_press_its_buttons()
     {
-        if (NoBrowser) return;
         // The app's part, done by a stand-in: Edit puts the row in edit mode and renders
         // Save and Cancel in place of the button; Save and Cancel take it out again.
         var (page, _) = await OpenStyled("""
@@ -408,10 +396,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal("-1", await page.GetAttributeAsync("#edit", "tabindex"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_arrow_a_cell_editor_cannot_use_scrolls_nothing()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Grid);
         // Recorded after every handler, so it is the answer the browser acts on.
         await Js.Run(page, "() => { window.cancelled = []; window.addEventListener('keydown', e => cancelled.push(e.defaultPrevented)); }");
@@ -430,10 +417,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal(1, await page.EvaluateAsync<int>("() => document.getElementById('e02').selectionStart"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_range_does_not_start_in_a_row_a_filter_has_hidden()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid);
         await page.FocusAsync("#c00");
         await page.Keyboard.PressAsync("Shift+ArrowDown");
@@ -443,10 +429,9 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_cell_whose_editor_is_disabled_does_not_go_into_editing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid);
         await Js.Run(page, "() => { document.getElementById('e02').disabled = true; }");
         await page.FocusAsync("#c02");

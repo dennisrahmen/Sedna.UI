@@ -15,10 +15,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class GuideNavigationTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task An_in_app_navigation_replaces_the_guide_section()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/getting-started");
         Assert.Equal(0, await page.Locator(".cat-guide").CountAsync());
 

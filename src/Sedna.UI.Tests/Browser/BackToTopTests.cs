@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.back-to-top</c>: out of sight and out of the tab order until the page has scrolled
@@ -64,10 +64,9 @@ public class BackToTopTests : ScriptTestBase
             }
             """), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
 
-    [Fact]
+    [BrowserFact]
     public async Task It_comes_in_only_once_the_page_has_scrolled_far_enough()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(InBox());
 
         var top = await At(page, 0);
@@ -83,12 +82,11 @@ public class BackToTopTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task It_sticks_to_the_end_corner_of_its_scroller(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InBox(dir));
 
         var r = await At(page, 800);
@@ -99,10 +97,9 @@ public class BackToTopTests : ScriptTestBase
         Assert.Equal(40, r.Button[3] - r.Button[2], 0.5);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_the_frame_it_stands_clear_of_the_page_padding()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame);
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -111,10 +108,9 @@ public class BackToTopTests : ScriptTestBase
         Assert.Equal(r.Box[3] - r.PadEnd - r.Space8, r.Button[3], 1.0);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Pressing_it_scrolls_its_scroller_to_the_start_and_moves_focus_there()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InBox(), """<base href="/">""");
         await Js.Run(page, "() => { window.__stay = true; }");
 
@@ -133,10 +129,9 @@ public class BackToTopTests : ScriptTestBase
         Assert.Equal("first", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_the_frame_pressing_it_scrolls_the_page_to_the_start()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame, """<base href="/">""");
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -148,10 +143,9 @@ public class BackToTopTests : ScriptTestBase
         Assert.Equal("box", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_it_comes_in_without_a_fade()
     {
-        if (NoBrowser) return;
         var page = await Open(InBox(), head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
 
         // Part way through the stretch it would fade over: either there or not, never between.

@@ -12,10 +12,9 @@ public class ChatPagesTests(CatalogueAppFixture app)
 {
     private const string AtEnd = "() => { const t = document.getElementById('cs-thread'); return t.scrollTop > 0 && t.scrollHeight - t.clientHeight - t.scrollTop <= 4; }";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_streamed_answer_keeps_the_thread_at_its_end_until_the_reader_scrolls_up()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/chat");
         var pane = page.Locator(".chat-pane", new() { Has = page.Locator("#cs-thread") });
         var field = pane.Locator("textarea");
@@ -59,12 +58,11 @@ public class ChatPagesTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("/chat", "#composer")]
     [InlineData("/agent-chat", "#prompt-field")]
     public async Task Enter_in_a_composer_demo_does_not_load_the_page_again(string route, string heading)
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync(route);
         await Js.Run(page, "() => { window.stayed = true; window.sent = 0; document.addEventListener('submit', () => window.sent++); }");
         var field = page.Locator($".cat-ex:has({heading}) textarea").First;

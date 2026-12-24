@@ -10,10 +10,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class GridSpanExampleTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task Every_cell_of_the_span_example_holds_its_label_in_the_middle()
     {
-        if (app.NoBrowser) return;
         // Wide enough that the grid is past its 48rem collapse and a one-column cell is one column.
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1700, Height = 900 } });
         var page = await context.NewPageAsync();

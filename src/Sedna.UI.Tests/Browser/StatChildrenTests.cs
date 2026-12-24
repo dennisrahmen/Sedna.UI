@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What a stat tile holds besides its words sits where the tile puts it: every drawing a
@@ -18,11 +18,10 @@ public class StatChildrenTests : ScriptTestBase
         """<svg class="sparkline" data-drawing viewBox="0 0 100 32" aria-hidden="true"><polyline class="sparkline-line" points="0,24 50,18 100,6" /></svg>""",
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Drawings))]
     public async Task A_drawing_stands_a_step_below_the_words(string drawing)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $"""
             <div class="stat" style="width:240px">
@@ -49,13 +48,12 @@ public class StatChildrenTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("stat")]
     [InlineData("stat stat--sm")]
     [InlineData("stat stat--lg")]
     public async Task The_values_placeholder_is_as_tall_as_the_figure(string classes)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             $"""
             <div class="{classes}"><span class="stat-label">Orders today</span><span class="stat-value" id="value">1,284</span></div>

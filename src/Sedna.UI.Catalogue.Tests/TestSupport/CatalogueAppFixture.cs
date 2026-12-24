@@ -62,11 +62,6 @@ public sealed class CatalogueAppFixture : IAsyncLifetime
         return await response.Content.ReadAsStringAsync();
     }
 
-    // convert-tests: remove from here
-    /// <summary>True when no browser started. Only for a test not yet marked as a browser test.</summary>
-    public bool NoBrowser => _unavailable is not null;
-    // convert-tests: to here
-
     public async Task InitializeAsync()
     {
         // The server's address is the test's own choice. The .NET container images — the

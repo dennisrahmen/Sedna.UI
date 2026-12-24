@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// State written from code, as a render writes it: a property set or an element replaced with no
@@ -8,12 +8,11 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class RenderedStateTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("form-check")]
     [InlineData("switch")]
     public async Task A_dependent_block_follows_an_option_ticked_from_code(string control)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <label class="{control}"><input type="checkbox" id="on"> <span>E-mail me</span></label>
             <div class="choice-dependent choice-dependent--dim" id="block"><input class="form-input" id="to" aria-label="To"></div>
@@ -28,10 +27,9 @@ public class RenderedStateTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Select_all_and_its_count_follow_items_ticked_from_code_under_reduced_motion_too()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <fieldset>
               <label class="form-check"><input type="checkbox" id="all" data-check-all="o"> <span>All</span></label>
@@ -47,10 +45,9 @@ public class RenderedStateTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => all.checked && n.textContent === '2 of 2'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_range_set_from_code_is_drawn_after_a_refresh()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <input class="form-range" id="r" type="range" min="0" max="100" value="10" aria-label="Share">
             <output class="form-range-value" for="r"><span id="v" data-range-value>10</span>%</output>
@@ -68,13 +65,12 @@ public class RenderedStateTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("area")]
     [InlineData("hue")]
     [InlineData("red")]
     public async Task The_colour_picker_goes_on_from_a_colour_written_from_code(string part)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Picker);
         await page.FocusAsync("#area");
         await page.Keyboard.PressAsync("ArrowLeft");
@@ -88,10 +84,9 @@ public class RenderedStateTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_menu_button_says_closed_once_a_render_replaces_its_open_panel()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="menu-anchor">
               <button class="btn" id="more" type="button" data-menu-toggle aria-expanded="false" aria-haspopup="menu">More</button>
@@ -109,10 +104,9 @@ public class RenderedStateTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_mention_list_a_render_removes_gives_its_keys_back()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="mention-field">
               <textarea class="form-input" id="t" data-mention="who" aria-label="Note"></textarea>
@@ -140,10 +134,9 @@ public class RenderedStateTests : ScriptTestBase
         </nav></aside>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Clearing_the_nav_filter_with_Escape_is_heard_by_a_binding()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Nav);
         await Js.Run(page, "() => { window.heard = []; f.addEventListener('input', () => heard.push(f.value)); }");
         await page.FocusAsync("#f");
@@ -154,10 +147,9 @@ public class RenderedStateTests : ScriptTestBase
         Assert.Equal(0, await page.Locator("[data-nav-miss]").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_rendered_under_a_filtered_nav_is_filtered_too()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Nav);
         await page.FocusAsync("#f");
         await page.Keyboard.TypeAsync("al");

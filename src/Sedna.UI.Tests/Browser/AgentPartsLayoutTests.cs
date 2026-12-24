@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The agent's thread parts: a tool call that opens on what it sent and got back, a badge
@@ -32,10 +32,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
     private static string Style(string selector, string property) =>
         $"() => getComputedStyle(document.querySelector('{selector}')).getPropertyValue('{property}')";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tool_call_opens_on_its_input_and_a_failed_one_is_open_from_the_markup()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div style="width:560px">{Tool("done", "ok")}{Tool("failed", "bad", open: true)}</div>
             """);
@@ -56,10 +55,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_tool_state_paints_its_badge_its_own_way()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="width:560px">{string.Concat(ToolStates.Select(s => Tool(s, s)))}</div>
             """);
@@ -81,12 +79,11 @@ public class AgentPartsLayoutTests : ScriptTestBase
         Assert.NotEqual(plain, await page.EvaluateAsync<string>(Style("#failed", "border-top-color")));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_long_tool_name_is_cut_short_and_the_chevron_stays_at_the_end(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div dir="{dir}" style="width:300px">{Tool("running", "t", open: true, name: "query_lock_history_for_every_replica_in_the_region")}</div>
             """);
@@ -147,10 +144,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
         <div class="card agent-approval" id="plain" style="width:480px"><div class="card-body">x</div></div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_question_sets_its_legend_over_its_choices_and_waits_for_an_answer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Question);
 
         var legend = (await page.Locator("#legend").BoundingBoxAsync())!;
@@ -196,10 +192,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_todo_strikes_its_done_items_and_shows_its_actions_on_hover_and_focus()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Queue());
 
         Assert.Contains("line-through", await page.EvaluateAsync<string>(Style("#done-label", "text-decoration-line")), StringComparison.Ordinal);
@@ -223,12 +218,11 @@ public class AgentPartsLayoutTests : ScriptTestBase
         await Assertions.Expect(page.Locator("#actions")).ToHaveCSSAsync("opacity", "1");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task On_a_phone_a_queued_message_wraps_and_its_actions_stay_at_the_end(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Queue(dir, 260));
         await page.SetViewportSizeAsync(320, 700);
 
@@ -256,10 +250,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_running_thought_shimmers_beside_its_stop_and_rests_once_done()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Thinking);
 
         Assert.Equal("text-shimmer", await page.EvaluateAsync<string>(Style("#label", "animation-name")));
@@ -281,10 +274,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
         Assert.Equal("none", await page.EvaluateAsync<string>(Style("#label", "animation-name")));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_a_running_thought_holds_still()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Thinking + Tool("done", "tool"));
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
 
@@ -309,10 +301,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_context_card_stays_closed_until_asked_and_lines_its_figures_up()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Context);
 
         // No `display` of its own: a closed popover stays closed.
@@ -337,10 +328,9 @@ public class AgentPartsLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_checkpoint_button_keeps_its_case_and_an_edited_message_takes_its_width()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:600px">
               <div class="divider-labelled" id="cp"><span class="sedna-row sedna-gap-12"><i class="ri-bookmark-line"></i><span>Checkpoint</span></span>

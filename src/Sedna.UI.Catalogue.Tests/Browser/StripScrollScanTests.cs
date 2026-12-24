@@ -67,11 +67,11 @@ public class StripScrollScanTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task No_sideways_scroller_scrolls_vertically(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var problems = new List<string>();
         foreach (var (width, height) in new[] { (1280, 900), (375, 812) })
         {

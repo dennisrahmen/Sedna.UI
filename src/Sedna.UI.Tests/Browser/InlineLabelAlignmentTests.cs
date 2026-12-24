@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A label set inside a line of text — a badge after a word, the AI label, a freshness note after a
@@ -39,11 +39,10 @@ public class InlineLabelAlignmentTests : ScriptTestBase
         "word", "icon", "sm", "lg", "swatch", "scoped", "ai", "ai-icon", "ai-sm", "ai-lg", "big", "stale",
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Labels))]
     public async Task A_label_in_a_line_is_centred_on_the_line_s_capitals(string id)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Lines);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);
@@ -69,10 +68,9 @@ public class InlineLabelAlignmentTests : ScriptTestBase
         Assert.True(Math.Abs(off) <= Tolerance, $"#{id} is centred {off:0.00}px from the centre of its line's capitals.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_badge_set_inside_a_field_is_a_pill_all_round()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:320px;padding:24px">
               <div class="input-group"><input class="form-input" value="Thu 14 Nov" readonly><button class="badge badge-ai badge-ai--icon" id="ai" type="button"><i class="ri-sparkling-2-line"></i></button></div>

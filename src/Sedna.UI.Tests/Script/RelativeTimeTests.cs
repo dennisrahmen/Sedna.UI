@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>&lt;time data-relative&gt;</c> and <c>&lt;time data-countdown&gt;</c> — kept current by
@@ -29,10 +29,9 @@ public class RelativeTimeTests : ScriptTestBase
     private static Task<string> TextAfter(IPage page, string change, string id) =>
         page.EvaluateAsync<string>($"async id => {{ {change}; await null; await null; return document.getElementById(id).textContent; }}", id);
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_element_shows_the_largest_unit_it_has_a_format_for()
     {
-        if (NoBrowser) return;
         var page = await Open($"""
             <time id="now" datetime="{At(TimeSpan.FromSeconds(-5))}" data-relative data-seconds="just now" data-minutes="{"{n}"} min ago">x</time>
             <time id="s" datetime="{At(TimeSpan.FromSeconds(-59))}" {Ago}>x</time>
@@ -64,10 +63,9 @@ public class RelativeTimeTests : ScriptTestBase
         Assert.Equal("sometime", await Text(page, "broken"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_unit_turns_over_on_the_whole_unit_from_one_timer()
     {
-        if (NoBrowser) return;
         var page = await Open($"""
             <time id="s" datetime="{At(TimeSpan.FromSeconds(-58))}" {Ago}>x</time>
             <time id="m" datetime="{At(TimeSpan.FromSeconds(-90))}" {Ago}>x</time>
@@ -98,10 +96,9 @@ public class RelativeTimeTests : ScriptTestBase
         Assert.Equal("2 min ago", await Text(page, "m"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_plural_form_follows_the_language_of_the_element()
     {
-        if (NoBrowser) return;
         const string english = """data-relative data-minutes-one="{n} minute ago" data-minutes="{n} minutes ago" """;
         const string polish = """data-relative data-minutes-one="{n} minutę temu" data-minutes-few="{n} minuty temu" data-minutes-many="{n} minut temu" data-minutes="{n} minuty temu" """;
         var page = await Open($"""
@@ -125,10 +122,9 @@ public class RelativeTimeTests : ScriptTestBase
         Assert.Equal("2 minutes ago", await Text(page, "one"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_number_is_written_in_the_page_language()
     {
-        if (NoBrowser) return;
         var page = await Open($"""
             <time id="d" datetime="{At(TimeSpan.FromDays(-1500))}" data-relative data-days="vor {"{n}"} Tagen">x</time>
             """, clockPausedAt: Now);
@@ -139,10 +135,9 @@ public class RelativeTimeTests : ScriptTestBase
             await TextAfter(page, "document.documentElement.lang = 'de'", "d"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_countdown_never_reads_zero_before_zero_and_reports_the_end_once()
     {
-        if (NoBrowser) return;
         var until = At(TimeSpan.FromMilliseconds(120_500));
         var page = await Open($"""
             <script>window.ends = []; document.addEventListener('sedna-countdown-end', e => ends.push(e.detail.until));</script>
@@ -184,10 +179,9 @@ public class RelativeTimeTests : ScriptTestBase
         Assert.Equal(new[] { until, later }, await page.EvaluateAsync<string[]>("() => ends"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_countdown_already_over_when_found_reports_it()
     {
-        if (NoBrowser) return;
         var until = At(TimeSpan.FromMinutes(-2));
         var page = await Open($"""
             <script>window.ends = []; document.addEventListener('sedna-countdown-end', e => ends.push(e.target.id));</script>
@@ -208,10 +202,9 @@ public class RelativeTimeTests : ScriptTestBase
         Assert.Equal(new[] { "c", "c2" }, await page.EvaluateAsync<string[]>("() => ends"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_moves_while_the_page_is_hidden_and_everything_catches_up_when_shown()
     {
-        if (NoBrowser) return;
         var page = await Open($"""
             <script>window.ends = []; document.addEventListener('sedna-countdown-end', e => ends.push(e.target.id));</script>
             <time id="r" datetime="{At(TimeSpan.FromSeconds(-50))}" {Ago}>x</time>
@@ -241,10 +234,9 @@ public class RelativeTimeTests : ScriptTestBase
         Assert.Equal(new[] { "c" }, await page.EvaluateAsync<string[]>("() => ends"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_render_is_answered_at_once_and_its_text_node_is_kept()
     {
-        if (NoBrowser) return;
         var page = await Open($"""
             <div id="list"><time id="a" datetime="{At(TimeSpan.FromMinutes(-5))}" {Ago}>8 Nov 2026, 11:55</time></div>
             """, clockPausedAt: Now);

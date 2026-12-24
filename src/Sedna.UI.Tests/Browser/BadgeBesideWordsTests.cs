@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A badge beside the words of a table cell — "Olten" and its "Yours" — is centred on the same line
@@ -15,14 +15,13 @@ public class BadgeBesideWordsTests : ScriptTestBase
 {
     private const double Tolerance = 1.0 + 1.0 / 16;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("badge")]
     [InlineData("badge badge--sm")]
     [InlineData("badge badge--lg")]
     [InlineData("badge badge--sm badge--brand")]
     public async Task A_badge_in_a_row_with_the_words_beside_it_stands_on_their_capitals(string classes)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div style="padding:24px; width:480px"><table class="table"><tbody><tr>
               <td><div class="sedna-row"><span id="w">OLTEN 49</span><span class="{classes}" id="b">YOURS 42</span></div></td>

@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every control has every state: it answers the pointer, looks pressed while it is pressed, rings for the
@@ -51,12 +51,11 @@ public class StateLayerTests : ScriptTestBase
         return (at[0], at[1]);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task Every_control_looks_pressed_while_it_is_pressed(string variant)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(""));
         await Js.Run(page, "v => { document.documentElement.setAttribute('data-variant', v); addEventListener('click', e => e.preventDefault(), true); }", variant);
         await Still(page);
@@ -78,12 +77,11 @@ public class StateLayerTests : ScriptTestBase
         Assert.True(flat.Count == 0, "Add these to 69-states.css, or their hover to their own part:\n  " + string.Join("\n  ", flat));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("disabled")]
     [InlineData("aria-disabled=\"true\"")]
     public async Task A_disabled_control_looks_disabled_and_answers_nothing(string attributes)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(""));
         await Still(page);
         var able = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
@@ -115,10 +113,9 @@ public class StateLayerTests : ScriptTestBase
         Assert.True(wrong.Count == 0, string.Join("\n  ", wrong));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_control_rings_for_the_keyboard()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<button type=\"button\" id=\"first\">First</button>" + Fixture(""));
         await Still(page);
         // The browser rings for a scripted focus once the reader has used the keyboard.

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// What a rule that clips must also say. <c>overflow: hidden</c> on a flex or grid item made its automatic minimum size nothing,

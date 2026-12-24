@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Mochi, rendered: where each perch puts the drawing against a real card, how a pose
@@ -78,13 +78,12 @@ public class MochiTests : ScriptTestBase
 
     // ── Perches ───────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(64)]
     [InlineData(112)]
     [InlineData(220)]
     public async Task Peeking_puts_both_hands_on_the_top_edge(int size)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi(OnCard("peek", size));
         var card = await CardBox(page);
 
@@ -96,13 +95,12 @@ public class MochiTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(64)]
     [InlineData(112)]
     [InlineData(220)]
     public async Task Hanging_puts_both_hands_on_the_bottom_edge(int size)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi(OnCard("hang", size));
         var card = await CardBox(page);
 
@@ -117,13 +115,12 @@ public class MochiTests : ScriptTestBase
         Assert.True(D(body, "top") > D(card, "bottom") - 2, "The body overlaps the card it hangs from.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(64)]
     [InlineData(112)]
     [InlineData(220)]
     public async Task Standing_puts_the_feet_on_the_bottom_edge(int size)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi(OnCard("stand", size));
         var card = await CardBox(page);
 
@@ -132,13 +129,12 @@ public class MochiTests : ScriptTestBase
         Assert.InRange(D(ground, "y") - D(card, "bottom"), -1, 1);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(64)]
     [InlineData(112)]
     [InlineData(220)]
     public async Task Sitting_puts_the_seat_on_the_top_edge(int size)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi(OnCard("sit", size));
         var card = await CardBox(page);
 
@@ -147,12 +143,11 @@ public class MochiTests : ScriptTestBase
         Assert.InRange(D(seat, "y") - D(card, "top") - 2.0 / 160 * size, -1, 1);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task Leaning_out_holds_the_end_edge_in_either_direction(string dir)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi(OnCard("side", 112), dir: dir);
         var card = await CardBox(page);
 
@@ -172,7 +167,7 @@ public class MochiTests : ScriptTestBase
         _ => D(await Box(page, ".sedna-mochi-grip-hl .sedna-mochi-palm"), "y"),
     };
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("divider", "sit", false)]
     [InlineData("divider", "stand", false)]
     [InlineData("divider", "hang", false)]
@@ -184,7 +179,6 @@ public class MochiTests : ScriptTestBase
     [InlineData("divider-labelled", "sit", true)]
     public async Task A_divider_is_a_line_to_sit_stand_or_hang_on(string divider, string perch, bool flexColumn)
     {
-        if (NoBrowser) return;
         // In a flex column a child's margin does not collapse through its host, so a host
         // that left the divider its margin would put the edge a margin away from the line.
         var rule = divider == "divider"
@@ -215,13 +209,12 @@ public class MochiTests : ScriptTestBase
         Assert.True(gap > 16, $"The divider lost its margin: {gap}px above it.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("sit")]
     [InlineData("stand")]
     [InlineData("hang")]
     public async Task An_inline_host_fits_a_button_and_centres_mochi_on_it(string perch)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi($"""
             <div style="width: 640px">
                 <span class="mochi-host mochi-host--inline" id="host">
@@ -240,14 +233,13 @@ public class MochiTests : ScriptTestBase
         Assert.InRange(await Meeting(page, perch, 88) - edge, -1.5, 1.5);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("peek", 0, -1)]
     [InlineData("look", 0, -1)]
     [InlineData("hang", 0, 1)]
     [InlineData("side", 1, 0)]
     public async Task What_is_behind_the_card_is_not_painted_over_it(string perch, int dx, int dy)
     {
-        if (NoBrowser) return;
         // A plain card, so a pixel of the body over it would stand out.
         var page = await OpenMochi(OnCard(perch, 160));
         // Measured and sampled where everything has come to rest and been painted.
@@ -285,12 +277,11 @@ public class MochiTests : ScriptTestBase
             $"Outside the card a {perch} Mochi painted {Text(outside)}, not its body ({Text(bodyColour)}).");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("end")]
     [InlineData("start")]
     public async Task Pointing_puts_the_fingertip_on_the_anchor(string facing)
     {
-        if (NoBrowser) return;
         var facingAttr = facing == "start" ? "data-facing=\"start\"" : "";
         var page = await OpenMochi($"""
             <div class="mochi-host" style="padding: 40px 160px">
@@ -308,12 +299,11 @@ public class MochiTests : ScriptTestBase
         Assert.InRange(Math.Abs(D(finger, "y") - D(target, "y")), 0, 4);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(28)]
     [InlineData(44)]
     public async Task A_bust_is_the_face_in_a_circle_of_its_size(int size)
     {
-        if (NoBrowser) return;
         // The same markup as a whole Mochi. A <use> of a symbol is scaled to whatever
         // view box its <svg> has, so a bust cut with a view box drew the whole figure,
         // shrunk, in the corner — the cut has to be the stylesheet's.
@@ -331,10 +321,9 @@ public class MochiTests : ScriptTestBase
 
     // ── Changing pose ─────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_new_action_eases_the_arm_the_short_way_round()
     {
-        if (NoBrowser) return;
         var page = await OpenMochi("""<span class="mochi" id="m" data-action="idle" role="img" aria-label="Ops agent">""" + Svg + "</span>", reduced: false);
 
         // Idle holds the right arm at 67°, a wave at −53°. Sampled every frame across
@@ -373,10 +362,9 @@ public class MochiTests : ScriptTestBase
         Assert.All(angles, a => Assert.InRange(a, -75, 70));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_new_mood_cross_fades_the_face()
     {
-        if (NoBrowser) return;
         var page = await OpenMochi("""<span class="mochi" id="m" data-mood="happy" role="img" aria-label="Ops agent">""" + Svg + "</span>", reduced: false);
 
         // The fade is short on purpose — a slow one shows two faces at once — so it is
@@ -405,10 +393,9 @@ public class MochiTests : ScriptTestBase
 
     // ── What a frame costs ────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task The_sprite_runs_no_loop_of_its_own()
     {
-        if (NoBrowser) return;
         // SednaMochi writes the drawing into every page of an app, most of which show no
         // Mochi. Every part of it is in the document and styled, so a loop named outright
         // ran in the hidden copy on every page for ever — and a page spent its frames on
@@ -422,10 +409,9 @@ public class MochiTests : ScriptTestBase
         Assert.True(running.Length == 0, "The sprite runs: " + string.Join(", ", running.Distinct()));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_resting_mochi_runs_only_its_breath_and_its_blink()
     {
-        if (NoBrowser) return;
         // A prop that is hidden, a glow at nought, a heart for an eye that is not shown:
         // each still repainted the clay drawing every frame while it ran.
         var page = await OpenMochi("""<span class="mochi" id="m" role="img" aria-label="Ops agent">""" + Svg + "</span>", reduced: false);
@@ -439,7 +425,7 @@ public class MochiTests : ScriptTestBase
         Assert.Equal(["sedna-mochi-blink", "sedna-mochi-breathe"], running.Distinct().Order().ToArray());
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("think", "sedna-mochi-bubble")]
     [InlineData("work", "sedna-mochi-screen")]
     [InlineData("celebrate", "sedna-mochi-confetti")]
@@ -453,7 +439,6 @@ public class MochiTests : ScriptTestBase
     [InlineData("love", "sedna-mochi-beat")]
     public async Task An_action_runs_its_prop_s_loop(string action, string loop)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi($"""<span class="mochi" id="m" data-action="{action}" role="img" aria-label="Ops agent">""" + Svg + "</span>", reduced: false);
 
         var running = await page.EvaluateAsync<string[]>("""
@@ -463,10 +448,9 @@ public class MochiTests : ScriptTestBase
         Assert.Contains(loop, running);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_mochi_out_of_view_holds_every_loop()
     {
-        if (NoBrowser) return;
         var page = await OpenMochi("""
             <span class="mochi" id="m" data-action="celebrate" role="img" aria-label="Ops agent">
             """ + Svg + "</span>", reduced: false);
@@ -511,14 +495,13 @@ public class MochiTests : ScriptTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("idle")]
     [InlineData("wave")]
     [InlineData("think")]
     [InlineData("celebrate")]
     public async Task A_still_mochi_runs_no_loop_and_shows_its_prop_whole(string action)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi($"""<span class="mochi mochi--still" id="m" data-action="{action}" role="img" aria-label="Ops agent">""" + Svg + "</span>", reduced: false);
 
         // A loop with a delay waits it out before it ends, so give the longest one time.
@@ -534,10 +517,9 @@ public class MochiTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_still_mochi_stays_still_after_leaving_and_coming_back_into_view()
     {
-        if (NoBrowser) return;
         var page = await OpenMochi("""<span class="mochi mochi--still" id="m" data-action="idle" role="img" aria-label="Ops agent">""" + Svg + "</span>", reduced: false);
         await page.WaitForFunctionAsync($"() => ({Running})() === 0");
 
@@ -552,10 +534,9 @@ public class MochiTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>(RunningOverTime));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_still_mochi_still_eases_into_a_new_pose()
     {
-        if (NoBrowser) return;
         var page = await OpenMochi("""<span class="mochi mochi--still" id="m" data-action="idle" role="img" aria-label="Ops agent">""" + Svg + "</span>", reduced: false);
 
         // The same change A_new_action_eases_the_arm_the_short_way_round reads: idle's
@@ -594,12 +575,11 @@ public class MochiTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>(Running));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("mochi")]
     [InlineData("mochi mochi--still")]
     public async Task Under_reduced_motion_nothing_loops_and_every_change_lands_at_once(string classes)
     {
-        if (NoBrowser) return;
         var page = await OpenMochi($"""<span class="{classes}" id="m" data-perch="hang" data-action="wave" role="img" aria-label="Ops agent">""" + Svg + "</span>");
 
         var moving = await page.EvaluateAsync<string[]>("""
@@ -613,10 +593,9 @@ public class MochiTests : ScriptTestBase
 
     // ── Every combination ─────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_perch_action_and_mood_holds_the_rig_together()
     {
-        if (NoBrowser) return;
         var page = await OpenMochi(OnCard("sit", 112));
 
         // Under reduced motion every change lands at once, so each combination is read
@@ -691,10 +670,9 @@ public class MochiTests : ScriptTestBase
             $"{violations.Length} combinations break the rig:\n" + string.Join("\n", violations.Take(40)));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_tone_paints_its_own_body()
     {
-        if (NoBrowser) return;
         var page = await OpenMochi(OnCard("sit", 112));
 
         var fills = await page.EvaluateAsync<string[]>("""

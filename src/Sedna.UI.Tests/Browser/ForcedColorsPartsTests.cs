@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The parts that draw with a shadow, a gradient or a transparent fill are still there in forced colours:
@@ -27,10 +27,9 @@ public class ForcedColorsPartsTests : ScriptTestBase
     private async Task<string> Computed(Microsoft.Playwright.IPage page, string id, string property, string pseudo = "") =>
         await page.EvaluateAsync<string>("([id, p, ps]) => getComputedStyle(document.getElementById(id), ps || null)[p]", new[] { id, property, pseudo });
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_tour_steps_hole_is_an_outline_a_busy_buttons_label_stays_hidden_and_a_press_is_drawn()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled(Fixture);
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 
@@ -50,10 +49,9 @@ public class ForcedColorsPartsTests : ScriptTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_switch_a_range_an_avatar_and_the_marks_of_a_bar_are_painted()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled(Fixture);
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 

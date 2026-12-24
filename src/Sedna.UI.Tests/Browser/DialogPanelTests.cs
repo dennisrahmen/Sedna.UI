@@ -1,7 +1,8 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
+using Sedna.UI.Tests.Css;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A dialog class draws its panel on the class, so its markup looks the same out of a
@@ -47,10 +48,9 @@ public class DialogPanelTests : ScriptTestBase
             + $"Move it to .{name}:{Environment.NewLine}{string.Join(Environment.NewLine, onDialog)}");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_palette_in_the_page_is_the_panel_the_dialog_draws()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="palette" id="rest" style="width:480px"><input class="palette-input" aria-label="Run a command" /></div>
             <dialog class="palette" id="dlg"><input class="palette-input" aria-label="Run a command" /></dialog>

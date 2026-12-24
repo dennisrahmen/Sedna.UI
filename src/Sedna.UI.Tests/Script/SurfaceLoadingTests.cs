@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What every shipped surface's front door owns, held to every surface with a module of its own: a
@@ -60,11 +60,10 @@ public class SurfaceLoadingTests : ScriptTestBase
     public void Every_surface_with_a_module_has_its_markup_here() =>
         Assert.Equal(Names.Order(), Markup.Keys.Order());
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Modules))]
     public async Task A_module_that_never_arrives_leaves_the_text_alternative_and_starts_when_the_browser_is_back(string name)
     {
-        if (NoBrowser) return;
         var blocked = true;
         var asked = 0;
         var page = await Open("<main></main>", head: StylesheetTag);
@@ -85,11 +84,10 @@ public class SurfaceLoadingTests : ScriptTestBase
         Assert.Null(await page.GetAttributeAsync("#s", "data-surface-fallback"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Modules))]
     public async Task One_lost_request_is_made_again(string name)
     {
-        if (NoBrowser) return;
         var first = true;
         var page = await Open("<main></main>", head: StylesheetTag);
         await page.RouteAsync(new Regex($@"/js/Sedna\.UI\.{name}\.js"), route =>
@@ -104,11 +102,10 @@ public class SurfaceLoadingTests : ScriptTestBase
         Assert.False(first);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Modules))]
     public async Task An_element_that_left_the_page_starts_again_when_it_comes_back(string name)
     {
-        if (NoBrowser) return;
         var page = await Open($"<main>{Markup[name]}</main>", head: StylesheetTag);
         await Started(page, name);
 
@@ -137,14 +134,13 @@ public class SurfaceLoadingTests : ScriptTestBase
                 Assert.DoesNotMatch(@"attributeFilter:[^\]]*'data-(?:variant|contrast|cvd)'", File.ReadAllText(file));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("graph")]
     [InlineData("chart")]
     [InlineData("orb")]
     [InlineData("signature")]
     public async Task Paper_gets_the_light_variant_and_the_screen_its_own_back(string name)
     {
-        if (NoBrowser) return;
         var page = await Open($"<main>{Markup[name]}</main>", head: StylesheetTag + "<script>document.documentElement.dataset.variant = 'dark'</script>");
         await Started(page, name);
         const string ink = "() => { const p = document.createElement('i'); p.style.color = 'var(--fg)'; document.getElementById('s').append(p); const [r, g, b] = sednaColour.rgb(getComputedStyle(p).color); p.remove(); return r + g + b; }";

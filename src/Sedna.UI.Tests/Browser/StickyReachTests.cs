@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What sticks to an edge never covers the element the keyboard reaches or the heading a link names:
@@ -46,13 +46,12 @@ public class StickyReachTests : ScriptTestBase
         return problems;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1000, 600)]
     [InlineData(700, 420)]
     [InlineData(375, 700)]
     public async Task Tabbing_through_a_list_with_a_sticky_toolbar_and_head_never_lands_under_them(int width, int height)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame($"""
             <a href="#" id="start">start</a>
             <div class="toolbar toolbar--sticky"><div class="toolbar-filters">
@@ -66,10 +65,9 @@ public class StickyReachTests : ScriptTestBase
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Tabbing_through_a_form_with_sticky_actions_never_lands_under_them()
     {
-        if (NoBrowser) return;
         var fields = string.Concat(Enumerable.Range(0, 24).Select(i =>
             $"""<div class="form-row"><label class="form-label" for="f{i}">Field {i}</label><input class="form-input" id="f{i}"></div>"""));
         var (page, _) = await OpenStyled(Frame($"""
@@ -84,12 +82,11 @@ public class StickyReachTests : ScriptTestBase
     }
 
     // What sticks to a scroller's inline edge covers what scrolls sideways under it.
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task Tabbing_sideways_never_lands_under_a_pinned_column_or_a_timelines_labels(string dir)
     {
-        if (NoBrowser) return;
         var cells = string.Concat(Enumerable.Range(0, 12).Select(i => $"<td style=\"min-width:110px\"><a class=\"stop\" href=\"#\">Value {i}</a></td>"));
         var pills = string.Concat(Enumerable.Range(1, 12).Select(i => $"<a class=\"cal-event stop\" href=\"#\" style=\"grid-column: {i}; grid-row: 1\">Event {i}</a>"));
         var (page, _) = await OpenStyled($"""
@@ -118,10 +115,9 @@ public class StickyReachTests : ScriptTestBase
         Assert.True(under.Count == 0, string.Join("; ", under));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_to_a_heading_leaves_it_clear_of_the_toolbar()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame($"""
             <a href="#later" id="start">go</a>
             <div class="toolbar toolbar--sticky"><input class="form-input toolbar-input" type="search" aria-label="Search"></div>
@@ -137,10 +133,9 @@ public class StickyReachTests : ScriptTestBase
         Assert.True(gap >= 0, $"The heading stands {gap}px under the toolbar's foot.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_sticky_part_states_how_far_it_reaches_and_keeps_its_own_contents_clear_of_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame($"""
             <div class="toolbar toolbar--sticky" id="bar"><input class="form-input toolbar-input" id="search" aria-label="Search"></div>
             <div class="card" id="card"><table class="table table--sticky" id="table"><thead id="thead"><tr><th><button class="btn" id="sort" type="button">Order</button></th></tr></thead>
@@ -170,10 +165,9 @@ public class StickyReachTests : ScriptTestBase
         Assert.Equal(o.GetProperty("theadH").GetDouble(), o.GetProperty("head").GetDouble(), 1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_size_the_app_sets_wins_over_the_measurement_and_a_render_of_the_style_neither_loops_nor_loses_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame($"""
             <div id="host" style="--toolbar-sticky-height: 90px">
               <div class="toolbar toolbar--sticky" id="bar"><input class="form-input toolbar-input" aria-label="Search"></div>
@@ -221,10 +215,9 @@ public class StickyReachTests : ScriptTestBase
         Assert.Equal(writes, await page.EvaluateAsync<int>("() => window.__writes"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pointer_never_scrolls_the_page_and_an_idle_page_reads_no_layout()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame($"""
             <div class="page-head" id="head"><div class="page-head-text"><h1>Held orders</h1></div><div class="page-head-actions"><button class="btn" type="button" id="above">Export</button></div></div>
             <div class="toolbar toolbar--sticky"><input class="form-input toolbar-input" aria-label="Search"></div>
@@ -259,10 +252,9 @@ public class StickyReachTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => window.__reads"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_compact_toolbar_keeps_the_control_that_has_the_focus()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame($"""
             <div class="toolbar toolbar--sticky toolbar--compact"><div class="toolbar-filters">
               <input class="form-input toolbar-input toolbar-keep" aria-label="Search">
@@ -279,10 +271,9 @@ public class StickyReachTests : ScriptTestBase
         Assert.NotEqual("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('reason')).display"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task What_is_in_a_scroller_or_a_panel_beside_a_sticky_part_is_not_kept_clear_of_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame($"""
             <div class="toolbar toolbar--sticky"><input class="form-input toolbar-input" aria-label="Search"></div>
             <div class="sedna-scroll" style="--scroll-max: 120px"><a href="#" id="inscroll">A link</a></div>
@@ -300,13 +291,12 @@ public class StickyReachTests : ScriptTestBase
     /// row is found by what is painted, and what lies below the viewport is not painted until an outer scroll
     /// brings it in, so one pass over the scrollers is not enough.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData(695)]   // five pixels of the row are in the viewport
     [InlineData(690)]
     [InlineData(660)]
     public async Task A_field_in_a_scroller_is_cleared_of_a_sticky_row_that_is_partly_below_the_viewport(int barTop)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="height:500px"></div>
             <div class="sedna-scroll" id="sc" style="height:360px">

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A placeholder, the dash of an unavailable stat and a primary button's edge, as Chromium paints
@@ -31,13 +31,11 @@ public class QuietTextPaintTests : ScriptTestBase
         public double Fill { get; set; }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task Placeholder_and_unavailable_stat_read_at_AA_and_the_primary_edge_at_3_to_1(string variant)
     {
-        if (NoBrowser) return;
-
         // Stamped in <head>, before the body is styled: flipping it afterwards would start the
         // button's and the field's colour transitions, and read them halfway.
         var (page, errors) = await OpenStyled(Body,

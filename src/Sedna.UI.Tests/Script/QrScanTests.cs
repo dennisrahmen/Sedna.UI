@@ -2,7 +2,7 @@ using System.Globalization;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The QR code as a camera meets it: every payload kind, error correction level, module and eye
@@ -79,25 +79,23 @@ public class QrScanTests : ScriptTestBase
         return page;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(PayloadNames))]
     public async Task Every_payload_kind_scans_back_to_its_payload(string name)
     {
-        if (NoBrowser) return;
         var payload = Payload(name);
         var page = await OpenCodes(new Spec("q", payload));
 
         Assert.Equal(payload, await QrReader.Scan(page, "q"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("L")]
     [InlineData("M")]
     [InlineData("Q")]
     [InlineData("H")]
     public async Task Every_level_scans_back_at_its_own_level(string level)
     {
-        if (NoBrowser) return;
         var payload = Payload("vcard");
         var page = await OpenCodes(new Spec("q", payload, $"data-qr-level={level}"));
 
@@ -105,7 +103,7 @@ public class QrScanTests : ScriptTestBase
         Assert.Equal(level, await page.EvaluateAsync<string>("() => sednaUi.qr.get('q').then(h => h.level)"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("square", "square")]
     [InlineData("square", "rounded")]
     [InlineData("square", "round")]
@@ -117,7 +115,6 @@ public class QrScanTests : ScriptTestBase
     [InlineData("dots", "round")]
     public async Task Every_module_shape_and_eye_shape_scans(string shape, string eye)
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(
             new Spec("short", Url, $"data-qr-shape={shape} data-qr-eye={eye}"),
             new Spec("long", Payload("vcard"), $"data-qr-shape={shape} data-qr-eye={eye} data-qr-level=Q"));
@@ -126,14 +123,13 @@ public class QrScanTests : ScriptTestBase
         Assert.Equal(Payload("vcard"), await QrReader.Scan(page, "long"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("L", "L", "Q")]
     [InlineData("M", "M", "Q")]
     [InlineData("Q", "Q", "Q")]
     [InlineData("H", "H", "H")]
     public async Task A_logo_raises_the_level_to_at_least_q_and_the_code_still_scans(string asked, string _, string used)
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(new Spec("q", Url, $"data-qr-level={asked}", Inner: $"<img class=\"qr-logo\" alt=\"\" src=\"{Logo}\">"));
 
         var level = await page.EvaluateAsync<string>("() => sednaUi.qr.get('q').then(h => h.level)");
@@ -143,13 +139,12 @@ public class QrScanTests : ScriptTestBase
         Assert.Equal(Url, await QrReader.Scan(page, "q"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("Q", "square", "square")]
     [InlineData("Q", "dots", "round")]
     [InlineData("H", "rounded", "rounded")]
     public async Task A_logos_square_leaves_the_level_a_margin_to_spare(string level, string shape, string eye)
     {
-        if (NoBrowser) return;
         // Long and short texts: the share the square may take is the same, the symbol it is cut from is not.
         var texts = new[] { Url, Payload("mecard"), Payload("vcard") };
         var page = await OpenCodes(texts.Select((t, i) =>
@@ -173,12 +168,11 @@ public class QrScanTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task Every_tone_holds_enough_contrast_in_either_variant_and_scans(string variant)
     {
-        if (NoBrowser) return;
         var tones = new[] { "brand", "go", "warn", "danger", "info", "secret", "cyan", "orange", "teal", "navy", "orbit", "coral" };
         var page = await OpenCodes(tones.Select(t => new Spec(t, Url, Classes: $"qr qr--{t}")).Append(new Spec("plain", Url)).ToArray());
         await Js.Run(page, $"() => document.documentElement.dataset.variant = '{variant}'");
@@ -201,10 +195,9 @@ public class QrScanTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_custom_colour_that_scans_badly_is_drawn_in_the_safe_pair_and_says_so()
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(
             new Spec("pale", Url, "style=\"--qr-ink:#c8d0dc\""),
             new Spec("lighter", Url, "style=\"--qr-ink:#f1f5f9;--qr-paper:#0f172a\""),
@@ -227,10 +220,9 @@ public class QrScanTests : ScriptTestBase
         Assert.Equal(Url, await QrReader.Scan(page, "good"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_inverted_code_is_drawn_only_when_the_app_allows_it()
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(
             new Spec("allowed", Url, "data-qr-invert style=\"--qr-ink:#f1f5f9;--qr-paper:#0f172a\""),
             new Spec("refused", Url, "style=\"--qr-ink:#f1f5f9;--qr-paper:#0f172a\""));
@@ -242,10 +234,9 @@ public class QrScanTests : ScriptTestBase
         Assert.Equal(Url, QrReader.Read(rgba, size, size, inverted: true));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_verdict_is_taken_again_when_the_colours_change()
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(new Spec("q", Url));
 
         Assert.Equal("ok", await page.GetAttributeAsync("#q", "data-qr-contrast"));
@@ -255,13 +246,12 @@ public class QrScanTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('q').dataset.qrContrast === 'ok'");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(4)]
     [InlineData(2)]
     [InlineData(6)]
     public async Task The_quiet_zone_is_a_token_in_modules_and_the_picture_keeps_it(int quiet)
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(new Spec("q", Url, $"style=\"--qr-quiet:{quiet}\""));
 
         var geometry = await page.EvaluateAsync<double[]>("""
@@ -287,10 +277,9 @@ public class QrScanTests : ScriptTestBase
         if (quiet >= 4) Assert.Equal(Url, QrReader.Read(pixels, size, size));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_code_is_drawn_again_when_its_style_or_its_logo_changes()
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(new Spec("q", Url));
         var before = await page.GetAttributeAsync("#q > svg > path", "d");
 
@@ -308,13 +297,12 @@ public class QrScanTests : ScriptTestBase
         Assert.Equal("M", await page.EvaluateAsync<string>("() => sednaUi.qr.get('q').then(h => h.level)"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("svg", "qr-code.svg", 1024)]
     [InlineData("png", "qr-code.png", 1024)]
     [InlineData("png", "pairing.png", 640)]
     public async Task A_button_the_app_wrote_saves_the_code_and_the_file_scans(string format, string expectedName, int size)
     {
-        if (NoBrowser) return;
         var name = expectedName.StartsWith("pairing", StringComparison.Ordinal) ? " data-qr-name=\"pairing\"" : string.Empty;
         var page = await OpenCodes(new Spec("q", Url, "style=\"--qr-ink:#7a1f5c;--qr-paper:#fdf6e3\"", Inner: $"<img class=\"qr-logo\" alt=\"\" src=\"{Logo}\">"));
         await Js.Run(page, """
@@ -352,10 +340,9 @@ public class QrScanTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_inline_svg_logo_is_written_into_the_file_with_its_colours_resolved()
     {
-        if (NoBrowser) return;
         const string svg = "<svg class=\"qr-logo\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"12\" style=\"fill: var(--coral-600)\"></circle><path d=\"M7 12h10M12 7v10\" style=\"fill: none; stroke: var(--white); stroke-width: 3\"></path></svg>";
         var page = await OpenCodes(new Spec("q", Url, Inner: svg));
 
@@ -373,10 +360,9 @@ public class QrScanTests : ScriptTestBase
         Assert.Equal(Url, await QrReader.Scan(page, "q"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_save_that_cannot_be_made_says_so_with_an_event_and_a_rejection()
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(new Spec("q", Url));
         await Js.Run(page, "() => document.addEventListener('sedna-qr-error', e => { window.__failed = e.detail.message; })");
 
@@ -396,10 +382,9 @@ public class QrScanTests : ScriptTestBase
         Assert.Contains("pixels", rejected, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_logo_that_cannot_be_read_into_the_file_stops_the_save()
     {
-        if (NoBrowser) return;
         var page = await OpenCodes(new Spec("q", Url, Inner: "<img class=\"qr-logo\" alt=\"\" src=\"http://localhost:1/missing.png\">"));
 
         var rejected = await page.EvaluateAsync<string>("""
@@ -410,10 +395,9 @@ public class QrScanTests : ScriptTestBase
         Assert.Contains("logo", rejected, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_code_without_a_script_start_waits_for_the_page_to_ask_it_to_save()
     {
-        if (NoBrowser) return;
         // The handle starts a code that has not started: saving needs no earlier look at it.
         var (page, _) = await OpenStyled("<span class=\"qr\" id=\"q\" data-qr=\"https://example.com/\" aria-label=\"Code\"></span>");
         var blob = await page.EvaluateAsync<int>("async () => (await (await sednaUi.qr.get('q')).toBlob({ format: 'svg' })).size");

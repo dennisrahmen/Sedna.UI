@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Whether a chart can be read, against <c>docs/charts.md</c>: axes that hold for numbers of any
@@ -34,7 +34,7 @@ public class ChartReadingTests : ScriptTestBase
     private static Task<int> Count(IPage page, string selector) =>
         page.EvaluateAsync<int>("s => document.querySelectorAll(s).length", selector);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("0.0000001,0.0000003")]
     [InlineData("0.00012,0.00015")]
     [InlineData("1000000.01,1000000.02")]
@@ -45,7 +45,6 @@ public class ChartReadingTests : ScriptTestBase
     [InlineData("0,0")]
     public async Task An_axis_ends_and_its_ticks_read_apart_whatever_the_numbers(string values)
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("line", Json(["Mon", "Tue"], Series("Orders", values)), "data-chart-min=\"auto\""));
 
         var ticks = await page.EvaluateAsync<string[]>("""
@@ -55,10 +54,9 @@ public class ChartReadingTests : ScriptTestBase
         Assert.Equal(ticks.Length, ticks.Distinct().Count());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_run_of_categories_keeps_labels_that_can_be_read()
     {
-        if (NoBrowser) return;
         var hours = Enumerable.Range(0, 2000).Select(i => $"01.{i % 12 + 1:00} {i % 24:00}:00").ToArray();
         var page = await OpenChart(Chart("line", Json(hours, Series("Load", string.Join(",", hours.Select((_, i) => i % 40))))));
 
@@ -67,10 +65,9 @@ public class ChartReadingTests : ScriptTestBase
         Assert.All(labels, l => Assert.DoesNotContain("…", l, StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_axes_carry_the_names_the_app_gives_them()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("scatter", Json(["4", "40"], Series("Search", "92,150")),
             "data-chart-x-label=\"Request size (KB)\" data-chart-y-label=\"Response time (ms)\""));
         Assert.Equal(["Request size (KB)", "Response time (ms)"], (await Texts(page, "#c .chart-axis-name")).Order());
@@ -92,10 +89,9 @@ public class ChartReadingTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.querySelectorAll('#c .chart-axis-name').length === 1");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Past_six_series_none_wears_the_colour_shape_and_line_of_another()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("line", Json(["Mon", "Tue"], Enumerable.Range(1, 12).Select(i => Series($"S{i}", $"{i},{i + 1}")).ToArray())));
 
         var looks = await page.EvaluateAsync<string[]>("""
@@ -109,7 +105,7 @@ public class ChartReadingTests : ScriptTestBase
         Assert.Equal(12, looks.Distinct().Count());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_value_tone_is_one_a_chart_and_a_graph_take()
     {
         var css = Assets.StripComments(File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", "54-data-viz.css")));
@@ -121,7 +117,6 @@ public class ChartReadingTests : ScriptTestBase
         var graphTones = Regex.Match(graph, @"TONE_TOKENS = \{(?<list>[^}]+)\}").Groups["list"].Value;
         Assert.All(tones, t => Assert.Matches($@"(?:^|[\s'{{,]){t}'?:", graphTones));
 
-        if (NoBrowser) return;
         var warned = new List<string>();
         var page = await Open(Chart("column", Json(["Mon"], tones.Select(t => Series(t, "3", $",\"tone\":\"{t}\"")).ToArray())),
             head: StylesheetTag, beforeLoad: p => p.Console += (_, m) => { if (m.Type == "warning") warned.Add(m.Text); });
@@ -130,10 +125,9 @@ public class ChartReadingTests : ScriptTestBase
         Assert.DoesNotContain(warned, w => w.Contains("tone", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Patterns_say_a_filled_series_without_its_colour_and_the_legend_wears_them_too()
     {
-        if (NoBrowser) return;
         var body = $"""
             <div data-chart-frame>
               <span class="chart-swatch chart-swatch--block series-2" id="key"></span>
@@ -160,10 +154,9 @@ public class ChartReadingTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.querySelector('#c pattern')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_key_written_as_switched_off_starts_its_series_hidden()
     {
-        if (NoBrowser) return;
         var page = await OpenChart($"""
             <div data-chart-frame>
               <button type="button" data-chart-toggle="2025" aria-pressed="false">2025</button>
@@ -177,19 +170,17 @@ public class ChartReadingTests : ScriptTestBase
         Assert.Equal("true", await page.GetAttributeAsync("[data-chart-toggle]", "aria-pressed"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Few_columns_stay_columns()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column", Json(["Mon", "Tue"], Series("Orders", "3,4")), style: "width:1200px"));
         var widths = await page.EvaluateAsync<double[]>("() => [...document.querySelectorAll('#c .chart-bar')].map(b => b.getBBox().width)");
         Assert.All(widths, w => Assert.InRange(w, 20, 48.5));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scatter_without_numbers_across_is_empty_and_says_why()
     {
-        if (NoBrowser) return;
         var warned = new List<string>();
         var page = await Open(Chart("scatter", Json(["Small", "Large"], Series("Search", "92,150"))), head: StylesheetTag,
             beforeLoad: p => p.Console += (_, m) => { if (m.Type == "warning") warned.Add(m.Text); });
@@ -197,11 +188,9 @@ public class ChartReadingTests : ScriptTestBase
         Assert.Contains(warned, w => w.Contains("scatter", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task In_forced_colours_every_series_is_seen_on_the_readers_ground()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await OpenChart("<script>document.documentElement.dataset.variant = 'dark'</script>"
             + Chart("line", Json(["Mon", "Tue"], Enumerable.Range(1, 6).Select(i => Series($"S{i}", $"{i},{i + 1}")).ToArray())), ForcedColors.Active);
         var ratios = await page.EvaluateAsync<double[]>("""
@@ -216,10 +205,9 @@ public class ChartReadingTests : ScriptTestBase
         Assert.All(ratios, r => Assert.True(r >= 3, $"A series is drawn at {r:0.00}:1 on the reader's ground."));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tap_shows_the_librarys_hint_and_it_stays()
     {
-        if (NoBrowser) return;
         var page = await OpenChart(Chart("column", Json(["Mon", "Tue"], Series("Orders", "3,4"))), touch: true);
         var box = (await page.Locator("#c .chart-bar").First.BoundingBoxAsync())!;
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What a large graph costs a reader's action, counted rather than timed: how many elements
@@ -76,10 +76,9 @@ public class GraphScaleTests : GraphTestBase
 
     private static Task<int> Elements(IPage page) => page.EvaluateAsync<int>("() => cyOf('g').elements().length");
 
-    [Fact]
+    [BrowserFact]
     public async Task Pointing_at_a_record_restyles_its_neighbourhood_not_the_graph()
     {
-        if (NoBrowser) return;
         var page = await Large();
         var all = await Elements(page);
 
@@ -100,10 +99,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Selecting_a_record_and_clearing_it_restyles_a_fraction_of_the_graph()
     {
-        if (NoBrowser) return;
         var page = await Large();
         var all = await Elements(page);
 
@@ -116,10 +114,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_attribute_that_changes_no_colour_restyles_nothing()
     {
-        if (NoBrowser) return;
         // A dialog locking the scroll, a class an app toggles on <html>: the canvas repaints
         // only when a colour it is painted with has changed.
         var page = await Large();
@@ -138,10 +135,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task New_data_that_repeats_the_old_changes_only_what_it_adds()
     {
-        if (NoBrowser) return;
         var page = await Large();
         var all = await Elements(page);
 
@@ -163,10 +159,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_run_moving_on_restyles_the_records_it_moves_and_the_links_into_them()
     {
-        if (NoBrowser) return;
         var page = await Large();
         var all = await Elements(page);
         var before = await Positions(page);
@@ -194,10 +189,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_view_that_rests_restyles_what_is_near_it_not_what_is_far_away()
     {
-        if (NoBrowser) return;
         // Zoomed in close, most of a large drawing is off screen: its names and sizes are
         // brought up to date when the view comes near them, not on every step of the zoom.
         var page = await Large();
@@ -247,10 +241,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Laying_the_drawing_out_again_draws_the_islands_it_drew_and_restyles_little()
     {
-        if (NoBrowser) return;
         // An island whose records and links are unchanged is put back as it was, which is
         // what springing it again would give, so the drawing is the same — after a plain
         // re-layout, and after a group is hidden and shown again.
@@ -282,10 +275,9 @@ public class GraphScaleTests : GraphTestBase
 
     // ── What the review found ───────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_curve_a_control_chooses_is_drawn_over_a_layered_layouts_route()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph($$"""
             {{Graph(attrs: "data-graph-eager data-graph-layout=\"dagre\"")}}
             <select data-graph-option="curve" data-graph-for="g" id="curve">
@@ -303,10 +295,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_field_whose_name_starts_with_tone_is_a_field_and_not_a_colouring()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="printer" data-toner="black" data-tone-status="warn">Printer</li>
@@ -320,10 +311,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tone_that_names_what_every_object_has_is_refused_like_any_other()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="a" data-tone="constructor" data-shape="toString">A record</li>
@@ -336,10 +326,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet("is not a tone", "is not a shape");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Another_element_leaving_full_screen_leaves_the_view_the_reader_made()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         await Js.Run(page, "() => { const cy = cyOf('g'); cy.emit('dragpan'); cy.panBy({ x: 120, y: 40 }); }");
@@ -355,10 +344,9 @@ public class GraphScaleTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_direction_control_takes_the_names_the_attribute_takes()
     {
-        if (NoBrowser) return;
         // `right` is LR on the element, so it is on a control too — and a sideways tree writes
         // its names beside its records.
         var page = await OpenGraph($$"""

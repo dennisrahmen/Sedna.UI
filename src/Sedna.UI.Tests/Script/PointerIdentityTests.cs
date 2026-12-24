@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A gesture follows the one pointer that began it: another pointer's move does not carry the
@@ -23,10 +23,9 @@ public class PointerIdentityTests : ScriptTestBase
             }
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drag_ignores_a_move_and_a_release_from_another_pointer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ul class="drag-list" data-drag-zone="q" aria-label="Queue" style="width:300px">
               <li class="drag-item" data-drag-item="1" id="one">One</li>
@@ -51,10 +50,9 @@ public class PointerIdentityTests : ScriptTestBase
         Assert.Null(await page.EvaluateAsync<string?>("() => sednaUi.drag.active()"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_resize_ignores_a_move_and_a_release_from_another_pointer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:400px"><div class="card card--resizable" id="card">
               <div class="card-body"><p style="height:600px">Rows</p></div>
@@ -77,10 +75,9 @@ public class PointerIdentityTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => document.getElementById('h').hasAttribute('data-resizing')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sheet_drag_ignores_a_move_and_a_release_from_another_pointer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <dialog id="sheet" class="drawer sheet" data-sheet aria-labelledby="t">
               <div class="drawer-header"><h3 id="t">Route</h3></div><div class="drawer-body"><p>Depot</p></div>

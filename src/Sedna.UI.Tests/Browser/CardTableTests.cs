@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A table straight in a card: it starts and ends in line with the card's title, the card's edge is
@@ -23,14 +23,13 @@ public class CardTableTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("table")]
     [InlineData("table table--sticky")]
     [InlineData("table table--zebra")]
     [InlineData("table table--fixed")]
     public async Task The_first_and_the_last_column_stand_in_line_with_the_cards_title(string table)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card(table));
         var at = await page.EvaluateAsync<double[]>("""
             () => { const x = id => document.getElementById(id).getBoundingClientRect(); return [x('title-text').left, x('cell-text').left, x('sort-text').left, x('count').right, x('last-text').right]; }
@@ -41,27 +40,25 @@ public class CardTableTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("table")]
     [InlineData("table table--sticky")]
     [InlineData("table table--fixed")]
     public async Task The_last_row_draws_no_line_on_the_cards_own(string table)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card(table));
         var lines = await page.EvaluateAsync<string[]>("() => ['c1', 'l1', 'ln'].map(id => getComputedStyle(document.getElementById(id)).borderBottomWidth)");
         Assert.Equal(["1px", "0px", "0px"], lines);
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("table", 900)]
     [InlineData("table", 380)]
     [InlineData("table table--sticky", 900)]
     [InlineData("table table--sticky", 380)]
     public async Task A_table_wider_than_its_card_scrolls_in_it_and_the_head_and_foot_stay(string table, int window)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card(table, "300px", "style=\"width:600px\""));
         await page.SetViewportSizeAsync(window, 700);
         await Js.Frames(page, 3);
@@ -81,20 +78,18 @@ public class CardTableTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sticky_head_in_a_card_still_sticks_to_the_page_while_the_table_fits()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card("table table--sticky"));
         await Js.Frames(page, 3);
         Assert.Equal("clip", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('card')).overflowX"));
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stacked_table_puts_its_label_and_value_on_one_line_in_rows_of_one_height_and_takes_its_head_out_of_the_tab_order()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="card"><table class="table table--stack">
               <thead><tr><th scope="col" aria-sort="none"><button class="th-sort" type="button" id="sort">Order</button></th><th scope="col"><input type="checkbox" id="all" aria-label="Select all"></th></tr></thead>

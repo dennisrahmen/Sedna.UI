@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A tab under the pointer recolours its label and draws a hairline where the indicator goes. It
@@ -24,10 +24,9 @@ public class TabHoverTests : ScriptTestBase
         }
         """);
 
-    [Fact]
+    [BrowserFact]
     public async Task Hover_draws_no_fill_and_a_hairline_under_the_tab()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Markup);
         var idle = await Look(page, "off");
         await page.Locator("#off").HoverAsync();
@@ -40,10 +39,9 @@ public class TabHoverTests : ScriptTestBase
         Assert.NotEqual(idle[2], hover[2]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_selected_tab_keeps_its_indicator_under_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Markup);
         var idle = await Look(page, "on");
         await page.Locator("#on").HoverAsync();
@@ -51,10 +49,9 @@ public class TabHoverTests : ScriptTestBase
         Assert.Equal(idle, await Look(page, "on"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_disabled_tab_shows_no_hairline()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Markup);
         await page.Locator("#gone").HoverAsync(new() { Force = true });
         await Js.Settle(page);

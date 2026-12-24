@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <see cref="SednaQrPayload"/>: the standard payload strings, exactly as a phone reads them, and

@@ -23,10 +23,9 @@ public class SiteShellTests(CatalogueAppFixture app)
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_header_fits_at_every_width()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/table");
         var problems = new List<string>();
         for (var width = 320; width <= 1280; width += 20)
@@ -52,10 +51,9 @@ public class SiteShellTests(CatalogueAppFixture app)
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_the_navigation_opens_and_closes_without_a_circuit()
     {
-        if (app.NoBrowser) return;
         var page = await WithoutCircuit(390);
         var drawer = page.Locator("#cat-nav");
 
@@ -78,12 +76,11 @@ public class SiteShellTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(390)]
     [InlineData(1280)]
     public async Task A_reader_searches_without_a_circuit(int width)
     {
-        if (app.NoBrowser) return;
         var page = await WithoutCircuit(width);
         var requests = new List<string>();
         page.Request += (_, r) => { if (r.Url.Contains("search-index", StringComparison.Ordinal)) requests.Add(r.Url); };
@@ -102,10 +99,9 @@ public class SiteShellTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_theme_and_the_display_settings_change_without_a_circuit_and_stay()
     {
-        if (app.NoBrowser) return;
         var page = await WithoutCircuit(390);
         const string Applied = "() => [document.documentElement.dataset.variant, document.documentElement.dataset.density]";
 
@@ -122,10 +118,9 @@ public class SiteShellTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_the_contents_are_folded_under_the_opening_text()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/table");
         var folded = page.Locator(".cat-toc-folded");
         Assert.False(await folded.IsVisibleAsync());
@@ -142,14 +137,13 @@ public class SiteShellTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(320)]
     [InlineData(390)]
     [InlineData(700)]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task No_page_scrolls_sideways(int width)
     {
-        if (app.NoBrowser) return;
         var page = await app.Browser!.NewPageAsync(new() { ViewportSize = new() { Width = width, Height = 800 } });
         var problems = new List<string>();
         foreach (var route in RoutedPages.Scanned)
@@ -166,11 +160,10 @@ public class SiteShellTests(CatalogueAppFixture app)
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    [Fact]
+    [BrowserFact]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task No_two_elements_of_a_page_share_an_id()
     {
-        if (app.NoBrowser) return;
         var page = await app.Browser!.NewPageAsync();
         await page.RouteAsync("**/_blazor/**", r => r.AbortAsync());
         var problems = new List<string>();

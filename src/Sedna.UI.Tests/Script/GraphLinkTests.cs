@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Whether a graph's links are seen: against their ground in either variant and at either contrast,
@@ -27,14 +27,13 @@ public class GraphLinkTests : GraphTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("light", "off")]
     [InlineData("light", "more")]
     [InlineData("dark", "off")]
     [InlineData("dark", "more")]
     public async Task A_link_is_seen_against_its_ground(string variant, string contrast)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         await Js.Run(page, "([v, c]) => { document.documentElement.dataset.variant = v; document.documentElement.dataset.contrast = c; }", new[] { variant, contrast });
@@ -45,10 +44,9 @@ public class GraphLinkTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_contrast_setting_alone_repaints_a_graph()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         var before = await page.EvaluateAsync<string>("() => flat(cyOf('g').edges()[0].style('line-color'))");
@@ -57,10 +55,9 @@ public class GraphLinkTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_large_graph_fitted_to_its_frame_keeps_lines_that_can_be_seen()
     {
-        if (NoBrowser) return;
         var records = string.Concat(Enumerable.Range(0, 400).Select(i => $"<li data-node=\"n{i}\">Record {i}</li>"));
         var links = string.Concat(Enumerable.Range(1, 399).Select(i => $"<li data-edge data-source=\"n{i / 3}\" data-target=\"n{i}\">to</li>"));
         var page = await OpenGraph(Graph($"<ul class=\"graph-data\" data-graph-data>{records}{links}</ul>"));
@@ -70,10 +67,9 @@ public class GraphLinkTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Two_boxes_side_by_side_leave_their_links_name_a_line_and_an_arrow()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph("""
             <ul class="graph-data" data-graph-data>
               <li data-node="a">Orders API</li><li data-node="b">Orders database</li>
@@ -93,10 +89,9 @@ public class GraphLinkTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_paper_a_name_is_outlined_with_the_paper_and_the_canvas_holds_pixels()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         await Js.Run(page, "() => { document.documentElement.dataset.variant = 'dark'; }");

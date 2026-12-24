@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The chart's frame measured: its sizes, the table that is its text alternative, the wait, the
@@ -31,10 +31,9 @@ public class ChartLayoutTests : ScriptTestBase
     private static Task Drawn(Microsoft.Playwright.IPage page, string id) =>
         page.WaitForFunctionAsync($"() => document.getElementById('{id}').hasAttribute('data-chart-state')");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_sizes_set_the_height_and_the_drawing_fills_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div style="width:480px">
               {Chart("md")}
@@ -58,10 +57,9 @@ public class ChartLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_table_is_hidden_from_the_eye_and_not_from_a_screen_reader()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div style="width:480px">{Chart("c")}</div>""");
         await Drawn(page, "c");
 
@@ -75,10 +73,9 @@ public class ChartLayoutTests : ScriptTestBase
         Assert.Equal(["table", "visible", "absolute", "inset(50%)", "true", "true"], table);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_wait_covers_the_plot_until_the_drawing_is_there_and_while_the_app_loads()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="width:480px">
               <div class="chart" id="held"><div class="chart-plot"></div><div class="chart-wait skeleton skeleton-block"></div></div>
@@ -103,10 +100,9 @@ public class ChartLayoutTests : ScriptTestBase
         Assert.Equal("hidden", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('#c .chart-plot')).visibility"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_empty_and_the_failed_state_show_the_app_s_message()
     {
-        if (NoBrowser) return;
         const string Messages = """
             <div class="chart-empty empty-state"><span class="empty-state-title">No builds yet</span></div>
             <div class="chart-empty chart-empty--failed empty-state empty-state--failed"><span class="empty-state-title">Could not load</span></div>
@@ -137,10 +133,9 @@ public class ChartLayoutTests : ScriptTestBase
         Assert.InRange(centre[1], -2, 2);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_donut_s_figure_sits_in_its_hole()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="width:480px">
               {Chart("d", type: "donut", inside: """<div class="chart-total"><span class="chart-total-value">257</span><span class="chart-total-label">builds</span></div>""")}
@@ -159,10 +154,9 @@ public class ChartLayoutTests : ScriptTestBase
         Assert.True(offset[1] < offset[2] * 0.6, "The figure is wider than the hole.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task At_a_phone_s_width_no_two_labels_collide_and_none_leaves_the_chart()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="width:300px">{Chart("c", type: "line")}{Chart("b", type: "bar")}</div>
             """);
@@ -190,10 +184,9 @@ public class ChartLayoutTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Each_legend_swatch_is_its_series_marker_and_a_key_switched_off_reads_as_off()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="chart-legend">
               <span class="chart-key"><span class="chart-swatch series-1"></span><span>A</span></span>
@@ -218,10 +211,9 @@ public class ChartLayoutTests : ScriptTestBase
         Assert.Equal("line-through", off[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_s_ring_is_drawn_inside_the_frame_and_not_for_the_pointer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div style="width:480px">{Chart("c")}</div>""");
         await Drawn(page, "c");
         const string Ring = "() => getComputedStyle(document.getElementById('c'), '::after').outlineStyle";

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// On a phone a combo field's list is a sheet on the bottom edge. The field is never under it: it goes to
@@ -23,12 +23,11 @@ public class PhoneComboTests : ScriptTestBase
                 return p.height > 0 && b.top >= 0 && (b.bottom <= p.top + 1 || b.top >= p.bottom - 1); }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("2000px")]
     [InlineData("0px")]
     public async Task The_field_is_clear_of_its_list(string below)
     {
-        if (NoBrowser) return;
         var page = await Open($"""<div style="height:560px"></div>{Field("c")}<div style="height:{below}"></div>""", head: StylesheetTag, hasTouch: true);
         await page.SetViewportSizeAsync(390, 740);
         await page.TapAsync("#c input");
@@ -39,10 +38,9 @@ public class PhoneComboTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>(Clear, "c"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Home_End_and_the_page_keys_walk_the_list_and_every_row_has_a_name()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("c"));
         Task<string> Active() => page.EvaluateAsync<string>("() => { const a = document.querySelector('#c input').getAttribute('aria-activedescendant'); return a ? document.getElementById(a).textContent : ''; }");
 

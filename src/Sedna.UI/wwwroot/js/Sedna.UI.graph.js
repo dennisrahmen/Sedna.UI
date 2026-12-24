@@ -319,7 +319,7 @@ function palette(colours) {
         brand: c('--brand-soft', fg),
         selected: c('--selected', c('--brand-soft', fg)),
         accent: c('--accent-text', fg),
-        ring: c('--brand-ring', fg),
+        ring: c('--focus-ring', fg),
         raised: c('--surface-raised-2', c('--card-bg')),
         tint: c('--brand-tint', c('--card-bg')),
         ground: colours.ground(c('--card-bg')),

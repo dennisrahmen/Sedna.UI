@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-popover</c>: a popover opened from an element that cannot be a
@@ -26,10 +26,9 @@ public class PopoverAnchorTests : ScriptTestBase
             }
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_opens_it_beside_its_trigger_and_a_second_click_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Markup);
 
         await page.ClickAsync("#count");
@@ -46,10 +45,9 @@ public class PopoverAnchorTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_opens_it_from_the_keyboard()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Markup);
 
         await page.FocusAsync("#count");

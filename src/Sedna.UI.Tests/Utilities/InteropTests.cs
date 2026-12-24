@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.JSInterop;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Utilities;
 
 /// <summary>
 /// The typed wrappers over the browser API. These assert the <b>call shape</b> —

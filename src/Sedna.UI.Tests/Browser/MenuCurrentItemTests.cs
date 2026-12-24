@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The item with <c>aria-current</c> in a <c>.menu</c> is marked by the library: the tint
@@ -19,12 +19,11 @@ public class MenuCurrentItemTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_current_item_is_tinted_and_ticked_at_its_trailing_edge(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="{dir}" style="width:320px">{Fixture}</div>""");
 
         var r = await page.EvaluateAsync<Dictionary<string, string>>("""

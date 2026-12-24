@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Three pieces of geometry that only exist once a browser has laid them out.
@@ -16,10 +16,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class ContainmentLayoutTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_timeline_mark_replaces_the_dot()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <ul class="timeline" style="max-width:400px">
@@ -104,10 +103,9 @@ public class ContainmentLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_timeline_marker_is_opaque_over_its_own_connector()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <ul class="timeline">
@@ -155,10 +153,9 @@ public class ContainmentLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Sticky_group_headers_stack_with_a_one_pixel_overlap()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div id="scroller" style="height:180px; overflow-y:auto">
@@ -197,10 +194,9 @@ public class ContainmentLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wide_table_in_foreign_prose_scrolls_instead_of_squashing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <div class="card" id="card" style="width:320px">

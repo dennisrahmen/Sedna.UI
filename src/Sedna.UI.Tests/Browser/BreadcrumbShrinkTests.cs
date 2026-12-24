@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A breadcrumb too long for its row gives up the width of its ancestors and keeps the
@@ -20,10 +20,9 @@ public class BreadcrumbShrinkTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_ancestors_shrink_and_the_current_page_stays_whole()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Trail);
 
         var r = await page.EvaluateAsync<double[]>("""
@@ -42,10 +41,9 @@ public class BreadcrumbShrinkTests : ScriptTestBase
         Assert.True(r[4] <= r[5] + 0.5, "The current page runs past the end of the row.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_trail_is_a_list_whose_separator_has_no_text_alternative()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Trail);
         Assert.Equal("OL", await page.EvaluateAsync<string>("() => document.getElementById('trail').tagName"));
         var content = await page.EvaluateAsync<string>("""

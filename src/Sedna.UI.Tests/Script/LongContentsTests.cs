@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A <c>.page-toc</c> longer than the room beside the page: it scrolls on its own and keeps
@@ -73,10 +73,9 @@ public class LongContentsTests : ScriptTestBase
     private static Task<double> Number(IPage page, string expression) =>
         page.EvaluateAsync<double>(expression);
 
-    [Fact]
+    [BrowserFact]
     public async Task Beside_the_page_a_long_contents_scrolls_on_its_own()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         await WaitFor(page, "l0");
 
@@ -86,10 +85,9 @@ public class LongContentsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_section_being_read_is_kept_in_view_inside_the_contents_and_the_page_stays_put()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture());
         await WaitFor(page, "l0");
 
@@ -109,10 +107,9 @@ public class LongContentsTests : ScriptTestBase
     /// Focus on a link moves the page a little as well, as it does for anything that sticks, and the list
     /// used to follow the page back to the section being read, with the focused link out of view.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_focused_link_stays_in_view_while_the_page_moves()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture());
         await ScrollTo(page, "s9-1");
         await WaitFor(page, "l9-1");
@@ -126,10 +123,9 @@ public class LongContentsTests : ScriptTestBase
         await WaitInView(page, "l0");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Stacked_above_the_page_the_contents_is_as_long_as_its_list()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(width: 480));
         await WaitFor(page, "l0");
 
@@ -141,10 +137,9 @@ public class LongContentsTests : ScriptTestBase
         page.EvaluateAsync<string>(
             "() => [...document.querySelectorAll('#toc ol ol')].filter(o => o.offsetHeight > 0).map(o => o.id).join(',')");
 
-    [Fact]
+    [BrowserFact]
     public async Task Collapse_shows_the_sub_sections_of_the_section_being_read_and_of_the_one_with_focus()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(modifier: "page-toc--collapse"));
         await WaitFor(page, "l0");
         Assert.Equal("sub0", await Shown(page));
@@ -160,20 +155,18 @@ public class LongContentsTests : ScriptTestBase
         Assert.Equal("sub4,sub7", await Shown(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Collapse_with_nothing_marked_shows_every_level()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(modifier: "page-toc--collapse", spy: false));
         await Js.Frames(page);
 
         Assert.Equal(string.Join(",", Enumerable.Range(0, Sections).Select(s => $"sub{s}")), await Shown(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_rail_is_a_mark_per_link_and_opens_to_its_words_on_focus()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture(modifier: "page-toc--rail"));
         await WaitFor(page, "l0");
         await ScrollTo(page, "s8");

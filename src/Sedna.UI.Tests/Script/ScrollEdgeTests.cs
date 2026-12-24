@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The scroll-edge marks a pinned table column reads where the engine has no
@@ -32,19 +32,17 @@ public class ScrollEdgeTests : ScriptTestBase
                 .filter(a => document.getElementById('s').hasAttribute(a))
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroller_that_fits_is_at_both_edges()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fits);
         await page.WaitForFunctionAsync("() => document.getElementById('s').hasAttribute('data-scroll-end')");
         Assert.Equal(["data-scroll-start", "data-scroll-end"], await Marks(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_marks_follow_the_scroll()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Wide);
         await page.WaitForFunctionAsync("() => document.getElementById('s').hasAttribute('data-scroll-start')");
         Assert.Equal(["data-scroll-start"], await Marks(page));
@@ -58,10 +56,9 @@ public class ScrollEdgeTests : ScriptTestBase
         Assert.Equal(["data-scroll-end"], await Marks(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroller_rendered_later_is_marked_too()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<div id=\"host\"></div>");
         await Js.Run(page, $$"""
             () => { document.getElementById('host').innerHTML = `{{Fits}}`; }
@@ -69,10 +66,9 @@ public class ScrollEdgeTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('s').hasAttribute('data-scroll-end')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scroller_that_stops_overflowing_when_its_container_narrows_or_widens_is_marked_again()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div id="shell" style="width:200px">
               <div class="sedna-scroll-x" id="s"><table class="table" style="width:400px"><tbody><tr><td>1</td></tr></tbody></table></div>
@@ -89,10 +85,9 @@ public class ScrollEdgeTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.getElementById('s').hasAttribute('data-scroll-end')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Rows_added_to_a_scroller_that_is_already_there_are_measured()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="sedna-scroll-x" id="s" style="width:200px"><table class="table" id="t"><tbody id="b"><tr><td>1</td></tr></tbody></table></div>
             """);

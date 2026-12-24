@@ -11,10 +11,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class ThemeBuilderBrowserTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task Picking_a_brand_colour_rethemes_the_page_and_changes_the_brand_css()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/theme-builder");
 
         const string Brand = "getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()";
@@ -48,10 +47,9 @@ public class ThemeBuilderBrowserTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Editing_one_token_applies_it_writes_only_it_and_reset_takes_it_back()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/theme-builder");
 
         const string Radius = "getComputedStyle(document.documentElement).getPropertyValue('--radius-control').trim()";

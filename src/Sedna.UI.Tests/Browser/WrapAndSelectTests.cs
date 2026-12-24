@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A frame row's sentence may take two lines inside its bar and is cut after them; the text of a clickable
@@ -10,10 +10,9 @@ public class WrapAndSelectTests : ScriptTestBase
 {
     private const string Sentence = "Orders are read from the depot feed and may be a few minutes behind while the nightly import of every region is still running on the build server";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wrapping_topbar_section_shows_two_lines_inside_the_bar_and_a_plain_one_shows_one()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="inline-size: 420px">
               <header class="topbar" id="bar"><div class="topbar-section topbar-section--wrap" id="wrap"><span id="a">Orders are read from the <b>depot feed</b> and may be a few minutes behind while the <em>nightly import</em> of every region is still running on the build server</span></div>
@@ -44,12 +43,11 @@ public class WrapAndSelectTests : ScriptTestBase
         Assert.Equal(1, r[4]);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1200)]
     [InlineData(575)]
     public async Task What_stands_beside_a_wrapping_section_keeps_its_width_and_the_text_keeps_its_size(int width)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="inline-size: {width}px"><header class="topbar">
               <div class="topbar-section topbar-section--wrap"><span id="a">Technical overview, the server has been running since the seventh of December at 08:15:42</span></div>
@@ -70,10 +68,9 @@ public class WrapAndSelectTests : ScriptTestBase
         Assert.Equal(r[5], r[4]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wide_voice_caption_keeps_a_sentence_on_one_line()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="voice-session" style="inline-size: 1200px"><p class="voice-caption" id="narrow"><span>The late truck is at dock 4 now, and the vacuum starts after it</span></p>
             <p class="voice-caption voice-caption--wide" id="wide"><span>The late truck is at dock 4 now, and the vacuum starts after it</span></p></div>
@@ -83,10 +80,9 @@ public class WrapAndSelectTests : ScriptTestBase
         Assert.Equal(1, lines[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wrapping_bottombar_accessory_takes_two_lines()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="inline-size: 300px"><nav class="bottombar" style="position: static"><div class="bottombar-accessory bottombar-accessory--wrap">
               <i class="ri-upload-cloud-2-line"></i><span class="bottombar-accessory-text" id="t">{Sentence}</span></div></nav></div>
@@ -95,10 +91,9 @@ public class WrapAndSelectTests : ScriptTestBase
         Assert.Equal(2, lines);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_text_of_a_clickable_row_and_a_tree_row_can_be_selected()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <table class="table"><tbody><tr class="tr-clickable" id="row" tabindex="0"><td>ORD-4212</td></tr></tbody></table>
             <ul class="tree" role="tree" aria-label="Teams"><li role="treeitem" tabindex="0"><div class="tree-row" id="tree"><span class="tree-toggle"></span>Operations</div></li></ul>
@@ -107,10 +102,9 @@ public class WrapAndSelectTests : ScriptTestBase
         Assert.All(r, v => Assert.DoesNotContain("none", v, StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_last_line_of_a_clamped_code_block_stands_above_the_lip_at_the_end_of_the_scroll()
     {
-        if (NoBrowser) return;
         var lines = string.Join("\n", Enumerable.Range(1, 30).Select(i => $"line {i}"));
         var (page, _) = await OpenStyled($"""
             <div class="code-block code-block--clamped" style="--code-clamp: 180px; inline-size: 400px">

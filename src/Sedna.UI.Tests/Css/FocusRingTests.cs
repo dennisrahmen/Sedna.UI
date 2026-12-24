@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// There is one focus ring: an outline from the ring tokens, given to every element by one rule. An outline
@@ -67,8 +67,8 @@ public class FocusRingTests
         [".file-tile-open:focus-visible"] = ".file-tile:has(.file-tile-open:focus-visible), .file-tile:focus-visible",
         [":is(a, button).inbox-item-title:focus-visible"] = ".inbox-item:has(.inbox-item-title:focus-visible)",
         // Not a focus outline: the outline that marks a drop target, and a selected row's in forced colours.
-        [":is(.cal-day, .cal-slot)[data-drop-state]"] = ":focus-visible",
-        [":is(.cal-row-events, .cal-day-col)[data-drop-state]"] = ":focus-visible",
+        [".cal-day[data-drop-state], .cal-slot[data-drop-state]"] = ":focus-visible",
+        [".cal-row-events[data-drop-state], .cal-day-col[data-drop-state]"] = ":focus-visible",
         [".list-item > .list-row:is([aria-current=\"true\"], [aria-selected=\"true\"]):not(:focus-visible)"] = ":focus-visible",
     };
 

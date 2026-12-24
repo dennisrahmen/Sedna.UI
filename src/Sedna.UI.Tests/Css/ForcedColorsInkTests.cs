@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Every rule that sets the label of a solid fill opts out of forced colours, so the fill and

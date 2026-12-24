@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The page's own furniture once a browser has laid it out: the rhythm between its
@@ -14,10 +14,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class PageLayoutTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_modal_written_directly_in_the_page_opens_centred()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <main class="page">
@@ -45,10 +44,9 @@ public class PageLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_rhythm_still_spaces_the_sections_around_a_dialog()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             """
             <main class="page">
@@ -88,13 +86,12 @@ public class PageLayoutTests : ScriptTestBase
         </main>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1440)]
     [InlineData(1024)]
     [InlineData(768)]
     public async Task A_long_page_head_lede_wraps_beside_the_actions(int width)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Head);
         await page.SetViewportSizeAsync(width, 800);
 
@@ -117,10 +114,9 @@ public class PageLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_phone_the_actions_drop_below_the_heading()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Head);
         await page.SetViewportSizeAsync(375, 800);
 

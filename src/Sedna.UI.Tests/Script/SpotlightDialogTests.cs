@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A spotlight step whose target is inside a <c>&lt;dialog&gt;</c> opened with
@@ -89,10 +89,9 @@ public class SpotlightDialogTests : ScriptTestBase
     private static Task<string> Last(IPage page) =>
         page.EvaluateAsync<string>("() => window.last || ''");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_bubbles_buttons_answer_over_an_open_modal_dialog()
     {
-        if (NoBrowser) return;
         // Inertness, not painting: a bubble left in the page is visible under the
         // dialog's backdrop and completely dead — a real click lands on the dialog and
         // focus() on its button does nothing. Both halves are the reason the bubble is
@@ -119,10 +118,9 @@ public class SpotlightDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_hole_sits_over_a_control_inside_the_dialog_and_dims_what_is_around_it()
     {
-        if (NoBrowser) return;
         // Geometry is only half of "over": the hole was always positioned correctly and
         // painted underneath the dialog, which highlights nothing. So this measures the
         // paint — a pixel of the dialog's own surface darkens under the dim, and the
@@ -173,10 +171,9 @@ public class SpotlightDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_and_the_focus_trap_are_left_alone()
     {
-        if (NoBrowser) return;
         // The whole point of adopting <dialog> is the four things the platform gives
         // you, so a spotlight that took any of them away would be no better than the
         // backdrop div the app started with.
@@ -221,10 +218,9 @@ public class SpotlightDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_lock_treats_the_open_dialog_as_the_page()
     {
-        if (NoBrowser) return;
         // While a modal dialog is open the dialog IS the page, so the lock has to hold
         // inside it exactly as it holds outside: the live anchor and the bubble answer,
         // everything else in the dialog does not, and typing survives.
@@ -263,10 +259,9 @@ public class SpotlightDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_step_that_leaves_the_dialog_puts_everything_back_exactly_as_it_was()
     {
-        if (NoBrowser) return;
         // The page case has to be untouched by all of this, which is a claim about what
         // is left behind rather than about the dialog step: the same parent, the same
         // attributes, the same containing block and the same rectangle as before the
@@ -311,10 +306,9 @@ public class SpotlightDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_step_waiting_on_a_dialog_places_itself_when_the_dialog_opens()
     {
-        if (NoBrowser) return;
         // Opening a dialog moves nothing in the tree, changes an attribute the observer
         // deliberately does not watch, and fires neither scroll nor resize. Without the
         // dialog's own events a step pointing into one waits for ever — and an app
@@ -340,10 +334,9 @@ public class SpotlightDialogTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_step_placed_while_the_dialog_animates_in_comes_to_rest_on_its_target()
     {
-        if (NoBrowser) return;
         // The dialog's entrance animation moves the target for its whole duration and
         // fires neither scroll, resize nor a mutation, so the placement the dialog's
         // `toggle` causes lands mid-flight. Without a placement when the animation ends,

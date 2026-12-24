@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Under forced colours every colour a role token holds is the reader's own palette — a system
@@ -75,7 +75,7 @@ public class ForcedColorsTokenTests : ScriptTestBase
             .Where(n => !Palette.IsMatch(n) && !Data.Any(d => n.StartsWith(d, StringComparison.Ordinal)))
             .Order(StringComparer.Ordinal)];
 
-    [Theory]
+    [BrowserTheory(Needs = Capability.ForcedColors)]
     [InlineData("dark", false, "")]
     [InlineData("light", false, "")]
     [InlineData("dark", true, "")]
@@ -84,7 +84,6 @@ public class ForcedColorsTokenTests : ScriptTestBase
     [InlineData("light", false, "more")]
     public async Task Every_colour_role_resolves_to_the_readers_palette(string variant, bool colourBlind, string contrast)
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i><div data-variant=\"dark\" id=\"dark-inside\"></div>");
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
         await page.EvaluateAsync<object?>("""
@@ -108,13 +107,12 @@ public class ForcedColorsTokenTests : ScriptTestBase
     /// The main colours are the palette tier's: under forced colours an app's own main colours reach
     /// no role, so what is painted stays the reader's, whatever the app set.
     /// </summary>
-    [Theory]
+    [BrowserTheory(Needs = Capability.ForcedColors)]
     [InlineData("dark", "")]
     [InlineData("light", "")]
     [InlineData("dark", "more")]
     public async Task A_main_colour_the_app_sets_does_not_reach_the_readers_palette(string variant, string contrast)
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i>");
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
         const string Read = """
@@ -143,10 +141,9 @@ public class ForcedColorsTokenTests : ScriptTestBase
         Assert.Equal(before, after);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_subtree_that_names_its_own_variant_gets_the_same_mapping()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var (page, _) = await OpenStyled("<i id=\"probe\"></i><section data-variant=\"light\" id=\"inside\"><i id=\"inner\"></i></section>");
         await page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
 

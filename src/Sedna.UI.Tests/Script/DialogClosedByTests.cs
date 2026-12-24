@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A click on the backdrop closes every modal <c>.modal</c>, <c>.drawer</c> and <c>.drawer.sheet</c>
@@ -82,11 +82,10 @@ public class DialogClosedByTests : ScriptTestBase
     private static Task<bool> IsOpen(Microsoft.Playwright.IPage page) =>
         page.EvaluateAsync<bool>("() => document.getElementById('d').open");
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Families))]
     public async Task A_click_beside_it_closes_it(string markup, string closedBy)
     {
-        if (NoBrowser) return;
         var (page, errors) = await Opened(string.Format(markup, closedBy));
         Assert.True(await IsOpen(page));
 
@@ -98,11 +97,10 @@ public class DialogClosedByTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Families))]
     public async Task A_drag_from_a_field_out_beside_it_closes_nothing(string markup, string closedBy)
     {
-        if (NoBrowser) return;
         var (page, errors) = await Opened(string.Format(markup, closedBy));
         var field = (await page.Locator("#f").BoundingBoxAsync())!;
         var at = await Beside(page);
@@ -124,11 +122,10 @@ public class DialogClosedByTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Families))]
     public async Task A_guarded_dialog_asks_the_app_on_every_click_beside_it(string markup, string closedBy)
     {
-        if (NoBrowser) return;
         var (page, errors) = await Opened(string.Format(markup, "data-close-guard " + closedBy));
         var at = await Beside(page);
 
@@ -140,11 +137,10 @@ public class DialogClosedByTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Modals))]
     public async Task A_backdrop_close_completes_the_presenter_the_way_Escape_does(string markup)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(string.Format(markup, ""));
 
         // The presenter resolves with the returnValue, null for a close that has none.
@@ -173,11 +169,10 @@ public class DialogClosedByTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Modals))]
     public async Task Closedby_closerequest_and_none_opt_out_of_the_backdrop(string markup)
     {
-        if (NoBrowser) return;
         foreach (var attribute in new[] { "closedby=\"closerequest\"", "closedby=\"none\"" })
         {
             var (page, errors) = await Opened(string.Format(markup, attribute));
@@ -192,11 +187,10 @@ public class DialogClosedByTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Modals))]
     public async Task Escape_is_unchanged_by_the_backdrop_default(string markup)
     {
-        if (NoBrowser) return;
         var (page, _) = await Opened(string.Format(markup, ""));
         await page.Locator("#f").FocusAsync();
         await page.Keyboard.PressAsync("Escape");
@@ -218,10 +212,9 @@ public class DialogClosedByTests : ScriptTestBase
         Assert.True(await IsOpen(none));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dialog_opened_without_a_modal_is_not_closed_by_a_click_on_the_page()
     {
-        if (NoBrowser) return;
         var (page, errors) = await Opened(string.Format(Modeless, ""));
         var at = await Beside(page);
 

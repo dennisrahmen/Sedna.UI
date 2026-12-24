@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The QR code from markup to symbol, asserted against <c>docs/qr.md</c>: what is drawn decodes to
@@ -280,20 +280,18 @@ public class QrTests : ScriptTestBase
         string.Join("\n", Enumerable.Range(0, m.GetLength(0)).Select(y =>
             new string(Enumerable.Range(0, m.GetLength(1)).Select(x => m[y, x] ? '#' : '.').ToArray())));
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_without_a_code_never_downloads_the_module()
     {
-        if (NoBrowser) return;
         var page = await Open("<main><p>No code here.</p></main>");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         Assert.DoesNotContain(Requests, r => r.Url.Contains("Sedna.UI.qr.js", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_symbols_match_an_independent_encoder()
     {
-        if (NoBrowser) return;
         var page = await OpenQr(string.Concat(Vectors.Select((v, i) => Code($"v{i}", v.Text, v.Level))));
 
         for (var i = 0; i < Vectors.Length; i++)
@@ -329,11 +327,10 @@ public class QrTests : ScriptTestBase
 
     public static TheoryData<string> Levels => new() { "L", "M", "Q", "H" };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Levels))]
     public async Task Every_size_of_text_decodes_at_every_level(string level)
     {
-        if (NoBrowser) return;
         // From one byte to the most the level holds, across every band of versions.
         var max = MaxBytes(level);
         var lengths = new[] { 1, 7, 14, 17, 26, 42, 64, 99, 150, 230, 340, 500, 720, 1000 }
@@ -357,11 +354,10 @@ public class QrTests : ScriptTestBase
         Assert.Equal(40, versions[^1]);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Levels))]
     public async Task A_text_too_long_for_the_level_draws_nothing_and_says_so(string level)
     {
-        if (NoBrowser) return;
         var page = await OpenQr(Code("q", TextOf(MaxBytes(level) + 1), level));
         await Ready(page, "q");
 
@@ -370,10 +366,9 @@ public class QrTests : ScriptTestBase
         Assert.Null(await page.GetAttributeAsync("#q > svg > path", "d"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Changing_the_text_or_the_level_draws_the_code_again()
     {
-        if (NoBrowser) return;
         var page = await OpenQr(Code("q", "https://example.com/a"));
         await Ready(page, "q");
         Assert.Equal('M', QrDecoder.Decode(await Matrix(page, "q")).Level);
@@ -392,10 +387,9 @@ public class QrTests : ScriptTestBase
         Assert.Null(await page.GetAttributeAsync("#q > svg > path", "d"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_code_is_an_image_named_by_the_app()
     {
-        if (NoBrowser) return;
         var page = await OpenQr("""<span class="qr" id="q" data-qr="https://example.com/" data-qr-eager aria-label="QR code to the start page"></span>""");
         await Ready(page, "q");
 
@@ -405,14 +399,13 @@ public class QrTests : ScriptTestBase
         Assert.Equal("", (await page.InnerTextAsync("#q")).Trim());
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1)]
     [InlineData(1.5)]
     [InlineData(2)]
     [InlineData(3)]
     public async Task Every_module_is_a_whole_number_of_the_screens_pixels(double ratio)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Code("q", "https://example.com/pair/7Q4K"), deviceScaleFactor: (float)ratio);
         await Ready(page, "q");
         const string module = "() => document.querySelector('#q > svg').getBoundingClientRect().width / +document.getElementById('q').dataset.qrModules * devicePixelRatio";
@@ -426,10 +419,9 @@ public class QrTests : ScriptTestBase
         Assert.Equal(Math.Round(after), after, 0.02);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_code_is_square_at_every_size_with_dark_ink_on_light_paper_in_both_variants()
     {
-        if (NoBrowser) return;
         var page = await OpenQr(
             Code("sm", "https://example.com/", classes: "qr qr--sm")
             + Code("md", "https://example.com/")
@@ -474,7 +466,7 @@ public class QrTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("0123456789", "numeric")]
     [InlineData("01234567890123456789012345678901234567890123456789", "numeric")]
     [InlineData("HELLO WORLD $%*+-./:", "alphanumeric")]
@@ -485,7 +477,6 @@ public class QrTests : ScriptTestBase
     [InlineData("Straße 42, Dock 4", "byte")]
     public async Task Each_part_of_a_text_is_held_in_the_mode_that_takes_the_fewest_bits(string text, string modes)
     {
-        if (NoBrowser) return;
         var page = await OpenQr(Code("q", text, "M"));
         await Ready(page, "q");
 
@@ -496,10 +487,9 @@ public class QrTests : ScriptTestBase
         Assert.Equal(named, await page.GetAttributeAsync("#q", "data-qr-mode"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_number_is_a_smaller_symbol_than_the_same_characters_as_bytes()
     {
-        if (NoBrowser) return;
         const string digits = "01234567890123456789012345678901234567890123456789012345678901234567890123456789";
         var page = await OpenQr(Code("n", digits, "M") + Code("b", "x" + digits, "M"));
         await Ready(page, "n");

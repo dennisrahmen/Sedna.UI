@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A corner count marks the corner of what it sits on: it follows the host's size, so it never
@@ -43,10 +43,9 @@ public class CornerMarkSizeTests : ScriptTestBase
         }
         """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_count_stays_under_the_share_of_its_host_that_marks_a_corner()
     {
-        if (NoBrowser) return;
         var page = await Open();
         var failures = new List<string>();
         foreach (var id in Ids)
@@ -59,10 +58,9 @@ public class CornerMarkSizeTests : ScriptTestBase
         Assert.True(failures.Count == 0, "These counts cover their host:\n  " + string.Join("\n  ", failures));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_count_steps_with_the_size_of_its_host()
     {
-        if (NoBrowser) return;
         var page = await Open();
         foreach (var family in new[] { new[] { "btn-sm", "btn", "btn-lg" }, new[] { "av-sm", "av", "av-lg" } })
         {
@@ -75,21 +73,19 @@ public class CornerMarkSizeTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_size_named_on_the_badge_or_the_token_on_the_host_wins_over_the_host()
     {
-        if (NoBrowser) return;
         var page = await Open();
         Assert.Equal(20, (await Sizes(page, "own"))[1]);
         Assert.Equal(12, (await Sizes(page, "named"))[1]);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ribbon ribbon--sm", "band")]
     [InlineData("ribbon ribbon--tab ribbon--sm", "tab")]
     public async Task A_ribbon_steps_through_the_labelling_sizes(string small, string shape)
     {
-        if (NoBrowser) return;
         var large = small.Replace("--sm", "--lg", StringComparison.Ordinal);
         var plain = small.Replace(" ribbon--sm", "", StringComparison.Ordinal);
         var (page, _) = await OpenStyled($"""

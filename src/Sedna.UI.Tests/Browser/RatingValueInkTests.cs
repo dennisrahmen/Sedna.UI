@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The figure printed with a shown score sits on the stars' weight: its digits are centred a little
@@ -34,11 +34,10 @@ public class RatingValueInkTests : ScriptTestBase
         { "rating--lg", 28 },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Sizes))]
     public async Task The_figure_is_centred_a_little_below_the_middle_of_a_star(string modifier, double size)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Row(modifier), deviceScaleFactor: Ink.Scale);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         await Js.Settle(page);

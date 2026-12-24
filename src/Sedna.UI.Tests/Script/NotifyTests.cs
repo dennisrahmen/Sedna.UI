@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.requestNotify()</c> answers with a boolean, whatever the browser says.
@@ -24,10 +24,9 @@ public class NotifyTests : ScriptTestBase
             }
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task Permission_already_granted_answers_true()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var answer = await Ask(page,
@@ -36,10 +35,9 @@ public class NotifyTests : ScriptTestBase
         Assert.Equal("boolean:true", answer);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Permission_already_denied_answers_false_without_asking()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var answer = await Ask(page,
@@ -48,10 +46,9 @@ public class NotifyTests : ScriptTestBase
         Assert.Equal("boolean:false", answer);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_reader_not_yet_asked_is_asked_and_their_answer_is_the_result()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var granted = await Ask(page,
@@ -63,10 +60,9 @@ public class NotifyTests : ScriptTestBase
         Assert.Equal("boolean:false", refused);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_browser_without_notifications_answers_false()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var answer = await Ask(page, "delete window.Notification;");

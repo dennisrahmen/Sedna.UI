@@ -29,10 +29,9 @@ public class PdfPageTests(CatalogueAppFixture app)
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_sample_is_served_as_a_pdf()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
 
@@ -45,10 +44,9 @@ public class PdfPageTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_fallback_shows_where_the_browser_draws_no_pdf_and_the_frame_keeps_its_size()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
 
@@ -62,10 +60,9 @@ public class PdfPageTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_fallback_is_centred_and_inside_its_frame_when_the_object_has_no_viewer_to_take_it()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
 

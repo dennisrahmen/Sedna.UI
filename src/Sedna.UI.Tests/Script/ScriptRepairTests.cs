@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>What one part of the script does for the reader or the app where another part already did it.</summary>
 public class ScriptRepairTests : ScriptTestBase
@@ -10,7 +10,7 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── Hints ──────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("top")]
     [InlineData("bottom")]
     [InlineData("left")]
@@ -19,7 +19,6 @@ public class ScriptRepairTests : ScriptTestBase
     [InlineData("inline-end")]
     public async Task On_a_narrow_screen_a_hint_never_covers_its_trigger(string side)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div style="display:flex;justify-content:space-between;padding-top:200px">
               <button class="btn btn--icon" id="a" type="button" data-tip="Marks the order as urgent for the warehouse" data-tip-pos="{side}">A</button>
@@ -50,10 +49,9 @@ public class ScriptRepairTests : ScriptTestBase
         <div class="popover" id="card" popover>Shift lead</div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_pins_a_hover_card_and_presses_again_to_close_it_as_a_click_does()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(HoverCard, clockPausedAt: Epoch);
         await page.Keyboard.PressAsync(Keys.Tab);
         await page.Clock.RunForAsync(2000);
@@ -66,10 +64,9 @@ public class ScriptRepairTests : ScriptTestBase
         Assert.False(await PopoverIsOpen(page, "card"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_calls_off_a_hover_card_that_is_on_its_way()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(HoverCard, clockPausedAt: Epoch);
         await page.Keyboard.PressAsync(Keys.Tab);
         await page.Keyboard.PressAsync("Escape");
@@ -79,10 +76,9 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── Toasts ─────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toast_replaced_while_it_holds_the_focus_still_runs_out()
     {
-        if (NoBrowser) return;
         var page = await Open("<button id='b'>Before</button>", clockPausedAt: Epoch);
         await Js.Run(page, "() => { window.id = sednaUi.toast.show('Uploading', { timeout: 0 }); }");
         await page.Clock.RunForAsync(500);
@@ -104,10 +100,9 @@ public class ScriptRepairTests : ScriptTestBase
         </div></dialog>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_handle_always_says_a_value_and_after_Home_it_is_the_size_drawn()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Card);
         await Js.Run(page, "() => { d.show(); window.ended = []; addEventListener('sedna-resize', e => ended.push(e.detail.value)); h.focus(); }");
         await page.Keyboard.PressAsync("Home");
@@ -116,10 +111,9 @@ public class ScriptRepairTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => ended.length === 1 && ended[0] === null"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_puts_a_size_back_and_leaves_the_dialog_open()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Card);
         await Js.Run(page, "() => { d.showModal(); window.ended = 0; addEventListener('sedna-resize', () => ended++); }");
         var box = (await page.Locator("#h").BoundingBoxAsync())!;
@@ -137,12 +131,11 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── A backdrop ─────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("modal")]
     [InlineData("palette")]
     public async Task Text_dragged_out_of_a_field_onto_the_backdrop_closes_nothing(string kind)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <dialog class="{kind}" id="d" {(kind == "palette" ? "data-palette" : "")} aria-label="Go to">
               <input class="form-input" id="f" value="orders" aria-label="Search" {(kind == "palette" ? "data-palette-input" : "")}>
@@ -164,13 +157,12 @@ public class ScriptRepairTests : ScriptTestBase
     // ── The keys of the page ───────────────────────────────────────────────
 
     /// <summary>Everything that opens a panel and keeps the keyboard outside it, with the page scrolled part of the way.</summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("combo", """<div class="form-combo" data-combo><div class="form-combo-box"><input id="at" class="form-combo-input" role="combobox" aria-expanded="false" aria-label="Fruit"></div><div class="form-combo-panel" id="p"><div class="form-combo-list" role="listbox"><div class="form-combo-option" role="option">Apple</div><div class="form-combo-option" role="option">Pear</div></div></div></div>""")]
     [InlineData("menu", """<div class="menu-anchor"><button id="at" class="btn" type="button" data-menu-toggle aria-expanded="false" aria-haspopup="menu">More</button><div class="menu" id="p" role="menu" hidden><button class="menu-item" role="menuitem" type="button">Copy</button><button class="menu-item" role="menuitem" type="button">Rename</button></div></div>""")]
     [InlineData("mention", """<textarea id="at" class="form-input" data-mention="p" aria-label="Note"></textarea><div class="menu" id="p" role="listbox" hidden><button class="menu-item" role="option" type="button" data-mention-value="ada">Ada</button></div>""")]
     public async Task Home_End_and_the_page_keys_leave_the_page_where_it_is_and_the_panel_open(string kind, string markup)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div style="height:900px"></div>{markup}<div style="height:3000px"></div>""");
         await Js.Run(page, "() => scrollTo(0, 700)");
         await Js.ScrollAtRest(page);
@@ -189,12 +181,11 @@ public class ScriptRepairTests : ScriptTestBase
         if (kind == "combo") Assert.Empty(await page.EvaluateAsync<string[]>("() => passed"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1400, true)]
     [InlineData(800, false)]
     public async Task The_button_that_folds_the_sidebar_is_shown_only_where_it_does_something(int width, bool shown)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="layout layout--responsive"><header class="topbar"><button class="topbar-btn topbar-btn--rail" id="fold" type="button">Fold</button></header>
             <aside class="sidebar"></aside><div class="content"></div></div>
@@ -205,14 +196,13 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── Ranking ────────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("queue open", "Open queue")]
     [InlineData("open queue", "Open queue")]
     [InlineData("open", "Open queue,Open settings")]
     [InlineData("queue nothing", "")]
     public async Task The_palette_and_the_header_search_find_the_same(string query, string found)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
         var ranked = await page.EvaluateAsync<string[]>("""
             q => {
@@ -227,10 +217,9 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── Settings ───────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Null_takes_a_setting_back_to_the_default_and_removes_an_item()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: BootTag);
         Assert.Equal("|null|null|ltr", await page.EvaluateAsync<string>("""
             () => {
@@ -246,12 +235,11 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── Read-only ──────────────────────────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("Alt+ArrowDown")]
     [InlineData("Alt+ArrowUp")]
     public async Task A_read_only_select_does_not_open_with_Alt_and_an_arrow(string key)
     {
-        if (NoBrowser) return;
         var page = await Open("<select id='s' aria-readonly='true' aria-label='Zone'><option>A</option><option>B</option></select>");
         await Js.Run(page, "() => { window.taken = null; addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) taken = e.defaultPrevented; }); }");
         await page.FocusAsync("#s");
@@ -261,10 +249,9 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── A menu at a point ──────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_waiting_for_a_release_that_never_comes_opens_once_the_window_loses_the_focus()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""<div class="menu" id="m" role="menu" popover="manual"><button class="menu-item" role="menuitem" type="button">Copy</button></div>""");
         await Js.Run(page, """
             () => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 9, button: 0 }));
@@ -277,10 +264,9 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── A locked item ──────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_key_on_a_locked_item_says_why_nothing_happens()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <p id="live" aria-live="assertive" data-drag-live data-drag-pickup="Picked up {item}." data-drag-locked="{item} is locked."></p>
             <ol data-drag-zone="z"><li data-drag-item="a" data-drag-label="Freeze" aria-disabled="true"><button id="h" type="button" data-drag-handle>Move</button></li></ol>
@@ -293,10 +279,9 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── Markdown counts ────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Counts_in_the_hint_line_of_the_field_follow_the_text()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <div class="form-field"><div class="md-editor" id="e"><textarea id="t" data-md-input aria-label="Summary"></textarea></div>
               <p class="form-hint"><span id="w" data-md-count="words"></span> words</p></div>
@@ -309,10 +294,9 @@ public class ScriptRepairTests : ScriptTestBase
 
     // ── Following ──────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pane_without_data_follow_or_scrolled_away_is_not_following()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="output" id="p" data-follow style="height:60px;overflow:auto"><div style="height:400px">Lines</div></div>
             <button type="button" class="btn" id="back" data-follow-resume aria-controls="p">Jump to latest</button>

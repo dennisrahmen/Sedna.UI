@@ -1,13 +1,13 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The one address rule (<c>ui._.safeHref</c>) and the Markdown links that use it.
 /// </summary>
 public class AddressRuleTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("https://example.com/a_b", "https://example.com/a_b")]
     [InlineData("mailto:alex.fischer@example.com", "mailto:alex.fischer@example.com")]
     [InlineData("/orders/4?x=1", "/orders/4?x=1")]
@@ -18,15 +18,13 @@ public class AddressRuleTests : ScriptTestBase
     [InlineData("data:text/html,x", null)]
     public async Task Only_safe_addresses_pass(string url, string? expected)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
         Assert.Equal(expected, await page.EvaluateAsync<string?>("u => sednaUi._.safeHref(u)", url));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_markdown_link_keeps_its_underscores_and_its_text_keeps_its_emphasis()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
         var html = await page.EvaluateAsync<string>(
             "() => sednaUi.md.render('[the _new_ file](https://a.example/my_file_name.pdf) and **done**')");
@@ -36,10 +34,9 @@ public class AddressRuleTests : ScriptTestBase
         Assert.Contains("<strong>done</strong>", html, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_search_result_with_a_script_address_gets_no_href()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <div class="search"><input class="search-input" type="search" data-search id="s" aria-label="Search"></div>
             <div class="search-panel" data-search-panel hidden>

@@ -126,9 +126,4 @@ public abstract class BrowserTestBase : IAsyncLifetime
             }
         }
     }
-
-    // convert-tests: remove from here
-    /// <summary>True when no browser started. Only for a test not yet marked as a browser test.</summary>
-    protected bool NoBrowser => _unavailable is not null;
-    // convert-tests: to here
 }

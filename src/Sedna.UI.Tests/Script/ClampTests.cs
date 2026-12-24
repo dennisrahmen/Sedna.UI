@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-clamp-toggle</c>: the app's "Show more" button opens a clamped block in full and
@@ -37,10 +37,9 @@ public class ClampTests : ScriptTestBase
     private static Task<string> Display(Microsoft.Playwright.IPage page, string id) =>
         page.EvaluateAsync<string>("id => getComputedStyle(document.getElementById(id)).display", id);
 
-    [Fact]
+    [BrowserFact]
     public async Task Show_more_opens_the_block_and_show_less_closes_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var closed = await Height(page, "long");
@@ -61,10 +60,9 @@ public class ClampTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_button_is_not_shown_where_the_text_fits()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         await page.WaitForFunctionAsync("() => document.getElementById('short-more').hasAttribute('data-clamp-fits')");
@@ -73,10 +71,9 @@ public class ClampTests : ScriptTestBase
         Assert.NotEqual("none", await Display(page, "more"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_narrower_block_that_now_overflows_shows_its_button()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await page.WaitForFunctionAsync("() => document.getElementById('short-more').hasAttribute('data-clamp-fits')");
 
@@ -85,10 +82,9 @@ public class ClampTests : ScriptTestBase
         Assert.NotEqual("none", await Display(page, "short-more"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_aria_controls_the_block_is_the_one_before_the_button()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         await page.ClickAsync("#sibling-more");

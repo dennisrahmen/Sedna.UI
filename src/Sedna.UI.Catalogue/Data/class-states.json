@@ -19,18 +19,6 @@
     "actions-more": {
       "family": "actions-more"
     },
-    "active": {
-      "family": "active",
-      "pseudoClasses": [
-        ":focus-visible"
-      ],
-      "combinedWith": [
-        "bottombar-item",
-        "nav-area",
-        "nav-link",
-        "topbar-nav-link"
-      ]
-    },
     "agent-approval": {
       "family": "agent-approval",
       "variants": [
@@ -297,11 +285,14 @@
       "family": "app-switcher-item",
       "attributes": [
         ":not([aria-current=\"false\"])",
-        "[aria-current]"
+        "[aria-current]",
+        "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
-        ":hover"
+        ":active",
+        ":disabled",
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "artifact": {
@@ -489,8 +480,12 @@
     },
     "back-to-top": {
       "family": "back-to-top",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -649,7 +644,6 @@
         "badge-ai--icon"
       ],
       "pseudoClasses": [
-        ":focus-visible",
         ":hover"
       ]
     },
@@ -662,7 +656,12 @@
     },
     "badge-copy": {
       "family": "badge-copy",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -672,8 +671,12 @@
     },
     "badge-more": {
       "family": "badge-more",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -733,11 +736,7 @@
       ]
     },
     "beam--glow": {
-      "family": "beam",
-      "pseudoClasses": [
-        ":focus",
-        ":focus-within"
-      ]
+      "family": "beam"
     },
     "bottombar": {
       "family": "bottombar",
@@ -790,15 +789,17 @@
         "bottombar-item--start"
       ],
       "attributes": [
+        ":not([aria-current=\"false\"])",
         "[aria-busy=\"true\"]",
-        "[aria-current=\"page\"]"
+        "[aria-current]",
+        "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
-      ],
-      "combinedWith": [
-        "active"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "bottombar-item--end": {
@@ -870,7 +871,8 @@
         ":active",
         ":disabled",
         ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ],
       "combinedWith": [
         "beam",
@@ -895,7 +897,6 @@
       "family": "btn",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -906,7 +907,6 @@
       "family": "btn",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -923,7 +923,8 @@
     "btn--ghost": {
       "family": "btn",
       "attributes": [
-        "[aria-disabled=\"true\"]"
+        "[aria-disabled=\"true\"]",
+        "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
         ":active",
@@ -938,7 +939,6 @@
       "family": "btn",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -958,7 +958,6 @@
       "family": "btn",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -974,6 +973,9 @@
     },
     "btn--outline": {
       "family": "btn",
+      "attributes": [
+        "[aria-pressed=\"true\"]"
+      ],
       "pseudoClasses": [
         ":active",
         ":hover"
@@ -994,7 +996,6 @@
       "family": "btn",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -1010,9 +1011,11 @@
     },
     "btn--solid": {
       "family": "btn",
+      "attributes": [
+        "[aria-pressed=\"true\"]"
+      ],
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -1023,7 +1026,6 @@
       "family": "btn",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -1043,11 +1045,14 @@
       ],
       "attributes": [
         "[aria-busy=\"true\"]",
-        "[aria-disabled=\"true\"]"
+        "[aria-disabled=\"true\"]",
+        "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
-        ":focus-visible"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "btn-bare--link": {
@@ -1126,10 +1131,17 @@
     },
     "cal-block": {
       "family": "cal-block",
+      "attributes": [
+        ":not([aria-disabled=\"true\"])",
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":focus-within",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ],
       "combinedWith": [
         "cal-event--background",
@@ -1163,9 +1175,10 @@
         "[data-drop-state]"
       ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
-        ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ],
       "combinedWith": [
         "cal-day--in-range",
@@ -1265,9 +1278,16 @@
         "cal-event--tentative",
         "cal-event--warn"
       ],
+      "attributes": [
+        ":not([aria-disabled=\"true\"])",
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ],
       "combinedWith": [
         "cal-event--background",
@@ -1376,10 +1396,12 @@
     "cal-mark": {
       "family": "cal-mark",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-expanded=\"true\"]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -1417,10 +1439,12 @@
     "cal-more": {
       "family": "cal-more",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-expanded=\"true\"]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -1439,9 +1463,10 @@
         "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
-        ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "cal-pick--outside": {
@@ -1560,7 +1585,12 @@
     },
     "cal-weeknum": {
       "family": "cal-weeknum",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -1647,10 +1677,11 @@
       ],
       "attributes": [
         "[aria-busy=\"true\"]",
+        "[aria-disabled=\"true\"]",
         "[data-table-wide]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
         ":hover"
       ],
       "combinedWith": [
@@ -1773,10 +1804,7 @@
       "family": "carousel-slide"
     },
     "carousel-track": {
-      "family": "carousel-track",
-      "pseudoClasses": [
-        ":focus-visible"
-      ]
+      "family": "carousel-track"
     },
     "cell-editor": {
       "family": "cell-editor",
@@ -1784,7 +1812,8 @@
         "[aria-invalid=\"true\"]"
       ],
       "pseudoClasses": [
-        ":focus"
+        ":focus",
+        ":not(:focus)"
       ]
     },
     "chart": {
@@ -1857,10 +1886,12 @@
     "chart-key": {
       "family": "chart-key",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"false\"]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -2109,8 +2140,12 @@
     },
     "chat-emoji": {
       "family": "chat-emoji",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -2138,17 +2173,19 @@
     "chat-jump": {
       "family": "chat-jump",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[data-follow-resume]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
-        ":hover"
+        ":active",
+        ":disabled",
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "chat-launcher": {
       "family": "chat-launcher",
       "pseudoClasses": [
-        ":focus-visible",
         ":hover"
       ]
     },
@@ -2157,7 +2194,12 @@
     },
     "chat-mention": {
       "family": "chat-mention",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -2200,11 +2242,14 @@
     "chat-reaction": {
       "family": "chat-reaction",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
-        ":hover"
+        ":active",
+        ":disabled",
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "chat-reactions": {
@@ -2212,7 +2257,12 @@
     },
     "chat-replies": {
       "family": "chat-replies",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -2250,7 +2300,6 @@
     "chip": {
       "family": "chip",
       "variants": [
-        "chip--active",
         "chip--brand",
         "chip--cyan",
         "chip--danger",
@@ -2265,8 +2314,11 @@
         "chip--warn"
       ],
       "attributes": [
+        ":not([aria-current=\"false\"])",
+        ":not([aria-current=\"page\"])",
+        ":not([aria-pressed=\"true\"])",
         "[aria-busy=\"true\"]",
-        "[aria-current=\"page\"]",
+        "[aria-current]",
         "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]",
         "[data-armed]"
@@ -2274,8 +2326,8 @@
       "pseudoClasses": [
         ":active",
         ":disabled",
-        ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ],
       "combinedWith": [
         "chip--brand",
@@ -2288,9 +2340,6 @@
         "chip--teal",
         "chip--warn"
       ]
-    },
-    "chip--active": {
-      "family": "chip"
     },
     "chip--brand": {
       "family": "chip",
@@ -2357,7 +2406,12 @@
     },
     "chip-dismiss": {
       "family": "chip-dismiss",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -2416,9 +2470,12 @@
     "choice-tile": {
       "family": "choice-tile",
       "pseudoClasses": [
+        ":active",
         ":has(input:checked)",
         ":has(input:disabled)",
         ":has(input:focus-visible)",
+        ":has(input:not(:focus-visible))",
+        ":has(input[aria-invalid=\"true\"])",
         ":hover"
       ]
     },
@@ -2440,12 +2497,18 @@
     "choice-tiles": {
       "family": "choice-tiles",
       "attributes": [
+        "[aria-invalid=\"true\"]",
         "[aria-readonly=\"true\"]"
       ]
     },
     "citation": {
       "family": "citation",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -2471,15 +2534,24 @@
     },
     "code-block-copy": {
       "family": "code-block-copy",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
     },
     "code-block-expand": {
       "family": "code-block-expand",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -2722,8 +2794,12 @@
     },
     "datepicker-title": {
       "family": "datepicker-title",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -2738,19 +2814,13 @@
     },
     "deck-dot": {
       "family": "deck-dot",
-      "variants": [
-        "deck-dot--active"
-      ],
       "attributes": [
+        ":not([aria-current=\"false\"])",
         "[aria-current]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
         ":hover"
       ]
-    },
-    "deck-dot--active": {
-      "family": "deck-dot"
     },
     "deck-dots": {
       "family": "deck-dots"
@@ -2850,8 +2920,12 @@
     },
     "drag-handle": {
       "family": "drag-handle",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -2859,9 +2933,6 @@
       "family": "drag-item",
       "attributes": [
         "[aria-disabled=\"true\"]"
-      ],
-      "pseudoClasses": [
-        ":focus-visible"
       ]
     },
     "drag-lane": {
@@ -2877,7 +2948,6 @@
       "family": "drawer",
       "variants": [
         "drawer--dock",
-        "drawer--open",
         "drawer--start"
       ],
       "attributes": [
@@ -2897,9 +2967,6 @@
         "drawer"
       ]
     },
-    "drawer--open": {
-      "family": "drawer"
-    },
     "drawer--start": {
       "family": "drawer",
       "attributes": [
@@ -2914,6 +2981,9 @@
       "variants": [
         "drawer-body--flush"
       ],
+      "pseudoClasses": [
+        ":focus-visible"
+      ],
       "combinedWith": [
         "sedna-col"
       ]
@@ -2927,15 +2997,6 @@
     "drawer-header": {
       "family": "drawer-header"
     },
-    "drawer-scrim": {
-      "family": "drawer-scrim",
-      "variants": [
-        "drawer-scrim--open"
-      ]
-    },
-    "drawer-scrim--open": {
-      "family": "drawer-scrim"
-    },
     "dropzone": {
       "family": "dropzone",
       "variants": [
@@ -2945,8 +3006,10 @@
         "dropzone--sm"
       ],
       "pseudoClasses": [
+        ":active",
         ":focus-within",
         ":has(input:disabled)",
+        ":has(input[aria-invalid=\"true\"])",
         ":hover"
       ],
       "combinedWith": [
@@ -2986,7 +3049,8 @@
         ":focus-within",
         ":fullscreen",
         ":has([aria-invalid=\"true\"])",
-        ":has([data-state=\"warn\"])"
+        ":has([data-state=\"warn\"])",
+        ":hover"
       ]
     },
     "editor-body": {
@@ -3096,13 +3160,14 @@
       "attributes": [
         "[aria-busy=\"true\"]",
         "[aria-disabled=\"true\"]",
-        "[aria-expanded=\"true\"]"
+        "[aria-expanded=\"true\"]",
+        "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
         ":active",
         ":disabled",
-        ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ],
       "combinedWith": [
         "fab--brand",
@@ -3117,7 +3182,6 @@
       "family": "fab",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -3128,7 +3192,6 @@
       "family": "fab",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -3139,7 +3202,6 @@
       "family": "fab",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -3157,7 +3219,6 @@
       "family": "fab",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -3174,7 +3235,6 @@
       "family": "fab",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -3191,7 +3251,6 @@
       "family": "fab",
       "pseudoClasses": [
         ":active",
-        ":focus-visible",
         ":hover"
       ],
       "combinedWith": [
@@ -3230,7 +3289,13 @@
     },
     "file-cell": {
       "family": "file-cell",
+      "attributes": [
+        ":not([aria-disabled=\"true\"])",
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -3292,7 +3357,6 @@
         "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
         ":hover"
       ]
     },
@@ -3363,9 +3427,11 @@
       "pseudoClasses": [
         ":focus-visible",
         ":focus-within",
+        ":has(:active)",
         ":has(:checked)",
         ":has(:focus-visible)",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "file-tile-badge": {
@@ -3561,9 +3627,6 @@
       "attributes": [
         "[aria-disabled=\"true\"]",
         "[aria-readonly=\"true\"]"
-      ],
-      "pseudoClasses": [
-        ":focus-visible"
       ]
     },
     "form-color-picker": {
@@ -3578,9 +3641,12 @@
         "form-combo--collapse",
         "form-combo--fit",
         "form-combo--inline",
+        "form-combo--lg",
+        "form-combo--sm",
         "form-combo--wrap"
       ],
       "pseudoClasses": [
+        ":has([aria-busy=\"true\"])",
         ":has([aria-expanded=\"true\"])",
         ":has([aria-readonly=\"true\"])"
       ]
@@ -3595,6 +3661,12 @@
       "family": "form-combo"
     },
     "form-combo--inline": {
+      "family": "form-combo"
+    },
+    "form-combo--lg": {
+      "family": "form-combo"
+    },
+    "form-combo--sm": {
       "family": "form-combo"
     },
     "form-combo--wrap": {
@@ -3623,16 +3695,26 @@
     },
     "form-combo-btn": {
       "family": "form-combo-btn",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
+      ],
+      "combinedWith": [
+        "form-combo-clear"
       ]
     },
     "form-combo-busy": {
       "family": "form-combo-busy"
     },
     "form-combo-clear": {
-      "family": "form-combo-clear"
+      "family": "form-combo-clear",
+      "combinedWith": [
+        "form-combo-btn"
+      ]
     },
     "form-combo-empty": {
       "family": "form-combo-empty"
@@ -3647,9 +3729,11 @@
     "form-combo-group-action": {
       "family": "form-combo-group-action",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[data-active]"
       ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
         ":hover"
       ]
@@ -3668,6 +3752,9 @@
     },
     "form-combo-input": {
       "family": "form-combo-input",
+      "attributes": [
+        "[aria-expanded=\"true\"]"
+      ],
       "pseudoClasses": [
         ":disabled"
       ]
@@ -3683,7 +3770,12 @@
     },
     "form-combo-more": {
       "family": "form-combo-more",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -3711,7 +3803,10 @@
       "family": "form-combo-option-text"
     },
     "form-combo-panel": {
-      "family": "form-combo-panel"
+      "family": "form-combo-panel",
+      "pseudoClasses": [
+        ":has([aria-busy=\"true\"])"
+      ]
     },
     "form-combo-skeleton": {
       "family": "form-combo-skeleton"
@@ -3743,8 +3838,7 @@
     "form-file": {
       "family": "form-file",
       "pseudoClasses": [
-        ":has(input:disabled)",
-        ":has(input:focus-visible)"
+        ":has(input:disabled)"
       ]
     },
     "form-file-name": {
@@ -3766,6 +3860,7 @@
         "form-input--sm"
       ],
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-invalid=\"true\"]",
         "[data-state=\"warn\"]",
         "[readonly]",
@@ -3781,7 +3876,8 @@
         ":disabled",
         ":focus",
         ":hover",
-        ":not(:focus)"
+        ":not(:focus)",
+        ":placeholder-shown"
       ],
       "combinedWith": [
         "beam"
@@ -3797,6 +3893,13 @@
     },
     "form-input--lg": {
       "family": "form-input",
+      "attributes": [
+        "[type=\"date\"]",
+        "[type=\"datetime-local\"]",
+        "[type=\"month\"]",
+        "[type=\"time\"]",
+        "[type=\"week\"]"
+      ],
       "combinedWith": [
         "form-color",
         "form-input--grow"
@@ -3810,6 +3913,13 @@
     },
     "form-input--sm": {
       "family": "form-input",
+      "attributes": [
+        "[type=\"date\"]",
+        "[type=\"datetime-local\"]",
+        "[type=\"month\"]",
+        "[type=\"time\"]",
+        "[type=\"week\"]"
+      ],
       "combinedWith": [
         "form-color",
         "form-input--grow"
@@ -3942,6 +4052,7 @@
       ],
       "attributes": [
         ":not([size=\"1\"])",
+        "[aria-disabled=\"true\"]",
         "[aria-invalid=\"true\"]",
         "[aria-readonly=\"true\"]",
         "[data-state=\"warn\"]",
@@ -3951,6 +4062,7 @@
       "pseudoClasses": [
         ":disabled",
         ":focus",
+        ":hover",
         ":open"
       ]
     },
@@ -3989,14 +4101,27 @@
     "form-trigger": {
       "family": "form-trigger",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-expanded=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":has(:popover-open)",
         ":hover"
       ]
     },
     "form-value-display": {
+      "family": "form-value-display",
+      "variants": [
+        "form-value-display--lg",
+        "form-value-display--sm"
+      ]
+    },
+    "form-value-display--lg": {
+      "family": "form-value-display"
+    },
+    "form-value-display--sm": {
       "family": "form-value-display"
     },
     "form-warning": {
@@ -4395,6 +4520,7 @@
         "inbox-item--unread"
       ],
       "pseudoClasses": [
+        ":has(:active)",
         ":has(:focus-visible)",
         ":hover"
       ]
@@ -4444,8 +4570,12 @@
     },
     "input-clear": {
       "family": "input-clear",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -4458,9 +4588,9 @@
       "pseudoClasses": [
         ":focus-within",
         ":has(:disabled)",
-        ":has(:placeholder-shown)",
         ":has([aria-invalid=\"true\"])",
-        ":has([data-state=\"warn\"])"
+        ":has([data-state=\"warn\"])",
+        ":hover"
       ],
       "combinedWith": [
         "toolbar-input"
@@ -4476,10 +4606,12 @@
       "family": "input-reveal",
       "attributes": [
         ":not([aria-pressed=\"true\"])",
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -4608,17 +4740,23 @@
     },
     "lightbox-next": {
       "family": "lightbox-next",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
-        ":focus-visible",
         ":hover"
       ]
     },
     "lightbox-prev": {
       "family": "lightbox-prev",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
-        ":focus-visible",
         ":hover"
       ]
     },
@@ -4636,9 +4774,14 @@
     },
     "link-preview": {
       "family": "link-preview",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
-        ":hover"
+        ":active",
+        ":disabled",
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "link-preview-body": {
@@ -4735,11 +4878,13 @@
       "attributes": [
         "[aria-disabled=\"true\"]",
         "[aria-invalid=\"true\"]",
+        "[aria-readonly=\"true\"]",
         "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
         ":focus",
-        ":focus-visible"
+        ":focus-visible",
+        ":hover"
       ],
       "combinedWith": [
         "sedna-col"
@@ -4763,7 +4908,8 @@
       ],
       "pseudoClasses": [
         ":has([aria-invalid=\"true\"])",
-        ":has([data-state=\"warn\"])"
+        ":has([data-state=\"warn\"])",
+        ":hover"
       ]
     },
     "md-input": {
@@ -4781,9 +4927,12 @@
     "md-tool": {
       "family": "md-tool",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -4855,7 +5004,12 @@
     },
     "media-transcript-time": {
       "family": "media-transcript-time",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -4915,9 +5069,10 @@
         "[data-menu-sub]"
       ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
-        ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "menu-item--danger": {
@@ -5117,16 +5272,20 @@
     "modal--xl": {
       "family": "modal"
     },
-    "modal-backdrop": {
-      "family": "modal-backdrop"
-    },
     "modal-body": {
-      "family": "modal-body"
+      "family": "modal-body",
+      "pseudoClasses": [
+        ":focus-visible"
+      ]
     },
     "modal-close": {
       "family": "modal-close",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -5145,14 +5304,17 @@
     "nav-area": {
       "family": "nav-area",
       "attributes": [
+        ":not([aria-current=\"false\"])",
+        "[aria-current]",
+        "[aria-disabled=\"true\"]",
         "[aria-expanded=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
-      ],
-      "combinedWith": [
-        "active"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "nav-area-title": {
@@ -5191,15 +5353,18 @@
     "nav-link": {
       "family": "nav-link",
       "attributes": [
+        ":not([aria-current=\"false\"])",
         "[aria-busy=\"true\"]",
+        "[aria-current]",
+        "[aria-disabled=\"true\"]",
         "[data-nav-miss]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
-      ],
-      "combinedWith": [
-        "active"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "nav-link-ext": {
@@ -5207,7 +5372,12 @@
     },
     "nav-link-tool": {
       "family": "nav-link-tool",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -5226,11 +5396,14 @@
     "nav-status-card": {
       "family": "nav-status-card",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[data-state=\"done\"]",
         "[data-state=\"failed\"]",
         "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -5311,6 +5484,9 @@
         "output--dense",
         "output--nowrap",
         "output--terminal"
+      ],
+      "pseudoClasses": [
+        ":focus-visible"
       ],
       "combinedWith": [
         "sedna-col"
@@ -5544,8 +5720,12 @@
     },
     "page-banner-dismiss": {
       "family": "page-banner-dismiss",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -5643,9 +5823,10 @@
         "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
-        ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "page-toc": {
@@ -5681,11 +5862,15 @@
     "page-toc-link": {
       "family": "page-toc-link",
       "attributes": [
-        "[aria-current=\"location\"]"
+        "[aria-current=\"location\"]",
+        "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "page-toc-list": {
@@ -5728,10 +5913,14 @@
     "palette-item": {
       "family": "palette-item",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-selected=\"true\"]"
       ],
       "pseudoClasses": [
-        ":hover"
+        ":active",
+        ":disabled",
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "palette-item-meta": {
@@ -6090,10 +6279,15 @@
         "rating--lg",
         "rating--sm"
       ],
+      "attributes": [
+        "[aria-invalid=\"true\"]",
+        "[aria-readonly=\"true\"]"
+      ],
       "pseudoClasses": [
         ":has(:hover)",
         ":has(input:disabled)",
-        ":has(input:enabled)"
+        ":has(input:enabled)",
+        ":has(input[aria-invalid=\"true\"])"
       ]
     },
     "rating--lg": {
@@ -6287,7 +6481,12 @@
     },
     "search-clear": {
       "family": "search-clear",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -6296,18 +6495,41 @@
     },
     "search-input": {
       "family": "search-input",
+      "variants": [
+        "search-input--lg",
+        "search-input--sm"
+      ],
+      "attributes": [
+        ":not([aria-invalid=\"true\"])",
+        "[aria-disabled=\"true\"]",
+        "[aria-invalid=\"true\"]",
+        "[data-state=\"warn\"]",
+        "[readonly]"
+      ],
       "pseudoClasses": [
+        ":disabled",
         ":focus",
+        ":hover",
         ":placeholder-shown"
       ]
+    },
+    "search-input--lg": {
+      "family": "search-input"
+    },
+    "search-input--sm": {
+      "family": "search-input"
     },
     "search-item": {
       "family": "search-item",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-selected=\"true\"]"
       ],
       "pseudoClasses": [
-        ":hover"
+        ":active",
+        ":disabled",
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "search-item-meta": {
@@ -7283,7 +7505,11 @@
         "segmented--sm"
       ],
       "attributes": [
+        "[aria-invalid=\"true\"]",
         "[aria-readonly=\"true\"]"
+      ],
+      "pseudoClasses": [
+        ":has(input[aria-invalid=\"true\"])"
       ],
       "combinedWith": [
         "segmented--fill",
@@ -7314,9 +7540,11 @@
         "[aria-busy=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
         ":has(input:checked)",
         ":has(input:disabled)",
         ":has(input:focus-visible)",
+        ":has(input:not(:focus-visible))",
         ":hover"
       ]
     },
@@ -7433,10 +7661,7 @@
       ]
     },
     "sheet-handle": {
-      "family": "sheet-handle",
-      "pseudoClasses": [
-        ":focus-visible"
-      ]
+      "family": "sheet-handle"
     },
     "sidebar": {
       "family": "sidebar",
@@ -7522,8 +7747,12 @@
     },
     "source-card": {
       "family": "source-card",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -7622,7 +7851,12 @@
     },
     "spotlight-tip-exit": {
       "family": "spotlight-tip-exit",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -7697,8 +7931,11 @@
         "stat--unavailable",
         "stat--warn"
       ],
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
-        ":focus-visible",
+        ":active",
         ":hover"
       ],
       "combinedWith": [
@@ -7900,7 +8137,12 @@
     },
     "status-bar-action": {
       "family": "status-bar-action",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -7910,7 +8152,12 @@
     },
     "status-bar-dismiss": {
       "family": "status-bar-dismiss",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -7936,9 +8183,12 @@
     "sticky-group-toggle": {
       "family": "sticky-group-toggle",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-expanded=\"false\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -7946,15 +8196,23 @@
     "swatch": {
       "family": "swatch",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "swatch-grid": {
-      "family": "swatch-grid"
+      "family": "swatch-grid",
+      "attributes": [
+        "[aria-invalid=\"true\"]",
+        "[aria-readonly=\"true\"]"
+      ]
     },
     "switch": {
       "family": "switch",
@@ -7966,24 +8224,19 @@
     },
     "tab": {
       "family": "tab",
-      "variants": [
-        "tab--active"
-      ],
       "attributes": [
+        ":not([aria-current=\"false\"])",
         "[aria-busy=\"true\"]",
+        "[aria-current]",
         "[aria-disabled=\"true\"]",
         "[aria-selected=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
         ":disabled",
         ":focus-visible",
-        ":hover"
-      ]
-    },
-    "tab--active": {
-      "family": "tab",
-      "pseudoClasses": [
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "tab-count": {
@@ -8069,6 +8322,9 @@
       "variants": [
         "tabs--fill",
         "tabs--fill-narrow"
+      ],
+      "attributes": [
+        "[aria-orientation=\"vertical\"]"
       ],
       "combinedWith": [
         "tabs--fill",
@@ -8213,16 +8469,24 @@
     "th-filter": {
       "family": "th-filter",
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[data-filtered]"
       ],
       "pseudoClasses": [
-        ":focus-visible",
-        ":hover"
+        ":active",
+        ":disabled",
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "th-sort": {
       "family": "th-sort",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -8328,13 +8592,17 @@
     "toast-body": {
       "family": "toast-body",
       "pseudoClasses": [
-        ":focus-visible",
         ":hover"
       ]
     },
     "toast-close": {
       "family": "toast-close",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":hover"
       ]
     },
@@ -8428,9 +8696,12 @@
         "topbar-btn--start"
       ],
       "attributes": [
-        "[aria-busy=\"true\"]"
+        "[aria-busy=\"true\"]",
+        "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -8450,14 +8721,16 @@
     "topbar-nav-link": {
       "family": "topbar-nav-link",
       "attributes": [
-        "[aria-current=\"page\"]"
+        ":not([aria-current=\"false\"])",
+        "[aria-current]",
+        "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
-      ],
-      "combinedWith": [
-        "active"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "topbar-section": {
@@ -8627,7 +8900,8 @@
       "family": "tree-row",
       "pseudoClasses": [
         ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ]
     },
     "tree-toggle": {
@@ -8647,7 +8921,12 @@
     },
     "user-signout": {
       "family": "user-signout",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus",
         ":focus-visible",
         ":hover"
@@ -8655,7 +8934,12 @@
     },
     "user-trigger": {
       "family": "user-trigger",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -8673,6 +8957,8 @@
         "[aria-expanded=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
       ]
@@ -8863,11 +9149,15 @@
         "workflow-node--glow"
       ],
       "attributes": [
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
-        ":hover"
+        ":hover",
+        ":not(:focus-visible)"
       ],
       "combinedWith": [
         "workflow-node--add"

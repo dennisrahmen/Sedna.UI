@@ -77,12 +77,12 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         Assert.False(response.Headers.Contains("Content-Security-Policy"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task A_page_breaks_no_part_of_the_policy(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -97,10 +97,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dialog_opens_and_closes_with_the_browsers_own_commands_under_the_policy()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -126,10 +125,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_button_that_calls_the_library_from_csharp_works_under_the_policy()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -154,10 +152,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
     /// into the page with <c>innerHTML</c> and a string, the circuit fails on the first batch, and no policy name an
     /// app lists can fix that. Report-only mode is what such a page can use, and it is what this holds the library to.
     /// </remarks>
-    [Fact]
+    [BrowserFact]
     public async Task In_report_only_mode_the_library_reports_no_trusted_types_sink_on_a_blazor_page()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {
@@ -184,10 +181,9 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_theme_builders_live_style_carries_the_nonce_whichever_way_the_page_is_reached()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync();
         try
         {

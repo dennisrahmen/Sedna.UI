@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The spotlight inside a CSS-zoomed frame — a wall screen scaled up — covers its target
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class SpotlightZoomTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_hole_covers_its_target_inside_a_zoomed_frame()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="zoom:1.5">
               <div id="stage" style="position:relative; width:600px; height:300px">
@@ -36,10 +35,9 @@ public class SpotlightZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_zoom_is_measured_where_the_engine_does_not_report_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="zoom:2"><div id="box" style="width:100px; height:40px"></div></div>
             """);
@@ -60,10 +58,9 @@ public class SpotlightZoomTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_target_below_the_fold_is_scrolled_into_view()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="height:3000px; position:relative">
               <div id="target" style="position:absolute; top:2400px; left:20px; width:100px; height:30px"></div>

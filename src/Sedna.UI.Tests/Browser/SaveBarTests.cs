@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.form-actions--sticky</c> and <c>.form-actions--save-bar</c> measured in a layout engine:
@@ -87,12 +87,11 @@ public class SaveBarTests : ScriptTestBase
     private static Task ScrollPage(IPage page, string to) =>
         Js.Run(page, "to => { const p = document.getElementById('page'); p.scrollTop = to === 'end' ? p.scrollHeight : Number(to); }", to);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("form-actions--save-bar")]
     [InlineData("form-actions--sticky")]
     public async Task The_row_sticks_to_the_bottom_of_the_page_and_settles_at_the_form_end(string rowClass)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shell("", Form(rowClass)));
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -109,10 +108,9 @@ public class SaveBarTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_save_bar_shows_only_while_the_form_is_dirty_and_the_sticky_row_always()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell("", Form(formAttrs: "")));
 
         Assert.Equal("clipped", (await Read(page)).Display);
@@ -124,10 +122,9 @@ public class SaveBarTests : ScriptTestBase
         Assert.Equal("flex", (await Read(page)).Display);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Inside_a_card_the_row_sticks_to_the_page_the_card_scrolls_in()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell("", $"""<div class="card"><div class="card-body">{Form()}</div></div>"""));
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -137,12 +134,11 @@ public class SaveBarTests : ScriptTestBase
 
     // A scroller inside the page has no padding of the page's, so the row reaches no
     // further than its edge — under .layout--flow and a bottom bar too.
-    [Theory]
+    [BrowserTheory]
     [InlineData("")]
     [InlineData("layout--bottombar layout--flow")]
     public async Task In_a_scroller_inside_the_page_the_row_sticks_to_that_scroller(string layoutClass)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(
             Shell(layoutClass, $"""<div class="sedna-scroll" id="scroller" style="max-height:300px">{Form()}</div>""", Bar()), Notched);
         await page.SetViewportSizeAsync(375, 700);
@@ -153,10 +149,9 @@ public class SaveBarTests : ScriptTestBase
         Assert.Equal(g.Space5, g.PadEnd, 0.5);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_the_device_edge_the_row_pads_itself_clear_of_the_home_indicator()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell("", Form()), Notched);
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -165,10 +160,9 @@ public class SaveBarTests : ScriptTestBase
         Assert.Equal(g.Viewport, g.Row[3], 1.0);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Above_a_bottom_bar_the_row_stops_at_the_bar_and_leaves_the_inset_to_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell("layout--bottombar", Form(), Bar()), Notched);
         await page.SetViewportSizeAsync(375, 700);
 
@@ -184,7 +178,7 @@ public class SaveBarTests : ScriptTestBase
         Assert.Equal(wide.Viewport, wide.Row[3], 1.0);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", false)]
     [InlineData("", true)]
     [InlineData("bottombar--tint", false)]
@@ -193,7 +187,6 @@ public class SaveBarTests : ScriptTestBase
     [InlineData("bottombar--card", true)]
     public async Task When_the_document_flows_the_row_stands_on_the_bottom_bar(string barClass, bool accessory)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell("layout--bottombar layout--flow", Form(), Bar(barClass, accessory)), Notched);
         await page.SetViewportSizeAsync(375, 700);
         await Js.Run(page, "() => window.scrollTo(0, 600)");
@@ -205,12 +198,11 @@ public class SaveBarTests : ScriptTestBase
         Assert.Equal(g.Space5, g.PadEnd, 0.5);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_status_takes_the_leading_side_and_save_the_trailing_one(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell("", Form()));
         await Js.Run(page, "dir => document.documentElement.dir = dir", dir);
         await page.SetViewportSizeAsync(1280, 700);
@@ -232,10 +224,9 @@ public class SaveBarTests : ScriptTestBase
         Assert.True(g.Save[2] < g.Status[3] && g.Save[3] > g.Status[2], "The buttons left the status's line.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_a_narrow_phone_the_row_wraps_inside_the_screen()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shell("layout--bottombar", Form(), Bar()));
         await page.SetViewportSizeAsync(320, 640);
         await Js.Run(page, "() => document.querySelector('#status span').textContent = 'Unsaved changes to the delivery notes and the opening hours'");

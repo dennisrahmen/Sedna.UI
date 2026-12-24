@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The calendar's geometry is all custom properties and grid lines the app writes, so what
@@ -14,10 +14,9 @@ public class CalendarLayoutTests : ScriptTestBase
     private static string Days(int count, string extra = "") =>
         string.Concat(Enumerable.Range(1, count).Select(i => $"""<div class="cal-day"{extra}><span class="cal-day-num">{i}</span></div>"""));
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pill_covers_exactly_its_days_and_more_sits_below_the_lanes()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="cal-month" style="--cal-lanes: 2; width: 700px">
               <div class="cal-row" id="row">
@@ -53,10 +52,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.True(m[4] >= 0, $"+N more hangs {-m[4]}px out of the day.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_block_sits_at_its_hour_and_side_by_side_in_its_lane()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="cal-week" style="--cal-days: 1; --cal-hours: 8; --cal-hour-height: 40px; width: 400px">
               <div class="cal-week-body">
@@ -89,10 +87,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Equal(320, m[7], 1.0);            // 8 hours of axis
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_range_is_solid_at_its_ends_and_a_band_between()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="cal-month cal-month--mini" style="width: 280px">
               <div class="cal-row">
@@ -121,7 +118,7 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Equal("True", s[6], ignoreCase: true); // square days
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", 1)]
     [InlineData("", 1.5)]
     [InlineData("", 0.5)]
@@ -129,7 +126,6 @@ public class CalendarLayoutTests : ScriptTestBase
     [InlineData("cal-event--tentative", 2)]
     public async Task A_block_shows_whole_lines_and_never_half_of_one(string variant, double span)
     {
-        if (NoBrowser) return;
         // The 14:00 block that overflowed on the catalogue: a time and a title that wraps,
         // in a block too short for all of it.
         var (page, _) = await OpenStyled($$"""
@@ -166,10 +162,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Equal(1, m[4]);                 // and the fixture does overflow, or this proves nothing
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Week_numbers_take_a_column_of_their_own_and_the_lanes_stay_over_the_days()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="cal-month cal-month--weeknums" style="--cal-lanes: 2; width: 740px">
               <div class="cal-weekdays" id="head"><span class="cal-weekday"></span>{string.Concat(Enumerable.Range(1, 7).Select(i => $"<span class=\"cal-weekday\">D{i}</span>"))}</div>
@@ -203,10 +198,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Equal(0, m[5], 1.0);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_growing_row_is_as_tall_as_its_last_lane_and_keeps_its_days_in_place()
     {
-        if (NoBrowser) return;
         string Lanes(int n) => string.Concat(Enumerable.Range(1, n).Select(i =>
             $"""<a class="cal-event" href="#" style="grid-column: 3; grid-row: {i}">Event {i}</a>"""));
 
@@ -253,10 +247,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.InRange(m[6], 0, 6);                           // a span still starts on its day
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_busy_day_gets_the_width_and_its_heading_follows()
     {
-        if (NoBrowser) return;
         string Heads(string lanes) => string.Concat(Enumerable.Range(0, 7).Select(i =>
             $"""<span class="cal-weekday" style="--cal-lanes: {(i == 1 ? lanes : "1")}">D{i}</span>"""));
         string Cols(string lanes) => string.Concat(Enumerable.Range(0, 7).Select(i =>
@@ -307,10 +300,9 @@ public class CalendarLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_narrow_week_scrolls_in_its_own_frame_and_keeps_its_hours_its_heading_and_whole_words()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(PhoneWeek("320px"));
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -332,10 +324,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task What_the_keyboard_reaches_in_a_week_stands_clear_of_the_hours_and_the_heading()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(PhoneWeek("320px"));
         await Js.Frames(page, 3);
         var under = new List<string>();
@@ -351,10 +342,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.True(under.Count == 0, string.Join("; ", under));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_now_line_runs_behind_an_event_and_its_dot_in_front()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <style>.cal-now { pointer-events: auto !important; }</style>
             <div class="cal-week" style="--cal-days: 1; --cal-hours: 4; width: 300px"><div class="cal-week-body"><div class="cal-hours"></div>
@@ -366,10 +356,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Equal(["block", "now"], hits);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pill_too_narrow_for_its_time_and_its_title_keeps_the_title_and_says_the_time()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="cal-month" style="width: 340px"><div class="cal-row">{Days(7)}<div class="cal-row-events">
               <a class="cal-event" id="narrow" href="#" style="grid-column: 1; grid-row: 1"><span class="cal-event-time">09:00</span> <span>Carrier review</span></a>
@@ -392,11 +381,10 @@ public class CalendarLayoutTests : ScriptTestBase
             yield return [variant];
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(FillsAndHues))]
     public async Task Every_hue_changes_every_fill_and_filled_text_is_readable(string variant)
     {
-        if (NoBrowser) return;
         string[] hues = ["brand", "go", "warn", "danger", "info", "secret", "cyan", "orange", "teal"];
         string[] fills = ["", "filled", "outline", "tentative"];
         var body = string.Concat(fills.SelectMany(f => hues.Select(h =>
@@ -444,10 +432,9 @@ public class CalendarLayoutTests : ScriptTestBase
         });
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Avatars_keep_the_trailing_edge_and_the_title_gives_way()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="cal-month" style="width: 420px"><div class="cal-row">{Days(7)}<div class="cal-row-events">
               <a class="cal-event" id="e" href="#" style="grid-column: 1 / span 2; grid-row: 1">
@@ -475,10 +462,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.True(m[5] > 0);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_holiday_name_steps_aside_for_its_hint_when_the_cell_is_narrow()
     {
-        if (NoBrowser) return;
         string Cell(string id, int width) => $"""
             <div class="cal-day cal-day--holiday" style="width: {width}px">
               <span class="cal-day-num">5</span>
@@ -513,10 +499,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.True(await TipFor("cut"), "The name is cut short, and no hint gave it back.");
         Assert.True(await TipFor("narrow"), "The name is hidden, and no hint gave it back.");
     }
-    [Fact]
+    [BrowserFact]
     public async Task A_picker_s_time_row_and_its_levels_fit_the_panel_with_one_divider()
     {
-        if (NoBrowser) return;
         var picks = string.Concat(Enumerable.Range(1, 12).Select(n => $"<button class=\"cal-pick\" type=\"button\" aria-pressed=\"{(n == 9 ? "true" : "false")}\"{(n == 9 ? " aria-current=\"date\"" : "")}>{n}</button>"));
         var (page, _) = await OpenStyled($"""
             <div class="datepicker" id="panel" style="position: static">
@@ -558,10 +543,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Equal(1, m[5]);            // a chosen month is filled
         Assert.Equal(1, m[6]);            // and this month chosen reads on-solid, not brand on brand
     }
-    [Fact]
+    [BrowserFact]
     public async Task A_timeline_pill_covers_its_columns_the_label_stays_pinned_and_now_is_at_its_column()
     {
-        if (NoBrowser) return;
         string Row(string label, string events, int lanes = 0) =>
             "<div class=\"cal-timeline-row\"><span class=\"cal-timeline-label\"><span>" + label + "</span></span>"
             + "<div class=\"cal-timeline-cells\" aria-hidden=\"true\"></div>"
@@ -651,14 +635,13 @@ public class CalendarLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", 640)]
     [InlineData("rtl", 640)]
     [InlineData("ltr", 320)]
     [InlineData("rtl", 320)]
     public async Task An_agenda_sets_time_dot_and_title_on_one_line_and_stacks_them_when_narrow(string dir, int width)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="{dir}" style="width: {width}px">{AgendaBody}</div>""");
 
         var m = await page.EvaluateAsync<double[]>("""
@@ -717,10 +700,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_agenda_heading_stays_at_the_top_of_the_scroller_while_its_day_is_in_view()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div class="sedna-scroll" id="sc" style="width: 480px; height: 140px; overflow: auto">{AgendaBody}</div>""");
 
         var m = await page.EvaluateAsync<double[]>("""
@@ -741,14 +723,13 @@ public class CalendarLayoutTests : ScriptTestBase
 
     // ── Background events and closed hours ─────────────────────────────────────
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", false)]
     [InlineData("rtl", false)]
     [InlineData("ltr", true)]
     [InlineData("rtl", true)]
     public async Task A_background_event_covers_its_days_under_the_pills_and_takes_no_pointer(string dir, bool grow)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div dir="{dir}" class="cal-month{(grow ? " cal-month--grow" : "")}" style="--cal-lanes: 2; width: 700px">
               <div class="cal-row" id="row">
@@ -799,10 +780,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Closed_hours_and_a_background_block_sit_under_the_blocks_across_the_whole_column()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="cal-week" style="--cal-days: 2; --cal-hours: 8; --cal-hour-height: 40px; width: 500px">
               <div class="cal-week-body">
@@ -852,10 +832,9 @@ public class CalendarLayoutTests : ScriptTestBase
 
     // ── More, opened ───────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task More_opens_the_days_list_of_pills_each_on_a_line_of_its_own()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <div class="cal-month" style="--cal-lanes: 1; width: 700px">
               <div class="cal-row">
@@ -900,10 +879,9 @@ public class CalendarLayoutTests : ScriptTestBase
 
     // ── Resizing ───────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grip_lies_along_the_blocks_end_and_a_height_in_pixels_replaces_the_span()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="cal-week" style="--cal-days: 1; --cal-hours: 6; --cal-hour-height: 48px; width: 300px">
               <div class="cal-week-body">
@@ -937,10 +915,9 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_events_corners_are_two_pixels_from_one_token_and_a_continuing_edge_stays_square()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="cal-month" style="--cal-lanes: 2; width: 700px">
               <div class="cal-row"><div class="cal-day"><span class="cal-day-num">1</span></div>

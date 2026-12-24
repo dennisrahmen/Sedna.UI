@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A graph on a screen read from across a room: sharp when the app scales its frame with CSS
@@ -41,10 +41,9 @@ public class GraphScreenTests : GraphTestBase
             }
             """, ratio);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_frame_scaled_with_css_zoom_draws_its_canvas_at_the_scaled_resolution()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph($"""<div id="frame" style="zoom: 2">{Graph(inside: Few, attrs: Preset)}</div>""");
         await Ready(page);
 
@@ -65,10 +64,9 @@ public class GraphScreenTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_records_point_under_css_zoom_is_where_a_click_lands()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph($"""<div style="zoom: 1.5">{Graph(inside: Few, attrs: Preset)}</div>""");
         await Ready(page);
         await ClearLog(page);
@@ -88,10 +86,9 @@ public class GraphScreenTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_fit_stops_a_little_past_full_size_unless_the_app_raises_the_ceiling()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(inside: Few, attrs: Preset + " style=\"--graph-height: 40rem\"")
             + Graph(inside: Few, attrs: Preset + " data-graph-fit-max=\"3\" style=\"--graph-height: 40rem\"", id: "raised")
@@ -112,10 +109,9 @@ public class GraphScreenTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_fit_max_that_is_not_a_zoom_keeps_the_ceiling_and_says_so()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Few, attrs: Preset + " data-graph-fit-max=\"large\" style=\"--graph-height: 40rem\""));
         await Ready(page);
 
@@ -136,10 +132,9 @@ public class GraphScreenTests : GraphTestBase
             }
             """, id);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scale_draws_the_same_drawing_bigger_names_dots_lines_and_gaps_together()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(inside: Few, attrs: Preset + " style=\"--graph-height: 40rem\"")
             + Graph(inside: Few, attrs: Preset + " data-graph-scale=\"2\" style=\"--graph-height: 40rem\"", id: "tv"));
@@ -204,10 +199,9 @@ public class GraphScreenTests : GraphTestBase
             }
             """, id);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scaled_drawing_keeps_its_names_apart_by_their_scaled_size()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(inside: Row, attrs: Preset + " data-graph-scale=\"2\" style=\"--graph-height: 30rem\"")
             + Graph(inside: Row, attrs: Preset + " style=\"--graph-height: 30rem\"", id: "own"));
@@ -225,10 +219,9 @@ public class GraphScreenTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_name_is_given_room_at_the_size_it_is_drawn_between_two_steps_of_the_zoom()
     {
-        if (NoBrowser) return;
         // Two records with long names, the second moved below once the names are measured in
         // this browser's font.
         const string Pair = """
@@ -277,10 +270,9 @@ public class GraphScreenTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Hold_keeps_names_at_their_size_however_far_the_drawing_is_zoomed_out()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(inside: Few, attrs: Preset + " data-graph-labels=\"all\"")
             + Graph(inside: Few, attrs: Preset + " data-graph-labels=\"all\" data-graph-hold", id: "held"));
@@ -299,10 +291,9 @@ public class GraphScreenTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_scale_that_is_not_a_number_draws_the_graph_at_its_own_size_and_says_so()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Few, attrs: Preset + " data-graph-scale=\"huge\" style=\"--graph-height: 40rem\""));
         await Ready(page);
 
@@ -315,10 +306,9 @@ public class GraphScreenTests : GraphTestBase
     private static Task<bool> Ringed(IPage page) =>
         Eval<bool>(page, "() => getComputedStyle(document.getElementById('g'), '::after').outlineStyle === 'solid'");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tap_on_the_canvas_focuses_the_graph_without_its_ring_until_a_key_is_pressed()
     {
-        if (NoBrowser) return;
         // The engine takes the touch for itself, so the browser calls the focus a keyboard's.
         var page = await OpenGraph(Graph(inside: Few, attrs: Preset), hasTouch: true);
         await Ready(page);
@@ -335,10 +325,9 @@ public class GraphScreenTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_the_canvas_focuses_the_graph_without_its_ring_and_tabbing_back_rings_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph("""<button type="button" id="before">Before</button>""" + Graph(inside: Few, attrs: Preset));
         await Ready(page);
 

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A leading icon in a single-select combo sits at the start of the field's one row,
@@ -8,10 +8,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ComboIconTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_leading_icon_shares_the_row_with_the_value_and_the_actions()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="form-combo" style="width: 320px">
               <div class="form-combo-box" id="box">

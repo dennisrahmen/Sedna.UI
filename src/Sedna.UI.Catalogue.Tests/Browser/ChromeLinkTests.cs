@@ -11,12 +11,11 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class ChromeLinkTests(CatalogueAppFixture app)
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData(390)]
     [InlineData(1280)]
     public async Task The_sites_name_and_the_section_links_are_not_underlined(int width)
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/button");
         try
         {

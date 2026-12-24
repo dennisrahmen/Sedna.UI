@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Presence is a shape, not a colour: every state still reads when the colour is gone.
@@ -27,13 +27,11 @@ public class AvatarPresenceTests : ScriptTestBase
         "out-of-office", "offline", "unknown",
     ];
 
-    [Theory]
+    [BrowserTheory(Needs = Capability.ForcedColors)]
     [InlineData("avatar")]
     [InlineData("avatar avatar--lg")]
     public async Task Every_presence_state_is_a_different_shape_in_forced_colours(string avatarClass)
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var marks = string.Join("\n", States.Select(s =>
             $"""<span class="avatar-presence avatar-presence--{s}" id="p-{s}"><span class="{avatarClass}">AF</span></span>"""));
         var (page, _) = await OpenStyled($"""<div style="display:flex;gap:24px;padding:24px">{marks}</div>""");
@@ -67,10 +65,9 @@ public class AvatarPresenceTests : ScriptTestBase
             + string.Join(", ", failures));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_mark_grows_with_a_large_avatar_and_stays_on_the_corner()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <span class="avatar-presence avatar-presence--online" id="sm"><span class="avatar avatar--sm">AF</span></span>
             <span class="avatar-presence avatar-presence--online" id="md"><span class="avatar">AF</span></span>

@@ -285,10 +285,9 @@ public class HostPageTests(CatalogueAppFixture app)
     /// The documented block on a page: a radius survives a Windows contrast theme, and the app's main colours stay
     /// in high contrast and stand aside only for the reader's own palette.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task The_documented_brand_block_keeps_a_radius_in_forced_colours_and_gives_way_in_high_contrast()
     {
-        if (app.NoBrowser) return;
         var read = "() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--radius-control').trim(), c.getPropertyValue('--brand').trim(), c.getPropertyValue('--accent').trim()]; }";
         var context = await app.Browser!.NewContextAsync(BrowserEngine.EmulatesForcedColors ? new() { ForcedColors = ForcedColors.Active, BypassCSP = true } : new() { BypassCSP = true });
         try
@@ -331,10 +330,9 @@ public class HostPageTests(CatalogueAppFixture app)
     /// The block the documentation shows, run on a page with forced colours on: the brand is still
     /// the reader's Highlight, and a solid button and a switch that is on still read as filled.
     /// </summary>
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task The_documented_brand_block_leaves_the_readers_palette_in_forced_colours()
     {
-        if (app.NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var context = await app.Browser!.NewContextAsync(new() { ForcedColors = ForcedColors.Active, BypassCSP = true });
         try
         {

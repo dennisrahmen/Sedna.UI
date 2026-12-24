@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Four states measured rather than scanned: a busy button that must not change size, an
@@ -9,10 +9,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ControlStateTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_busy_button_keeps_its_size_and_shows_a_ring_in_its_own_ink()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <button class="btn btn--brand btn--solid" id="idle" type="button"><i class="ri-save-line"></i> Save changes</button>
             <button class="btn btn--brand btn--solid" id="busy" type="button" aria-busy="true"><i class="ri-save-line"></i> Save changes</button>
@@ -38,10 +37,9 @@ public class ControlStateTests : ScriptTestBase
         Assert.Equal(1, result[3]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_empty_row_spans_the_table_without_adding_columns()
     {
-        if (NoBrowser) return;
         // colspan="999" is only safe if the browser clamps it: extra implied columns would
         // take width from the real ones.
         var (page, _) = await OpenStyled("""
@@ -66,10 +64,9 @@ public class ControlStateTests : ScriptTestBase
         Assert.Equal(600, with[0] + with[1] + with[2], 1.5); // and no hidden column took a share
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_filter_row_pins_under_the_header_and_a_group_row_under_both()
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(1, 60).Select(i => $"<tr><td>ORD-{4000 + i}</td><td>Open</td></tr>"));
         var (page, _) = await OpenStyled($"""
             <div id="scroller" style="height:300px; overflow:auto">
@@ -106,10 +103,9 @@ public class ControlStateTests : ScriptTestBase
         Assert.InRange(tops[3], tops[1] + tops[4] - 1.01, tops[1] + tops[4]); // group row under both, never below them
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_small_stat_steps_down_its_value_and_nothing_else()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="stat-row">
               <span class="stat" id="n"><span class="stat-label">Open</span><span class="stat-value">12</span></span>
@@ -126,13 +122,12 @@ public class ControlStateTests : ScriptTestBase
         Assert.True(sizes[3] < sizes[1], $"The small value is {sizes[3]}px against {sizes[1]}px.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", "")]
     [InlineData("form-input--sm", "form-input--sm")]
     [InlineData("form-input--lg", "form-input--lg")]
     public async Task A_colour_field_is_as_tall_as_the_text_field_beside_it(string colourSize, string inputSize)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="display:flex; gap:8px; align-items:flex-start">
               <input class="form-color {colourSize}" id="c" type="color" value="#3aa8e2">
@@ -146,10 +141,9 @@ public class ControlStateTests : ScriptTestBase
         Assert.Equal(heights[1], heights[0], 1.0);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pressed_swatch_carries_a_ring_and_an_editor_takes_the_field_focus_ring()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <button class="swatch" id="off" type="button" style="--swatch: var(--coral-500)" aria-pressed="false" aria-label="Coral"></button>
             <button class="swatch" id="on" type="button" style="--swatch: var(--coral-500)" aria-pressed="true" aria-label="Coral"></button>

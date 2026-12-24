@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.list--tasks</c> row measured in a layout engine: the status at the row's end on the
@@ -69,10 +69,9 @@ public class TaskListLayoutTests : ScriptTestBase
     private static Task<string> Colour(Microsoft.Playwright.IPage page, string id) =>
         page.EvaluateAsync<string>($"() => getComputedStyle(document.getElementById('{id}')).color");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_status_stands_at_the_end_on_the_first_line_of_the_name()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         var rows = await Read<Row[]>(page, Measure);
 
@@ -87,10 +86,9 @@ public class TaskListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_name_wraps_and_its_status_stays_on_one_line()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture());
         var rows = await Read<Row[]>(page, Measure);
 
@@ -102,10 +100,9 @@ public class TaskListLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_task_reads_as_a_link_only_where_it_is_one()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture());
         var rows = await Read<Row[]>(page, Measure);
 
@@ -118,10 +115,9 @@ public class TaskListLayoutTests : ScriptTestBase
         Assert.Equal(muted, rows[3].StatusColour);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_status_mirrors_in_a_right_to_left_page()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture("rtl"));
         var rows = await Read<Row[]>(page, Measure);
 

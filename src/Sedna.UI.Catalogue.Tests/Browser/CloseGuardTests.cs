@@ -41,10 +41,9 @@ public class CloseGuardTests(CatalogueAppFixture app)
     private static Task<bool> IsOpen(ILocator dialog) =>
         dialog.EvaluateAsync<bool>("d => d.open");
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_on_an_unsent_reply_asks_every_time_and_never_closes_it()
     {
-        if (app.NoBrowser) return;
         var page = await OpenReply();
 
         await Reply(page).Locator("textarea").FillAsync("The replacement ships on Monday.");
@@ -72,10 +71,9 @@ public class CloseGuardTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_close_button_asks_the_same_question()
     {
-        if (app.NoBrowser) return;
         var page = await OpenReply();
 
         await Reply(page).Locator("textarea").FillAsync("The replacement ships on Monday.");
@@ -89,10 +87,9 @@ public class CloseGuardTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_on_an_empty_reply_closes_it_without_asking()
     {
-        if (app.NoBrowser) return;
         var page = await OpenReply();
 
         await page.Keyboard.PressAsync("Escape");

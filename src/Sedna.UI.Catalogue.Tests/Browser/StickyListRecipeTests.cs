@@ -67,13 +67,12 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
             """), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1280, 900, false)]
     [InlineData(375, 812, true)]
     public async Task After_scrolling_the_toolbar_and_the_head_are_in_view_the_head_right_under_the_toolbar(
         int width, int height, bool wraps)
     {
-        if (app.NoBrowser) return;
         var page = await OpenAt(width, height);
 
         var r = await Scrolled(page, 500);
@@ -98,12 +97,11 @@ public class StickyListRecipeTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1280, 700)]
     [InlineData(390, 700)]
     public async Task The_keyboard_leaves_every_row_wholly_clear_of_the_toolbar_and_the_head(int width, int height)
     {
-        if (app.NoBrowser) return;
         var page = await OpenAt(width, height);
         await page.EvaluateAsync<string>("() => { document.querySelector('.toolbar--sticky input').scrollIntoView({ block: 'center' }); return ''; }");
         await page.FocusAsync(".toolbar--sticky input");

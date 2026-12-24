@@ -28,12 +28,11 @@ public class WorkflowStepsTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("/workflow")]
     [InlineData("/workflow-run")]
     public async Task No_part_of_a_diagram_is_zero_sized_on_any_of_many_loads(string route)
     {
-        if (app.NoBrowser) return;
         var failures = new List<string>();
         for (var load = 1; load <= 12; load++)
         {
@@ -51,14 +50,13 @@ public class WorkflowStepsTests(CatalogueAppFixture app)
         Assert.True(failures.Count == 0, $"{route}:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("/workflow", 1280)]
     [InlineData("/workflow", 390)]
     [InlineData("/workflow-run", 1280)]
     [InlineData("/workflow-run", 390)]
     public async Task An_idle_diagram_does_not_change_size_or_mark_its_parts(string route, int width)
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = 900 } });
         try
         {
@@ -86,10 +84,9 @@ public class WorkflowStepsTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_mochi_that_has_left_the_view_keeps_its_size()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         try
         {

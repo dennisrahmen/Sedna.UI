@@ -12,11 +12,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class GuideAreaTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task Choosing_an_area_shows_its_goals_and_keeps_the_reader_at_them()
     {
-        if (app.NoBrowser) return;
-
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/design-guide"), new() { WaitUntil = WaitUntilState.Load });
@@ -43,11 +41,9 @@ public class GuideAreaTests(CatalogueAppFixture app)
     // whatever the area's length, and the page never goes via the top on the way. A short area could
     // not scroll its heading up, and the layout reset the scroll before the router moved to the
     // fragment, so a chip showed the principles for a frame.
-    [Fact]
+    [BrowserFact]
     public async Task Every_area_lands_the_goals_heading_at_the_same_offset_without_visiting_the_top()
     {
-        if (app.NoBrowser) return;
-
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1440, Height = 1100 } });
         var page = await context.NewPageAsync();
         await page.GotoAsync(app.Url("/design-guide"), new() { WaitUntil = WaitUntilState.Load });

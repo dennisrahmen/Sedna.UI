@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.layout--responsive</c> forces the rail below 900px, and <c>.layout--compact-at-sm</c> and
@@ -16,7 +16,7 @@ public class FrameBreakpointTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", 1000, false)]
     [InlineData("", 800, true)]
     [InlineData("layout--compact-at-sm", 800, false)]
@@ -25,7 +25,6 @@ public class FrameBreakpointTests : ScriptTestBase
     [InlineData("layout--compact-at-lg", 1300, false)]
     public async Task The_rail_is_forced_below_the_width_the_layout_names(string modifier, int width, bool rail)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shell(modifier));
         await page.SetViewportSizeAsync(width, 700);
         await Js.Settle(page);
@@ -89,13 +88,12 @@ public class FrameBreakpointTests : ScriptTestBase
     /// sidebar and what it draws before and after itself computes to the same values and takes the
     /// same box, whichever way the reader came to it.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("", "ltr")]
     [InlineData("", "rtl")]
     [InlineData("sidebar--areas", "ltr")]
     public async Task The_forced_rail_is_the_toggled_rail_part_for_part(string sidebar, string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(FullSidebar);
         await page.EmulateMediaAsync(new() { ReducedMotion = Microsoft.Playwright.ReducedMotion.Reduce });
         await page.SetViewportSizeAsync(800, 900);
@@ -134,10 +132,9 @@ public class FrameBreakpointTests : ScriptTestBase
     }
 
     /// <summary>The label of a folding group is its hint on both rails, beside the icon.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_groups_hint_opens_in_the_same_place_on_both_rails()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(FullSidebar);
         await page.EmulateMediaAsync(new() { ReducedMotion = Microsoft.Playwright.ReducedMotion.Reduce });
         await page.SetViewportSizeAsync(800, 900);
@@ -165,14 +162,13 @@ public class FrameBreakpointTests : ScriptTestBase
     /// A page banner's trailing actions sit beside its words down to 560px and go under them
     /// below it, while the dismiss stays on the first row and every slot stands on the first line.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData(1000, false)]
     [InlineData(600, false)]
     [InlineData(560, true)]
     [InlineData(360, true)]
     public async Task A_page_banners_actions_go_under_its_words_on_a_phone(int width, bool under)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <style>body { margin: 0; }</style>
             <div class="page-banner page-banner--info" id="banner">

@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Branding;
 
 /// <summary>
 /// A theme's own roles per variant: written for that theme and variant only, never in high

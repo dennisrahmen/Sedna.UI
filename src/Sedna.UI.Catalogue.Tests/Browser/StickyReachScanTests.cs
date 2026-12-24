@@ -76,11 +76,11 @@ public class StickyReachScanTests(CatalogueAppFixture app)
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task Sticky_parts_never_cover_the_focused_element_and_are_opaque(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var problems = new List<string>();
         foreach (var (width, height) in new[] { (1280, 420), (1280, 700), (1280, 1000), (390, 700) })
         {

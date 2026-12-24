@@ -64,10 +64,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         return (p[0], p[1]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Records_sent_from_the_first_render_are_drawn_and_counted_by_the_component()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
 
         Assert.Equal(7, await Cy<int>(page, "checkout-services", "cy.nodes().length"));
@@ -78,10 +77,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_and_a_double_click_reach_the_component_with_the_records_data()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         await Ready(page, "owned-services");
         var demo = Example(page, "owned-services");
@@ -102,10 +100,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Lists_sent_again_move_only_the_new_record_and_its_neighbours()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         await Ready(page, "fulfilment");
         var demo = Example(page, "fulfilment");
@@ -128,10 +125,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_razor_render_that_changes_the_list_changes_the_drawing()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         await Ready(page, "release-pipeline");
 
@@ -144,10 +140,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_the_reader_draws_reaches_the_component_which_sends_it_back()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         await Ready(page, "drawn-calls");
         var demo = Example(page, "drawn-calls");
@@ -171,10 +166,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Filters_search_and_focus_from_csharp_answer_what_is_on_screen()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
 
         await Ready(page, "filtered-services");
@@ -199,10 +193,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
 
     // ── Engine faults found while writing this page ─────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_a_record_leaves_the_keys_with_the_graph()
     {
-        if (app.NoBrowser) return;
         var errors = new List<string>();
         var page = await Open(errors);
         await Ready(page, "fulfilment");
@@ -223,10 +216,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_deferred_graphs_first_drawing_is_fitted_to_where_its_records_end()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         string[] deferred = ["checkout-services", "fulfilment", "drawn-calls", "filtered-services", "explored-services"];
         var outside = new List<string>();
@@ -249,10 +241,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_call_on_a_graph_whose_records_did_not_load_answers_instead_of_throwing()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
 
         // The bridge's contract, in ISednaGraphs and in graph-parts/CLAUDE.md: it answers null
@@ -278,10 +269,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_run_stepped_from_csharp_is_drawn_where_it_stands_and_the_links_follow_their_targets()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         await Ready(page, "order-run");
         var demo = Example(page, "order-run");
@@ -317,10 +307,9 @@ public class GraphBlazorTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Collapsed_sent_by_a_call_starts_the_group_folded()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
 
         // The JSON SetDataAsync sends for SednaGraphNode.Collapsed = true, which GraphInteropTests

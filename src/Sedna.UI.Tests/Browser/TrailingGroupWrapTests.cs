@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Where a trailing group goes when its row wraps. A toolbar's <c>.toolbar-actions</c> — a
@@ -9,10 +9,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class TrailingGroupWrapTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_page_heads_actions_start_under_the_heading_when_they_wrap()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="page-head" id="head" style="width:360px">
               <div class="page-head-text" id="text"><h1>Approval queue</h1></div>
@@ -30,10 +29,9 @@ public class TrailingGroupWrapTests : ScriptTestBase
         Assert.True(Math.Abs(r[1]) < 1, $"The wrapped actions start {r[1]:0.0}px from the heading's start edge.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Beside_the_heading_a_page_heads_actions_keep_to_the_end_edge()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="page-head" id="head" style="width:900px">
               <div class="page-head-text" id="text"><h1>Approval queue</h1></div>
@@ -51,10 +49,9 @@ public class TrailingGroupWrapTests : ScriptTestBase
         Assert.True(r[1] < 1, $"The actions stop {r[1]:0.0}px short of the end edge.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_trailing_group_keeps_to_the_end_edge_when_the_toolbar_wraps()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="toolbar" id="bar" style="width:360px">
               <div class="toolbar-filters" id="filters">
@@ -74,10 +71,9 @@ public class TrailingGroupWrapTests : ScriptTestBase
         Assert.True(r[1] < 1, $"The wrapped trailing group stops {r[1]:0.0}px short of the end edge.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task On_one_line_the_two_groups_sit_at_either_end_as_before()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="toolbar" id="bar" style="width:800px">
               <div class="toolbar-filters" id="filters"><input class="form-input form-input--sm" aria-label="Search"></div>

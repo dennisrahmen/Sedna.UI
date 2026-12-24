@@ -241,11 +241,11 @@ public class TextSizeScanTests(CatalogueAppFixture app)
         finally { await context.CloseAsync(); }
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Pages))]
     public async Task No_text_is_clipped_overlapped_or_pushed_past_the_viewport_at_larger_root_sizes(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var problems = new List<string>();
         // A desktop window and a phone's, each 80 and 24.4 rem wide at every size.
         foreach (var (width, height, kind) in new[] { (1280, 900, "desktop"), (390, 844, "phone") })

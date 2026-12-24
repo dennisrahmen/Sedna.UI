@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The state of a submenu, the arrow keys from a menu's button, where focus goes after a
@@ -37,10 +37,9 @@ public class MenuOverlayTests : ScriptTestBase
     private static Task<string> Active(IPage p) => p.EvaluateAsync<string>("() => document.activeElement.id");
     private static Task<bool> Shown(IPage p, string id) => p.EvaluateAsync<bool>($"() => getComputedStyle(document.getElementById('{id}')).display !== 'none'");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_submenu_says_whether_it_is_open_and_Escape_and_ArrowLeft_close_one_level()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown);
         await page.FocusAsync("#t");
         await page.Keyboard.PressAsync("Enter");
@@ -68,12 +67,11 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ArrowDown", "first")]
     [InlineData("ArrowUp", "last")]
     public async Task An_arrow_key_on_the_button_opens_the_menu_and_enters_it(string key, string landsOn)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown);
         await page.FocusAsync("#t");
         await page.Keyboard.PressAsync(key);
@@ -83,10 +81,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_on_the_button_opens_it_with_the_focus_where_it_was()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown);
         await page.FocusAsync("#t");
         await page.Keyboard.PressAsync("Enter");
@@ -95,10 +92,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Choosing_an_item_by_keyboard_returns_the_focus_to_the_button()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown);
         await page.FocusAsync("#t");
         await page.Keyboard.PressAsync("ArrowDown");
@@ -108,10 +104,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_opened_by_its_button_sits_against_the_button()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="padding:200px 300px">
               <button type="button" id="b" popovertarget="pm">More</button>
@@ -128,10 +123,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_opened_at_a_point_while_a_finger_is_down_opens_when_it_lifts()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div id="row" style="padding:100px">Row</div>
             <div class="menu" id="m" popover><button class="menu-item" type="button">Copy</button></div>
@@ -146,10 +140,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_submenu_waits_for_the_pointer_and_a_neighbour_does_not_cover_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown, clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
@@ -170,10 +163,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Returning_to_the_row_or_reaching_the_submenu_cancels_the_close()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown, clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
@@ -189,10 +181,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_zero_delay_closes_at_once()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown.Replace("1500ms", "0ms", StringComparison.Ordinal), clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
@@ -202,13 +193,12 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("1500ms")]
     [InlineData("1.5s")]
     [InlineData("calc(1s + 500ms)")]
     public async Task The_close_delay_is_read_in_milliseconds_or_seconds(string delay)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown.Replace("1500ms", delay, StringComparison.Ordinal), clockPausedAt: Epoch);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
@@ -222,10 +212,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_submenu_waiting_behind_the_held_one_does_not_say_it_is_open()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown);
         await page.ClickAsync("#t");
         await page.HoverAsync("#s1");
@@ -235,10 +224,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_arrow_key_another_handler_took_does_not_open_the_menu()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Dropdown);
         await Js.Run(page, "() => document.getElementById('t').addEventListener('keydown', e => e.preventDefault())");
         await page.FocusAsync("#t");
@@ -256,10 +244,9 @@ public class MenuOverlayTests : ScriptTestBase
     private static Task Touch(IPage page, string type, int x = 150) =>
         Js.Run(page, $$"""() => document.getElementById('row').dispatchEvent(new PointerEvent('{{type}}', { pointerType: 'touch', pointerId: 5, clientX: {{x}}, clientY: 150, bubbles: true, cancelable: true }))""");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_finger_held_on_an_element_with_a_menu_opens_it_when_it_lifts_and_the_click_is_taken()
     {
-        if (NoBrowser) return;
         // No contextmenu event is sent, as on iOS: the hold is the route.
         var page = await Open(Row, head: StylesheetTag, clockPausedAt: new DateTime(2030, 1, 1));
         await Js.Run(page, "() => { window.clicks = 0; document.getElementById('row').addEventListener('click', () => window.clicks++); }");
@@ -279,10 +266,9 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Equal(0, await page.EvaluateAsync<int>("() => window.clicks"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_finger_that_moves_is_scrolling_and_opens_no_menu()
     {
-        if (NoBrowser) return;
         var page = await Open(Row, head: StylesheetTag, clockPausedAt: new DateTime(2030, 1, 1));
         await Touch(page, "pointerdown");
         await Touch(page, "pointermove", 190);
@@ -320,14 +306,13 @@ public class MenuOverlayTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false, false)]
     [InlineData(false, true)]
     [InlineData(true, false)]
     [InlineData(true, true)]
     public async Task A_click_on_an_item_of_a_raised_submenu_arrives_and_nothing_under_it_gets_one(bool atPointer, bool rest)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(atPointer ? AtPointer : AtTrigger, clockPausedAt: Epoch);
         if (atPointer) await page.Mouse.ClickAsync(160, 115, new() { Button = MouseButton.Right });
         else await page.ClickAsync("#t");
@@ -351,12 +336,11 @@ public class MenuOverlayTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task A_menu_opened_again_after_an_item_was_picked_in_a_submenu_shows_no_submenu(bool atPointer)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(atPointer ? AtPointer : AtTrigger);
         async Task OpenMenu()
         {

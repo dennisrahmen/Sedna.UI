@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What a component draws sits on its centre line: an icon beside a label on the label's
@@ -66,11 +66,10 @@ public class IconTextInkTests : ScriptTestBase
         { "form-error", $"""<p class="form-error">{Icon}<span id="t">NOT A COMPLETE ADDRESS 42</span></p>""" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Rows))]
     public async Task The_icon_stands_on_the_label_s_capitals(string component, string markup)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div style="padding:24px; width:480px">{markup}</div>""", deviceScaleFactor: Ink.Scale);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         // An entrance — a toast's — run to its end: the measurement is of where it comes to rest.
@@ -109,11 +108,10 @@ public class IconTextInkTests : ScriptTestBase
         { "source-card-n", """<a class="source-card" href="#"><span class="source-card-host"><span class="source-card-n" id="w">2</span><span>RUNBOOK</span></span></a>""" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Words))]
     public async Task A_word_on_its_own_is_drawn_in_the_middle_of_its_box(string component, string markup)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div style="padding:24px; display:flex; align-items:flex-start">{markup}</div>""", deviceScaleFactor: Ink.Scale);
         await page.EvaluateAsync<bool>("() => document.fonts.ready.then(() => true)");
         // An entrance — a toast's — run to its end: the measurement is of where it comes to rest.
@@ -135,11 +133,10 @@ public class IconTextInkTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Words))]
     public async Task A_word_on_its_own_takes_the_height_a_labelled_one_does(string component, string markup)
     {
-        if (NoBrowser) return;
         // The same box with its word in a <span>: the flex row the rules started from.
         var labelled = System.Text.RegularExpressions.Regex.Replace(markup, @"id=""w"">([^<]+)<", @"id=""w""><span>$1</span><");
         var (page, errors) = await OpenStyled($"""

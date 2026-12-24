@@ -2,7 +2,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The command palette: the app's own markup filled from its templates, and Ctrl-K left to
@@ -33,10 +33,9 @@ public class PaletteTests : ScriptTestBase
         </dialog>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_rows_are_the_apps_templates_filled_with_text_and_nothing_else()
     {
-        if (NoBrowser) return;
         // The script draws nothing. Every element and word on screen comes from the app's
         // markup, which is what lets the palette speak the app's language.
         var page = await Open(Palette);
@@ -66,10 +65,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal(["Navigation", "Warteschlange öffnen", "ri-inbox-line", "false", "false", "false", "combobox", "first"], result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_found_uses_the_apps_own_words()
     {
-        if (NoBrowser) return;
         var page = await Open(Palette);
 
         var text = await page.EvaluateAsync<string>("""
@@ -86,10 +84,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal("Kein Treffer für „xyzzy“", text);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_palette_markup_the_shortcut_stays_the_browsers()
     {
-        if (NoBrowser) return;
         // Commands registered, no <dialog data-palette>: swallowing Ctrl-K to log a
         // warning would take the browser's own binding for nothing.
         var page = await Open("<div></div>");
@@ -106,10 +103,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal("false:false:0", outcome);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_palette_shortcut_does_nothing_until_an_app_registers_commands()
     {
-        if (NoBrowser) return;
         // With nothing registered, Ctrl-K must be left to the browser rather than
         // opening an empty panel.
         var page = await Open(Palette);
@@ -126,10 +122,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal(0, await page.Locator("dialog.palette[open]").CountAsync());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_palette_ranks_a_subsequence_match()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         var ranked = await page.EvaluateAsync<string[]>("""
@@ -148,10 +143,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Contains("Open queue", ranked);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_href_command_navigates_by_clicking_a_real_anchor()
     {
-        if (NoBrowser) return;
         // The whole point of this: window.location.assign is always a FULL PAGE LOAD.
         // In a Blazor Server app that tears down the SignalR circuit and builds a new
         // one, so every scoped service is re-created — a demo mode, a guided tour, an
@@ -184,10 +178,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal(["A", "/queue"], navigated);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_command_with_a_callback_does_not_navigate()
     {
-        if (NoBrowser) return;
         // `run` first, and `href` then only exists for a middle-click. A command
         // doing both would otherwise run and leave the page in the same gesture.
         var page = await Open(Palette);
@@ -270,10 +263,9 @@ public class PaletteTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_command_that_opens_a_page_lists_that_pages_commands_under_a_trail()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
         await Js.Run(page, WithPages);
 
@@ -290,10 +282,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Empty(await page.EvaluateAsync<string[]>("() => sednaUi.palette.rank('hell').map(c => c.label)"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Backspace_in_an_empty_search_goes_back_to_the_query_and_row_the_reader_left()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
         await Js.Run(page, WithPages);
 
@@ -317,10 +308,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal(selected, back[2]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_goes_back_one_page_and_closes_only_on_the_root()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
         await Js.Run(page, WithPages);
         await page.Keyboard.PressAsync("Enter");
@@ -334,10 +324,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal("false", (await page.EvaluateAsync<string[]>(Read))[0]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_apps_back_button_goes_back_one_page()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
         await Js.Run(page, WithPages);
         await page.Keyboard.PressAsync("Enter");
@@ -351,10 +340,9 @@ public class PaletteTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.palette.back()"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrow_keys_wrap_around_the_list()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
         await Js.Run(page, WithPages);
 
@@ -365,10 +353,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal("Design ändern…", (await page.EvaluateAsync<string[]>(Read))[2]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task While_the_app_is_loading_the_list_ends_with_its_loading_row_and_holds_back_nothing_found()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
 
         var states = await page.EvaluateAsync<string[]>("""
@@ -409,10 +396,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal(["Warteschlange|loading", "loading", "xyz-Bericht|loading", "xyz-Bericht", "empty"], states);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Groups_and_separators_show_only_while_nothing_is_typed()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
 
         var counts = await page.EvaluateAsync<int[]>("""
@@ -438,10 +424,9 @@ public class PaletteTests : ScriptTestBase
         Assert.Equal([2, 1, 0, 0], counts);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pinned_command_follows_the_matches_whatever_is_typed()
     {
-        if (NoBrowser) return;
         var page = await Open(Full);
 
         var lists = await page.EvaluateAsync<string[]>("""

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A container that holds the app's own content inside its padding takes the browser's
@@ -42,11 +42,10 @@ public class ContainerParagraphTests : ScriptTestBase
 
     private static readonly string[] Blocks = ["p", "ul", "ol", "dl", "h1", "h2", "h3", "h4", "h5", "h6"];
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Padded))]
     public async Task The_first_and_last_block_lose_the_browsers_margin(string open, string close)
     {
-        if (NoBrowser) return;
         var markup = string.Concat(Blocks.Select(tag =>
         {
             var body = tag switch
@@ -73,11 +72,10 @@ public class ContainerParagraphTests : ScriptTestBase
             + Environment.NewLine + string.Join(Environment.NewLine, margins));
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Containers))]
     public async Task A_classed_paragraph_keeps_its_own_margin(string open, string close)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <fieldset class="form-section"><legend>Outside</legend><p class="form-section-hint" id="outside">Hint</p></fieldset>
             {open}<fieldset class="form-section"><legend>Inside</legend><p class="form-section-hint" id="inside">Hint</p></fieldset>{close}

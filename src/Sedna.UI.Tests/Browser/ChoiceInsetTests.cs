@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What belongs to a choice control lines up with its label, measured in a layout
@@ -106,11 +106,10 @@ public class ChoiceInsetTests : ScriptTestBase
             + " return Math.round((rtl ? -r.right : r.left) * 100) / 100; })",
             ids);
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Layouts))]
     public async Task A_hint_and_a_dependent_block_start_where_the_label_starts(string dir, string density)
     {
-        if (NoBrowser) return;
         var (page, errors) = await Prepare(Fixture, dir, density);
 
         var ids = Pairs.SelectMany(p => new[] { p.Follower, p.Label }).Distinct().ToArray();
@@ -127,10 +126,9 @@ public class ChoiceInsetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_inset_follows_a_redefined_spacing_scale()
     {
-        if (NoBrowser) return;
         var (page, errors) = await Prepare(
             Fixture, "ltr", "", "<style>:root { --space-4: 14px; --space-5: 18px; }</style>");
 
@@ -141,10 +139,9 @@ public class ChoiceInsetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_dependent_block_holds_an_input_group_without_overflowing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await Prepare(Fixture, "ltr", "");
 
         var overflow = await page.EvaluateAsync<bool>(
@@ -156,10 +153,9 @@ public class ChoiceInsetTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_inactive_modifiers_follow_the_control_and_nothing_else()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Inactive);
 
         const string State =

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.progress--route</c>: a thin bar along the top edge of the window, above the frame,
@@ -39,10 +39,9 @@ public class RouteProgressTests : ScriptTestBase
             }
             """), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
 
-    [Fact]
+    [BrowserFact]
     public async Task Hidden_it_takes_no_room_and_shown_it_runs_along_the_top_of_the_window()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -62,10 +61,9 @@ public class RouteProgressTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_fades_in_only_after_a_moment()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         await Js.Run(page, "() => document.getElementById('route').hidden = false");
@@ -83,10 +81,9 @@ public class RouteProgressTests : ScriptTestBase
         Assert.Equal(1, opacity[1], 2);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_it_is_there_at_once_and_filled()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
         await page.SetViewportSizeAsync(1280, 700);
 

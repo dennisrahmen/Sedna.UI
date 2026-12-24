@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// What says a field has the keyboard, a combo's match is found, a tile is chosen and a word changed
@@ -38,7 +38,7 @@ public class FieldStateMarkTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("input", "input")]
     [InlineData("select", "select")]
     [InlineData("group", "group-input")]
@@ -51,7 +51,6 @@ public class FieldStateMarkTests : ScriptTestBase
     [InlineData("palette", "palette")]
     public async Task Every_field_family_rings_in_the_one_field_ring_token(string box, string focus)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fields, extraHead: "<style>*, *::before, *::after { transition: none !important; }</style>");
         await page.EvaluateAsync<object?>("() => document.documentElement.style.setProperty('--field-ring', 'rgb(1, 2, 3)')");
         // A key first, so what the script focuses next is focused the way the keyboard does.
@@ -151,13 +150,12 @@ public class FieldStateMarkTests : ScriptTestBase
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('a'), '::after').forcedColorAdjust"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark", "more")]
     [InlineData("light", "more")]
     [InlineData("dark", "")]
     public async Task A_changed_word_has_an_edge_in_a_contrast_mode_only(string variant, string contrast)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <table class="table diff"><tr class="diff-add"><td class="diff-code">image: orders:<ins id="ins">1.5</ins></td></tr>
             <tr class="diff-del"><td class="diff-code">image: orders:<del id="del">1.4</del></td></tr></table>

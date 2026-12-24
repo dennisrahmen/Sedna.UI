@@ -56,6 +56,7 @@
     { "kind": "token", "old": "--danger-ring", "removed": "The focus ring is an outline: outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset). A rejected field keeps its edge, --field-border-danger." },
     { "kind": "token", "old": "--warn-ring", "removed": "The focus ring is an outline: outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset). An unusual field keeps its edge, --field-border-warn." },
     { "kind": "token", "old": "--picker-invert", "removed": "Leave it out: the icon of a date or time field follows color-scheme." },
+    { "kind": "token", "old": "--test-caret", "removed": "Leave it out: the caret of a test case has the size of every caret, --caret-width." },
     { "kind": "token", "old": "--ring", "removed": "The colour of a context ring is --series-color, which a .series-* class sets." },
     { "kind": "token", "old": "--agent-sphere-halo", "removed": "Leave it out: nothing read it." },
     { "kind": "token", "old": "--workflow-start-x", "removed": "Leave it out: nothing read it." },

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A combo's open panel can be wider than its field, opens towards the side that has room, and
@@ -63,10 +63,9 @@ public class ComboPanelWidthTests : ScriptTestBase
 
     private static double D(JsonElement e, string name) => e.GetProperty(name).GetDouble();
 
-    [Fact]
+    [BrowserFact]
     public async Task Unset_the_panel_is_as_wide_as_its_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("flex-start", width: "320px"));
 
         var m = await OpenAndMeasure(page);
@@ -76,10 +75,9 @@ public class ComboPanelWidthTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_width_knob_opens_a_wider_panel_from_the_fields_start_edge()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("flex-start", style: "--form-combo-panel-width: 28rem"));
 
         var m = await OpenAndMeasure(page);
@@ -89,10 +87,9 @@ public class ComboPanelWidthTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_wide_panel_by_the_end_of_the_page_opens_back_towards_the_start()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("flex-end", style: "--form-combo-panel-width: 28rem"));
 
         var m = await OpenAndMeasure(page);
@@ -104,13 +101,12 @@ public class ComboPanelWidthTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("flex-start")]
     [InlineData("center")]
     [InlineData("flex-end")]
     public async Task A_panel_wider_than_the_page_stays_inside_the_viewport(string place)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field(place, style: "--form-combo-panel-width: 60rem", width: "200px"));
         // The narrowest window where the panel is still anchored: below 768px it is a sheet
         // the full width of the screen (AnchoredPanelTests).
@@ -125,10 +121,9 @@ public class ComboPanelWidthTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Fit_sizes_the_panel_to_its_longest_row_so_no_row_is_cut()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("flex-start"));
 
         var narrow = await OpenAndMeasure(page);
@@ -144,10 +139,9 @@ public class ComboPanelWidthTests : ScriptTestBase
         Assert.Empty(fitErrors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Fit_is_never_narrower_than_the_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("flex-start", classes: "form-combo--fit", width: "900px"));
 
         var m = await OpenAndMeasure(page);
@@ -156,10 +150,9 @@ public class ComboPanelWidthTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Wrap_lets_a_long_row_run_onto_a_second_line_on_a_phone()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(
             Field("flex-start", classes: "form-combo--fit form-combo--wrap", width: "calc(100vw - 32px)"));
         await page.SetViewportSizeAsync(375, 700);

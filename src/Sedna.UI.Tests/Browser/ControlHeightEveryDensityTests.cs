@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
+using Sedna.UI.Tests.Css;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Every control is as tall as its height token in every density and at every root size: the room above and
@@ -52,11 +53,10 @@ public class ControlHeightEveryDensityTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task Every_control_equals_its_height_token(string density, int root)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Controls());
         await Js.Run(page, "([d, r]) => { const h = document.documentElement; if (d) h.setAttribute('data-density', d); h.style.fontSize = r + 'px'; }", new object[] { density, root });
         var rows = await page.EvaluateAsync<JsonElement>("""

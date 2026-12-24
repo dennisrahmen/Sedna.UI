@@ -74,10 +74,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// drawn and put back without end. The scan stops drawing it and names it, within seconds, rather
     /// than leaving the page's script busy for ever.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task Text_that_is_put_back_as_fast_as_it_is_drawn_is_named_and_does_not_hang_the_scan()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 }, BypassCSP = true });
         try
         {
@@ -109,10 +108,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// A paragraph in many pieces of text — a label Razor writes in parts — is drawn once when the scan
     /// starts, which is a pass and not a fight: only text put back round after round is reported.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_still_paragraph_of_many_pieces_of_text_is_not_a_fight()
     {
-        if (app.NoBrowser) return;
         var context = await app.Browser!.NewContextAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 }, BypassCSP = true });
         try
         {
@@ -137,12 +135,12 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
 
     // The trait is the scan's alone: the self-tests beside it walk no page list, so they run once with the
     // catalogue's other tests and not again in every shard.
-    [Theory]
+    [BrowserTheory]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     [MemberData(nameof(Pages))]
     public async Task Every_row_and_every_box_paints_on_its_centre_line(string route)
     {
-        if (app.NoBrowser || route.Length == 0) return;
+        if (route.Length == 0) return;
         var problems = await Walk(route, null, null);
         var report = string.Join(Environment.NewLine, problems);
         Assert.True(problems.Count == 0, $"{problems.Count} off their centre line:{Environment.NewLine}{report}");
@@ -151,10 +149,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// <summary>
     /// A badge's text put about 1.5px below its middle is little and past the tolerance: such badges are findings, as those far off are.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_badge_one_and_a_half_pixels_low_is_reported()
     {
-        if (app.NoBrowser) return;
         var seen = new Dictionary<string, List<string>>();
         // Chromium draws text on a whole pixel, so badges that all stand at the same fraction of one are all a pixel low or all two, and
         // which it is depends on the platform's font. Each stands at an eighth of a pixel of its own, so what is drawn is spread over the
@@ -173,10 +170,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// that a neighbour or an ancestor's painting made look right or wrong in the page as it stands are
     /// judged alone, one box at a time, and only that box.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_badge_whose_text_stands_below_its_middle_is_reported_every_time()
     {
-        if (app.NoBrowser) return;
         var seen = new Dictionary<string, List<string>>();
         var problems = await Walk("/badge", Shift, seen, Badge, Fixture, variants: 2);
         Assert.NotEmpty(seen);
@@ -222,10 +218,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     /// A label painted transparent is named and not measured only where `aria-busy="true"` makes it so, on purpose.
     /// Anywhere else it is a finding, and text a busy element does paint is measured like any other.
     /// </summary>
-    [Fact]
+    [BrowserFact]
     public async Task The_busy_rule_hides_nothing_that_a_page_could_get_wrong()
     {
-        if (app.NoBrowser) return;
         const string transparent = """
             () => {
               const host = document.createElement('div');
@@ -262,10 +257,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         """;
 
     /// <summary>A page that moves while it is measured is loaded and measured again, and what is reported is the page as it then stands.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_page_that_moves_while_it_is_measured_is_measured_again()
     {
-        if (app.NoBrowser) return;
         var before = _remeasured;
         var problems = await Walk("/badge", Moving("loads === 1"), null, null, Fixture, variants: 1);
         Assert.Equal(before + 1, _remeasured);
@@ -273,10 +267,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     }
 
     /// <summary>A page that never stands still is a finding that names what moved, and not an error in the scan.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task A_page_that_never_stands_still_is_reported_with_what_moved()
     {
-        if (app.NoBrowser) return;
         var problem = Assert.Single(await Walk("/badge", Moving("true"), null, null, Fixture, variants: 1));
         Assert.Contains("the page kept moving while it was measured", problem, StringComparison.Ordinal);
         Assert.Contains("badge", problem, StringComparison.Ordinal);

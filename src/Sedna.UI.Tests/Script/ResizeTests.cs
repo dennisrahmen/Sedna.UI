@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>[data-resize]</c>: a card's height and a split's aside move with a drag, snap to the
@@ -35,10 +35,9 @@ public class ResizeTests : ScriptTestBase
     private static Task<double> Width(IPage page, string id) =>
         page.EvaluateAsync<double>("id => document.getElementById(id).getBoundingClientRect().width", id);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_card_grows_by_a_drag_snapped_to_the_step_and_stops_at_its_maximum()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card);
         await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '200px')");
         var box = (await page.Locator("#h").BoundingBoxAsync())!;
@@ -61,10 +60,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_moves_it_a_step_and_Home_puts_it_back()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card);
         await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '200px')");
         await page.FocusAsync("#h");
@@ -79,10 +77,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_split_aside_after_the_handle_grows_as_the_handle_moves_towards_the_main_column()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Split);
         var before = await Width(page, "aside");
         var box = (await page.Locator("#h").BoundingBoxAsync())!;
@@ -97,10 +94,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_handle_writes_on_the_element_it_names_and_snaps_to_its_own_step()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="width:400px">
               <div class="card card--resizable" id="card" style="--card-height: 200px">
@@ -149,10 +145,9 @@ public class ResizeTests : ScriptTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_ceiling_lets_a_short_card_follow_its_content_and_caps_a_long_one()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Ceiling);
         var natural = await Height(page, "short");
         await Js.Run(page, "() => document.getElementById('long').style.setProperty('--card-max-height', '320px')");
@@ -166,10 +161,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_drag_below_the_fold_threshold_folds_and_keeps_the_readers_height()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Ceiling);
         await Js.Run(page, "() => document.getElementById('long').style.setProperty('--card-max-height', '320px')");
 
@@ -188,10 +182,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_arrow_towards_smaller_at_the_minimum_folds()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Ceiling);
         await Js.Run(page, "() => document.getElementById('long').style.setProperty('--card-max-height', '128px')");
         await page.FocusAsync("#hl");
@@ -203,10 +196,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_handle_with_no_fold_threshold_never_folds()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card);
         await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '120px')");
         await page.FocusAsync("#h");
@@ -242,12 +234,11 @@ public class ResizeTests : ScriptTestBase
 
     private static Task<string> Ended(IPage page) => page.EvaluateAsync<string>("() => JSON.stringify(window.ended)");
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_column_grip_drags_its_column_wider_towards_the_inline_end_and_names_the_column(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Columns(dir));
         var box = (await page.Locator("#g").BoundingBoxAsync())!;
         var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 2);
@@ -284,12 +275,11 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_keyboard_moves_a_column_grip_the_way_the_arrow_points_and_Home_puts_the_column_back(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Columns(dir));
         var wider = dir == "rtl" ? "ArrowLeft" : "ArrowRight";
         var narrower = dir == "rtl" ? "ArrowRight" : "ArrowLeft";
@@ -307,10 +297,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Alt_Shift_with_an_arrow_on_the_header_cell_resizes_its_column_and_keeps_the_focus()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Columns(role: "role=\"grid\""));
         await Js.Run(page, "() => document.getElementById('h-customer').focus()");
 
@@ -328,10 +317,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_keyboard_grid_the_grip_keeps_its_own_axis_and_the_grid_keeps_the_rest()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Columns(role: "role=\"grid\""));
 
         // The grid takes the grip out of the tab order, as it does every control in a cell.
@@ -381,10 +369,9 @@ public class ResizeTests : ScriptTestBase
     private static async Task<string[]> EndedOn(IPage page) =>
         await page.EvaluateAsync<string[]>("() => window.ended.map(d => d.property + '|' + d.value + '|' + d.key)");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_calendar_events_end_moves_by_its_grip_in_slots_and_says_which_event()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(CalendarBlock);
         var top = await page.EvaluateAsync<double>("() => document.getElementById('b').getBoundingClientRect().top");
         var box = (await page.Locator("#g").BoundingBoxAsync())!;
@@ -406,10 +393,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_calendar_events_grip_takes_the_arrows_a_slot_at_a_time_and_Home_gives_back_its_span()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(CalendarBlock);
         await page.FocusAsync("#g");
 
@@ -433,10 +419,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Stepping_by_script_resizes_within_the_bounds_and_says_where_it_ended()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Card);
         // The card is taller than its bound, so the first step lands on the bound.
         Assert.True(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.getElementById('h'), 3)"));
@@ -449,10 +434,9 @@ public class ResizeTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.body, 1)"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_handle_replaced_during_a_drag_ends_it_and_the_size_is_sent_once()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card);
         await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '200px')");
         var box = (await page.Locator("#h").BoundingBoxAsync())!;
@@ -468,10 +452,9 @@ public class ResizeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_step_at_the_bound_moves_nothing_and_says_nothing()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Card);
         await Js.Run(page, "() => document.getElementById('card').style.setProperty('--card-height', '400px')");
         Assert.False(await page.EvaluateAsync<bool>("() => sednaUi.resize.step(document.getElementById('h'), 1)"));

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.btn-bare</c> is a button with its chrome taken away, so the two things worth
@@ -25,10 +25,9 @@ public class BareButtonTests : ScriptTestBase
         <p style="padding:20px"><button class="btn" type="button" id="chromed">Open</button></p>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task It_keeps_none_of_the_buttons_chrome()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var report = await page.EvaluateAsync<string[]>(@"() => {
@@ -69,10 +68,9 @@ public class BareButtonTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_keeps_the_librarys_focus_ring()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         // Tab rather than focus(): :focus-visible is a heuristic about how focus

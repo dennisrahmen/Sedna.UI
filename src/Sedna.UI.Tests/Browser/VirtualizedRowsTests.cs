@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Blazor's <c>&lt;Virtualize SpacerElement="tr"&gt;</c> stands an empty row in for the rows it
@@ -59,10 +59,9 @@ public class VirtualizedRowsTests : ScriptTestBase
     private static string Background(string id) =>
         $"getComputedStyle(document.getElementById('{id}').cells[0]).backgroundColor";
 
-    [Fact]
+    [BrowserFact]
     public async Task The_zebra_stripe_counts_past_the_spacer_row()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <table class="table table--zebra" id="t">
               <thead><tr><th>Line</th><th class="col-num">Count</th></tr></thead>
@@ -94,10 +93,9 @@ public class VirtualizedRowsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_with_aria_rowindex_is_striped_by_its_place_in_the_whole_table()
     {
-        if (NoBrowser) return;
         // A window that starts at the table's ninth row: the header is row 1, so the first
         // rendered item is row 9, odd, and striped — whatever its place among its siblings.
         var (page, _) = await OpenStyled($"""
@@ -121,10 +119,9 @@ public class VirtualizedRowsTests : ScriptTestBase
         Assert.NotEqual(r[0], await page.EvaluateAsync<string>($"() => {Background("row0")}"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stacked_table_does_not_make_the_spacer_a_card()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <table class="table table--stack" id="t">
               <thead><tr><th>Line</th><th class="col-num">Count</th></tr></thead>
@@ -146,10 +143,9 @@ public class VirtualizedRowsTests : ScriptTestBase
         Assert.Equal("1px", r[3]);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_flush_popover_table_ends_on_its_last_row_with_cells()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="popover popover--flush" id="p" popover>
               <table class="table" id="t"><tbody>{Rows(3)}</tbody></table>
@@ -163,10 +159,9 @@ public class VirtualizedRowsTests : ScriptTestBase
         Assert.Equal(["1px", "0px"], r);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_grid_never_lands_on_a_spacer_row()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <table class="table" role="grid" id="g" aria-label="Lines">
               <thead><tr><th id="h0">Line</th><th class="col-num">Count</th></tr></thead>
@@ -184,10 +179,9 @@ public class VirtualizedRowsTests : ScriptTestBase
         Assert.Equal("h0", await page.EvaluateAsync<string>("() => document.activeElement.id"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_load_more_row_is_never_striped_and_centres_its_button()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <table class="table table--zebra" id="t" style="width: 600px">
               <thead><tr><th>Line</th><th>Count</th></tr></thead>

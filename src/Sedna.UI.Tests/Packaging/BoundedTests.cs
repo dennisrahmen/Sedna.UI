@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary><see cref="Bounded"/> fails a fixture's wait with the wait's name, and passes what finishes.</summary>
 public class BoundedTests

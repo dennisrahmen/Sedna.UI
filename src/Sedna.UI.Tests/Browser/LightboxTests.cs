@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>The lightbox: modal, the whole viewport, and the picture inside it.</summary>
 public class LightboxTests : ScriptTestBase
@@ -21,10 +21,9 @@ public class LightboxTests : ScriptTestBase
         </dialog>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_picture_fits_the_viewport_and_the_dialog_is_modal()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Body);
         await page.SetViewportSizeAsync(900, 600);
         await page.Locator("#open").ClickAsync();

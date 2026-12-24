@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.btn--pill</c>: an icon one line square stands concentric in the round end, the side with
@@ -90,12 +90,11 @@ public class PillButtonTests : ScriptTestBase
         return all;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_icon_is_one_line_square_and_concentric_in_the_round_end(string dir)
     {
-        if (NoBrowser) return;
         foreach (var (id, m) in (await Read(dir)).Where(p => !p.Key.EndsWith("plain", StringComparison.Ordinal)))
         {
             Assert.True(Math.Abs(D(m, "iconW") - D(m, "lh")) <= 0.5 && Math.Abs(D(m, "iconH") - D(m, "lh")) <= 0.5,
@@ -112,12 +111,11 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_side_with_the_label_takes_the_room_the_curve_cuts_away(string dir)
     {
-        if (NoBrowser) return;
         foreach (var (id, m) in (await Read(dir)).Where(p => !p.Key.EndsWith("plain", StringComparison.Ordinal)))
         {
             var want = D(m, "padX") + D(m, "hh") / 2 * (1 - Math.PI / 4);
@@ -127,12 +125,11 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task The_gap_to_the_label_is_measured_to_the_letters(string dir)
     {
-        if (NoBrowser) return;
         foreach (var (id, m) in (await Read(dir)).Where(p => !p.Key.EndsWith("plain", StringComparison.Ordinal)))
         {
             if (id.EndsWith("only", StringComparison.Ordinal) || id == "both") continue;
@@ -144,10 +141,9 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_gap_and_the_label_padding_follow_the_type_and_not_the_tier()
     {
-        if (NoBrowser) return;
         var all = await Read("ltr");
         foreach (var (a, b, c) in new[] { ("sm-first", "first", "lg-first"), ("sm-last", "last", "lg-last") })
         {
@@ -161,10 +157,9 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_icon_only_pill_is_a_circle_with_its_icon_in_the_middle()
     {
-        if (NoBrowser) return;
         var all = await Read("ltr");
         foreach (var id in new[] { "only", "sm-only", "lg-only" })
         {
@@ -175,10 +170,9 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_default_pill_in_a_card_head_takes_the_height_the_head_gives_it()
     {
-        if (NoBrowser) return;
         var all = await Read("ltr");
         var m = all["head"];
         var control = all["sm-first"];
@@ -188,12 +182,11 @@ public class PillButtonTests : ScriptTestBase
         Assert.True(Math.Abs(D(m, "insetStart") - D(m, "insetTop")) <= 0.5, $"The head's icon is {D(m, "insetStart")}px from the end and {D(m, "insetTop")}px from the top.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("compact")]
     [InlineData("touch")]
     public async Task A_pill_is_as_tall_as_a_plain_button_of_its_tier_in_every_density(string density)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Page("ltr"));
         await Js.Run(page, "d => document.documentElement.setAttribute('data-density', d)", density);
         foreach (var id in Ids.Where(i => i != "head" && !i.EndsWith("plain", StringComparison.Ordinal)))
@@ -211,14 +204,13 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(16)]
     [InlineData(20)]
     [InlineData(24)]
     [InlineData(32)]
     public async Task A_pill_grows_with_type_that_outgrows_its_tier(int size)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;width:600px;font-size:{size}px">
               <button class="btn btn--pill" id="a" style="font-size:{size}px"><i class="ri-check-line"></i><span>Approve</span></button>
@@ -243,12 +235,11 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_pill_that_fills_its_row_centres_its_label_in_the_whole_button_and_keeps_its_icon_in_the_end_cap(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div dir="{dir}" style="display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;width:420px">
               <button class="btn btn--pill btn--fill" id="fill-text">Approve</button>
@@ -276,12 +267,11 @@ public class PillButtonTests : ScriptTestBase
         Assert.True(D(n, "freeBefore") >= D(n, "gap") - 0.5, $"#narrow-first: the label is {D(n, "freeBefore")}px from its icon, under the gap of {D(n, "gap")}px.");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_pill_that_fills_its_row_keeps_the_gap_to_a_count_or_a_second_label(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div dir="{dir}" style="display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;width:420px">
               <button class="btn btn--pill btn--fill" id="plain-count"><span>Inbox</span><span class="count">3</span></button>
@@ -306,10 +296,9 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pill_narrower_than_its_content_overflows_at_its_end_with_the_icon_inside_the_border()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;width:300px">
               <button class="btn btn--pill btn--fill" id="fill" style="width:70px"><i class="ri-check-line"></i><span>Approve</span></button>
@@ -326,12 +315,11 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_pill_with_a_minimum_width_keeps_its_icon_in_the_end_cap_and_centres_its_label_between_its_icons(string dir)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div dir="{dir}" style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;width:420px">
               <button class="btn btn--pill" id="min-first" style="min-width:300px"><i class="ri-check-line"></i><span>Approve</span></button>
@@ -350,10 +338,9 @@ public class PillButtonTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_pill_whose_label_wraps_keeps_the_radius_of_one_line_and_its_icon_in_the_first_line()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="padding:16px;width:260px">
               <button class="btn btn--pill btn--wrap" id="w" style="width:220px"><i class="ri-user-line"></i><span>Shared mailbox for the regional fulfilment team</span></button>
@@ -369,10 +356,9 @@ public class PillButtonTests : ScriptTestBase
             $"The wrapped pill's icon is {D(w, "insetTop")}px from the top and {D(w, "insetStart")}px from the end, not {block}px.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_button_without_the_modifier_keeps_its_box()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px">
               <button class="btn" id="text">Save</button>

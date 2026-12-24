@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// The shapes of selector that make a page slow, measured in both engines and written down in
@@ -26,9 +26,6 @@ public class SelectorCostTests
         [".graph-frame:fullscreen"] = "matches while one graph fills the screen",
         [".form-signature:has("] = "one pad with one canvas",
         [".table--fixed:has("] = "a table with a fill column; the rule has to know the header",
-        [".table--stack.table--fixed:has("] = "a table with a fill column; the rule has to know the header",
-        [".card-head > .card-head-lead:has("] = "a head holds a title and a few controls",
-        [".steps:has("] = "a stepper is a handful of steps",
         [".timeline:has(.timeline-mark)"] = "the marker sets where every entry stands",
         [".list-row:has(> .list-main > .list-meta:first-child)"] = "the parts of one row",
         [".list-item:has(> .list-row > .list-main > .list-meta:first-child)"] = "the parts of one row",

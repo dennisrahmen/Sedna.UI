@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A link in running text is told from its words by more than colour; a link that is a control
@@ -8,12 +8,11 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class RunningTextLinkTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task A_link_in_running_text_is_underlined_and_a_button_like_link_is_not(string variant)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <p>Read the <a id="plain" href="#a">delivery terms</a> before you book.</p>
             <ul><li>See <a id="inlist" href="#b">the manual</a>.</li></ul>

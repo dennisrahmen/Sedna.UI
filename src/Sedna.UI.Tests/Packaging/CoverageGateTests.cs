@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// <c>build/coverage-gate.py</c>, run the way CI runs it, over small synthetic Cobertura files

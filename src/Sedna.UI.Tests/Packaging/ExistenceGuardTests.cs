@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// The browser floor is the current Chromium and Safari, which have <c>WeakMap</c>, <c>MutationObserver</c> and the other observers. A guard

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A scroller clips and scrolls what is positioned inside it only while it is that element's containing block, so
@@ -40,10 +40,9 @@ public partial class ScrollerContainmentTests : ScriptTestBase
     [GeneratedRegex(@"(?<![\w-])overflow(-y|-block)?\s*:[^;]*\b(auto|scroll)\b")] private static partial Regex ScrollsDown();
     [GeneratedRegex(@"^(\.[\w-]+)( > \.[\w-]+)?(\[[\w-]+\])?$")] private static partial Regex Plain();
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_scroller_that_is_a_column_keeps_its_childrens_height()
     {
-        if (NoBrowser) return;
         var scrollers = Rules().Matches(Comments().Replace(Assets.Css, ""))
             .Where(r => ScrollsDown().IsMatch(r.Groups[2].Value)).SelectMany(r => Split(r.Groups[1].Value))
             .Where(s => Plain().IsMatch(s)).Except(HoldNothing).Distinct().ToArray();
@@ -73,13 +72,12 @@ public partial class ScrollerContainmentTests : ScriptTestBase
         Assert.True(shrinks.Length == 0, "Scrollers whose children shrink in a column, to add in 16-frame-page-scroll.css: " + string.Join(", ", shrinks));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("modal-body")]
     [InlineData("drawer-body sedna-col")]
     [InlineData("sedna-scroll sedna-col")]
     public async Task A_card_in_a_low_scrolling_column_keeps_its_height_and_the_column_scrolls(string column)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="display: flex; flex-direction: column; block-size: 200px">
               <div class="{column}" id="column" tabindex="0" role="group" aria-label="Settings">
@@ -99,13 +97,12 @@ public partial class ScrollerContainmentTests : ScriptTestBase
             .SelectMany(s => s.StartsWith(":where(", StringComparison.Ordinal) && s.IndexOf(')', StringComparison.Ordinal) == s.Length - 1
                 ? Assets.SplitSelectors(s[7..^1]) : [s]);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("sedna-scroll-x")]
     [InlineData("sedna-scroll-fit")]
     [InlineData("sedna-scroll")]
     public async Task A_hidden_column_head_in_a_wide_table_does_not_widen_the_page(string scroller)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div class="{scroller}" id="frame" tabindex="0" role="group" aria-label="Orders" style="inline-size: 300px">
               <table class="table" style="min-inline-size: 3000px"><thead><tr><th>Order</th><th class="col-fit"><span class="visually-hidden">Delete</span></th></tr></thead>

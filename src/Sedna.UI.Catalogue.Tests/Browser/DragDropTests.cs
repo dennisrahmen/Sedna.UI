@@ -43,10 +43,9 @@ public class DragDropTests(CatalogueAppFixture app)
         return (box!.X + box.Width / 2, box.Y + box.Height * fy);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_button_the_app_writes_moves_a_row_through_the_same_handler_a_drag_uses()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         Assert.Equal("mv-backup,mv-migrate,mv-canary,mv-promote", await Order(page, "release-moves"));
 
@@ -60,10 +59,9 @@ public class DragDropTests(CatalogueAppFixture app)
         await page.WaitForFunctionAsync("h => document.getElementById('move-log').getBoundingClientRect().height > h", before);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_mouse_drag_reaches_the_component_and_its_render_moves_the_row()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
         Assert.Equal("freeze,backup,migrate,canary,promote", await Order(page, "release-steps"));
 
@@ -81,10 +79,9 @@ public class DragDropTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_keyboard_move_to_another_lane_renders_the_card_there_and_keeps_focus_on_it()
     {
-        if (app.NoBrowser) return;
         var page = await Open();
 
         await page.Locator("[data-drag-item='ORD-4209']").FocusAsync();
@@ -103,11 +100,9 @@ public class DragDropTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.RawTouch)]
     public async Task At_phone_width_a_finger_held_on_a_tile_carries_it()
     {
-        // Raw touch input needs CDP (see BrowserEngine).
-        if (app.NoBrowser || !BrowserEngine.HasRawTouch) return;
         var page = await Open(width: 390, height: 844, touch: true);
         var cdp = await page.Context.NewCDPSessionAsync(page);
 

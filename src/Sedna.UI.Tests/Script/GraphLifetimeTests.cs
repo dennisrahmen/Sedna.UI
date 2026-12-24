@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The graph across time: a call that overtakes another, a plugin that arrives after the graph has
@@ -19,10 +19,9 @@ public class GraphLifetimeTests : GraphTestBase
         </ul>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Two_folds_asked_for_at_once_send_one_event_each()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Folds));
         await Ready(page);
         var ids = await Eval<string[]>(page, """
@@ -37,10 +36,9 @@ public class GraphLifetimeTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Outlines_turned_off_while_they_load_do_not_appear()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         var paths = await Eval<int>(page, """
@@ -55,14 +53,13 @@ public class GraphLifetimeTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("data-graph-layout=\"dagre\"", "cytoscape-dagre.js")]
     [InlineData("data-graph-hulls", "cytoscape-layers.js")]
     [InlineData("data-graph-collapse", "cytoscape-expand-collapse.js")]
     [InlineData("data-graph-connect", "cytoscape-edgehandles.js")]
     public async Task A_graph_removed_while_a_plugin_loads_goes_quietly(string attrs, string file)
     {
-        if (NoBrowser) return;
         var page = await OpenGraph("""<div id="slot"></div>""");
         // Held until the graph has gone, then let through: no clock decides which comes first.
         var asked = new TaskCompletionSource();
@@ -85,10 +82,9 @@ public class GraphLifetimeTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Records_set_after_a_source_failed_are_shown()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: "", attrs: "data-graph-eager data-graph-src=\"/none.json\""),
             serve: new Dictionary<string, Served> { ["/none.json"] = new("{}", Status: 404) });
         await State(page, "g", "error");
@@ -96,10 +92,9 @@ public class GraphLifetimeTests : GraphTestBase
         Assert.Equal("ready", await StateOf(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_list_a_render_replaces_or_brings_late_is_read_and_followed()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: "") + Graph(id: "h"));
         await Ready(page);
         await Ready(page, "h");

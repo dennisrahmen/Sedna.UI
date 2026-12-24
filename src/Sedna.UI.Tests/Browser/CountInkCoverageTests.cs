@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A number on a bare icon marks the icon's corner and never its body: measured on the paint, as
@@ -68,32 +68,29 @@ public class CountInkCoverageTests : ScriptTestBase
         return (double)hidden / ink;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("mail")]
     [InlineData("chat")]
     [InlineData("cart")]
     [InlineData("bell")]
     public async Task A_number_on_a_bare_icon_hides_no_more_than_the_corner_of_its_glyph(string id)
     {
-        if (NoBrowser) return;
         var page = await Open();
         var covered = await Covered(page, id);
         Assert.True(covered <= Share, $"#{id}: the number hides {covered:P0} of the icon's ink, over {Share:P0}.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_large_icon_keeps_its_badge_on_the_corner_and_it_is_a_small_share_of_the_glyph()
     {
-        if (NoBrowser) return;
         var page = await Open();
         var covered = await Covered(page, "big");
         Assert.True(covered <= Share / 2, $"#big: the badge hides {covered:P0} of the icon's ink.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_longer_number_grows_outward_and_starts_where_a_single_digit_does()
     {
-        if (NoBrowser) return;
         var page = await Open();
         var starts = await page.EvaluateAsync<double[]>("""
             () => ['mail', 'chat', 'cart'].map(id => {

@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.State;
 
 /// <summary><c>SednaTabs.Panel</c>: a focusable panel is a tab stop only while it is shown.</summary>
 public class SednaTabsPanelTests

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A week of the month marks now with the timeline's line, and a day's head carries markers
@@ -25,12 +25,11 @@ public class CalendarMarksTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("")]
     [InlineData("cal-month--weeknums")]
     public async Task Now_is_a_line_through_the_week_at_its_point_in_the_days(string weeknums)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Row(weeknums));
 
         var m = await page.EvaluateAsync<double[]>("""
@@ -48,10 +47,9 @@ public class CalendarMarksTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_marker_sits_at_the_end_of_the_head_and_opens_its_list()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="cal-month" style="width:740px; --cal-lanes: 1">
               <div class="cal-row">
@@ -82,10 +80,9 @@ public class CalendarMarksTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_day_head_takes_its_tone_whole_and_its_column_stays_plain()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="cal-week cal-week--day-tones" style="--cal-days: 4; --cal-hours: 1; width: 600px">
               <div class="cal-week-head">
@@ -117,10 +114,9 @@ public class CalendarMarksTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Markers_in_a_column_head_follow_its_date()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="cal-week" style="--cal-days: 1; --cal-hours: 1; width: 400px">
               <div class="cal-week-head">

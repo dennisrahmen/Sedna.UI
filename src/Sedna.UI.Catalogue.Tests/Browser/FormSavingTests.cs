@@ -41,10 +41,9 @@ public class FormSavingTests(CatalogueAppFixture app)
         page.Locator($"{Form} .form-actions--save-bar").EvaluateAsync<string>(
             "e => e.getBoundingClientRect().width > 1 && getComputedStyle(e).clipPath === 'none' ? 'shown' : 'clipped'");
 
-    [Fact]
+    [BrowserFact]
     public async Task The_save_bar_comes_and_goes_with_the_components_own_state()
     {
-        if (app.NoBrowser) return;
         var page = await OpenAt("/form-saving");
 
         Assert.False(await Dirty(page));
@@ -68,10 +67,9 @@ public class FormSavingTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_inside_the_app_asks_with_the_apps_dialog_while_the_form_is_dirty()
     {
-        if (app.NoBrowser) return;
         var page = await OpenAt("/form-saving");
         var leave = page.Locator("#leave-unsaved");
         var link = page.Locator("a[href='/form#action-placement']").First;
@@ -96,10 +94,9 @@ public class FormSavingTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_clean_form_lets_a_link_through_without_asking()
     {
-        if (app.NoBrowser) return;
         var page = await OpenAt("/form-saving");
 
         await page.Locator("a[href='/form#action-placement']").First.ClickAsync();
@@ -108,10 +105,9 @@ public class FormSavingTests(CatalogueAppFixture app)
         await page.Context.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_session_warning_opens_as_an_alertdialog_counting_down_and_staying_keeps_the_session()
     {
-        if (app.NoBrowser) return;
         var page = await OpenAt("/common-pages");
         var warning = page.Locator("#session-timeout");
         var badge = page.Locator(".cat-ex:has(#session-timeout) .badge").First;

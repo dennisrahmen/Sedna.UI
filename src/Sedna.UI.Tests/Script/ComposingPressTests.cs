@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The press that confirms or cancels an input-method composition is not a command: Enter does not pick the
@@ -41,12 +41,11 @@ public class ComposingPressTests : ScriptTestBase
         }
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("isComposing")]
     [InlineData("keyCode229")]
     public async Task A_composition_press_does_nothing_in_the_menu_filter_the_nav_filter_and_the_search(string shape)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await Js.Run(page, "() => sednaUi.search.register([{ title: 'Queue', href: '/queue' }])");
 
@@ -69,12 +68,11 @@ public class ComposingPressTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("isComposing")]
     [InlineData("keyCode229")]
     public async Task A_composition_press_in_a_grid_cell_editor_neither_commits_nor_discards_the_edit(string shape)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Grid);
         await page.Locator("#cell").FocusAsync();
         await page.Keyboard.PressAsync("Enter");

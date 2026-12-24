@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 using Sedna.UI.Tooling;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// A release's rename map (docs/renames/&lt;version&gt;.json) is what an app converts by, so it has

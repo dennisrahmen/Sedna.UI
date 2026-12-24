@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.stat--warn</c> and <c>.stat--danger</c>: a toned tile is measured against the same
@@ -81,7 +81,7 @@ public class StatToneTests : ScriptTestBase
         return measured;
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("plain", "div")]
     [InlineData("divided", "div")]
     [InlineData("card", "div")]
@@ -90,8 +90,6 @@ public class StatToneTests : ScriptTestBase
     [InlineData("card", "a")]
     public async Task A_toned_tile_lines_up_with_the_row_it_would_have_been_without_a_tone(string layout, string tag)
     {
-        if (NoBrowser) return;
-
         // The reference is always a row of plain tiles: a linked tile's own box is not what a
         // toned one has to match, the neighbours a reader compares it with are.
         var plain = await MeasureRow(layout, "div", toned: false);
@@ -116,11 +114,9 @@ public class StatToneTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toned_tile_is_tinted_and_colours_its_value()
     {
-        if (NoBrowser) return;
-
         var (page, _) = await OpenStyled(Row("plain", Tiles("div", true)));
         var row = await Measure(page);
 
@@ -137,13 +133,12 @@ public class StatToneTests : ScriptTestBase
     // A toned tile at either end of a row is drawn whole: its tint reaches past the row's
     // edge and the row's clip leaves all of it, so no tile reads as cut in half. The
     // dividing rule, which stands further out, is still clipped.
-    [Theory]
+    [BrowserTheory]
     [InlineData("plain")]
     [InlineData("divided")]
     [InlineData("card")]
     public async Task A_toned_tile_at_either_end_of_a_row_is_drawn_whole(string layout)
     {
-        if (NoBrowser) return;
         string[] ends = ["stat--warn", "", "stat--danger"];
         var tiles = string.Concat(ends.Select((tone, i) =>
             $"""<a class="stat {tone}" href="#" id="t{i}"><span class="stat-label">Count {i}</span><span class="stat-value">{i}</span></a>"""));
@@ -172,10 +167,9 @@ public class StatToneTests : ScriptTestBase
     }
 
     // The plain row has the narrowest gap; two tints side by side must leave some of it.
-    [Fact]
+    [BrowserFact]
     public async Task Two_toned_tiles_side_by_side_do_not_touch()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Row("plain", Tiles("div", toned: true)));
 
         var gap = await page.EvaluateAsync<double>("""

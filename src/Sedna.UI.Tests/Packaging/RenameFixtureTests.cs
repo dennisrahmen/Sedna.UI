@@ -3,7 +3,7 @@ using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 using Sedna.UI.Tooling;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// The rename script and the class check over one small app, <c>RenameFixture/</c>: every place an

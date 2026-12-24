@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// What the rich-text editor writes into its textarea: only the elements and attributes its formats
@@ -127,10 +127,9 @@ public class EditorExportTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_format_the_toolbar_offers_exports_only_what_it_writes_whatever_the_source_says()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         var offences = await page.EvaluateAsync<string[]>($$"""
@@ -153,10 +152,9 @@ public class EditorExportTests : ScriptTestBase
         Assert.True(offences.Length == 0, "The exported HTML carries what no format writes:\n  " + string.Join("\n  ", offences));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Everything_the_formats_write_for_themselves_passes_the_same_check()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         // The check is only worth something if it lets the editor's own output through.
@@ -174,7 +172,7 @@ public class EditorExportTests : ScriptTestBase
         Assert.True(offences.Length == 0, string.Join("\n", offences));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("js", "js")]
     [InlineData("c#", "c#")]
     [InlineData("objective-c", "objective-c")]
@@ -185,7 +183,6 @@ public class EditorExportTests : ScriptTestBase
     [InlineData("abcdefghijklmnopqrstuvwxyz0123456789", "plain")]
     public async Task A_code_blocks_language_is_a_name_or_plain(string language, string expected)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         var html = await page.EvaluateAsync<string>("""
@@ -204,7 +201,7 @@ public class EditorExportTests : ScriptTestBase
         Assert.DoesNotContain("<img", html, StringComparison.Ordinal);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("img", "width", "100%")]
     [InlineData("img", "height", "1e9")]
     [InlineData("img", "width", "-1")]
@@ -217,7 +214,6 @@ public class EditorExportTests : ScriptTestBase
     [InlineData("video", "width", "0")]
     public async Task A_size_that_is_not_a_whole_number_of_pixels_is_dropped(string tag, string attribute, string value)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         var html = await page.EvaluateAsync<string>("""
@@ -235,12 +231,11 @@ public class EditorExportTests : ScriptTestBase
         Assert.DoesNotContain(attribute + "=", html, StringComparison.Ordinal);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("12")]
     [InlineData("999999")]
     public async Task A_size_that_is_a_whole_number_of_pixels_is_kept(string size)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         var html = await page.EvaluateAsync<string>("""
@@ -254,12 +249,11 @@ public class EditorExportTests : ScriptTestBase
         Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, $"(?:width|height)=\"{size}\"").Count);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("row-ab12", "row-ab12")]
     [InlineData("3", "3")]
     public async Task A_table_cells_row_is_a_name_the_editor_wrote_or_a_number(string row, string expected)
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         var html = await page.EvaluateAsync<string>("""
@@ -276,10 +270,9 @@ public class EditorExportTests : ScriptTestBase
         Assert.Contains($"data-row=\"{expected}\"", html, StringComparison.Ordinal);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_table_cells_row_that_is_not_a_name_becomes_one_the_editor_makes()
     {
-        if (NoBrowser) return;
         var page = await OpenEditor();
 
         var rows = await page.EvaluateAsync<string[]>("""

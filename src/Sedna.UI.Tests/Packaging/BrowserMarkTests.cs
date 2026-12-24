@@ -70,7 +70,10 @@ public class BrowserMarkTests
     public void Every_library_test_is_in_the_namespace_of_its_folder()
     {
         var root = Path.Combine(Assets.RepoRoot, "src", "Sedna.UI.Tests");
+        var fixture = Path.Combine(root, "Packaging", "RenameFixture") + Path.DirectorySeparatorChar;
         var offenders = TestSources.In("Sedna.UI.Tests")
+            // The files of an app, which the rename tool is run on.
+            .Where(f => !f.StartsWith(fixture, StringComparison.Ordinal))
             .Select(f => (file: Path.GetRelativePath(root, f), space: Regex.Match(File.ReadAllText(f), @"^namespace (?<n>[\w.]+)", RegexOptions.Multiline).Groups["n"].Value))
             .Where(f => f.space.Length > 0 && Path.GetDirectoryName(f.file) is { Length: > 0 })
             .Select(f => (f.file, f.space, want: "Sedna.UI.Tests." + f.file.Split(Path.DirectorySeparatorChar)[0]))

@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// High contrast has three states — the system's setting, <c>data-contrast="more"</c> and
@@ -37,12 +37,11 @@ public class ContrastModeTests : ScriptTestBase
         return await page.EvaluateAsync<Dictionary<string, string>>(Snapshot, TokenNames());
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task The_system_setting_gives_the_tokens_of_the_attribute(string variant)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<p>x</p>");
 
         var normal = await Tokens(page, variant, null, Contrast.NoPreference);
@@ -57,12 +56,11 @@ public class ContrastModeTests : ScriptTestBase
             $"prefers-contrast: more and data-contrast=\"more\" differ in {variant}: {string.Join(", ", differ)}");
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task Off_keeps_the_normal_tokens_against_the_system_setting(string variant)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<p>x</p>");
 
         var normal = await Tokens(page, variant, null, Contrast.NoPreference);
@@ -76,7 +74,7 @@ public class ContrastModeTests : ScriptTestBase
     private static string Css(SednaTheme theme) =>
         SednaUiBrand.ToCss(new SednaUiOptions { Themes = [SednaTheme.Sedna, theme], Default = "sedna" });
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("", "no-preference", "rgb(255, 240, 246)")]
     [InlineData("more", "no-preference", null)]
     [InlineData("", "more", null)]
@@ -84,7 +82,6 @@ public class ContrastModeTests : ScriptTestBase
     [InlineData("off", "no-preference", "rgb(255, 240, 246)")]
     public async Task A_themes_roles_stand_aside_for_the_system_setting_unless_the_app_turns_it_off(string attribute, string preference, string? expected)
     {
-        if (NoBrowser) return;
         var theme = new SednaTheme("pink", SednaColours.Sedna)
         {
             LightRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6" },
@@ -106,10 +103,9 @@ public class ContrastModeTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task A_themes_roles_stand_aside_in_forced_colours()
     {
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var theme = new SednaTheme("pink", SednaColours.Sedna)
         {
             DarkRoles = new Dictionary<string, string> { ["--card-bg"] = "#fff0f6", ["--brand-solid"] = "#d62828" },
@@ -132,24 +128,22 @@ public class ContrastModeTests : ScriptTestBase
         Assert.Equal(highlight, forced);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("more", "more")]
     [InlineData("off", "off")]
     [InlineData("system", null)]
     [InlineData("loud", null)]
     public async Task The_boot_script_stamps_a_stored_choice_and_nothing_else(string stored, string? expected)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: BootTag, withMainScript: false,
             storage: new Dictionary<string, string> { ["sedna.contrast"] = stored });
 
         Assert.Equal(expected, await page.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_stored_leaves_the_pages_own_attribute_alone()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: "<script>document.documentElement.setAttribute('data-contrast', 'more')</script>" + BootTag);
 
         Assert.Equal("more", await page.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')"));
@@ -159,10 +153,9 @@ public class ContrastModeTests : ScriptTestBase
         Assert.Equal("more", await page.EvaluateAsync<string>("() => sednaUi.settings.load().contrast"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Saving_the_contrast_applies_it_and_system_takes_it_away()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>", head: BootTag);
         string? Attribute() => page.EvaluateAsync<string?>("() => document.documentElement.getAttribute('data-contrast')").GetAwaiter().GetResult();
 

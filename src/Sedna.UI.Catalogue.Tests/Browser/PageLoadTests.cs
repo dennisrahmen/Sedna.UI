@@ -15,12 +15,10 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class PageLoadTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task Every_page_loads_without_a_console_error_and_asks_no_other_host()
     {
-        if (app.NoBrowser) return;
-
         var problems = new List<string>();
 
         foreach (var route in RoutedPages.Scanned)
@@ -74,11 +72,9 @@ public class PageLoadTests(CatalogueAppFixture app)
     /// markup is identical either way: the resolution is the browser's, and only a
     /// browser can be asked what it actually requested.
     /// </remarks>
-    [Fact]
+    [BrowserFact]
     public async Task A_sub_route_hit_directly_resolves_its_assets_against_the_root()
     {
-        if (app.NoBrowser) return;
-
         var route = RoutedPages.All.First(r => r != "/");
         if (route is null) return;
         var page = await app.Browser!.NewPageAsync();
@@ -110,12 +106,10 @@ public class PageLoadTests(CatalogueAppFixture app)
             + Environment.NewLine + string.Join(Environment.NewLine, failures));
     }
 
-    [Fact]
+    [BrowserFact]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task Every_page_renders_its_examples_and_its_navigation()
     {
-        if (app.NoBrowser) return;
-
         var problems = new List<string>();
 
         foreach (var route in RoutedPages.Scanned)
@@ -164,13 +158,11 @@ public class PageLoadTests(CatalogueAppFixture app)
         { 1280, "rtl" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Viewports))]
     [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task No_demo_spills_out_of_its_box(int width, string dir)
     {
-        if (app.NoBrowser) return;
-
         // The defect this pins is the one a reader reports first: a panel that hangs
         // off the side of the bordered box it is in, so it has to be scrolled to
         // before it can be read. A source scan cannot see it; only a layout engine
@@ -297,11 +289,9 @@ public class PageLoadTests(CatalogueAppFixture app)
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_active_link_follows_navigation_without_a_reload()
     {
-        if (app.NoBrowser) return;
-
         // The regression this pins: the sidebar survives navigation, so nothing
         // re-renders it unless it subscribes to LocationChanged ITSELF. Subscribing
         // in the layout instead compiles, runs, and does nothing — Blazor skips a
@@ -341,11 +331,9 @@ public class PageLoadTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Choosing_an_area_on_the_collapsed_rail_opens_the_sidebar_again()
     {
-        if (app.NoBrowser) return;
-
         // A collapsed rail shows the areas and nothing else. Choosing one means
         // "show me its pages", which the rail cannot — so the sidebar opens back up.
         var page = await app.OpenInteractiveAsync("/");

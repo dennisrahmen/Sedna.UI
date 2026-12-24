@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A tree grid with <c>.table--sticky</c> and <c>.table--pin-start</c> in a scroller keeps its head
@@ -26,10 +26,9 @@ public class TreeGridPinnedTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_head_and_the_tree_column_stay_in_view_for_child_rows_and_after_a_branch_opens()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Page());
         await Js.Run(page, "() => { document.querySelector('[data-value=parent] .tree-toggle').click(); }");
         await Js.Frames(page, 3);

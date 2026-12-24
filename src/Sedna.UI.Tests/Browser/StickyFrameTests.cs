@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The two list-page needs of a sticky toolbar and head: a frame that is a scroller only when its
@@ -24,10 +24,9 @@ public class StickyFrameTests : ScriptTestBase
             <tbody>{Rows(40, columns)}</tbody></table></div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_fit_frame_is_a_scroller_only_while_its_table_is_wider_than_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame(Table("sedna-scroll-fit", "20rem"), 900));
         await Js.Frames(page, 3);
         var fits = await page.EvaluateAsync<string[]>("() => { const f = document.getElementById('frame'); return [getComputedStyle(f).overflowX, String(f.hasAttribute('data-scroll-fit'))]; }");
@@ -48,10 +47,9 @@ public class StickyFrameTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.getElementById('frame').hasAttribute('data-scroll-fit')");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_compact_toolbar_keeps_what_is_marked_while_stuck_and_the_rows_stay_where_they_are()
     {
-        if (NoBrowser) return;
         var bar = """
             <div class="toolbar toolbar--sticky toolbar--compact" id="bar">
               <div class="toolbar-filters">

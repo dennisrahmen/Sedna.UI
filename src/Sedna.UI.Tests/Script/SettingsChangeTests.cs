@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.settings.onChange</c> and the Blazor bridge over it.
@@ -13,10 +13,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class SettingsChangeTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_listener_hears_a_saved_setting()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         var seen = await page.EvaluateAsync<string[]>("""
@@ -32,10 +31,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal(["light", "dark"], seen);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_listener_sees_the_attributes_already_written()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         // apply() notifies last on purpose: a listener that reads the document — which is what a
@@ -54,10 +52,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal("light", applied);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Unsubscribing_stops_the_callbacks()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         var count = await page.EvaluateAsync<int>("""
@@ -74,10 +71,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal(1, count);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_listener_that_throws_does_not_stop_the_theme_or_the_others()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         var result = await page.EvaluateAsync<string>("""
@@ -93,11 +89,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal("yes:light", result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_stored_system_preference_notifies_when_the_OS_changes()
     {
-        if (NoBrowser) return;
-
         // The whole reason ISednaSettings exists. Nothing in C# can observe this without the
         // callback: no request is made, no navigation happens, and the stored value never changes.
         var page = await Open("<div></div>",
@@ -124,10 +118,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal(["dark", "light"], variants);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_blazor_bridge_hands_out_an_id_and_takes_it_back()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         // The reference cannot be compared across interop calls, so the bridge is keyed on an id.
@@ -154,10 +147,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal("true dark true false SettingsChanged:light", result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_disposed_reference_removes_its_own_watcher()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         // A circuit ending is the normal case, and its reference throws on invoke. Left in place,
@@ -177,10 +169,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal(1, calls);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_change_no_answer_came_for_is_told_again_as_it_is_by_then()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
         await page.Clock.InstallAsync();
         await page.Clock.PauseAtAsync(DateTime.UtcNow.AddMinutes(1));
@@ -206,12 +197,11 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal(["light", "dark", "dark"], await page.EvaluateAsync<string[]>("() => window.told"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("There is no tracked object with id '3'. Perhaps the DotNetObjectReference instance was already disposed.", 0)]
     [InlineData("The settings could not be read.", 1)]
     public async Task An_error_ends_the_watcher_and_is_said_once_unless_the_object_is_only_gone(string message, int said)
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
         var result = await page.EvaluateAsync<int[]>("""
             async message => {
@@ -228,10 +218,9 @@ public class SettingsChangeTests : ScriptTestBase
         Assert.Equal([1, said], result);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_setting_saved_in_another_tab_is_applied_here_and_heard()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
 
         // What another tab's save looks like here: the stored value has changed and a storage

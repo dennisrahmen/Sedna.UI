@@ -22,10 +22,9 @@ namespace Sedna.UI.Catalogue.Tests;
 [Collection(CatalogueAppCollection.Name)]
 public class SamePageLinkTests(CatalogueAppFixture app)
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_skip_link_moves_focus_to_the_content_without_leaving_the_page()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/button");
 
         await page.Keyboard.PressAsync(Keys.Tab);
@@ -40,10 +39,9 @@ public class SamePageLinkTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_validation_summary_link_focuses_its_field()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/alert");
 
         await page.Locator(".ex-demo a[href='#vs-email']").ClickAsync();
@@ -70,12 +68,10 @@ public class SamePageLinkTests(CatalogueAppFixture app)
     /// still reports; a single test that walked every page was silent until the last one answered.
     /// Each call that waits on the browser is bounded and says what it waited for.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Routes))]
     public async Task A_placeholder_link_in_a_demo_does_not_leave_the_page(string route)
     {
-        if (app.NoBrowser) return;
-
         var page = await Bounded.Within(app.OpenAsync(route), Bounded.Start, $"{route}: opening the page");
         try
         {

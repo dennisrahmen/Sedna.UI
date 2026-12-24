@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The graph from markup to drawing: how it starts, what it reads, how it follows the
@@ -18,10 +18,9 @@ public class GraphTests : GraphTestBase
 {
     // ── Starting ──────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_draws_its_markup_list_and_says_it_is_ready()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
 
         await State(page, "g", "ready");
@@ -44,10 +43,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_page_without_a_graph_never_downloads_the_module_or_the_engine()
     {
-        if (NoBrowser) return;
         // Sedna.UI.js is on every page of every app; the engine is a few hundred kilobytes
         // that almost none of them need.
         var page = await OpenGraph("<main><p>No graph here.</p></main>");
@@ -60,10 +58,9 @@ public class GraphTests : GraphTestBase
 
     private const string FarBelow = """<div style="height: 400vh" aria-hidden="true"></div>""";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_far_below_the_fold_starts_only_when_it_is_scrolled_near()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(FarBelow + Graph(attrs: ""));
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
@@ -79,10 +76,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_eager_graph_starts_at_once_wherever_it_is()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(FarBelow + Graph(attrs: "data-graph-eager"));
 
         await State(page, "g", "ready");
@@ -90,10 +86,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Init_starts_every_graph_in_a_root_at_once_and_counts_them()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(FarBelow + $"""
             <section id="here">
               {Graph(attrs: "", id: "one")}
@@ -113,10 +108,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_deferred_graph_keeps_its_wait_up_until_its_records_arrive_by_call()
     {
-        if (NoBrowser) return;
         // The Blazor pattern: the element renders with no records, SetDataAsync follows
         // from OnAfterRenderAsync. An empty state flashing in between reads as "there is
         // nothing" to everyone who looks during that moment.
@@ -149,10 +143,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_deferred_graph_that_is_handed_nothing_says_it_is_empty()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: "", attrs: "data-graph-eager data-graph-deferred"));
         await Ready(page);
 
@@ -163,10 +156,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_with_no_records_shows_the_apps_empty_state_and_only_that_one()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """<ul class="graph-data" data-graph-data></ul>"""));
 
         await State(page, "g", "empty");
@@ -177,10 +169,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Records_at_a_url_are_fetched_as_json_with_the_pages_cookies()
     {
-        if (NoBrowser) return;
         // The records never cross a Blazor circuit: the browser asks for them itself, as
         // the signed-in reader.
         const string json = """
@@ -210,10 +201,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Records_that_cannot_be_fetched_show_the_apps_error_state()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(inside: "", attrs: "data-graph-eager data-graph-src=\"/api/graph\""),
             serve: new Dictionary<string, Served> { ["/api/graph"] = new("{}", Status: 500) });
@@ -226,10 +216,9 @@ public class GraphTests : GraphTestBase
         Assert.Contains(Warnings, e => e.Contains("/api/graph", StringComparison.Ordinal) && e.Contains("500", StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_whose_records_could_not_be_fetched_stays_alive_and_reload_recovers_it()
     {
-        if (NoBrowser) return;
         // The server was down for a moment. The graph and its controls are still there, and
         // the reload button is the reader's way back — no page reload, no circuit restart.
         var page = await OpenGraph(
@@ -259,10 +248,9 @@ public class GraphTests : GraphTestBase
         Assert.All(Errors, e => Assert.Contains("503", e, StringComparison.Ordinal));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_without_a_canvas_says_so_and_goes_into_its_error_state()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph("""
             <div class="graph" data-graph id="g" data-graph-eager aria-label="Broken">
               <ul class="graph-data" data-graph-data><li data-node="a">A</li></ul>
@@ -275,10 +263,9 @@ public class GraphTests : GraphTestBase
 
     // ── The model ─────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_documented_record_attribute_reaches_the_engine()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="api" data-label="Orders API" data-kind="service" data-tone="2" data-tone-team="5"
@@ -346,10 +333,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_documented_link_attribute_reaches_the_engine()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-arrows=\"target\"", inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="api">Orders API</li>
@@ -399,10 +385,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_documented_shape_is_drawn_and_an_unknown_one_is_a_circle_with_a_warning()
     {
-        if (NoBrowser) return;
         // A polygon is drawn rounded: a hard corner reads as a different shape at 14 pixels.
         var expected = new Dictionary<string, string>
         {
@@ -423,10 +408,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet("is not a shape");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_items_text_is_its_label_unless_data_label_says_otherwise()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="api">
@@ -444,10 +428,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_record_with_a_parent_is_drawn_inside_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="team" data-tone="3">Platform team</li>
@@ -478,10 +461,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_preset_layout_puts_each_record_where_its_x_and_y_say()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-layout=\"preset\"", inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="a" data-x="0" data-y="0">A</li>
@@ -499,10 +481,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_to_a_record_that_is_not_there_is_dropped_with_a_warning_and_the_rest_is_drawn()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="api">Orders API</li>
@@ -518,10 +499,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet("not in the graph");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_duplicate_id_keeps_the_first_and_warns_about_the_second()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="api">Orders API</li>
@@ -544,10 +524,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet("share the id", "is used twice");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_parent_that_is_missing_or_a_cycle_of_parents_is_drawn_without_one()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="a" data-parent="b">A</li>
@@ -565,10 +544,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet("form a cycle", "which is not a record");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_colour_is_not_a_tone_and_the_record_is_painted_in_the_brand_instead()
     {
-        if (NoBrowser) return;
         // Every colour on the canvas is a token, so the theme reaches it. A colour the app
         // hands over would be the one thing no theme, variant or forced-colours mode moves.
         var page = await OpenGraph(Graph(inside: """
@@ -591,10 +569,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet("is not a tone");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_documented_tone_is_the_colour_of_the_series_class_of_the_same_name()
     {
-        if (NoBrowser) return;
         // A legend swatch wearing .series-3 and a record with data-tone="3" are one colour
         // by construction — in every theme, which is why neither is a literal.
         string[] series = ["1", "2", "3", "4", "5", "6", "go", "warn", "danger", "info", "muted"];
@@ -624,10 +601,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_can_start_on_one_records_neighbourhood()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-focus=\"web\""));
         await Ready(page);
         Assert.Equal(["api", "cache", "web"], await Shown(page));
@@ -644,10 +620,9 @@ public class GraphTests : GraphTestBase
         id => [...document.querySelectorAll('#' + id + ' .graph-canvas canvas')].filter(c => c.getContext('2d') === null).length
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_canvas_renderer_draws_unless_the_app_chooses_webgl()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(id: "plain") + """<div id="later"></div>""");
         await Ready(page, "plain");
         Assert.Equal(0, await page.EvaluateAsync<int>(WebglLayers, "plain"));
@@ -664,10 +639,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet("software WebGL", "GL Driver Message");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Get_refuses_an_element_that_is_not_a_graph()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph("""<div id="plain"></div>""");
 
         Assert.True(await Eval<bool>(page, "() => sednaUi.graph.get('plain').then(() => false, e => e instanceof Error)"));
@@ -677,10 +651,9 @@ public class GraphTests : GraphTestBase
 
     // ── Live data ─────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_added_to_the_list_is_drawn_beside_what_it_links_to_and_the_rest_stays_put()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         var before = await Positions(page);
@@ -714,10 +687,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_removed_from_the_list_leaves_the_drawing_and_the_rest_stays_put()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         var before = await Positions(page);
@@ -738,10 +710,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_renamed_in_the_list_is_restyled_in_place()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         var before = await Positions(page);
@@ -764,10 +735,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_item_added_inside_a_group_is_drawn_inside_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>
               <li data-node="team">Platform team</li>
@@ -793,10 +763,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Set_replaces_the_records_changing_only_what_changed()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: "", attrs: "data-graph-eager data-graph-deferred"));
         await Ready(page);
         await Js.Run(page, """
@@ -829,10 +798,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Set_can_move_a_record_into_a_group_that_arrives_in_the_same_update_and_retarget_a_link()
     {
-        if (NoBrowser) return;
         // A reorganisation arrives as one update: the new team, the record filed under it,
         // and the link that now points somewhere else — under the id it always had.
         var page = await OpenGraph(Graph(inside: "", attrs: "data-graph-eager data-graph-deferred"));
@@ -867,10 +835,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Reload_fetches_the_records_again_and_shows_what_changed()
     {
-        if (NoBrowser) return;
         const string first = """
             { "nodes": [ { "id": "api", "label": "Orders API" }, { "id": "db", "label": "Orders database" }, { "id": "web", "label": "Web shop" } ],
               "edges": [ { "source": "web", "target": "api" }, { "source": "api", "target": "db" } ] }
@@ -905,10 +872,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_apps_own_style_rules_are_drawn_on_top_and_follow_the_theme()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         const string db = "() => [flat(cyOf('g').getElementById('db').style('background-color')), cyOf('g').getElementById('db').numericStyle('border-width'), paintOf('var(--viz-5)'), paintOf('var(--viz-4)')]";
@@ -936,10 +902,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Any_layout_the_engine_knows_is_accepted_and_an_unknown_one_is_refused_with_a_warning()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(
             Graph(id: "g", attrs: "data-graph-eager data-graph-layout=\"breadthfirst\"")
             + Graph(id: "unknown", attrs: "data-graph-eager data-graph-layout=\"hairball\""));
@@ -975,10 +940,9 @@ public class GraphTests : GraphTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_records_tone_is_its_series_swatchs_colour_and_follows_the_variant()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph() + Swatches);
         await Ready(page);
 
@@ -999,11 +963,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Forced_colours_paint_the_canvas_in_the_readers_ink_and_keep_the_series_apart()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         // Windows high contrast replaces every colour on the page with the reader's
         // palette. A canvas is out of the browser's reach, so the graph has to follow: the
         // records take the reader's ink and keep enough of their hue to match the legend.
@@ -1029,11 +991,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact(Needs = Capability.ForcedColors)]
     public async Task Turning_forced_colours_on_repaints_a_graph_already_drawn()
     {
-        // Forced colours exist in Chromium only (see BrowserEngine).
-        if (NoBrowser || !BrowserEngine.EmulatesForcedColors) return;
         var page = await OpenGraph(Graph());
         await Ready(page);
         var before = await Eval<string>(page, "() => flat(cyOf('g').getElementById('api').style('background-color'))");
@@ -1047,10 +1007,9 @@ public class GraphTests : GraphTestBase
 
     // ── Lifecycle ─────────────────────────────────────────────────────────────
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_whose_element_leaves_the_document_is_taken_down_with_it()
     {
-        if (NoBrowser) return;
         // A Blazor navigation removes the page's markup. An engine left running for it
         // would keep its observers, its timers and its canvas for as long as the tab.
         var page = await OpenGraph(Graph());
@@ -1065,10 +1024,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_moved_within_one_task_is_not_taken_down()
     {
-        if (NoBrowser) return;
         // Blazor moves an element by removing it and inserting it again.
         var page = await OpenGraph(Graph() + """<div id="elsewhere"></div>""");
         await Ready(page);
@@ -1081,10 +1039,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_moved_before_it_started_still_starts_when_it_comes_near()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(FarBelow + """<div id="first">""" + Graph(attrs: "") + """</div><div id="second"></div>""");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
@@ -1098,10 +1055,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_removed_before_it_started_is_forgotten_and_found_again_if_it_comes_back()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph("""<div id="top"></div>""" + FarBelow + Graph(attrs: ""));
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
@@ -1118,10 +1074,9 @@ public class GraphTests : GraphTestBase
 
     private const string BlazorMarker ="""<!--Blazor:{"type":"server","prerenderId":"3f2a","key":{"locationHash":"0","formattedComponentKey":""},"sequence":0,"descriptor":"x"}-->""";
 
-    [Fact]
+    [BrowserFact]
     public async Task A_prerendered_Blazor_page_holds_its_graphs_until_Blazor_has_started()
     {
-        if (NoBrowser) return;
         // The interactive render replaces the prerendered markup element for element: a
         // graph drawn before it would be drawn twice, and flash its wait in between.
         // The page's clock is paused from before its first script, so the loader's hold of a few
@@ -1155,10 +1110,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_held_graph_starts_by_itself_if_Blazor_never_says_it_has_started()
     {
-        if (NoBrowser) return;
         // A page whose circuit never starts still shows its graph, a few seconds late.
         var page = await OpenGraph(BlazorMarker + Graph(), clockPausedAt: new DateTime(2030, 1, 1));
         await page.Clock.RunForAsync(100);
@@ -1171,10 +1125,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_bridge_answers_null_with_a_warning_rather_than_throwing()
     {
-        if (NoBrowser) return;
         // An exception crossing into Blazor from an event handler tears the circuit down.
         var page = await OpenGraph(Graph());
         await Ready(page);
@@ -1195,10 +1148,9 @@ public class GraphTests : GraphTestBase
         AssertQuiet("not-here", "is not a graph method");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_removed_in_the_same_update_that_frees_its_records_keeps_the_records()
     {
-        if (NoBrowser) return;
         // Removing a group removes what is inside it, so the records that stay are taken out first.
         var page = await OpenGraph(Graph(inside: """
             <ul class="graph-data" data-graph-data>

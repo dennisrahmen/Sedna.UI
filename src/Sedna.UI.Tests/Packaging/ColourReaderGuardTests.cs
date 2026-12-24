@@ -1,7 +1,8 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
+using Sedna.UI.Tests.Browser;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Packaging;
 
 /// <summary>
 /// No test reads a computed colour on its own: every one asks <c>sednaColour</c>, the reader in

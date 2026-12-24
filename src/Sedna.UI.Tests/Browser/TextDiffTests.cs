@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>&lt;ins&gt;</c> and <c>&lt;del&gt;</c> mark what changed in running text (06-base-elements.css):
@@ -9,12 +9,11 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class TextDiffTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("dark")]
     [InlineData("light")]
     public async Task A_change_is_tinted_and_marked_and_leaves_the_line_alone(string variant)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="width:260px">
               <p id="plain">Orders ship within two working days of payment, from the nearest warehouse.</p>

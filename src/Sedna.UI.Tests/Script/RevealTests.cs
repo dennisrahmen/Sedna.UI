@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A password field's reveal button (<c>[data-reveal]</c>, 21-reveal.js): the field's type and
@@ -30,10 +30,9 @@ public class RevealTests : ScriptTestBase
             }
             """, new[] { field, button });
 
-    [Fact]
+    [BrowserFact]
     public async Task A_press_shows_the_password_and_another_hides_it_with_the_state_announced()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await page.ClickAsync("#eye");
@@ -45,10 +44,9 @@ public class RevealTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_presses_it_as_any_button()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         await page.FocusAsync("#eye");
@@ -59,10 +57,9 @@ public class RevealTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_aria_controls_it_reveals_the_password_field_beside_it()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="input-group">
               <input class="form-input" id="other" type="password" value="a">
@@ -77,10 +74,9 @@ public class RevealTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_first_icon_shows_while_hidden_and_the_second_while_shown()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         const string Shown = "() => ['shut', 'open'].map(id => getComputedStyle(document.getElementById(id)).display !== 'none')";
 
@@ -90,10 +86,9 @@ public class RevealTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task It_sits_inside_the_group_at_the_fields_height()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
 
         var r = await page.EvaluateAsync<double[]>("""
@@ -110,10 +105,9 @@ public class RevealTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_revealed_field_is_a_password_field_again_when_its_form_is_submitted()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <form id="f" method="post" action="/x">
               <div class="input-group">
@@ -136,10 +130,9 @@ public class RevealTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_submit_masks_a_field_without_an_id_and_its_button_says_so()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <form onsubmit="return false"><div class="input-group">
               <input class="form-input" type="password" value="a" aria-label="Password">

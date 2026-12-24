@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The page column scrolls in a box the browser's history knows nothing of. Back and Forward put it where
@@ -21,10 +21,9 @@ public class ReturnToPlaceTests : ScriptTestBase
 
     private static Task<double> Top(IPage page) => page.EvaluateAsync<double>("() => page.scrollTop");
 
-    [Fact]
+    [BrowserFact]
     public async Task Back_and_forward_stand_where_the_reader_left_and_a_new_page_at_the_top()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Shell);
         await Js.Run(page, "() => { page.scrollTop = 900; go('/orders', 2500); }");
         await page.WaitForFunctionAsync("() => page.scrollHeight >= 2500");
@@ -37,10 +36,9 @@ public class ReturnToPlaceTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_reader_who_scrolls_after_going_back_is_left_alone_and_a_button_to_the_top_works()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Shell);
         await Js.Run(page, "() => { page.scrollTop = 900; go('/orders', 2500); }");
         await page.WaitForFunctionAsync("() => page.scrollHeight >= 2500");
@@ -54,10 +52,9 @@ public class ReturnToPlaceTests : ScriptTestBase
         Assert.Equal(0, await Top(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_of_the_page_contents_writes_its_section_into_the_address_and_adds_no_entry()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <nav class="page-toc" data-spy aria-label="On this page"><a class="page-toc-link" id="toc" href="#two">Two</a></nav>
             <a id="plain" href="#one">One</a>

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// Every public member that takes an element takes its id as well, and one the page does not have is
@@ -67,11 +67,10 @@ public class ScriptTargetTests : ScriptTestBase
         { "card", "sednaUi.nav.filter(@, 'a')", "answer === 0" },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Calls))]
     public async Task A_member_takes_an_element_or_its_id_and_ignores_one_that_is_not_there(string id, string call, string holds)
     {
-        if (NoBrowser) return;
         foreach (var target in new[] { $"document.getElementById('{id}')", $"'{id}'" })
         {
             var (page, _) = await OpenStyled(Body);

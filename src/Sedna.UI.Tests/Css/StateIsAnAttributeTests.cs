@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// A state is an attribute a screen reader hears — <c>aria-selected</c>, <c>aria-current</c>, <c>aria-pressed</c>,

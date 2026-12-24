@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.page-head--collapse</c> measured in a layout engine: it folds over the first stretch
@@ -74,19 +74,17 @@ public class PageHeadCollapseTests : ScriptTestBase
         return true;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_engine_has_scroll_driven_animations()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("<p>x</p>");
         Assert.True(await page.EvaluateAsync<bool>("() => CSS.supports('animation-timeline: scroll()')"),
             $"{BrowserEngine.Name} has no scroll-driven animations, so the head never folds there.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task At_the_top_the_head_is_as_written()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(InBox());
 
         var top = await At(page, 0);
@@ -98,10 +96,9 @@ public class PageHeadCollapseTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Scrolled_past_its_range_the_head_is_folded_and_stays_at_the_top()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InBox());
 
         foreach (var y in new[] { 200, 900 })
@@ -119,12 +116,11 @@ public class PageHeadCollapseTests : ScriptTestBase
     }
 
     // 320px wide the actions wrap onto a line of their own under the title.
-    [Theory]
+    [BrowserTheory]
     [InlineData(700)]
     [InlineData(320)]
     public async Task The_page_under_the_head_does_not_move_while_it_folds(int width)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InBox(width: width));
 
         // Where the content after the head sits in the scroller's content, at rest, part way
@@ -138,10 +134,9 @@ public class PageHeadCollapseTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_the_frame_the_head_reaches_through_the_page_padding_to_its_edge()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame());
         await page.SetViewportSizeAsync(1280, 700);
 
@@ -150,10 +145,9 @@ public class PageHeadCollapseTests : ScriptTestBase
         Assert.Equal(r.BoxTop, r.HeadTop, 1);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_head_under_a_breadcrumb_folds_without_moving_the_page()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(InFrame(
             """<nav aria-label="Breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#">Orders</a></li><li class="breadcrumb-item" aria-current="page">Held</li></ol></nav>""" + Head));
         await page.SetViewportSizeAsync(1280, 700);
@@ -167,10 +161,9 @@ public class PageHeadCollapseTests : ScriptTestBase
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Under_reduced_motion_the_head_does_not_fold_and_scrolls_away()
     {
-        if (NoBrowser) return;
         var page = await Open(InBox(), head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
 
         var r = await At(page, 300);
@@ -204,7 +197,7 @@ public class PageHeadCollapseTests : ScriptTestBase
     private static bool Near((int R, int G, int B) a, (int R, int G, int B) b) =>
         Math.Abs(a.R - b.R) <= 6 && Math.Abs(a.G - b.G) <= 6 && Math.Abs(a.B - b.B) <= 6;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1, 700)]
     [InlineData(2, 700)]
     [InlineData(1, 300)]
@@ -214,7 +207,6 @@ public class PageHeadCollapseTests : ScriptTestBase
     [InlineData(1.8, 300)]
     public async Task Nothing_of_the_list_shows_above_the_title_while_the_head_folds(double scale, int width)
     {
-        if (NoBrowser) return;
         var head = Head.Replace("""<div id="next" style="height:2400px">The list.</div>""", "", StringComparison.Ordinal);
         var (page, _) = await OpenStyled(
             $"""<div style="padding: 20px"><div class="sedna-scroll sedna-scroll--md" id="box" style="width:{width}px">{head}<div id="next"></div>{RowsUnder}</div></div>""",

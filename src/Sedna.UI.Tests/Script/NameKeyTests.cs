@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// An id, a language or a label named like a member every object has — <c>constructor</c>,
@@ -15,10 +15,9 @@ public class NameKeyTests : ScriptTestBase
 {
     private static readonly string[] Names = ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__", "prototype"];
 
-    [Fact]
+    [BrowserFact]
     public async Task A_toast_id_named_like_an_object_member_is_a_toast_that_is_not_there()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var answers = await page.EvaluateAsync<string[]>("""
@@ -39,10 +38,9 @@ public class NameKeyTests : ScriptTestBase
         Assert.All(answers.Where((_, i) => i % 3 == 2), a => Assert.Equal("new", a));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_language_named_like_an_object_member_still_renders_a_relative_time()
     {
-        if (NoBrowser) return;
         var page = await Open("""
             <div lang="constructor"><time id="t" datetime="2020-01-01T00:00:00Z" data-relative data-years="{n} years ago">long ago</time></div>
             <div lang="__proto__"><time id="u" datetime="2020-01-01T00:00:00Z" data-relative data-years="{n} years ago">long ago</time></div>
@@ -51,10 +49,9 @@ public class NameKeyTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => /years ago/.test(document.getElementById('t').textContent) && /years ago/.test(document.getElementById('u').textContent)");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_named_like_an_object_member_is_a_panel()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var ids = await page.EvaluateAsync<string[]>("""

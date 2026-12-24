@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The states of a cell in a grid — focused, selected, edited, rejected, changed — and of a
@@ -33,10 +33,9 @@ public class CellStateTests : ScriptTestBase
         for (var i = 0; i < times; i++) await page.Keyboard.PressAsync(key);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Pinned_columns_and_the_sticky_header_still_pin_in_a_grid_and_the_keyboard_never_lands_under_them()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Pinned(), NoTransitions);
 
         var positions = await page.EvaluateAsync<string[]>("""
@@ -77,10 +76,9 @@ public class CellStateTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_focused_cell_is_ringed_and_a_selected_range_is_tinted_over_each_cells_own_surface()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Pinned(), NoTransitions);
 
         await page.Locator("#c11").ClickAsync();
@@ -116,10 +114,9 @@ public class CellStateTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_a_cell_makes_it_the_active_cell_and_rings_it_as_a_key_press_does()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Pinned(), NoTransitions);
 
         // A pointer press, with no key before it: the cell has the focus and its ring, as in a spreadsheet.
@@ -135,12 +132,11 @@ public class CellStateTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task A_rejected_or_changed_cell_is_marked_in_its_inline_end_corner_and_a_rejected_editor_takes_the_danger_edge(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""
             <table class="table" role="grid" dir="{dir}" aria-label="Order lines">
               <tbody><tr>
@@ -193,10 +189,9 @@ public class CellStateTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_row_in_edit_mode_shows_every_editor_as_a_field_on_the_soft_surface()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <table class="table table--pin-start" role="grid" aria-label="Order lines">
               <tbody>

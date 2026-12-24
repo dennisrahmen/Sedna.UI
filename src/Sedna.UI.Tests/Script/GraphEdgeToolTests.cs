@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A button on a link: copies of the app's <c>&lt;template data-graph-edge-tool&gt;</c>, one per
@@ -62,10 +62,9 @@ public class GraphEdgeToolTests : GraphTestBase
         Assert.All(at, p => Assert.True(p.Value <= Within, $"{p.Key} is {p.Value}px off its link"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_link_on_screen_gets_a_copy_on_its_midpoint_filled_with_its_fields()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tool));
         await Ready(page);
 
@@ -79,10 +78,9 @@ public class GraphEdgeToolTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_copy_follows_the_view_and_a_layout_and_hides_off_the_frame()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tool + """
             <div class="graph-tools"><button type="button" data-graph-action="arrange" id="arrange" aria-label="Arrange"></button></div>
             """));
@@ -110,10 +108,9 @@ public class GraphEdgeToolTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task No_frame_after_a_layout_is_drawn_with_a_copy_off_its_link()
     {
-        if (NoBrowser) return;
         // On the page clock, so every frame and timer after the layout has run whatever the load of the runner.
         var page = await OpenGraph(Graph(inside: Services + Tool + """
             <div class="graph-tools"><button type="button" data-graph-action="arrange" id="arrange" aria-label="Arrange"></button></div>
@@ -137,10 +134,9 @@ public class GraphEdgeToolTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_copy_follows_its_link_when_a_record_changes_size()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tool));
         await Ready(page);
         // Quiet first: the engine draws once more, in a way that moves nothing, so what the start left waiting for a draw has had it.
@@ -158,10 +154,9 @@ public class GraphEdgeToolTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_a_filter_hides_has_no_copy_and_a_kind_named_on_the_template_limits_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tool.Replace("data-graph-edge-tool", "data-graph-edge-tool=\"reads calls\"", StringComparison.Ordinal) + """
             <input type="checkbox" data-graph-filter="group" value="shop" checked id="shop" aria-label="Shop" />
             """));
@@ -174,10 +169,9 @@ public class GraphEdgeToolTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Pressing_a_button_dispatches_the_link_and_its_value_and_the_app_keeps_its_data()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tool));
         await Ready(page);
         await ClearLog(page);
@@ -200,10 +194,9 @@ public class GraphEdgeToolTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_graph_removes_the_link_unless_the_event_is_cancelled()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tool, attrs: "data-graph-eager data-graph-managed"));
         await Ready(page);
 
@@ -219,10 +212,9 @@ public class GraphEdgeToolTests : GraphTestBase
         AssertQuiet();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_graph_taken_down_takes_its_copies_with_it()
     {
-        if (NoBrowser) return;
         var page = await OpenGraph(Graph(inside: Services + Tool));
         await Ready(page);
         Assert.True(await page.Locator("#g [data-graph-edge-id]").CountAsync() > 0);

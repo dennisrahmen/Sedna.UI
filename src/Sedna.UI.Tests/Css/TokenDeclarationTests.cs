@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Css;
 
 /// <summary>
 /// Token blocks declare values and nothing else, and every token used is declared.
@@ -54,7 +54,6 @@ public class TokenDeclarationTests
         ["--surface-app"] = "a surface by its plain name, for an app's own rules",
         ["--surface-chrome"] = "a surface by its plain name, for an app's own rules",
         ["--surface-content"] = "a surface by its plain name, for an app's own rules",
-        ["--secret-mark"] = "the fifth of the family marks, for an app's own dot or bar",
     };
 
     [Fact]

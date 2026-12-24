@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A day head in a row of days: one that is a date is set as words, not as the weekday label's
@@ -21,10 +21,9 @@ public class CalendarDayHeadTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_date_head_drops_the_label_typography_and_keeps_its_tone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Row);
         var r = await page.EvaluateAsync<string[]>(@"() => {
             const cs = id => getComputedStyle(document.getElementById(id));

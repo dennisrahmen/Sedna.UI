@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A menu's trigger sits in its row exactly where a plain button beside it sits. The
@@ -57,10 +57,9 @@ public class MenuAnchorRowTests : ScriptTestBase
         Assert.Contains("page-head-actions", rows);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_menu_trigger_is_centred_like_a_plain_button_in_every_centring_row()
     {
-        if (NoBrowser) return;
         var rows = CentringRows();
         // Each row is drawn taller than its controls, so a trigger set at the row's start
         // and one on its centre are told apart.
@@ -88,13 +87,12 @@ public class MenuAnchorRowTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(null)]
     [InlineData("compact")]
     [InlineData("touch")]
     public async Task A_menu_in_a_tabbed_card_head_is_centred_on_the_head(string? density)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($$"""
             <div style="width: 520px"><div class="card"><div class="card-head card-head--tabs" id="head">
               <div class="tabs" role="tablist" data-tabs aria-label="Orders">
@@ -121,10 +119,9 @@ public class MenuAnchorRowTests : ScriptTestBase
 
     // The anchor keeps its trigger's width in a column, so the panel opens under the
     // trigger rather than at the column's far edge.
-    [Fact]
+    [BrowserFact]
     public async Task An_anchor_in_a_column_is_as_wide_as_its_trigger()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="display: flex; flex-direction: column; width: 480px">{Trigger}</div>
             <div style="display: grid; width: 480px">{Trigger}</div>

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The ramp steps are long relative-colour formulas, registered as colours so each is worked out once
@@ -9,10 +9,9 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ColourRecalcTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task A_variant_flip_on_a_busy_page_recalculates_styles_within_a_generous_bound()
     {
-        if (NoBrowser) return;
         var rows = string.Concat(Enumerable.Range(0, 400).Select(i => $"""
             <div class="card"><span class="badge badge--go">Go</span> <span class="badge badge--danger">No</span>
             <button class="btn btn--brand btn--solid" type="button">Save {i}</button> <a href="#">link</a></div>

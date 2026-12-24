@@ -20,10 +20,9 @@ public class GuideSearchTests(CatalogueAppFixture app)
     /// <summary>The rows the results panel shows (25-search.js's MAX).</summary>
     private const int Shown = 8;
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_phrase_offers_its_goal_in_the_topbar_search()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/");
         // The index is fetched when a reader first goes to the search.
         await page.Locator("#cat-search").FocusAsync();
@@ -46,10 +45,9 @@ public class GuideSearchTests(CatalogueAppFixture app)
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Every_other_name_of_a_part_offers_its_page_in_the_topbar_search()
     {
-        if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/");
         await page.WaitForFunctionAsync("() => sednaUi.search.rank('data grid').length > 0");
 

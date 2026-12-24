@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The pages of a multi-page form measured in a layout engine: the confirmation panel at the
@@ -45,10 +45,9 @@ public class FormFlowLayoutTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_confirmation_panel_centres_its_heading_and_reference_on_the_go_fill()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Panel("640px", "TRD-7Q4K2M"));
         var g = await Read<PanelGeometry>(page, MeasurePanel);
 
@@ -70,10 +69,9 @@ public class FormFlowLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_long_reference_wraps_inside_a_narrow_panel()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Panel("280px", "TRD-7Q4K2M-2026-ORDERS-ACCOUNT-OPENING-0001"));
         var g = await Read<PanelGeometry>(page, MeasurePanel);
 
@@ -83,10 +81,9 @@ public class FormFlowLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_question_legend_is_the_page_heading_without_a_rule()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div style="width:640px">
               <fieldset class="form-section form-section--question">

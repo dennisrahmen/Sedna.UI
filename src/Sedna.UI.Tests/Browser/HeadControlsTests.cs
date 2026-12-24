@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A field and two buttons in the action slot of a head stay inside it at phone width: the slot
@@ -37,11 +37,10 @@ public class HeadControlsTests : ScriptTestBase
         return data;
     }
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Cases))]
     public async Task Controls_stay_in_the_head_at_phone_width(string head, string field, int width, string dir)
     {
-        if (NoBrowser) return;
         var markup = Heads[head]
             .Replace("CONTROLS", (field switch { "select" => Select, "search" => Search, _ => Input }) + Buttons, StringComparison.Ordinal)
             .Replace("BUTTONS", Buttons, StringComparison.Ordinal);
@@ -80,28 +79,26 @@ public class HeadControlsTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("card")]
     [InlineData("page")]
     [InlineData("toolbar actions")]
     [InlineData("toolbar filters")]
     public async Task Where_there_is_room_the_field_stands_beside_the_buttons(string head)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div style="width:900px">{Heads[head].Replace("CONTROLS", Select + Buttons, StringComparison.Ordinal)}</div>""");
         var tops = await page.EvaluateAsync<double[]>("() => [...document.querySelectorAll('[data-c]')].map(c => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; })");
         Assert.InRange(tops.Max() - tops.Min(), 0, 1);
     }
 
     // The close button leaves the line in a header with controls: it has to land where it stands in one without.
-    [Theory]
+    [BrowserTheory]
     [InlineData("modal-header", null)]
     [InlineData("modal-header", "compact")]
     [InlineData("modal-header", "touch")]
     [InlineData("drawer-header", null)]
     public async Task A_small_button_in_a_dialog_header_moves_nothing_but_the_title(string header, string? density)
     {
-        if (NoBrowser) return;
         string Head(string id, string control) => $"""<div style="width:480px"><div class="{header}" id="{id}"><h3>Edit the order</h3>{control}<button class="modal-close" aria-label="Close"></button></div></div>""";
         var (page, _) = await OpenStyled(Head("plain", "") + Head("control", """<button class="btn btn--ghost btn--icon btn--sm" aria-label="Move"></button>"""));
         if (density is not null) await Js.Run(page, "d => document.documentElement.setAttribute('data-density', d)", density);

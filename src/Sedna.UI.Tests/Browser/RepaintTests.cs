@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Interactive states really repaint. Transitions are frozen first: getComputedStyle read at t=0 returns the value being transitioned away from, which once looked like a broken selector.

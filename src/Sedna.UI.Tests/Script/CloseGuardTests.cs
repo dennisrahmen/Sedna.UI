@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-close-guard</c>: a dialog holding unsaved work does not close on a close
@@ -61,10 +61,9 @@ public class CloseGuardTests : ScriptTestBase
     private static Task<int> Asked(IPage page, string id) =>
         page.EvaluateAsync<int>($"() => asked['{id}'] || 0");
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_the_guard_the_platform_closes_the_dialog_after_a_few_refused_escapes()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         await page.Locator("#open-plain").ClickAsync();
@@ -74,10 +73,9 @@ public class CloseGuardTests : ScriptTestBase
         Assert.False(await IsOpen(page, "plain"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_guarded_dialog_is_asked_on_every_escape_and_stays_open()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         await page.Locator("#open-guarded").ClickAsync();
@@ -87,10 +85,9 @@ public class CloseGuardTests : ScriptTestBase
         Assert.Equal(6, await Asked(page, "guarded"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_with_focus_left_on_the_body_still_reaches_the_guard()
     {
-        if (NoBrowser) return;
         // A re-render removing the focused control leaves focus on the body, so the
         // keydown's target is outside every dialog.
         var page = await Open(Fixture);
@@ -105,10 +102,9 @@ public class CloseGuardTests : ScriptTestBase
         Assert.Equal(6, await Asked(page, "guarded"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_a_control_inside_already_handled_is_left_to_it()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         await page.Locator("#open-guarded").ClickAsync();
@@ -119,10 +115,9 @@ public class CloseGuardTests : ScriptTestBase
         Assert.Equal(0, await Asked(page, "guarded"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_request_close_button_is_asked_too_and_close_from_the_app_still_closes()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture);
 
         await page.Locator("#open-guarded").ClickAsync();
@@ -161,10 +156,9 @@ public class CloseGuardTests : ScriptTestBase
         await page.Mouse.UpAsync();
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_swipe_down_is_a_close_request_a_guarded_sheet_springs_back_from()
     {
-        if (NoBrowser) return;
         var page = await Open(SheetFixture);
 
         await page.Locator("#open").ClickAsync();
@@ -214,10 +208,9 @@ public class CloseGuardTests : ScriptTestBase
         return await asked.Task;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Leaving_the_page_with_a_dirty_guarded_form_asks_first()
     {
-        if (NoBrowser) return;
         var page = await Open(FormFixture);
         await Js.Run(page, "() => document.getElementById('edit').setAttribute('data-dirty', '')");
 
@@ -225,13 +218,12 @@ public class CloseGuardTests : ScriptTestBase
         Assert.False(page.IsClosed);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(true, false, false)]  // guarded, nothing changed
     [InlineData(false, true, false)]  // dirty, but the app asked for no guard
     [InlineData(true, true, true)]    // dirty, then saved: the app took the attribute off
     public async Task Leaving_the_page_does_not_ask_unless_the_form_is_guarded_and_dirty(bool guarded, bool dirty, bool saved)
     {
-        if (NoBrowser) return;
         var page = await Open(FormFixture);
         await Js.Run(page, """
             ([guarded, dirty, saved]) => {

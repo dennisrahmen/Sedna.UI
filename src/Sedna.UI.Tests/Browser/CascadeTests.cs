@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A rule that parses fine and silently loses to a more specific one is the failure mode no source scan can see. Three of these shipped before this existed.
@@ -12,11 +12,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class CascadeTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task Single_purpose_classes_are_not_outranked_by_the_rules_they_sit_beside()
     {
-        if (NoBrowser) return;
-
         var (page, problems) = await OpenStyled("<p>fixture</p>");
 
         // Each case is a class whose whole job is one property, placed inside the

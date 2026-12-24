@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A footer row of actions wraps when its buttons do not fit, so every one of them stays
@@ -13,11 +13,10 @@ public class FooterWrapTests : ScriptTestBase
         "modal-footer", "drawer-footer", "deck-footer", "card-foot", "form-actions",
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Footers))]
     public async Task Four_labelled_buttons_stay_inside_a_narrow_footer(string footer)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""
             <div style="width: 300px">
               <div class="{footer}" id="f">

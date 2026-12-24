@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A <c>.card-head</c> is the same height whatever small control it holds: only a title, a badge,
@@ -37,13 +37,12 @@ public class CardHeadHeightTests : ScriptTestBase
             "ids => JSON.stringify(Object.fromEntries(ids.map(id => [id, document.getElementById(id).getBoundingClientRect().height])))",
             Ids))!;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(null)]
     [InlineData("compact")]
     [InlineData("touch")]
     public async Task Every_head_is_as_tall_as_one_holding_a_small_control(string? density)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Heads);
         if (density is not null) await Js.Run(page, "d => document.documentElement.setAttribute('data-density', d)", density);
         await Js.Frames(page);
@@ -63,10 +62,9 @@ public class CardHeadHeightTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tab_strip_head_is_the_height_of_its_tab_not_of_a_title_row()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div style="width:520px"><div class="card"><div class="card-head card-head--tabs" id="tabs">
               <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true"><span>Open</span></button></div>
@@ -79,10 +77,9 @@ public class CardHeadHeightTests : ScriptTestBase
 
     // The panel grid: the grips are in a head only while arranging. The head is the same
     // height with them and without, so the panels under it do not move.
-    [Fact]
+    [BrowserFact]
     public async Task A_panel_grid_head_keeps_its_height_between_viewing_and_arranging()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <div class="panel-grid" id="grid" style="width: 960px; --panel-row: 48px; --grid-gap: 16px" data-drag-zone="dashboard" data-drag-axis="cells" aria-label="Dashboard">
               <section class="card card--resizable" id="a" data-drag-item="a" style="--panel-x: 0; --panel-y: 0; --panel-w: 6; --panel-h: 3">

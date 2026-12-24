@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// A save bar's status is rendered while the form is clean — empty, with its buttons out of the tab order — so the
@@ -20,10 +20,9 @@ public class SaveBarStatusTests : ScriptTestBase
         </form>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task While_clean_the_status_is_rendered_and_empty_and_the_buttons_are_not_reachable_and_when_dirty_all_of_it_is_there()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Form);
 
         // Clean: the status element is in the tree and says nothing; the bar takes no room and no tab stop.

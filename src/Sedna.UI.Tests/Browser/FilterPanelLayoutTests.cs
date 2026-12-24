@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The filtering recipe measured in a layout engine: on a wide page the facet panel sits
@@ -87,12 +87,11 @@ public class FilterPanelLayoutTests : ScriptTestBase
 
     private static double D(JsonElement e, string a, string b) => e.GetProperty(a).GetProperty(b).GetDouble();
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task On_a_wide_page_the_panel_sits_beside_the_results_at_the_inline_start(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Split(dir, 1000));
         var m = await page.EvaluateAsync<JsonElement>(MeasureSplit);
 
@@ -105,10 +104,9 @@ public class FilterPanelLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task In_a_narrow_column_the_panel_stacks_above_the_results()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Split("ltr", 480));
         var m = await page.EvaluateAsync<JsonElement>(MeasureSplit);
 
@@ -116,12 +114,11 @@ public class FilterPanelLayoutTests : ScriptTestBase
         Assert.Equal(480, D(m, "panel", "right") - D(m, "panel", "left"), 0.5);
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr")]
     [InlineData("rtl")]
     public async Task On_a_phone_the_drawer_fits_scrolls_its_facets_and_keeps_its_buttons_in_view(string dir)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div dir="{dir}">{Drawer}</div>""");
         await page.SetViewportSizeAsync(360, 480);
         await Js.Run(page, "() => document.getElementById('drawer').showModal()");

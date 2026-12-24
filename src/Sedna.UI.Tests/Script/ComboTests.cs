@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The combo field's script turns key presses into the clicks and changes an app's own markup
@@ -57,10 +57,9 @@ public class ComboTests : ScriptTestBase
 
     private static readonly string[] Products = ["Chai", "Chang", "Konbu", "Tofu"];
 
-    [Fact]
+    [BrowserFact]
     public async Task Arrow_down_opens_the_list_and_marks_the_first_option_for_a_screen_reader()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("single", panel: Options(false, Products)));
 
         await page.Locator("#q").FocusAsync();
@@ -98,10 +97,9 @@ public class ComboTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_hides_the_rows_that_do_not_match_but_a_server_list_is_the_apps_to_filter()
     {
-        if (NoBrowser) return;
         var page = await Open(
             Field("multi", panel: Options(true, Products)) +
             Field("multi", attributes: "data-combo-source=\"server\"", panel: Options(true, Products), id: "s"));
@@ -126,10 +124,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal([false, false, false, false], server);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Enter_clicks_the_active_option_and_a_multiselect_stays_open_with_its_query_cleared()
     {
-        if (NoBrowser) return;
         var page = await Open(Field("multi", panel: Options(true, Products)));
         await Js.Run(page, """
             () => { window.clicked = []; document.addEventListener('click', e => {
@@ -154,10 +151,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal("false", state.GetProperty("selected").GetString());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_single_select_closes_after_a_pick_and_Escape_closes_and_clears_the_query()
     {
-        if (NoBrowser) return;
         var page = await Open(Field("single", panel: Options(false, Products)));
 
         await page.Locator("#q").FocusAsync();
@@ -174,10 +170,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal(["false", "", "false"], state);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Backspace_marks_the_last_chip_and_only_the_second_press_clicks_its_dismiss_button()
     {
-        if (NoBrowser) return;
         var page = await Open(Field("multi", chips: Chip, panel: Options(true, Products)));
         await Js.Run(page, """
             () => { window.dismissed = []; document.addEventListener('click', e => {
@@ -200,10 +195,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal(2, second.GetProperty("chips").GetInt32());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_multiselect_builds_each_chip_from_its_template_and_takes_it_away_again()
     {
-        if (NoBrowser) return;
         var page = await Open(Field("multi", attributes: "data-combo-managed",
             panel: Template + Options(true, Products)));
 
@@ -240,10 +234,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal(["0", "false"], removed);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_free_entry_sends_one_change_per_entry_split_out_of_a_paste_with_duplicates_dropped()
     {
-        if (NoBrowser) return;
         var page = await Open(Field("free", chips: """
             <span class="chip" data-value="alex.fischer@example.com"><span class="chip-label">alex.fischer@example.com</span></span>
             """, attributes: "data-combo-validate=\"email\""));
@@ -271,10 +264,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal("", state.GetProperty("value").GetString());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Leaving_a_free_entry_commits_what_was_typed_exactly_once()
     {
-        if (NoBrowser) return;
         // The platform fires its own `change` on blur. Let through, the app would get the entry
         // from it and then again from the commit.
         var page = await Open(Field("free"));
@@ -290,10 +282,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal("", await page.EvaluateAsync<string>("() => q.value"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_address_field_keeps_an_address_without_a_dotted_domain_as_an_invalid_chip()
     {
-        if (NoBrowser) return;
         var page = await Open(Field("free", attributes: "data-combo-managed data-combo-validate=\"email\"",
             panel: Template));
 
@@ -313,10 +304,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal("true", state.GetProperty("ariaInvalid").GetString());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_collapsed_field_opens_on_focus_and_counts_its_hidden_chips_beside_the_last_visible_one()
     {
-        if (NoBrowser) return;
         var chips = string.Concat(Products.Concat(["Pavlova", "Scones"]).Select(n =>
             $"<span class=\"chip\" data-value=\"{n.ToLowerInvariant()}\"><span class=\"chip-label\">{n}</span></span>"));
         var field = Field("multi", chips: chips, attributes: "", panel: Options(true, Products))
@@ -350,10 +340,9 @@ public class ComboTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_next_page_is_asked_for_when_its_button_scrolls_into_view_and_not_while_busy()
     {
-        if (NoBrowser) return;
         var rows = Enumerable.Range(1, 30).Select(i => $"Product {i}").ToArray();
         var (page, _) = await OpenStyled(Field("multi", attributes: "data-combo-source=\"server\"",
             panel: Options(true, more: true, rows)));
@@ -408,10 +397,9 @@ public class ComboTests : ScriptTestBase
             const o = e.target.closest('.form-combo-option, .form-combo-group-action'); if (o) clicked.push(o.id); }); }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrow_keys_stop_on_a_group_action_and_Enter_clicks_each_row_of_its_group_that_has_to_change()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("multi", panel: Grouped));
         await Js.Run(page, CountClicks);
 
@@ -457,10 +445,9 @@ public class ComboTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_arrow_keys_walk_rows_and_actions_in_order_past_a_disabled_row_and_a_hidden_group()
     {
-        if (NoBrowser) return;
         var page = await Open(Field("multi", panel: Grouped));
 
         await page.Locator("#q").FocusAsync();
@@ -484,10 +471,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal(["true", "g2-all"], state);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_group_action_picks_the_whole_group_with_a_pointer_and_takes_it_away_again()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("multi", attributes: "data-combo-managed",
             panel: Template + Grouped));
 
@@ -523,10 +509,9 @@ public class ComboTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_group_action_is_set_in_the_panels_own_case_on_the_headings_row()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("multi", panel: Grouped));
         await page.Locator("#q").FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
@@ -581,10 +566,9 @@ public class ComboTests : ScriptTestBase
     private static Task<string> TreeAttr(Microsoft.Playwright.IPage page, string id, string name) =>
         page.EvaluateAsync<string>($"() => document.querySelector('#{id}').getAttribute('{name}')");
 
-    [Fact]
+    [BrowserFact]
     public async Task A_tree_select_walks_opens_and_picks_from_the_input_and_shows_the_pick()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("single", chips: "<span class=\"form-combo-value\"></span>",
             attributes: "data-combo-managed", panel: "<input type=\"hidden\" data-combo-field>" + TreePanel()));
         await Js.Run(page, "() => { window.log = []; document.addEventListener('sedna-tree-select', e => log.push(e.detail.item)); }");
@@ -628,10 +612,9 @@ public class ComboTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Right_and_left_in_a_tree_select_are_mirrored_in_RTL_and_are_the_text_fields_once_something_is_typed()
     {
-        if (NoBrowser) return;
         var page = await Open($"<div dir=\"rtl\">{Field("single", panel: TreePanel())}</div>");
         await page.Locator("#q").FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
@@ -655,10 +638,9 @@ public class ComboTests : ScriptTestBase
         Assert.Equal("true", await TreeAttr(page, "t-south", "aria-expanded"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Typing_in_a_tree_select_keeps_a_match_with_its_parents_and_opens_them()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("single", panel: TreePanel()));
         await page.Locator("#q").FocusAsync();
         await page.Keyboard.TypeAsync("cold");
@@ -682,10 +664,9 @@ public class ComboTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_managed_tree_select_that_ticks_shows_a_whole_branch_as_one_chip_and_unticks_by_its_dismiss()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("multi", attributes: "data-combo-managed",
             panel: TreePanel("aria-checked=\"false\"", "aria-multiselectable=\"true\"") + Template));
 
@@ -711,10 +692,9 @@ public class ComboTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_on_a_tree_select_caret_opens_the_branch_and_keeps_the_list_open()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Field("single", panel: TreePanel()));
         await page.Locator("#q").FocusAsync();
         await page.Keyboard.PressAsync("ArrowDown");
@@ -726,10 +706,9 @@ public class ComboTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => document.activeElement === q"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chip_is_made_from_a_template_a_renderer_filled()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Field("multi", attributes: "data-combo-managed", panel: Options(true, Products)));
         // A renderer appends into the template element, and `content` stays empty.
         await Js.Run(page, """

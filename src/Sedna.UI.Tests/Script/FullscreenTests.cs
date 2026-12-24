@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>data-fullscreen</c>: a button puts the element it names into full screen and takes it
@@ -17,10 +17,9 @@ public class FullscreenTests : ScriptTestBase
 
     private const string Element = "() => document.fullscreenElement ? (document.fullscreenElement.id || document.fullscreenElement.tagName) : null";
 
-    [Fact]
+    [BrowserFact]
     public async Task The_button_puts_the_element_it_names_into_full_screen_and_takes_it_out()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Frame);
 
         await page.Locator("#toggle").ClickAsync();
@@ -34,10 +33,9 @@ public class FullscreenTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Leaving_another_way_still_unpresses_the_button()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame);
 
         await page.Locator("#toggle").ClickAsync();
@@ -48,10 +46,9 @@ public class FullscreenTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => document.getElementById('toggle').getAttribute('aria-pressed') === 'false'");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Without_aria_controls_the_button_acts_on_the_whole_page()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Frame);
 
         await page.Locator("#page").ClickAsync();

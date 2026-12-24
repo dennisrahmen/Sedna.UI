@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The hover-hint bubble is seen over an open modal, goes when its trigger does, and Escape
@@ -37,10 +37,9 @@ public class TipLayerTests : ScriptTestBase
             }
             """);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hint_in_an_open_modal_is_painted_above_it()
     {
-        if (NoBrowser) return;
         var page = await Open(Dialog);
         await Js.Run(page, "() => document.getElementById('dlg').showModal()");
 
@@ -52,10 +51,9 @@ public class TipLayerTests : ScriptTestBase
         Assert.True(bubble.GetProperty("onTop").GetBoolean(), "The bubble is painted under the dialog.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Escape_dismisses_a_hint_and_leaves_the_dialog_open()
     {
-        if (NoBrowser) return;
         var page = await Open(Dialog);
         await Js.Run(page, "() => document.getElementById('dlg').showModal()");
         await page.Locator("#perm").FocusAsync();
@@ -72,10 +70,9 @@ public class TipLayerTests : ScriptTestBase
         await page.WaitForFunctionAsync("() => !document.getElementById('dlg').open");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_hint_goes_when_its_trigger_is_removed()
     {
-        if (NoBrowser) return;
         var page = await Open(Dialog);
 
         await page.Locator("#outside").HoverAsync();

@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>Chat: mine on the end, theirs on the start, and a flyover that opens.</summary>
 public class ChatLayoutTests : ScriptTestBase
@@ -24,10 +24,9 @@ public class ChatLayoutTests : ScriptTestBase
         <div class="chat-flyover" id="fly" popover="manual"><div class="chat-flyover-head"><strong>Alex</strong></div></div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task Mine_sits_on_the_end_and_theirs_on_the_start()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Thread);
 
         var chat = await page.Locator("#chat").BoundingBoxAsync();
@@ -39,10 +38,9 @@ public class ChatLayoutTests : ScriptTestBase
         Assert.True(mine.Width < chat.Width * 0.75, "A bubble should not span the thread.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_launcher_opens_the_flyover_in_the_top_layer()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Thread);
 
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fly')).display"));
@@ -52,10 +50,9 @@ public class ChatLayoutTests : ScriptTestBase
         Assert.Equal("fixed", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fly')).position"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_flyover_is_the_whole_screen_on_a_phone()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Thread);
         await page.SetViewportSizeAsync(375, 700);
         await page.Locator("#open").ClickAsync();
@@ -80,10 +77,9 @@ public class ChatLayoutTests : ScriptTestBase
         </div>
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task The_pane_scrolls_the_thread_and_keeps_the_composer_at_the_bottom()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Pane);
 
         var pane = await page.Locator("#pane").BoundingBoxAsync();
@@ -101,10 +97,9 @@ public class ChatLayoutTests : ScriptTestBase
         Assert.True(jump.Y >= chat!.Y && jump.Y < chat.Y + chat.Height, "The jump is not over the thread.");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_composer_grows_with_the_text_and_stops_at_a_few_lines()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Pane);
         var field = page.Locator("#field");
 
@@ -119,10 +114,9 @@ public class ChatLayoutTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>("() => { const f = document.getElementById('field'); return f.scrollHeight > f.clientHeight; }"),
             "Past the limit the field should scroll.");
     }
-    [Fact]
+    [BrowserFact]
     public async Task A_group_and_a_person_start_their_names_at_the_same_x()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled("""
             <ul class="list" style="width:360px">
                 <li><a class="list-row" href="#"><span class="avatar">AF</span><span class="list-main" id="person"><span class="list-title">Alex Fischer</span></span></a></li>
@@ -153,7 +147,7 @@ public class ChatLayoutTests : ScriptTestBase
         </span>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(null, "w-send", "Send")]
     [InlineData("idle", "w-send", "Send")]
     [InlineData("submitted", "w-stop", "Stop")]
@@ -161,7 +155,6 @@ public class ChatLayoutTests : ScriptTestBase
     [InlineData("error", "w-retry", "Retry")]
     public async Task The_submit_button_shows_the_words_of_its_state_and_nothing_else(string? state, string shown, string name)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<form class="chat-composer chat-composer--prompt" style="width:480px"><div class="chat-composer-tools">{Send(state)}</div></form>""");
 
         foreach (var id in new[] { "w-send", "w-stop", "w-retry" })
@@ -180,10 +173,9 @@ public class ChatLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_ghost_field_in_a_composer_row_takes_the_row_and_grows_like_a_bare_field()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <form class="chat-composer chat-composer--prompt" style="width:480px">
                 <div class="chat-composer-row" id="row">
@@ -209,10 +201,9 @@ public class ChatLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_model_option_puts_its_note_under_the_name_and_its_shortcut_at_the_end()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="form-combo form-combo--inline" style="width:320px">
                 <div class="form-combo-panel">
@@ -244,12 +235,11 @@ public class ChatLayoutTests : ScriptTestBase
     }
 
     /// <summary>The rule on either side of a day's words is no part of the line's width, so words that only just fit stay on one line, in the middle.</summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("chat-day")]
     [InlineData("chat-unread")]
     public async Task A_day_heading_that_only_just_fits_stays_on_one_line_in_the_middle(string heading)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div class="chat"><div class="{heading}" id="day"><span id="words">Yesterday evening</span></div></div>""");
         var r = await page.EvaluateAsync<double[]>("""
             () => {

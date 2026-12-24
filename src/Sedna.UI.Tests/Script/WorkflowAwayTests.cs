@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The parts of a <c>.workflow</c> well out of view are not rendered, so a run of hundreds
@@ -26,10 +26,9 @@ public class WorkflowAwayTests : ScriptTestBase
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_part_far_out_of_view_is_not_rendered_and_one_in_view_is_never_contained()
     {
-        if (NoBrowser) return;
         var page = await OpenLong(40);
         await page.WaitForFunctionAsync(Away(39));
 
@@ -46,10 +45,9 @@ public class WorkflowAwayTests : ScriptTestBase
         Assert.False(await page.EvaluateAsync<bool>(Away(3)));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Scrolling_the_diagram_brings_the_far_end_back_and_lets_the_start_go()
     {
-        if (NoBrowser) return;
         var page = await OpenLong(40);
         await page.WaitForFunctionAsync(Away(39));
 
@@ -57,10 +55,9 @@ public class WorkflowAwayTests : ScriptTestBase
         await page.WaitForFunctionAsync($"() => !({Away(39)})() && ({Away(0)})()");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_part_added_out_of_view_is_marked_and_a_page_scrolled_away_lets_all_go()
     {
-        if (NoBrowser) return;
         var page = await OpenLong(10);
 
         await Js.Run(page, """
@@ -87,12 +84,11 @@ public class WorkflowAwayTests : ScriptTestBase
     /// to nothing. Whether the page paints between the sweep's two frames is a race the engine decides,
     /// so here it is always lost: the frames asked for are held and run in the task that adds the parts.
     /// </summary>
-    [Theory]
+    [BrowserTheory]
     [InlineData("a whole diagram")]
     [InlineData("parts of a diagram")]
     public async Task Parts_swept_before_they_are_ever_painted_keep_their_size(string added)
     {
-        if (NoBrowser) return;
         var whole = added == "a whole diagram";
         var page = await Open($"""<div id="host">{(whole ? "" : Long(2))}</div><template id="more">{Long(40)}</template>""",
             head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
@@ -127,10 +123,9 @@ public class WorkflowAwayTests : ScriptTestBase
         Assert.True(folded.Length == 0, $"{added}: {string.Join(", ", folded)}");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_diagram_taken_off_the_page_is_let_go_of_without_a_scroll()
     {
-        if (NoBrowser) return;
         var page = await OpenLong(40);
         await page.WaitForFunctionAsync(Away(39));
 

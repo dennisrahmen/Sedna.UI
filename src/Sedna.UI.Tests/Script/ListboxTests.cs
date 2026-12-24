@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>.listbox</c>: the choice and the keyboard behind a <c>role="listbox"</c>, the events it sends, the
@@ -37,10 +37,9 @@ public class ListboxTests : ScriptTestBase
     private static Task<string[]> Values(IPage page, string id) =>
         page.EvaluateAsync<string[]>("id => sednaUi.listbox.values(document.getElementById(id))", id);
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_chooses_one_row_and_ctrl_and_shift_extend()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.Locator("#multi [data-value=d]").ClickAsync();
         Assert.Equal(["d"], await Values(page, "multi"));
@@ -55,10 +54,9 @@ public class ListboxTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task The_keyboard_moves_chooses_and_reaches_every_row_from_one_tab_stop()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.Locator("#multi").FocusAsync();
         // The first chosen row is where the keyboard starts.
@@ -86,10 +84,9 @@ public class ListboxTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_change_sends_both_events_with_the_values()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
         await Js.Run(page, """
             () => {
@@ -103,10 +100,9 @@ public class ListboxTests : ScriptTestBase
         Assert.Equal(["change", "y"], await page.EvaluateAsync<string[]>("() => window.__seen"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_chosen_row_is_the_brand_tint_with_a_tick_and_both_engines_agree()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture, "<style>*, *::before, *::after { transition: none !important; }</style>");
         var look = await page.EvaluateAsync<string[]>("""
             () => {
@@ -123,10 +119,9 @@ public class ListboxTests : ScriptTestBase
         Assert.Equal(["tint", "bare", "tick"], look);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_transfer_moves_chosen_rows_between_two_listboxes()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Fixture);
         await page.Locator("#from [role=option]:text('Kilo')").ClickAsync();
         await page.Locator("[data-transfer-add]").ClickAsync();
@@ -139,10 +134,9 @@ public class ListboxTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Letters_typed_together_stay_on_the_row_that_still_matches()
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="listbox" role="listbox" id="l" aria-label="Products" tabindex="0">
               <div role="option" id="a">Apple</div><div role="option" id="b">Chai</div><div role="option" id="c">Cheese</div></div>

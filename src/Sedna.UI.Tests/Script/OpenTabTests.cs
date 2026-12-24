@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// <c>sednaUi.openTab</c> opens a web address, a relative one or a <c>blob:</c> address, and nothing
@@ -8,7 +8,7 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class OpenTabTests : ScriptTestBase
 {
-    [Theory]
+    [BrowserTheory]
     [InlineData("https://example.com/report.pdf", true)]
     [InlineData("  http://example.com/a  ", true)]
     [InlineData("/orders/4?x=1", true)]
@@ -25,7 +25,6 @@ public class OpenTabTests : ScriptTestBase
     [InlineData("", false)]
     public async Task A_tab_opens_only_for_an_address_the_rule_keeps(string address, bool opens)
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var result = await page.EvaluateAsync<System.Text.Json.JsonElement>("""
@@ -37,10 +36,9 @@ public class OpenTabTests : ScriptTestBase
         Assert.Equal(opens ? 1 : 0, result.GetProperty("asked").GetArrayLength());
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Nothing_that_names_no_address_opens_a_tab()
     {
-        if (NoBrowser) return;
         var page = await Open("<p>x</p>");
 
         var asked = await page.EvaluateAsync<int>("""

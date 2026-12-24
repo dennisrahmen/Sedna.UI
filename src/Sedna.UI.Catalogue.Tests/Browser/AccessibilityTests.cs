@@ -89,10 +89,9 @@ public class AccessibilityTests(CatalogueAppFixture app)
         finally { await page.CloseAsync(); }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task F6_moves_between_the_frames_regions_and_never_into_an_example()
     {
-        if (app.NoBrowser) return;
         // The /frame page is full of example topbars, sidebars and bottom bars. Each sits
         // inside <main>, so none is a stop: F6 visits this site's own frame — the page's
         // contents beside it among them — and nothing else.

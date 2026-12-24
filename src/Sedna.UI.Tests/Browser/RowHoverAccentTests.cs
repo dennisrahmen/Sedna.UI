@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>--row-hover-accent</c> draws a strip on every clickable row under the pointer, a
@@ -21,12 +21,11 @@ public class RowHoverAccentTests : ScriptTestBase
     private static Task<string> Strip(Microsoft.Playwright.IPage page, string cell) =>
         page.EvaluateAsync<string>("c => { const s = getComputedStyle(document.querySelector(c), '::after'); const [r, g, b, a] = sednaColour.rgba(s.backgroundColor); return s.content + '|' + (a === 0 ? 'clear' : `rgb(${r}, ${g}, ${b})`) + '|' + s.width; }", cell);
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("#row", "#row > td:first-child")]
     [InlineData("#link", "#link")]
     public async Task A_clickable_row_under_the_pointer_shows_the_strip(string hover, string cell)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Rows);
         await page.HoverAsync(hover);
         Assert.EndsWith("|clear|3px", await Strip(page, cell), StringComparison.Ordinal);
@@ -36,10 +35,9 @@ public class RowHoverAccentTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_selected_row_keeps_its_own_bar()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Rows);
         await Js.Run(page, "() => document.getElementById('wrap').style.setProperty('--row-hover-accent', 'rgb(255, 0, 0)')");
         await page.HoverAsync("#sel");

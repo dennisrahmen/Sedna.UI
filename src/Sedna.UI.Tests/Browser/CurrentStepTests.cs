@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// The current item of a list of steps is marked with <c>aria-current="step"</c> and with nothing else, and every
@@ -14,13 +14,12 @@ public class CurrentStepTests : ScriptTestBase
         <ul class="timeline"><li id="t-on" aria-current="step"><span class="timeline-what">One</span></li><li id="t-off"><span class="timeline-what">One</span></li></ul>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("s")]
     [InlineData("p")]
     [InlineData("t")]
     public async Task The_attribute_draws_a_current_item_differently_from_the_rest(string family)
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture);
 
         var look = await page.EvaluateAsync<string[]>("""

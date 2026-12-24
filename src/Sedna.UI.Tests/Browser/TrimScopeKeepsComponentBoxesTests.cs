@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// Narrowing where the generic capital trim is given moved the boxes of components that had relied on it. Each component
@@ -20,11 +20,10 @@ public class TrimScopeKeepsComponentBoxesTests : ScriptTestBase
         { "card-head-right", """<div class="card" style="width:420px"><div class="card-head"><strong>Order</strong><span class="card-head-right text-muted text-sm text-nums" id="t">11 tests in 1.97 s</span></div></div>""", "#t", 1 },
     };
 
-    [Theory]
+    [BrowserTheory]
     [MemberData(nameof(Components))]
     public async Task A_component_box_is_its_lines_and_no_more(string name, string markup, string selector, int lines)
     {
-        if (NoBrowser) return;
         foreach (var root in new[] { 16, 32 })
         {
             var (page, errors) = await OpenStyled($"<style>html {{ font-size: {root}px }}</style>{markup}");
@@ -43,10 +42,9 @@ public class TrimScopeKeepsComponentBoxesTests : ScriptTestBase
 
     // The collapsed rail hides a link's label as a 1px box; the generic trim once gave that span padding, so it was
     // not the box the rail draws. The link is its icon and its own padding, and the label takes no room.
-    [Fact]
+    [BrowserFact]
     public async Task A_collapsed_rails_hidden_label_is_a_pixel_and_the_link_is_its_icon()
     {
-        if (NoBrowser) return;
         foreach (var root in new[] { 16, 32 })
         {
             var (page, errors) = await OpenStyled($"<style>html {{ font-size: {root}px }}</style><aside class=\"sidebar collapsed\"><nav class=\"nav\"><div class=\"nav-scroll\"><a class=\"nav-link\" id=\"l\" href=\"#\"><i class=\"ri-home-line\" id=\"i\"></i><span id=\"t\">Orders</span></a></div></nav></aside>");

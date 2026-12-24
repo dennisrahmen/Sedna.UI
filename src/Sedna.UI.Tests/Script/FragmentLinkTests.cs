@@ -1,7 +1,7 @@
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A bare fragment link moves the reader to its target on the same page, under the
@@ -39,10 +39,9 @@ public class FragmentLinkTests : ScriptTestBase
         }
         """;
 
-    [Fact]
+    [BrowserFact]
     public async Task A_skip_link_moves_focus_to_main_without_leaving_the_page()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: BaseTag);
         await Js.Run(page, "() => { window.__stay = true; }");
 
@@ -58,10 +57,9 @@ public class FragmentLinkTests : ScriptTestBase
         Assert.Equal("main", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_link_to_a_field_focuses_the_field()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: BaseTag);
         await Js.Run(page, "() => { window.__stay = true; }");
 
@@ -72,10 +70,9 @@ public class FragmentLinkTests : ScriptTestBase
         Assert.Equal("email", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_target_that_cannot_take_focus_takes_it_until_it_loses_it()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: BaseTag);
 
         await page.Locator("#to-section").ClickAsync();
@@ -86,10 +83,9 @@ public class FragmentLinkTests : ScriptTestBase
         Assert.Null(await page.Locator("#section").GetAttributeAsync("tabindex"));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_click_something_else_cancelled_is_left_to_it()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: BaseTag);
         // A tab or a menu item that is also a fragment link, and handles its own click.
         await Js.Run(page, 
@@ -100,10 +96,9 @@ public class FragmentLinkTests : ScriptTestBase
         Assert.NotEqual("email", await FocusedId(page));
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_modified_click_and_a_fragment_with_no_target_are_left_to_the_browser()
     {
-        if (NoBrowser) return;
         var page = await Open(Fixture, head: BaseTag);
         await Js.Run(page, Recorder);
 

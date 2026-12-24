@@ -1,7 +1,7 @@
 using Microsoft.Playwright;
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// A flick is told by how fast the finger went when it lifted, not over the whole press: a sheet or a
@@ -35,30 +35,27 @@ public class FlickSpeedTests : ScriptTestBase
         return page;
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sheet_held_and_then_flicked_closes()
     {
-        if (NoBrowser) return;
         var page = await OpenSheet();
         await Js.Run(page, "() => play(head, [[0,0,0],[600,0,5],[620,0,30],[640,0,60],[660,0,80],[662,0,80]])");
         await page.WaitForFunctionAsync("() => !sheet.open");
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task A_sheet_pulled_quickly_and_held_still_stays_open()
     {
-        if (NoBrowser) return;
         var page = await OpenSheet();
         await Js.Run(page, "() => play(head, [[0,0,0],[20,0,30],[40,0,60],[60,0,80],[300,0,80]])");
         Assert.True(await page.EvaluateAsync<bool>("() => sheet.open && sheet.style.transform === ''"));
     }
 
-    [Theory]
+    [BrowserTheory]
     [InlineData("ltr", 1)]
     [InlineData("rtl", -1)]
     public async Task A_toast_held_after_a_slow_pull_and_then_flicked_goes(string dir, int way)
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>", head: StylesheetTag, reducedMotion: ReducedMotion.Reduce);
         await Js.Run(page, $"() => {{ {Play} document.documentElement.dir = '{dir}'; sednaUi.toast('Saved', {{ timeout: 0 }}); }}");
         await page.WaitForSelectorAsync(".toast:not([hidden]) .toast-close", new() { State = WaitForSelectorState.Attached });

@@ -1,6 +1,6 @@
 using Sedna.UI.Tests.TestSupport;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Browser;
 
 /// <summary>
 /// <c>.kiosk</c> fills the screen at every width with the same canvas scaled, never scrolls,
@@ -16,13 +16,12 @@ public class KioskTests : ScriptTestBase
         </div>
         """;
 
-    [Theory]
+    [BrowserTheory]
     [InlineData(1280, 720, 1.0)]
     [InlineData(1920, 1080, 1.5)]
     [InlineData(2560, 1440, 2.0)]
     public async Task It_fills_the_screen_with_the_same_canvas_scaled(int width, int height, double zoom)
     {
-        if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Wall, extraHead: "<style>body{margin:0}</style>");
         await page.SetViewportSizeAsync(width, height);
 
@@ -40,10 +39,9 @@ public class KioskTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task An_empty_strip_leaves_the_stage_below_it_and_the_side_beside_it()
     {
-        if (NoBrowser) return;
         var (page, _) = await OpenStyled(Wall, extraHead: "<style>body{margin:0}</style>");
         await page.SetViewportSizeAsync(1280, 720);
         var r = await page.EvaluateAsync<double[]>("""

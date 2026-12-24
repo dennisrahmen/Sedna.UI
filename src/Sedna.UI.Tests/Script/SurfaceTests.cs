@@ -3,17 +3,16 @@ using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 using Microsoft.Playwright;
 
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.Script;
 
 /// <summary>
 /// The public surface itself. Removing or renaming a member is a Major change, and several apps call in.
 /// </summary>
 public class SurfaceTests : ScriptTestBase
 {
-    [Fact]
+    [BrowserFact]
     public async Task The_public_surface_is_exactly_what_is_documented()
     {
-        if (NoBrowser) return;
         // Removing or renaming any of these is a Major change: consuming apps call in.
         // A new member is minor, so an addition must NOT fail here — only a
         // disappearance does. `_` is deliberately excluded: it is documented as
@@ -60,10 +59,9 @@ public class SurfaceTests : ScriptTestBase
     }
 
     /// <summary>What an app may call on a member is in that member's row of the table, not only the member.</summary>
-    [Fact]
+    [BrowserFact]
     public async Task Every_function_of_a_member_is_named_in_its_row_of_the_architecture_table()
     {
-        if (NoBrowser) return;
         var page = await Open("<div></div>");
         var functions = await page.EvaluateAsync<string[]>("""
             () => Object.keys(sednaUi).filter(k => k !== '_' && sednaUi[k] && /object|function/.test(typeof sednaUi[k]))
