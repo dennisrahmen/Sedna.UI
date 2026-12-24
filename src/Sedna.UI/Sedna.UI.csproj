@@ -137,4 +137,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
   </ItemGroup>
 
+  <Target Name="WarnAboutClassHistory" BeforeTargets="GenerateNuspec" Condition="!Exists('Contract\class-history.json')">
+    <Warning Text="This package has no tooling/class-history.json, so the class check and SednaContract do not know which release a name is from. Run build/class-history.sh first; it needs the release tags: git fetch --tags." />
+  </Target>
+
 </Project>

@@ -84,7 +84,8 @@
     <EmbeddedResource Include="..\..\docs\renames\*.json" LinkBase="Renames" WithCulture="false" />
     <!-- The class history build/class-history.sh writes into the library, which embeds it
          for SednaContract; the MCP server embeds the same file. Never committed. -->
-    <EmbeddedResource Include="..\Sedna.UI\Contract\class-history.json" Link="Data\class-history.json" WithCulture="false" />
+    <EmbeddedResource Include="..\Sedna.UI\Contract\class-history.json" Link="Data\class-history.json" WithCulture="false"
+                      Condition="Exists('..\Sedna.UI\Contract\class-history.json')" />
     <!-- Each class's variants and states, derived from the stylesheet by build/class-states.sh
          and committed; describe_class answers with it. -->
     <EmbeddedResource Include="Data\class-states.json" WithCulture="false" />
@@ -120,5 +121,9 @@
          MCP server gives the same answer in the same words. -->
     <Compile Include="..\Sedna.UI\Tooling\*.cs" LinkBase="Tooling" />
   </ItemGroup>
+
+  <Target Name="RequireClassHistory" BeforeTargets="PrepareForBuild" Condition="!Exists('..\Sedna.UI\Contract\class-history.json')">
+    <Error Text="src/Sedna.UI/Contract/class-history.json is missing. Run build/class-history.sh, which writes it from the release tags; in a copy without tags, run git fetch --tags first." />
+  </Target>
 
 </Project>

@@ -427,8 +427,12 @@ For code that is not live HTML on that page — a CSS snippet, the host page's `
 ## The hosted catalogue
 
 ```bash
+git fetch --tags            # once: the class history is read from the release tags
+build/class-history.sh      # after cloning, and after a new tag
 dotnet run --project src/Sedna.UI.Catalogue
 ```
+
+The build stops with a message when `src/Sedna.UI/Contract/class-history.json` is missing. The file is never committed.
 
 Then <http://localhost:5199/>. It project-references the library, so `build/bundle-css.sh` plus a
 rebuild of the library is the whole edit loop — no pack, no restore.
