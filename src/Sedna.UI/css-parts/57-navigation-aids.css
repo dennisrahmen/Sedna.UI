@@ -257,8 +257,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     list-style: none;
     -webkit-user-select: none;
     user-select: none;
-    padding: 2px;
-    margin: -2px -2px calc(var(--space-4) - 2px);
+    padding: var(--space-1);
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) calc(var(--space-4) - var(--space-1));
     border-radius: var(--radius-small);
 }
 /* The nav scrolls, so it clips a ring that stands off. */

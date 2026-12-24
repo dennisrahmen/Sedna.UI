@@ -69,7 +69,7 @@ public class FocusRingTests
         // Not a focus outline: the outline that marks a drop target, and a selected row's in forced colours.
         [":is(.cal-day, .cal-slot)[data-drop-state]"] = ":focus-visible",
         [":is(.cal-row-events, .cal-day-col)[data-drop-state]"] = ":focus-visible",
-        [".list-item > .list-row:is([aria-current=\"true\"], [aria-selected=\"true\"])"] = ":focus-visible",
+        [".list-item > .list-row:is([aria-current=\"true\"], [aria-selected=\"true\"]):not(:focus-visible)"] = ":focus-visible",
     };
 
     [Fact]
