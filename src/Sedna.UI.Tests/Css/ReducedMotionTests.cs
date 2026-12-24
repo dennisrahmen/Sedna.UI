@@ -27,21 +27,6 @@ public class ReducedMotionTests
 {
     private const string Part = "95-reduced-motion.css";
 
-    /// <summary>
-    /// Animations that carry meaning while they run and are switched off by naming
-    /// something narrower than the selector that declared them.
-    /// </summary>
-    /// <remarks>
-    /// Each entry is a selector that declares motion, mapped to the selector in the
-    /// reduced-motion block that covers it. The indirection is real rather than an
-    /// allowlist: an indeterminate progress bar is filled instead of blanked, so its
-    /// off switch has to be the compound selector that also sets the width.
-    /// </remarks>
-    private static readonly Dictionary<string, string> CoveredBy = new(StringComparer.Ordinal)
-    {
-        [".progress--indeterminate .progress-bar"] = ".progress--indeterminate .progress-bar",
-    };
-
     [Fact]
     public void Every_transition_and_animation_can_be_switched_off()
     {
@@ -62,8 +47,7 @@ public class ReducedMotionTests
 
                 foreach (var one in selector.Split(',').Select(Normalise).Where(s => s.Length > 0))
                 {
-                    var wanted = CoveredBy.GetValueOrDefault(one, one);
-                    if (!offSwitches.Contains(wanted))
+                    if (!offSwitches.Contains(one))
                         missing.Add($"{Path.GetFileName(part)} → {one}");
                 }
             }
@@ -100,7 +84,7 @@ public class ReducedMotionTests
             {
                 if (!DeclaresMotion(body)) continue;
                 foreach (var one in selector.Split(',').Select(Normalise))
-                    declared.Add(CoveredBy.GetValueOrDefault(one, one));
+                    declared.Add(one);
             }
         }
 

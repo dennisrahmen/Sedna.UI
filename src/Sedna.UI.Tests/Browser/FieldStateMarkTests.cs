@@ -71,7 +71,7 @@ public class FieldStateMarkTests : ScriptTestBase
     private static readonly Dictionary<string, string> Fixtured = new(StringComparer.Ordinal)
     {
         ["form-input"] = "input", ["form-select"] = "select", ["input-group"] = "group", ["form-combo-box"] = "combo",
-        ["listbox"] = "listbox", ["editor"] = "editor", ["form-color"] = "colour", ["form-code"] = "code", ["form-code-input"] = "code",
+        ["listbox"] = "listbox", ["editor"] = "editor", ["form-color"] = "colour", ["form-code-input"] = "code",
         ["search-input"] = "search", ["palette-input"] = "palette",
         // Rung by the box that holds them, which the same fixtures cover.
         ["md-input"] = "", ["nav-filter-input"] = "", ["chat-composer--prompt"] = "",
@@ -102,7 +102,7 @@ public class FieldStateMarkTests : ScriptTestBase
 
         Assert.True(families.Count >= 10, "The scan found too few families to be looking at the field rules.");
         var plain = families.Where(f => !f.Value && f.Key != "cell-editor").Select(f => f.Key).ToList();
-        var unfixtured = families.Keys.Where(k => !Fixtured.ContainsKey(k)).ToList();
+        var unfixtured = Exemptions.Apply(nameof(Fixtured), families.Keys, Fixtured.Keys);
         Assert.True(plain.Count == 0, "These field families do not ring in --field-ring when focused: " + string.Join(", ", plain));
         Assert.True(unfixtured.Count == 0, "These field families have no fixture in Every_field_family_rings_in_the_one_field_ring_token: " + string.Join(", ", unfixtured));
     }

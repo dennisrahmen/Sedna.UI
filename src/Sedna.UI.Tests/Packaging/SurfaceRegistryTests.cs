@@ -18,9 +18,9 @@ public class SurfaceRegistryTests
 
     /// <summary>
     /// Elements a script outside tier 3 may create, because a reader never sees one: an anchor
-    /// clicked and removed at once to navigate, a textarea the clipboard copies from.
+    /// clicked and removed at once to navigate.
     /// </summary>
-    private static readonly string[] InvisibleHelpers = ["a", "textarea"];
+    private static readonly string[] InvisibleHelpers = ["a"];
 
     /// <summary>
     /// An element one part creates that nobody sees or reads, named with its part so the

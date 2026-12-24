@@ -34,7 +34,6 @@ public class ForcedColorsInkTests
     {
         // An avatar's initials sit on a series colour. The mode paints the disc as the page and
         // outlines it, so the initials read in the user's text colour.
-        [".avatar--viz-2"] = "outlined, not opted out",
         [".avatar--viz-3"] = "outlined, not opted out",
         [".avatar--viz-4"] = "outlined, not opted out",
         [".avatar--viz-5"] = "outlined, not opted out",
@@ -53,8 +52,10 @@ public class ForcedColorsInkTests
         var readers = Readers(css).ToList();
         Assert.NotEmpty(readers);
 
-        var missing = readers
-            .Where(r => !Covered(r.Element, optedOut) && !NotAFill.ContainsKey(r.Element))
+        var uncovered = readers.Where(r => !Covered(r.Element, optedOut)).ToList();
+        var elements = Exemptions.Apply(nameof(NotAFill), uncovered.Select(r => r.Element), NotAFill.Keys);
+        var missing = uncovered
+            .Where(r => elements.Contains(r.Element))
             .Select(r => r.Selector)
             .Distinct(StringComparer.Ordinal)
             .ToList();

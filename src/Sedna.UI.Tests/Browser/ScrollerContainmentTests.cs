@@ -32,7 +32,8 @@ public partial class ScrollerContainmentTests : ScriptTestBase
         }
         Assert.NotEmpty(scrollers);
         // `.md-editor .md-preview` is held by `.md-preview`: the last compound is the element.
-        var missing = scrollers.Except(HoldNothing).Where(s => !positioned.Contains(s) && !positioned.Contains(s.Split(' ')[^1])).ToList();
+        var missing = Exemptions.Apply(nameof(HoldNothing),
+            scrollers.Where(s => !positioned.Contains(s) && !positioned.Contains(s.Split(' ')[^1])), HoldNothing);
         Assert.True(missing.Count == 0, "Scrollers with no position, to add in 16-frame-page-scroll.css: " + string.Join(", ", missing));
     }
 

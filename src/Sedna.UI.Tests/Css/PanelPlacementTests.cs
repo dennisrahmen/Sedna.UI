@@ -31,10 +31,6 @@ public class PanelPlacementTests
     /// </summary>
     private static readonly Dictionary<string, string> NotPanels = new(StringComparer.Ordinal)
     {
-        [".sidebar.collapsed [data-tip]:hover::after"] =
-            "the collapsed rail's hover label: the rail is the frame's inline-start edge, so the label has one side to open on",
-        [".layout--responsive .sidebar [data-tip]:hover::after"] =
-            "the same label on the responsive rail, which mirrors the collapsed one",
         [".menu-sub-anchor > .menu-sub"] =
             "a submenu opens beside its item by construction, wherever its own menu opened",
         [".menu[popover]:not([data-menu-raised])"] =
@@ -47,14 +43,11 @@ public class PanelPlacementTests
         var css = Assets.StripComments(File.ReadAllText(Assets.Readable("Sedna.UI.css")));
         var rules = Rules(css, []).ToList();
 
-        var panels = rules
+        var panels = Exemptions.Apply(nameof(NotPanels), rules
             .Where(r => !r.Context.Any(c => c.StartsWith("@container style(--panel-placement", StringComparison.Ordinal)
                                            || c.StartsWith("@media", StringComparison.Ordinal)))
             .Where(r => PositionArea(r.Body) is { } area && area != "none")
-            .SelectMany(r => SplitSelectors(r.Selector))
-            .Where(s => !NotPanels.ContainsKey(s))
-            .Distinct()
-            .ToList();
+            .SelectMany(r => SplitSelectors(r.Selector)), NotPanels.Keys);
 
         Assert.True(panels.Count >= 6, $"Expected the anchored panels to be found; found {string.Join(", ", panels)}.");
 

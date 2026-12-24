@@ -21,7 +21,7 @@ public class MediaFrameTests : ScriptTestBase
     private static readonly string[] NotAFrame = ["cal-day", "form-signature-pad"];
 
     /// <summary>A picture that is the thing itself — a face, a mark, an icon — never one being checked.</summary>
-    private static readonly string[] NotAnUpload = ["avatar", "brand-logo", "file-icon", "link-preview", "page-head-icon", "qr-logo"];
+    private static readonly string[] NotAnUpload = ["file-icon", "link-preview", "page-head-icon", "qr-logo"];
 
     [Fact]
     public void Every_fixed_ratio_reads_the_ratio_token()
@@ -30,12 +30,12 @@ public class MediaFrameTests : ScriptTestBase
         var literal = Regex.Matches(css, @"(?<sel>[^{}]+)\{(?<body>[^{}]*)\}")
             .Where(m => Regex.IsMatch(m.Groups["body"].Value, @"(?<![\w-])aspect-ratio\s*:(?!\s*(?:var\(--media-ratio|auto))"))
             .Select(m => Assets.Squash(m.Groups["sel"].Value))
-            .Where(sel => !NotAFrame.Any(c => sel.Contains("." + c, StringComparison.Ordinal)))
             .ToList();
+        var offenders = Exemptions.Apply(nameof(NotAFrame), literal, NotAFrame, (sel, c) => Regex.IsMatch(sel, $@"\.{c}(?![\w-])"));
 
-        Assert.True(literal.Count == 0,
+        Assert.True(offenders.Count == 0,
             "These set a ratio of their own instead of reading --media-ratio, so an app cannot reach them: "
-            + string.Join(" | ", literal));
+            + string.Join(" | ", offenders));
     }
 
     [Fact]
@@ -48,11 +48,10 @@ public class MediaFrameTests : ScriptTestBase
             .Select(s => Regex.Match(s, @"\.(?<c>[a-z][a-z0-9-]*?)(?:--[a-z0-9-]+)?\s*>\s*(?::is\([^)]*\bimg\b|img\b)"))
             .Where(m => m.Success)
             .Select(m => m.Groups["c"].Value)
-            .Except(NotAnUpload)
             .ToHashSet(StringComparer.Ordinal);
 
         Assert.Contains("media-frame", frames);
-        var missing = frames.Where(f => !css.Contains($".{f}--transparency", StringComparison.Ordinal)).ToList();
+        var missing = Exemptions.Apply(nameof(NotAnUpload), frames, NotAnUpload).Where(f => !css.Contains($".{f}--transparency", StringComparison.Ordinal)).ToList();
         Assert.True(missing.Count == 0, "These frame a picture and have no --transparency modifier: ." + string.Join(", .", missing));
     }
 

@@ -93,13 +93,13 @@ public class NameKeyTests : ScriptTestBase
     // A table declared as an empty object literal holds only keys the script itself writes. A
     // table that holds what an app names is made with Object.create(null), so a new declaration
     // of the plain kind fails here until it is listed as one of fixed keys.
-    private static readonly HashSet<string> FixedKeys = new(StringComparer.Ordinal)
-    {
+    private static readonly string[] FixedKeys =
+    [
         "js-parts/29-time.js:made", "js-parts/40-reveal.js:reach", "js-parts/26-resize.js:limits", "js-parts/31-markdown-render.js:bottoms",
         "js-parts/31-markdown-render.js:noClose", "editor-parts/30-toolbar.js:format", "editor-parts/45-slash.js:format",
         "editor-parts/65-mention.js:format", "editor-parts/50-media.js:size", "chart-parts/20-scale.js:options",
         "orb-parts/20-colour.js:out",
-    };
+    ];
 
     [Fact]
     public void A_table_declared_as_a_plain_object_is_one_of_fixed_keys()
@@ -107,16 +107,16 @@ public class NameKeyTests : ScriptTestBase
         // Every declarator of every const, let and var statement, on one line or across several.
         var statement = new System.Text.RegularExpressions.Regex(@"\b(?:const|let|var)\s[^;]*;", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
         var plain = new System.Text.RegularExpressions.Regex(@"(?<![\w.$])(\w+)\s*=\s*\{\s*\}\s*(?=[,;])", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
-        var unknown = new List<string>();
-        foreach (var dir in InputGuardScanTests.Directories)
+        var found = new List<string>();
+        foreach (var dir in Bundles.Scripts.Select(b => b.Parts))
             foreach (var path in Directory.GetFiles(Path.Combine(Assets.ProjectDir, dir), "*.js"))
                 foreach (System.Text.RegularExpressions.Match st in statement.Matches(File.ReadAllText(path)))
                     foreach (System.Text.RegularExpressions.Match m in plain.Matches(st.Value))
                     {
-                        var key = dir + "/" + Path.GetFileName(path) + ":" + m.Groups[1].Value;
-                        if (!FixedKeys.Contains(key)) unknown.Add(key);
+                        found.Add(dir + "/" + Path.GetFileName(path) + ":" + m.Groups[1].Value);
                     }
 
+        var unknown = Exemptions.Apply(nameof(FixedKeys), found, FixedKeys);
         Assert.True(unknown.Count == 0, "Declared as {} and not listed as a table of fixed keys: " + string.Join(", ", unknown));
     }
 }

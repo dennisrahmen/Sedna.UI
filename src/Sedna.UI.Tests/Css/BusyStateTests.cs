@@ -30,21 +30,21 @@ public class BusyStateTests
     /// can be running. These have no running action of their own, or show their busy
     /// state some other way, and are left out on purpose.
     /// </summary>
-    private static readonly HashSet<string> NotBusy = new(StringComparer.Ordinal)
-    {
+    private static readonly string[] NotBusy =
+    [
         "btn",                                  // its own label-hiding busy state, 33-buttons.css
-        "form-check", "switch", "form-range", "form-color", "form-color-area", "form-combo-btn", "input-clear", "form-input",
-        "form-select", "form-combo-box", "form-code", "dropzone", "form-file",   // fields: read-only, not busy
-        "chip-dismiss", "modal-close", "toast-close", "th-sort", "th-filter", "skip-link", "swatch",
+        "form-combo-btn", "input-clear",
+        "form-code", "dropzone", "form-file",   // fields: read-only, not busy
+        "chip-dismiss", "modal-close", "th-sort", "th-filter", "skip-link", "swatch",
         "deck-dot", "drag-item", "drag-handle", "card-resize", "split-resize", "col-resize", "value-trigger",
         "accordion", "tree", "listbox", "nav-group", "nav-area", "topbar-nav-link", "reasoning",
         "agent-tool",                           // opens on a call; the call's state is its badge
         "output-details", "media-transcript", "media-transcript-time", "media-open", "lightbox-prev",
-        "lightbox-next", "code-block-copy", "code-block-expand", "file-item", "file-tile", "file-tile-open",
-        "link-preview", "source-card", "gallery", "media-frame", "chat-reaction", "chat-emoji", "chat-jump", "chat-launcher",
-        "chat-pane", "chat", "cal-event", "cal-block", "cal-pick", "cal-day", "cal-weeknum", "datepicker-title",
-        "workflow", "workflow-node", "graph", "stat", "list--cards", "list", "input-group", "segmented",
-        "form-combo-group-action", "form-combo-input", "form-combo-option", "form-combo",
+        "lightbox-next", "code-block-copy", "code-block-expand", "file-item", "file-tile",
+        "link-preview", "source-card", "gallery", "chat-reaction", "chat-emoji", "chat-jump", "chat-launcher",
+        "chat-pane", "cal-event", "cal-block", "cal-pick", "cal-day", "cal-weeknum", "datepicker-title",
+        "workflow", "graph", "stat", "list--cards", "input-group",
+        "form-combo-group-action",
         "choice-tile",                          // a choice, read-only not busy
         "cal-mark",                             // opens a list; nothing of its own runs
         "cal-more",                             // opens a day's list; nothing of its own runs
@@ -70,9 +70,9 @@ public class BusyStateTests
         "sheet-handle",                         // moves its sheet between heights; nothing of its own runs
         "carousel-track",                       // a scroller the arrow keys move; nothing of its own runs
         "user-trigger", "user-signout",         // open the user's menu, and sign out; nothing of their own runs
-        "breadcrumb-item", "citation",          // a link in a trail, and a source marker: they go somewhere
+        "citation",                             // a source marker: it goes somewhere
         "sedna-scroll-x", "sedna-scroll-fit", "page", "card-body", "code-block", // a scroller the keyboard reaches: it is read, not run
-    };
+    ];
 
     [Fact]
     public void Every_control_with_a_focus_ring_has_a_busy_state_or_a_reason_not_to()
@@ -85,7 +85,7 @@ public class BusyStateTests
             .Where(c => c.Length > 0 && !c.StartsWith("btn--", StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)
             .ToList();
-        var missing = rings.Where(c => !busy.Contains(c) && !NotBusy.Contains(c)).ToList();
+        var missing = Exemptions.Apply(nameof(NotBusy), rings.Where(c => !busy.Contains(c)), NotBusy);
         Assert.True(missing.Count == 0,
             "These controls take the focus ring and have no busy state in 69-busy.css, and no reason "
             + "in NotBusy: " + string.Join(", ", missing));
