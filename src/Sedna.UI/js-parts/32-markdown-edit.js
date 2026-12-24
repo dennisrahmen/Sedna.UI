@@ -359,7 +359,8 @@
 
     // Apply a toolbar command to the current selection. The edit reaches the textarea as
     // an `input` event, so the binding captures the new value. Returns whether `cmd` is one.
-    md.apply = function (ta, cmd) {
+    md.apply = function (target, cmd) {
+        var ta = ui._.el(target);
         if (!ta || typeof ta.selectionStart !== 'number' || ta.readOnly || ta.disabled) return false;
         var level = /^h([1-6])$/.exec(cmd);
         if (level) heading(ta, +level[1]);
@@ -403,7 +404,8 @@
     // that true. The one thing that moves the caret is assigning a DIFFERENT value
     // while focus is away; assigning the same value, which is what a Blazor re-render
     // after the input event does, leaves it where it was.
-    md.insert = function (ta, text) {
+    md.insert = function (target, text) {
+        var ta = ui._.el(target);
         if (!ta || typeof ta.selectionStart !== 'number') return;
         text = text == null ? '' : String(text);
         edit(ta, ta.selectionStart, ta.selectionEnd, text);
@@ -439,7 +441,7 @@
     // The File behind an id a `sedna-md-file` event named — for the app to upload; null once
     // the editor has let it go, which it does after the last few.
     md.file = function (ta, id) {
-        var files = held.get(ta);
+        var files = held.get(ui._.el(ta));
         return files && files.get(id) || null;
     };
 
@@ -447,7 +449,7 @@
     function offer(root, ta, list) {
         list = Array.prototype.slice.call(list || []).filter(Boolean);
         if (!list.length) return false;
-        var files = held.get(ta);
+        var files = held.get(ui._.el(ta));
         if (!files) held.set(ta, files = new Map());
         var listed = list.map(function (file) {
             var id = 'file-' + (++fileSeq);

@@ -48,6 +48,10 @@
    and keeps that handle's `aria-valuenow` current; with none, the corner's own. It sends
    one `sedna-resize` for each property it changed, and folds nothing.
 
+   Escape while a pointer drags puts the size back to what it was at the press and sends
+   nothing. After Home or a double-click, which take the app's size away, the handle's
+   `aria-valuenow` is the size the target is drawn at.
+
    NOT ONLY BY DRAGGING. `sednaUi.resize.step(handle, n)` grows the handle's target by `n`
    steps of `data-resize-step` — shrinks it for a negative `n` — within the bounds, and sends
    the `sedna-resize` a drag that ended there does, for a button the app writes where
@@ -63,7 +67,6 @@
    Home resets nothing: a panel has no size of its own to go back to.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
-
 
     /* The properties a handle names: one for an edge, two for a corner. */
     function properties(handle) {
@@ -190,15 +193,22 @@
         return isNaN(f) ? null : f;
     }
 
-    /* Puts the property and the handle's value back to what they were before, and says it
-       folded. `value` is what the property held, in pixels, or null when it held nothing. */
+    /* A focusable separator says its value always, so one with no size of its own says the
+       size it is drawn at. */
+    function sayDrawn(handle) {
+        var p = parts(handle);
+        if (p) handle.setAttribute('aria-valuenow', String(Math.round(size(p))));
+    }
+
+    /* Puts the property and the handle's value back to what they were before. */
     function restore(handle, p, before, now) {
         if (before) p.target.style.setProperty(p.property, before);
         else p.target.style.removeProperty(p.property);
-        if (now === null) handle.removeAttribute('aria-valuenow');
+        if (now === null) sayDrawn(handle);
         else handle.setAttribute('aria-valuenow', now);
     }
 
+    /* The same, said: `value` is what the property held, in pixels, or null when it held nothing. */
     function fold(handle, p, before, now) {
         restore(handle, p, before, now);
         var value = parseFloat(before);
@@ -214,18 +224,18 @@
         properties(handle).forEach(function (property, i) {
             p.target.style.removeProperty(property);
             var edge = i === 0 && properties(handle).length === 1 ? handle : edgeOf(handle, p.target, property);
-            if (edge) edge.removeAttribute('aria-valuenow');
+            if (edge) sayDrawn(edge);
             done({ target: p.target, property: property, key: p.key }, null);
         });
     }
 
     ui.resize = {
-        reset: reset,
+        reset: function (target) { var handle = ui._.el(target); if (handle) reset(handle); },
         // Grows the handle's target by `n` steps of its data-resize-step — cells on a panel
         // grid — or shrinks it for a negative `n`, within its bounds, and sends the same
         // sedna-resize a drag that ended there does. A button an app writes calls this
         // where dragging is not the only way to resize. False when nothing could move.
-        step: function (handle, n) { return grow(handle, Number(n)); }
+        step: function (target, n) { return grow(ui._.el(target), Number(n)); }
     };
 
     /* ── A size in pixels ─────────────────────────────────────────────────── */
@@ -238,8 +248,19 @@
             a.start = a.value = size(a.p);
             a.dir = sign(handle, a.p);
             a.zoom = ui._.zoomOf(a.p.target);
+            a.before = a.p.target.style.getPropertyValue(a.p.property);
+            a.now = a.handle.getAttribute('aria-valuenow');
         });
         return {
+            // Back to the size at the press, as if the handle had not been moved.
+            cancel: function () {
+                handle.removeAttribute('data-resize-folding');
+                list.forEach(function (a) {
+                    if (a.aria) { restore(a.handle, a.p, a.before, a.now); return; }
+                    if (a.before) a.p.target.style.setProperty(a.p.property, a.before);
+                    else a.p.target.style.removeProperty(a.p.property);
+                });
+            },
             move: function (ev) {
                 list.forEach(function (a) {
                     var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) / a.zoom * a.dir);
@@ -321,6 +342,7 @@
                 });
                 panelPreview(s, target, want, limits, lead);
             },
+            cancel: function () { panelDone(s, target, was, false); },
             end: function (released) { panelDone(s, target, was, released); }
         };
     }
@@ -363,14 +385,28 @@
             if (ev.pointerId !== e.pointerId) return;
             if (handle.isConnected) session.move(ev); else up(ev);
         }
-        function up(ev) {
-            if (ev.pointerId !== e.pointerId) return;
+        function off() {
             document.removeEventListener('pointermove', move, true);
             document.removeEventListener('pointerup', up, true);
             document.removeEventListener('pointercancel', up, true);
+            document.removeEventListener('keydown', escape, true);
             handle.removeAttribute('data-resizing');
+        }
+        function up(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            off();
             session.end(ev.type === 'pointerup');
         }
+        // Taken: the dialog or the panel the handle is in stays open.
+        function escape(ev) {
+            if (ev.key !== 'Escape' || ui._.composing(ev)) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            off();
+            try { handle.releasePointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+            session.cancel();
+        }
+        document.addEventListener('keydown', escape, true);
         document.addEventListener('pointermove', move, true);
         document.addEventListener('pointerup', up, true);
         document.addEventListener('pointercancel', up, true);

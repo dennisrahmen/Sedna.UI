@@ -25,7 +25,8 @@ entire purpose.
 
 Each part is a self-contained IIFE that extends the one global, so **a part is a valid script on its
 own** — take `00-core.js` plus that part to use one feature outside NuGet. `00-core.js` must come
-first: it creates the global and the shared internals every other part reads. A shipped surface's front
+first: it creates the global and the shared internals every other part reads; `00-layer.js` follows it for
+a part that opens, raises or closes something. A shipped surface's front
 door — `43-graph.js`, `44-editor.js` — also needs `42-surfaces.js`, the loader it registers with.
 
 ## Adding a part
@@ -44,36 +45,31 @@ door — `43-graph.js`, `44-editor.js` — also needs `42-surfaces.js`, the load
 
 | Range | What lives there |
 |---|---|
-| `00` | core — the global, `config`, the shared internals, `configure()` |
+| `00` | core — the global, `config`, the shared internals, `configure()` — and `00-layer.js`, the top layer |
 | `1x` | settings (theme, colour-blind palette, density, language) |
 | `2x` | behaviour delegated from `document` — hover hints, copy, menus, tabs; accordion, drawer and palette land here too |
 | `3x` | the Markdown editor |
-| `4x` | interop helpers, the presenters (spotlight, modal) and the graph's front door |
+| `4x` | interop helpers, the presenters, and the front doors and loader of the surfaces |
 | `5x` | things the library puts on the page itself — notifications, the audio ping, toasts |
 
 A `2x` part may call a helper from `4x` even though it loads earlier: the call happens
 inside an event handler, long after every part has run. Do not read a later part's
 member at load time.
 
-**The `2x` band is full**, so it holds two parts numbered `20`: `20-select.js` then `20-tips.js`.
-Ordering still works — the generator sorts by filename, and `s` precedes `t` — and little in the band
-depends on load order. Renumbering to make room would move every part after it, which is a
-change to nine files to avoid a duplicate digit. `27` holds two the same way: `27-output.js` and
-`27-workflow.js`, which keep a pane and a diagram on what is happening now and share the `data-follow`
-switch and the `sedna-follow` event. `23` holds the combo field, the composer's Enter and `23-rows.js`,
-the keyboard over rows the app renders; the palette and the header search register with that one as they
-load, so it comes before both. `28` holds `28-clamp.js` before `28-code-block.js`, the two show-more
-controls, and `29` holds `29-carousel.js` and the in-page parts after it; none depends on another.
+The `2x` band is full, so parts share a number and sort by name; one that needs another first says so in
+its header.
 
 ## `ui._` is private
 
-`00-core.js` puts `config`, `key()` and `readRaw()` on `ui._`. The underscore means exactly one thing:
+`00-core.js` puts the shared internals on `ui._`: look there before writing a helper. The underscore means exactly one thing:
 **not part of the public contract.** It exists so the parts can share state that used to live in one
 closure. Nothing outside this directory may read it, it is not documented for consuming apps, and it
 may change in a patch release. Everything an app may touch is a named member on `sednaUi` itself.
 
 ## Rules
 
+- **A public member takes an element or its id**, through `ui._.el`, and does nothing for one that is not
+  there: an exception crosses the interop boundary and ends the circuit.
 - **Generic UI behaviour only.** App-specific interop stays in the app's own script. If it knows about
   incidents, approvals or tours, it does not belong here.
 - **The public API is a contract.** `sednaUi` is a pinned global that consuming apps call into.
@@ -96,9 +92,8 @@ may change in a patch release. Everything an app may touch is a named member on 
   - **A function does not cross; a handle does.** When a member takes or returns a function, give the
     bridge an id and keep the function in a table keyed by it, as `watchSettings` does. Keep the
     behaviour part framework-agnostic and put the bridge in `4x`.
-- **Draw no markup, except the toast and the hover-hint bubble.** A part adds classes, attributes and
-  state to elements the app wrote. `51-toast.js` and `20-tips.js` are the two parts that build UI, and
-  the root `CLAUDE.md` says why they are the only ones. A part may add an element nobody sees or
+- **Draw no markup.** A part adds attributes and state to elements the app wrote. Only a surface in
+  `docs/surfaces.md` builds UI, and the root `CLAUDE.md` says why. A part may add an element nobody sees or
   reads — the palette's detached navigation anchor, a clipboard textarea — but never a panel, a
   dialog, a control, or a word of text the app did not supply.
 - **Rows come from the app's `<template>`.** A part that renders data clones a template the app wrote

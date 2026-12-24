@@ -247,12 +247,8 @@
         d.requestClose();
     });
 
-    /* The dialog this press would close, or null.
-
-       The backdrop belongs to the dialog: a click on it is dispatched to the <dialog>
-       itself, so a press whose target is the dialog and whose point lies outside its box
-       is on the backdrop; one inside its box — its padding — is not. A lightbox fills the
-       screen, so its stage and its own ground stand in, and only with `closedby="any"`. */
+    /* A lightbox fills the screen, so its stage and its own ground stand in for the backdrop,
+       and only with `closedby="any"`. */
     function dismissible(d) {
         var by = (d.getAttribute('closedby') || '').toLowerCase();
         if (d.classList.contains('lightbox')) return by === 'any';
@@ -261,34 +257,15 @@
         return by !== 'any';   // the platform does this one
     }
 
-    var besideDown = null;
-    function beside(e) {
+    ui._.backdropPress(function (e) {
         var t = e.target instanceof Element ? e.target : null;
-        if (!t) return null;
-        var d = t.closest('dialog[open]');
+        var d = t && t.closest('dialog[open]');
         if (!d || !dismissible(d)) return null;
         if (d.classList.contains('lightbox')) {
             return t === d || (t.classList.contains('lightbox-stage') && t.parentElement === d) ? d : null;
         }
-        if (t !== d) return null;
-        var r = d.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom ? d : null;
-    }
-    document.addEventListener('pointerdown', function (e) {
-        besideDown = e.button === 0 ? beside(e) : null;
-    }, true);
-    // A press and a release on two elements click their common ancestor — the dialog, for a
-    // press inside it and a release on its backdrop — so the release is checked where it lands.
-    document.addEventListener('pointerup', function (e) {
-        if (besideDown && beside(e) !== besideDown) besideDown = null;
-    }, true);
-    document.addEventListener('click', function (e) {
-        var was = besideDown;
-        besideDown = null;
-        var d = e.button === 0 && !e.defaultPrevented ? beside(e) : null;
-        if (!d || d !== was) return;
-        d.requestClose();
-    });
+        return ui._.onBackdrop(d, e) ? d : null;
+    }, function (d) { d.requestClose(); });
 
     // A toggle's aria-expanded follows the dialog it controls.
     function syncToggles(d) {

@@ -20,8 +20,10 @@
    A box this changes gets a bubbling `change`, so a form's own handler and a Blazor
    binding see it as they would a click. A disabled box, and one with
    `aria-readonly="true"`, is never changed. A value set without an event — a Blazor
-   render writing `checked` — is followed at the next change, `reset` or render that
-   adds markup, or by calling `sednaUi.checks.refresh()`.
+   render writing `checked` — is followed as well: the stylesheet moves `--sedna-checked` on
+   the `.form-check` or `.switch` with its input's state, and the transition that starts is
+   heard here (ui._.onChecked). For a checkbox outside both, or on a page without the
+   stylesheet, call `sednaUi.checks.refresh()`.
 
    An app that renders the "select all" state itself writes `aria-checked` on it
    instead — "mixed", "true" or "false" — and leaves `data-check-all` off: the two are
@@ -37,7 +39,6 @@
     function scopeOf(el) { return el.closest('fieldset, form') || document; }
 
     function quote(name) { return '"' + String(name).replace(/["\\]/g, '\\$&') + '"'; }
-
 
     function named(scope, name) {
         return Array.from(scope.querySelectorAll('input[type="checkbox"][name=' + quote(name) + ']:not([data-check-all])'));
@@ -139,6 +140,7 @@
 
     function init() {
         refresh(document);
+        ui._.onChecked(soon);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
         new MutationObserver(function (records) {
             var added = false;

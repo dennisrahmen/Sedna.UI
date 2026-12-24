@@ -143,7 +143,7 @@
         var scope = root && root.querySelectorAll ? root : document;
         var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
         for (var i = 0; i < strips.length; i++) {
-            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link.active, .topbar-nav-link[aria-current="page"]');
+            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link[aria-current]:not([aria-current="false"])');
             if (now) bringIn(strips[i], now);
         }
     }

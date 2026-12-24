@@ -28,7 +28,7 @@
     var kinds = [];
     var states = new WeakMap();   // input → { row, id, moved, fresh, typed }
     var told = new WeakMap();     // live region → what it last said
-    var counter = 0;
+
 
     function find(input) {
         if (!(input instanceof Element)) return null;
@@ -71,9 +71,8 @@
             s.input.removeAttribute('aria-activedescendant');
             return;
         }
-        if (!row.id) row.id = 'sedna-row-' + (++counter);
+        write(s.input, 'aria-activedescendant', ui._.idOf(row, 'sedna-row-'));
         state.id = row.id;
-        write(s.input, 'aria-activedescendant', row.id);
     }
 
     function settle(s) {
@@ -178,7 +177,11 @@
             if (!e.repeat && (state.moved || !busy(s))) state.row.click();
             return;
         }
-        if (!rows.length) return;
+        if (!rows.length) {
+            // Nothing to move over, and nothing for the page to scroll by either.
+            if (ui._.keyIdle(e.target, e.key)) e.preventDefault();
+            return;
+        }
         e.preventDefault();
         if (e.key === 'ArrowDown') move(s, rows[(at + 1) % rows.length]);
         else if (e.key === 'ArrowUp') move(s, rows[(at - 1 + rows.length) % rows.length]);

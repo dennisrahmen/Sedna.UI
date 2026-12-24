@@ -134,9 +134,16 @@
             var pos = preferred || 'top';
             var gap = 8, m = 6, vw = window.innerWidth, vh = window.innerHeight;
 
-            // Vertical auto-flip when the preferred side has no room.
-            if (pos === 'top' && r.top < b.height + gap + m) pos = 'bottom';
-            else if (pos === 'bottom' && r.bottom + b.height + gap + m > vh) pos = 'top';
+            // The preferred side, else the one across from it, else below, else above: the first
+            // with room, so the bubble never covers what it is about. With room on none of them
+            // it is below or above, whichever has more.
+            var room = { top: r.top, bottom: vh - r.bottom, left: r.left, right: vw - r.right };
+            var across = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+            if (!across[pos]) pos = 'top';
+            var fits = function (side) {
+                return room[side] >= (side === 'left' || side === 'right' ? b.width : b.height) + gap + m;
+            };
+            pos = [pos, across[pos], 'bottom', 'top'].filter(fits)[0] || (room.bottom >= room.top ? 'bottom' : 'top');
 
             var x, y;
             if (pos === 'left')        { x = r.left - b.width - gap; y = r.top + r.height / 2 - b.height / 2; }

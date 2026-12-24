@@ -30,8 +30,8 @@
     var CONTROL = 'a[href], button, input, select, textarea, summary, label, [contenteditable]:not([contenteditable="false"]), [tabindex]';
 
     function dialogOf(ref) {
-        var d = typeof ref === 'string' ? document.getElementById(ref) : ref;
-        return d instanceof Element && d.matches('dialog.modal[data-movable]') ? d : null;
+        var d = ui._.el(ref);
+        return d && d.matches('dialog.modal[data-movable]') ? d : null;
     }
 
     function at(d) {

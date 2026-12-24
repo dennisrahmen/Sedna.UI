@@ -125,18 +125,11 @@
         return null;
     }
 
-    /* One sentence in the app's words. The same sentence twice is not a change, so a screen
-       reader would stay silent on the second one: a trailing no-break space makes it one. */
+    /* One sentence in the app's words. */
     function say(host, kind, from, to, rows) {
-        var live = liveFor(host);
-        var sentence = live && live.getAttribute('data-transfer-' + kind);
-        if (!sentence) return;
-        var said = sentence.replace(/\{(count|items|from|to)\}/g, function (all, name) {
-            if (name === 'count') return String(rows.length);
-            if (name === 'items') return rows.map(textOf).join(', ');
-            return nameOf(name === 'from' ? from : to);
+        ui._.say(liveFor(host), 'data-transfer-' + kind, {
+            count: rows.length, items: rows.map(textOf).join(', '), from: nameOf(from), to: nameOf(to)
         });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
 
     /* Only for a page with no framework behind it: the script moves the rows itself. */
@@ -200,22 +193,19 @@
         return rows.length;
     }
 
+    function press(target, direction) {
+        var el = ui._.el(target), host = el && el.closest('[data-transfer]');
+        if (!host) return 0;
+        var list = lists(host)[direction === 'add' ? 'from' : 'to'];
+        return request(host, direction, list ? selectedIn(list) : []);
+    }
+
     ui.transfer = {
         /* Names the rows chosen in the first list for the second. `host` is the element with
-           data-transfer, or any element inside it. Returns how many rows were named, so a
+           data-transfer or any element inside it, or its id. Returns how many rows were named, so a
            caller can tell "nothing was chosen" from "it did not run". */
-        add: function (host) {
-            var el = host && host.closest ? host.closest('[data-transfer]') : null;
-            if (!el) return 0;
-            var pair = lists(el);
-            return request(el, 'add', pair.from ? selectedIn(pair.from) : []);
-        },
-        remove: function (host) {
-            var el = host && host.closest ? host.closest('[data-transfer]') : null;
-            if (!el) return 0;
-            var pair = lists(el);
-            return request(el, 'remove', pair.to ? selectedIn(pair.to) : []);
-        }
+        add: function (host) { return press(host, 'add'); },
+        remove: function (host) { return press(host, 'remove'); }
     };
 
     document.addEventListener('click', function (e) {

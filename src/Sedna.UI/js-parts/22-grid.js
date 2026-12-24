@@ -216,8 +216,7 @@
 
     function scroller(el, axis) {
         for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-            var o = getComputedStyle(p)[axis === 'x' ? 'overflowX' : 'overflowY'];
-            if ((o === 'auto' || o === 'scroll') && (axis === 'x' ? p.scrollWidth > p.clientWidth : p.scrollHeight > p.clientHeight)) return p;
+            if (ui._.scrolls(p, axis)) return p;
         }
         return null;
     }
@@ -518,7 +517,7 @@
     /* Every body row, shown or not, in order. */
     function bodyRows(grid) {
         var out = [];
-        for (var b = 0; b < grid.tBodies.length; b++) {
+        for (var b = 0; grid.tBodies && b < grid.tBodies.length; b++) {
             var rows = grid.tBodies[b].rows;
             for (var i = 0; i < rows.length; i++) if (rows[i].cells.length) out.push(rows[i]);
         }
@@ -737,7 +736,7 @@
         /* The selected rectangle of a grid, as row numbers in `table.rows` and column
            numbers counting each cell's span — or null when nothing is selected. */
         range: function (grid) {
-            grid = typeof grid === 'string' ? document.getElementById(grid) : grid;
+            grid = ui._.el(grid);
             var s = grid && state.get(grid);
             if (!s || !s.picked.length) return null;
             var top = Infinity, left = Infinity, bottom = -1, right = -1;
@@ -753,14 +752,14 @@
         /* The rows of a tree grid that are open, by `data-value` — else the text of their
            tree cell — in document order. */
         expanded: function (grid) {
-            grid = typeof grid === 'string' ? document.getElementById(grid) : grid;
+            grid = ui._.el(grid);
             if (!grid) return [];
             return bodyRows(grid).filter(function (r) { return expandable(r) && expanded(r); }).map(valueOf);
         },
         /* Puts the tab stop, and the focus when the grid has it, back on a cell after a
            change this part did not see. Runs by itself after every render. */
         refresh: function (grid) {
-            refresh(typeof grid === 'string' ? document.getElementById(grid) : grid || null);
+            refresh(ui._.el(grid));
         }
     };
 
