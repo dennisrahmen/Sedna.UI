@@ -904,6 +904,24 @@
     "sidebar-hover": {
       "$type": "color",
       "$value": "{slate.slate-700}"
+    },
+    "sidebar-rail": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "alpha": 0.16,
+        "hex": "#ffffff"
+      },
+      "$extensions": {
+        "com.sedna-ui": {
+          "css": "color-mix(in srgb, var(--white) 16%, transparent)"
+        }
+      }
     }
   },
   "skeleton": {

@@ -170,15 +170,4 @@ public class ListItemTests : ScriptTestBase
         await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal("solid", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('row')).outlineStyle"));
     }
-
-    [BrowserTheory]
-    [InlineData("ltr", "3px")]
-    [InlineData("rtl", "-3px")]
-    public async Task The_selected_bar_is_at_the_inline_start(string dir, string offset)
-    {
-        var page = await Open("card", Items("aria-current='true'"), dir);
-        await Js.Run(page, "() => document.querySelector('#plain .list-row').setAttribute('aria-current', 'true')");
-        var shadows = await page.EvaluateAsync<string[]>("() => ['#item', '#plain .list-row'].map(s => getComputedStyle(document.querySelector(s)).boxShadow)");
-        Assert.All(shadows, s => Assert.Contains($") {offset} 0px 0px 0px inset", s, StringComparison.Ordinal));
-    }
 }

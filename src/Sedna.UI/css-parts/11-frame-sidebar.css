@@ -129,12 +129,11 @@
 /* Inside the link: the nav scrolls and clips its sides, and a link fills its width. */
 .nav-link:focus-visible { outline-offset: var(--focus-ring-inset); }
 .nav-link:hover i { opacity: 1; }
-/* The current page: a bar at the start, as a selected row has, and a tint. Tinted rather than a solid brand pill, so the count badge on the same row stays
+/* The current page: a tint, and the bar every selected row has (69-selected-bar.css). Tinted rather than a solid brand pill, so the count badge on the same row stays
    readable and any brand hue works underneath. */
 .nav-link[aria-current]:not([aria-current="false"]) {
     background: var(--brand-tint);
     color: var(--brand-text);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--sidebar-active);
 }
 .nav-link[aria-current]:not([aria-current="false"]) i { opacity: 1; color: var(--brand-text); }
 /* Specificity, not !important: `.nav-link i` (0-1-1) above would otherwise win

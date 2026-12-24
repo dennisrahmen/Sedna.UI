@@ -53,7 +53,7 @@
       { "text": "Views of one record the reader switches between", "instead": "/tabs" }
     ],
     "goals": [ "answer-one-question-at-a-time", "finish-parts-in-any-order", "check-answers-before-sending", "confirm-a-submission", "do-a-task-in-steps", "see-the-step-they-are-on" ],
-    "stamp": "bc63af3faff3fa2a"
+    "stamp": "3cbe220e78258a48"
   },
   {
     "page": "/form-saving",
@@ -69,7 +69,7 @@
       { "text": "Saving the cells edited in a table", "instead": "/table-editing" }
     ],
     "goals": [ "keep-unsaved-work", "keep-save-in-reach", "edit-cells-in-place", "create-or-edit-a-record", "change-settings" ],
-    "stamp": "0a02f9499da0a6ee"
+    "stamp": "32463d67277791b7"
   },
   {
     "page": "/form-text",
@@ -104,7 +104,7 @@
       { "text": "A long number with a format, such as an IBAN or a card number", "instead": "/form-text#entering-a-format" }
     ],
     "goals": [ "enter-a-one-time-code", "show-a-code-to-read-out" ],
-    "stamp": "8772b2821315b45b"
+    "stamp": "76d32c75ee9a1597"
   },
   {
     "page": "/form-textarea",
@@ -139,7 +139,7 @@
       { "text": "Upcoming events read as a list", "instead": "/calendar-agenda" }
     ],
     "goals": [ "repeat-an-event", "pick-a-date", "pick-a-date-range", "set-a-time-range-for-a-dashboard", "enter-a-date-of-birth" ],
-    "stamp": "9c8a3542222dd9db"
+    "stamp": "32a933121908cd9f"
   },
   {
     "page": "/form-select",

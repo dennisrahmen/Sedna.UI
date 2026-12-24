@@ -122,6 +122,7 @@
      69-head-controls.css
      69-monospace-parts.css
      69-motion.css
+     69-selected-bar.css
      69-states.css
      69-timeline.css
      69-tone.css
@@ -951,6 +952,9 @@
        hover resolved to the colour already underneath it and nothing happened.
        Same value as before in this theme, so nothing dark changes. */
     --sidebar-hover:   var(--slate-800);
+    /* The wash that sets an area rail apart from the panel beside it. Over --sidebar-bg, so
+       it fits a sidebar in any colour. */
+    --sidebar-rail:    color-mix(in srgb, var(--black) 32%, transparent);
 
     /* ── Topbar ─────────────────────────────────────────────────────────────
        The header's surface and what is drawn straight on it: the icon buttons, the
@@ -1656,6 +1660,7 @@
     /* One step off white, matching --bg-hover. The sidebar is white here, so the
        hover has to go darker; the dark theme's value goes lighter. */
     --sidebar-hover:  var(--slate-100);
+    --sidebar-rail:   color-mix(in srgb, var(--black) 5%, transparent);
 
     /* In light the filled step already clears 3:1 on a white card and on a track. */
     --go-mark:    var(--green-600);
@@ -1948,6 +1953,8 @@
        in this block is: the sidebar is pure black here, so the hover has further
        to travel before it registers as a hover at all. */
     --sidebar-hover:   var(--slate-700);
+    /* The sidebar is pure black here, so the rail can only go lighter. */
+    --sidebar-rail:    color-mix(in srgb, var(--white) 16%, transparent);
 
     --go-bg:      var(--green-900);
     --go-border:  var(--green-400);
@@ -2068,6 +2075,7 @@
     --sidebar-border:  var(--slate-600);
     --sidebar-fg:      var(--black);
     --sidebar-hover:   var(--slate-200);
+    --sidebar-rail:    color-mix(in srgb, var(--black) 12%, transparent);
 
     --go-bg:      var(--green-200);
     --go-bg-hover:  var(--green-300);
@@ -2191,6 +2199,8 @@
         --sidebar-border:  var(--slate-400);
         --sidebar-fg:      var(--white);
         --sidebar-hover:   var(--slate-700);
+        /* The sidebar is pure black here, so the rail can only go lighter. */
+        --sidebar-rail:    color-mix(in srgb, var(--white) 16%, transparent);
         --go-bg:      var(--green-900);
         --go-border:  var(--green-400);
         --go-fg:      var(--green-300);
@@ -2293,6 +2303,7 @@
         --sidebar-border:  var(--slate-600);
         --sidebar-fg:      var(--black);
         --sidebar-hover:   var(--slate-200);
+        --sidebar-rail:    color-mix(in srgb, var(--black) 12%, transparent);
         --go-bg:      var(--green-200);
         --go-bg-hover:  var(--green-300);
         --go-bg-active: var(--green-300);
@@ -2891,12 +2902,11 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 /* Inside the link: the nav scrolls and clips its sides, and a link fills its width. */
 .nav-link:focus-visible { outline-offset: var(--focus-ring-inset); }
 .nav-link:hover i { opacity: 1; }
-/* The current page: a bar at the start, as a selected row has, and a tint. Tinted rather than a solid brand pill, so the count badge on the same row stays
+/* The current page: a tint, and the bar every selected row has (69-selected-bar.css). Tinted rather than a solid brand pill, so the count badge on the same row stays
    readable and any brand hue works underneath. */
 .nav-link[aria-current]:not([aria-current="false"]) {
     background: var(--brand-tint);
     color: var(--brand-text);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--sidebar-active);
 }
 .nav-link[aria-current]:not([aria-current="false"]) i { opacity: 1; color: var(--brand-text); }
 /* Specificity, not !important: `.nav-link i` (0-1-1) above would otherwise win
@@ -3055,10 +3065,8 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 .sidebar.collapsed .nav-tools-sep { margin: var(--space-3) var(--space-7); transition: margin var(--snap); }
 /* A rail has no room to type in, so the nav filter goes with the labels. */
 .sidebar.collapsed .nav-filter { display: none; transition: display var(--motion-mid) allow-discrete; }
-/* A collapsed area rail is the rail alone: the panel goes, and the rail's own
-   divider with it, since the sidebar's edge now stands in the same place. */
+/* A collapsed area rail is the rail alone: the panel goes. */
 .sidebar.collapsed.sidebar--areas > .nav { display: none; transition: display var(--motion-mid) allow-discrete, min-width var(--snap); }
-.sidebar.collapsed.sidebar--areas .nav-areas { border-inline-end: none; transition: border-inline-end var(--snap); }
 
 }
 
@@ -4251,7 +4259,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     }
     .layout--responsive .sidebar .nav-group .nav-link { padding-inline-start: 0; }
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
-    .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
 
     /* The user widget's second line is the first thing to go: it is the longest
        string in the header and the least load-bearing.
@@ -4856,6 +4863,11 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
    The current area is `aria-expanded="true"` on a button and `aria-current="page"` on a
    link, which ActiveLink.AriaCurrent answers; both are styled alike.
 
+   The rail is a shade away from the sidebar (`--sidebar-rail`), and the current area is
+   painted in the sidebar's own colour with no edge between it and the panel, so the area
+   opens into its list. The bar marks the area and the filled row marks the page: inside the
+   panel the current link has the tint and no bar of its own.
+
    The rail's width is a knob beside the sidebar's own, and it is also the collapsed
    width: a collapsed area rail is the rail. */
 .sidebar.sidebar--areas {
@@ -4870,7 +4882,8 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    border-inline-end: 1px solid var(--sidebar-border);
+    /* A wash over the sidebar, so a sidebar in a colour of its own keeps a rail that fits it. */
+    background: var(--sidebar-rail);
 }
 /* The brand drops to its tile, as it does in the collapsed rail; the text stays in
    the accessibility tree. */
@@ -4890,11 +4903,8 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     scrollbar-width: none;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    /* Almost no inline padding: the rail is 64px and a label is set at --text-1, so
-       "Reference" needs every pixel — with 6px each side it broke as "Referenc e",
-       and only in the expanded rail, whose 1px divider took the last pixel. */
-    padding: var(--space-4) var(--space-1);
+    /* No padding: an area fills the rail from edge to edge, so the current one meets the
+       panel, and a label at --text-1 has every pixel of the rail's width. */
 }
 
 .nav-area {
@@ -4903,10 +4913,9 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     flex-direction: column;
     align-items: center;
     gap: var(--space-1);
-    padding: var(--space-4) 0;
+    padding: var(--space-5) 0;
     background: none;
     border: none;
-    border-radius: var(--radius-surface);
     color: var(--muted-here, var(--muted));
     font-family: inherit;
     font-size: var(--text-1);
@@ -4921,17 +4930,18 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
    where the language has one, and mid-word only as the last resort, which is what
    `anywhere` means beside `hyphens`. Give the page a `lang`, or there are no hyphens. */
 .nav-area > span { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
-.nav-area:hover { background: var(--sidebar-hover); color: var(--sidebar-fg); text-decoration: none; }
+/* The sidebar's hover under the rail's wash: as far from the rail as a link's is from the panel. */
+.nav-area:hover { background: linear-gradient(var(--sidebar-rail), var(--sidebar-rail)) var(--sidebar-hover); color: var(--sidebar-fg); text-decoration: none; }
 .nav-area:focus-visible { outline-offset: var(--focus-ring-inset); }
 .nav-area[aria-expanded="true"],
 .nav-area[aria-current]:not([aria-current="false"]) {
-    background: var(--brand-tint);
+    background: var(--sidebar-bg);
     color: var(--brand-text);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--sidebar-active);
 }
 
 /* The panel. Its width is what the sidebar leaves beside the rail, and it holds that width
-   while the sidebar closes over it (11-frame-sidebar.css). */
+   while the sidebar closes over it (11-frame-sidebar.css). It has no edge, so the
+   current area runs into it; forced colours, which drop the rail's shade, draw one. */
 .sidebar--areas > .nav { flex: 1; min-width: calc(var(--sidebar-width) - var(--nav-areas-width) - 1px); }
 
 /* The panel's heading sits on the brand's line, so the two columns share one
@@ -18196,9 +18206,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .table:not(.table--pin-start) tbody tr[aria-selected="true"] > td:first-child,
 .table:not(.table--pin-start) tbody tr[aria-selected="true"] > th:first-child { position: relative; }
 /* Drawn over the lines above and below the row, as the detail row's rule is, so the bar
-   fills the row from line to line and two selected rows read as one bar. An inset shadow
-   stopped at the cell's padding box, a border short at each end. The stacked layout keeps the
-   shadow: its cells carry their label in the ::before this one would be. */
+   fills the row from line to line and two selected rows read as one bar. The
+   stacked layout has no bar: a row there is a card, and takes a card's ring. */
 .table:not(.table--stack) tbody tr[aria-selected="true"] > td:first-child::before,
 .table:not(.table--stack) tbody tr[aria-selected="true"] > th:first-child::before {
     content: "";
@@ -18209,8 +18218,19 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     background: var(--selected);
     pointer-events: none;
 }
-.table--stack tbody tr[aria-selected="true"] > td:first-child,
-.table--stack tbody tr[aria-selected="true"] > th:first-child { box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected); }
+/* The same bar while a table that can stack has the room not to. */
+@media (width > 40rem) {
+    .table--stack tbody tr[aria-selected="true"] > td:first-child::before,
+    .table--stack tbody tr[aria-selected="true"] > th:first-child::before {
+        content: "";
+        position: absolute;
+        inset-block: -1px;
+        inset-inline-start: 0;
+        inline-size: 3px;
+        background: var(--selected);
+        pointer-events: none;
+    }
+}
 
 /* A cell that holds only a checkbox and its label. An inline-flex box sits on the line's
    baseline with the strut's descent under it, so the box stood a few pixels above the middle
@@ -19126,6 +19146,10 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     .table--stack thead :is(a, button, input, select, textarea, [tabindex]) { visibility: hidden; }
     .table--stack tr::after { content: none; }
     .table--stack tr { display: block; margin-bottom: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }
+    /* Selected as a card in a list is (60-lists.css): its edge, doubled by a line inside it. An
+       outline, because the cells would paint over a shadow; it gives way to the focus ring. */
+    .table--stack tbody tr[aria-selected="true"] { border-color: var(--selected); }
+    .table--stack tbody tr[aria-selected="true"]:not(:focus-visible) { outline: 1px solid var(--selected); outline-offset: -2px; }
     /* A body cell is one block: its label floats at the start, and everything else in
        it — a link, a line under it, an icon beside a word — flows at the end edge as one
        value, laid out the way it is in a wide cell. A flex row made each child a value
@@ -19388,7 +19412,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .list-row[aria-current="true"],
 .list-row[aria-selected="true"] {
     background: var(--brand-tint);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
 }
 
 /* The dominant field and its supporting line. min-width: 0 is what lets the
@@ -19533,7 +19556,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .list > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background: var(--btn-active-bg); }
 .list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])) {
     background: var(--brand-tint);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
 }
 .list > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover { background: var(--brand-tint-strong); }
 
@@ -20197,8 +20219,17 @@ html { --group-head-h: 2rem; }
 .split-btn > .btn:hover,
 .split-btn > .btn:focus-visible { position: relative; z-index: 1; }
 /* Between two filled buttons of the same colour the shared edge disappears, so the
-   split is drawn as a lighter inset line instead. */
-.split-btn > .btn--solid + .btn--solid { box-shadow: inset 1px 0 0 var(--surface-strong); }
+   split is drawn as a lighter line instead: a box, not an inset shadow (69-selected-bar.css). */
+.split-btn > .btn--solid + .btn--solid { position: relative; }
+.split-btn > .btn--solid + .btn--solid::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    background: var(--surface-strong);
+    pointer-events: none;
+}
 
 /* ── Icon-only and floating buttons ─────────────────────────────────────────
    .btn--icon is a square button with no label. It still needs an aria-label, and
@@ -22394,7 +22425,6 @@ dialog.lightbox::before {
 }
 .media-transcript li[aria-current="true"] {
     background: var(--brand-tint);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
     color: var(--fg);
 }
 .media-transcript-time {
@@ -29999,6 +30029,52 @@ button.inbox-item-title {
 }
 }
 
+/* ── 69-selected-bar.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── The bar of a selected row ───────────────────────────────────────────────
+   The bar at the inline start of what is selected or current: a sidebar link, an area in the
+   rail, a list row, the line of a transcript being spoken. Written once; a new row that is
+   marked this way joins the lists.
+
+   A box of its own, never `box-shadow: inset 3px 0 0`. A shadow is painted round all four
+   sides of the box, and where the box ends between two device pixels — on a phone, at any
+   zoom or scroll position that is not whole — a sliver of it shows along the top or the
+   bottom edge. `SelectedBarTests` fails on an inset shadow moved sideways.
+
+   A row with rounded corners is a card and takes a ring instead: a straight bar bends round
+   them. A table's row draws its bar in its first cell (59-table-extensions.css), over the
+   lines above and below it. */
+:where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"]),
+.nav-area[aria-expanded="true"],
+.list-row:is([aria-current="true"], [aria-selected="true"]),
+.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
+.media-transcript li[aria-current="true"] { position: relative; }
+
+:where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
+.nav-area[aria-expanded="true"]::before,
+.list-row:is([aria-current="true"], [aria-selected="true"])::before,
+.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before,
+.media-transcript li[aria-current="true"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 3px;
+    background: var(--selected);
+    pointer-events: none;
+}
+:where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
+.nav-area[aria-expanded="true"]::before { background: var(--sidebar-active); }
+
+/* Beside an area rail the bar is the area's. */
+.sidebar--areas .nav-link[aria-current]:not([aria-current="false"])::before,
+/* The item draws it for the row in it. */
+.list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+/* A card has its ring. */
+.list--cards > li > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+.list--cards > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before { content: none; }
+}
+
 /* ── 69-states.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── The state layer ─────────────────────────────────────────────────────────
@@ -30992,10 +31068,6 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    inline-end corner, which is the bottom left right to left. */
 [dir="rtl"] .card-resize--corner { cursor: nesw-resize; }
 
-/* The bar at the inline start of a selected row and of the current sidebar link is an inset shadow, whose offset is physical. */
-[dir="rtl"] { --selected-bar-x: -3px; }
-[dir="ltr"] { --selected-bar-x: 3px; }
-
 /* The switch knob travels from the inline start to the inline end. Its resting
    position is already logical; only the journey needs mirroring. */
 [dir="rtl"] .switch input[type="checkbox"]:checked::after { transform: translateX(calc(-1 * var(--choice-size))); }
@@ -31243,6 +31315,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --sidebar-fg:      CanvasText;
         --sidebar-active:  Highlight;
         --sidebar-hover:   Highlight;
+        --sidebar-rail:    transparent;
         --scrollbar:       CanvasText;
         --scrollbar-track: Canvas;
 
@@ -31352,6 +31425,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
        ring, which is an outline too: `:where()` leaves the selector as strong as it was. */
     .nav-link[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
     .nav-area[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
+    .nav-area[aria-expanded="true"]:where(:not(:focus-visible)),
     .topbar-nav-link[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
     .bottombar-item[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
     .menu-item[aria-current]:not([aria-current="false"]):where(:not(:focus-visible)),
@@ -31386,6 +31460,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .segmented-option:has(input:checked:where(:not(:focus-visible))),
     .choice-tile:has(> input:checked:where(:not(:focus-visible))),
     .form-check-list--cards > .form-check:has(> input:checked) { outline: 1px solid Highlight; }
+    /* The rail's shade is flattened away, so a line parts it from the panel. */
+    .nav-areas { outline: 1px solid var(--sidebar-border); outline-offset: -1px; }
     /* A row that shares its item with actions is marked round both. */
     .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]):not(:focus-visible) { outline: none; }
     /* A selected table row is a tint and an inset bar, and neither is painted here. Each

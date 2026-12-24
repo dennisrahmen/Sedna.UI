@@ -31,6 +31,11 @@
    The current area is `aria-expanded="true"` on a button and `aria-current="page"` on a
    link, which ActiveLink.AriaCurrent answers; both are styled alike.
 
+   The rail is a shade away from the sidebar (`--sidebar-rail`), and the current area is
+   painted in the sidebar's own colour with no edge between it and the panel, so the area
+   opens into its list. The bar marks the area and the filled row marks the page: inside the
+   panel the current link has the tint and no bar of its own.
+
    The rail's width is a knob beside the sidebar's own, and it is also the collapsed
    width: a collapsed area rail is the rail. */
 .sidebar.sidebar--areas {
@@ -45,7 +50,8 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    border-inline-end: 1px solid var(--sidebar-border);
+    /* A wash over the sidebar, so a sidebar in a colour of its own keeps a rail that fits it. */
+    background: var(--sidebar-rail);
 }
 /* The brand drops to its tile, as it does in the collapsed rail; the text stays in
    the accessibility tree. */
@@ -65,11 +71,8 @@
     scrollbar-width: none;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    /* Almost no inline padding: the rail is 64px and a label is set at --text-1, so
-       "Reference" needs every pixel — with 6px each side it broke as "Referenc e",
-       and only in the expanded rail, whose 1px divider took the last pixel. */
-    padding: var(--space-4) var(--space-1);
+    /* No padding: an area fills the rail from edge to edge, so the current one meets the
+       panel, and a label at --text-1 has every pixel of the rail's width. */
 }
 
 .nav-area {
@@ -78,10 +81,9 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-1);
-    padding: var(--space-4) 0;
+    padding: var(--space-5) 0;
     background: none;
     border: none;
-    border-radius: var(--radius-surface);
     color: var(--muted-here, var(--muted));
     font-family: inherit;
     font-size: var(--text-1);
@@ -96,17 +98,18 @@
    where the language has one, and mid-word only as the last resort, which is what
    `anywhere` means beside `hyphens`. Give the page a `lang`, or there are no hyphens. */
 .nav-area > span { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
-.nav-area:hover { background: var(--sidebar-hover); color: var(--sidebar-fg); text-decoration: none; }
+/* The sidebar's hover under the rail's wash: as far from the rail as a link's is from the panel. */
+.nav-area:hover { background: linear-gradient(var(--sidebar-rail), var(--sidebar-rail)) var(--sidebar-hover); color: var(--sidebar-fg); text-decoration: none; }
 .nav-area:focus-visible { outline-offset: var(--focus-ring-inset); }
 .nav-area[aria-expanded="true"],
 .nav-area[aria-current]:not([aria-current="false"]) {
-    background: var(--brand-tint);
+    background: var(--sidebar-bg);
     color: var(--brand-text);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--sidebar-active);
 }
 
 /* The panel. Its width is what the sidebar leaves beside the rail, and it holds that width
-   while the sidebar closes over it (11-frame-sidebar.css). */
+   while the sidebar closes over it (11-frame-sidebar.css). It has no edge, so the
+   current area runs into it; forced colours, which drop the rail's shade, draw one. */
 .sidebar--areas > .nav { flex: 1; min-width: calc(var(--sidebar-width) - var(--nav-areas-width) - 1px); }
 
 /* The panel's heading sits on the brand's line, so the two columns share one

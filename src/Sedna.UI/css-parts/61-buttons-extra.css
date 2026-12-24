@@ -33,8 +33,17 @@
 .split-btn > .btn:hover,
 .split-btn > .btn:focus-visible { position: relative; z-index: 1; }
 /* Between two filled buttons of the same colour the shared edge disappears, so the
-   split is drawn as a lighter inset line instead. */
-.split-btn > .btn--solid + .btn--solid { box-shadow: inset 1px 0 0 var(--surface-strong); }
+   split is drawn as a lighter line instead: a box, not an inset shadow (69-selected-bar.css). */
+.split-btn > .btn--solid + .btn--solid { position: relative; }
+.split-btn > .btn--solid + .btn--solid::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    background: var(--surface-strong);
+    pointer-events: none;
+}
 
 /* ── Icon-only and floating buttons ─────────────────────────────────────────
    .btn--icon is a square button with no label. It still needs an aria-label, and

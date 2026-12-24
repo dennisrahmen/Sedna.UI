@@ -19,7 +19,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "recover-from-a-failed-load", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "2a3fdbb3214a96d7"
+    "stamp": "3663af74906f0294"
   },
   {
     "page": "/table-editing",
@@ -36,7 +36,7 @@
       { "text": "A hierarchy of rows", "instead": "/table-large#tree-grid" }
     ],
     "goals": [ "edit-cells-in-place", "work-in-a-grid" ],
-    "stamp": "d494a5cb5ce76775"
+    "stamp": "4e7c95ee1e20923a"
   },
   {
     "page": "/table-large",
@@ -53,7 +53,7 @@
       { "text": "A table of a few dozen rows", "instead": "/table" }
     ],
     "goals": [ "filter-table-columns", "browse-thousands-of-rows", "expand-a-hierarchy-in-a-table" ],
-    "stamp": "ec6e8e220a2628aa"
+    "stamp": "7dd4380884080345"
   },
   {
     "page": "/table-columns",
@@ -69,7 +69,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "20a1145c7840c8c9"
+    "stamp": "8fa000537ab7095b"
   },
   {
     "page": "/filtering",
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "d71ea24a12f10f61"
+    "stamp": "1da0eb6f59a5a94b"
   },
   {
     "page": "/calendar",
@@ -172,7 +172,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "f51d6a290fc2f471"
+    "stamp": "b2d6c05f5b6b18b3"
   },
   {
     "page": "/calendar-agenda",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "b3c3dd0ba628a28b"
+    "stamp": "36a4ba7ff42adbfa"
   },
   {
     "page": "/graph-layouts",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "930849835be384a3"
+    "stamp": "76cc9f0e036b3d5e"
   },
   {
     "page": "/workflow-run",

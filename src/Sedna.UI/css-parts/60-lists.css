@@ -70,7 +70,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .list-row[aria-current="true"],
 .list-row[aria-selected="true"] {
     background: var(--brand-tint);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
 }
 
 /* The dominant field and its supporting line. min-width: 0 is what lets the
@@ -215,7 +214,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .list > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background: var(--btn-active-bg); }
 .list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])) {
     background: var(--brand-tint);
-    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected);
 }
 .list > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover { background: var(--brand-tint-strong); }
 

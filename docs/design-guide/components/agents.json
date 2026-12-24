@@ -84,7 +84,7 @@
       { "text": "A destructive confirmation the app asks for", "instead": "/modal#destructive-confirm" }
     ],
     "goals": [ "show-the-agents-reasoning", "check-the-tools-an-agent-ran", "approve-an-agent-action", "answer-an-agents-question", "follow-an-agents-plan", "ask-an-agent" ],
-    "stamp": "82c9311bd72cc1eb"
+    "stamp": "f0ffbcc69496ef0b"
   },
   {
     "page": "/agent-chat",
@@ -136,6 +136,6 @@
       { "text": "A typed conversation with an agent", "instead": "/agent-chat" }
     ],
     "goals": [ "talk-to-an-agent", "pick-a-microphone" ],
-    "stamp": "437e5c2c0e3fb7af"
+    "stamp": "81f1129e199827d9"
   }
 ]

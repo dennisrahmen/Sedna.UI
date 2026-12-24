@@ -118,6 +118,28 @@ public class SiteShellTests(CatalogueAppFixture app)
         await page.CloseAsync();
     }
 
+    [BrowserTheory]
+    [InlineData(false, null)]
+    [InlineData(true, "off")]
+    public async Task High_contrast_is_switched_on_and_off_in_the_display_menu(bool systemAsks, string? off)
+    {
+        var page = await WithoutCircuit(390);
+        if (systemAsks) await page.EmulateMediaAsync(new() { Contrast = Contrast.More });
+        const string Applied = "() => document.documentElement.getAttribute('data-contrast')";
+        const string Page = "() => getComputedStyle(document.documentElement).getPropertyValue('--sidebar-bg')";
+        var normal = await page.EvaluateAsync<string>(Page);
+
+        await page.Locator(".cat-display > button").ClickAsync();
+        var box = page.Locator(".cat-display").GetByLabel("High contrast");
+        await box.CheckAsync();
+        Assert.Equal("more", await page.EvaluateAsync<string?>(Applied));
+        if (!systemAsks) Assert.NotEqual(normal, await page.EvaluateAsync<string>(Page));
+
+        await box.UncheckAsync();
+        Assert.Equal(off, await page.EvaluateAsync<string?>(Applied));
+        await page.CloseAsync();
+    }
+
     [BrowserFact]
     public async Task On_a_phone_the_contents_are_folded_under_the_opening_text()
     {

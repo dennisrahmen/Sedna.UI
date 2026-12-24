@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [ "line-up-items-in-a-row" ],
-    "stamp": "0a3cf7c72b3db8f9"
+    "stamp": "603ff63ed6283a81"
   },
   {
     "page": "/utility-spacing",
@@ -46,7 +46,7 @@
       { "text": "Prose the app did not write", "instead": "/prose" }
     ],
     "goals": [ "tell-small-parts-apart", "read-long-text-in-part" ],
-    "stamp": "1f79c361b23f17f2"
+    "stamp": "43753182f4e37fb7"
   },
   {
     "page": "/utility-visibility",
@@ -62,7 +62,7 @@
       { "text": "A link that jumps past the navigation", "instead": "/frame#skip-link" }
     ],
     "goals": [ "print-a-page" ],
-    "stamp": "623fe1c631cac3a2"
+    "stamp": "209677430aecd4dc"
   },
   {
     "page": "/utility-scroll",
@@ -80,7 +80,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "508b586d8671b6db"
+    "stamp": "3595ea3b3565e6af"
   },
   {
     "page": "/utility-safe-area",

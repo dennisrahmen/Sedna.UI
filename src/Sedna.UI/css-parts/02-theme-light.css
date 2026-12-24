@@ -64,6 +64,7 @@
     /* One step off white, matching --bg-hover. The sidebar is white here, so the
        hover has to go darker; the dark theme's value goes lighter. */
     --sidebar-hover:  var(--slate-100);
+    --sidebar-rail:   color-mix(in srgb, var(--black) 5%, transparent);
 
     /* In light the filled step already clears 3:1 on a white card and on a track. */
     --go-mark:    var(--green-600);

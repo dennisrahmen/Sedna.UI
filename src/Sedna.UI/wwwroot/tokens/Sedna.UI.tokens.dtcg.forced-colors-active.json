@@ -206,6 +206,21 @@
       }
     }
   },
+  "sidebar": {
+    "sidebar-rail": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alpha": 0.0,
+        "hex": "#000000"
+      }
+    }
+  },
   "strip": {
     "strip-fade-on": {
       "$type": "number",

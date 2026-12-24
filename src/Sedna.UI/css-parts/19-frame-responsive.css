@@ -89,7 +89,6 @@
     }
     .layout--responsive .sidebar .nav-group .nav-link { padding-inline-start: 0; }
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
-    .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
 
     /* The user widget's second line is the first thing to go: it is the longest
        string in the header and the least load-bearing.
