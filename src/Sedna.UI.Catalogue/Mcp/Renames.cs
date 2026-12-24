@@ -213,7 +213,7 @@ internal static class Renames
                prints the change. The same line without `--dry-run` writes it. It lists the places it leaves to you.
             4. Build. The class check warns `SEDNAUI001` for a renamed name, `SEDNAUI002` for a removed one, and
                `SEDNAUI003` for a place to look at. Work through all three. With `-warnaserror`, add
-               `-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003` until they are gone.
+               `"-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003"` until they are gone.
             5. Pass each page's markup to `check_markup`, with the new version as `installedVersion`. Pass the pages as they
                were before step 3 once with the old version: `toCheck` then names what keeps its name and works differently,
                which nothing can tell from the new use.

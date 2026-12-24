@@ -21,7 +21,7 @@
     Silence one kind:       <NoWarn>$(NoWarn);SEDNAUI003</NoWarn>
     Leave files out:        <SednaUiClassCheckExclude>vendor/**;Legacy/**</SednaUiClassCheckExclude>
     Choose the files:       <SednaUiClassCheckFile Include="Pages/**/*.razor" />  (replaces the default set)
-    With -warnaserror:      -warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003  (or WarningsNotAsErrors)
+    With -warnaserror:      "-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003"  (or WarningsNotAsErrors)
 
     It runs before the compiler, so a removed C# member is explained beside the compiler's error,
     and on every build, so the warnings stay until the names are gone.

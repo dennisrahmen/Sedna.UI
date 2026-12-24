@@ -760,7 +760,7 @@ restored package they sit under `~/.nuget/packages/sedna.ui/<version>/`; the cat
   `<SednaUiClassCheck>false</SednaUiClassCheck>` turns it off, `<NoWarn>` silences one code,
   `SednaUiClassCheckExclude` leaves files out, and `SednaUiClassCheckFile` items replace the files it reads.
   The codes stay warnings under `TreatWarningsAsErrors`; a build with `-warnaserror` also takes
-  `-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003` until the upgrade is done.
+  `"-warnnotaserror:SEDNAUI001;SEDNAUI002;SEDNAUI003"` until the upgrade is done.
 - **The rename script**, `tooling/rename-classes.py`, applies the renames between two versions to the
   app's files: `python3 -I <package>/tooling/rename-classes.py --from 0.27.0 --dry-run .` prints the diff,
   and the same line without `--dry-run` writes it. It changes a name only where it can tell that it is one,
