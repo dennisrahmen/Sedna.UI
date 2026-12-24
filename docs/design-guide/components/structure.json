@@ -20,7 +20,7 @@
       { "text": "A block of code or output to copy", "instead": "/code-blocks" }
     ],
     "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "welcome-before-the-sign-in", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
-    "stamp": "10e146250931395e"
+    "stamp": "9d07e825e88c906e"
   },
   {
     "page": "/page-navigation",
@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "3aad8e601c87b4f9"
+    "stamp": "c3db68dce6a7a1be"
   },
   {
     "page": "/breadcrumbs",
@@ -49,7 +49,7 @@
       { "text": "The steps of a form", "instead": "/form-flow" }
     ],
     "goals": [ "show-where-a-page-sits", "browse-a-folder", "head-a-page", "say-a-page-was-not-found", "read-a-record" ],
-    "stamp": "f40f679c7d2e8d76"
+    "stamp": "401c262d9c41f542"
   },
   {
     "page": "/card",
@@ -73,7 +73,7 @@
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
     "goals": [ "tell-small-parts-apart", "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers", "work-in-panes-side-by-side", "mark-a-card-as-new" ],
-    "stamp": "d18904acfec4924c"
+    "stamp": "c7522020ff03c909"
   },
   {
     "page": "/grid",
@@ -93,7 +93,7 @@
       { "text": "The app's frame: sidebar, topbar and page", "instead": "/frame" }
     ],
     "goals": [ "lay-out-a-dashboard", "work-beside-a-side-panel", "show-a-key-figure", "jump-to-a-section", "fill-in-a-form", "see-how-things-stand", "read-a-record", "work-through-records", "keep-generated-work-open", "open-a-page-from-a-card" ],
-    "stamp": "74d2c406d3142d0f"
+    "stamp": "5aad75c2a6b68089"
   },
   {
     "page": "/panel-grid",
@@ -110,7 +110,7 @@
       { "text": "Reordering a list", "instead": "/drag-drop" }
     ],
     "goals": [ "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "7d7c502a5ebd364c"
+    "stamp": "f742a9b4671b6ec2"
   },
   {
     "page": "/list",
@@ -123,16 +123,18 @@
       { "page": "/empty-state", "how": "In the list's place when a whole view has nothing in it; .list-empty when the list stays among its toolbar and heading." },
       { "page": "/drawer#record-detail", "how": "A row that opens a drawer with the record, so the reader keeps their place." },
       { "page": "/menu", "how": "A menu for a row that is itself a link or a button stands after it in a .list-item, never inside it." },
+      { "page": "/popover", "how": "In a .list--long a row cuts what it draws outside itself, so its menu opens as a popover." },
       { "page": "/button#icon-only-buttons", "how": "A dense list of row tools takes data-density=\"compact\", so its small icon buttons are 24px at the default text size, and never smaller." }
     ],
     "notFor": [
       { "text": "Values compared down columns", "instead": "/table" },
+      { "text": "Thousands of rows", "instead": "/table-large" },
       { "text": "A record of what happened and when", "instead": "/timeline" },
       { "text": "Nested items the reader walks and opens", "instead": "/tree" },
       { "text": "A list of files", "instead": "/files#file-list" }
     ],
     "goals": [ "open-an-item-from-a-list", "group-a-list-under-headings", "choose-from-an-action-sheet", "list-running-jobs", "explain-an-empty-view", "finish-parts-in-any-order", "show-a-score", "work-through-records", "list-people", "pick-a-conversation" ],
-    "stamp": "0fc04dd12c3e4a87"
+    "stamp": "5b3cf879abccdf4a"
   },
   {
     "page": "/collections",
@@ -150,7 +152,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
-    "stamp": "2c518dbeb9c0ee8d"
+    "stamp": "b262b0f5cb2441b4"
   },
   {
     "page": "/tree",
@@ -167,7 +169,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "b1e30382d0e2a096"
+    "stamp": "c84a7040b4b2c71f"
   },
   {
     "page": "/timeline",
@@ -186,7 +188,7 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "see-what-happened-to-a-record", "open-a-record-beside-the-list" ],
-    "stamp": "980a08b0102c49de"
+    "stamp": "a181c31ccd4e12b1"
   },
   {
     "page": "/tabs",
@@ -196,7 +198,8 @@
       { "page": "/page-recipes#detail-page", "how": "A record's sections under its page head, each tab a link with its count." },
       { "page": "/code-blocks#several-files-in-a-card", "how": "One file per tab, each a flush code block." },
       { "page": "/badge", "how": ".tab-count after a tab's label, for how many its panel holds." },
-      { "page": "/menu#anchored-under-a-trigger", "how": "A tab that opens a menu sits in a .menu-anchor and takes its share of a .tabs--fill row." }
+      { "page": "/menu#anchored-under-a-trigger", "how": "A tab that opens a menu sits in a .menu-anchor and takes its share of a .tabs--fill row." },
+      { "page": "/grid#main-column-and-aside", "how": "Tabs down the side: a tablist with aria-orientation=\"vertical\" that is the .sedna-split-aside, first in a .sedna-split, with the panels beside it." }
     ],
     "notFor": [
       { "text": "Changing a setting or a view mode", "instead": "/segmented" },
@@ -205,6 +208,6 @@
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything" ],
-    "stamp": "e2d7726fbc153086"
+    "stamp": "d5438c1178a95359"
   }
 ]

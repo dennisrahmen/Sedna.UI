@@ -99,8 +99,8 @@
       { "page": "/avatar#acting-as-in-a-list", "role": "part" },
       { "page": "/topbar#user-menu", "role": "part" }
     ],
-    "how": "The user widget shows the person being acted as, .avatar--ring-warn on the avatar and an Acting as badge in place of the e-mail line; its menu says who is really signed in and offers the way back. In a user list the same ring and badge mark that person.",
-    "avoid": "A ring with no words: write Acting as beside it, and on the trigger's aria-label where a phone hides the badge."
+    "how": "The user widget shows the name and e-mail of the person being acted as, .avatar--ring-warn on the .user-avatar and Acting as in the trigger's aria-label; its menu says who is really signed in and offers the way back. In a user list the same ring and a .badge--warn that says Acting as mark that person.",
+    "avoid": "A ring with no words: write Acting as beside it in a list, and in the trigger's aria-label in the header."
   },
   {
     "id": "list-people",

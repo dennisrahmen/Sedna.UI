@@ -21,7 +21,7 @@
       { "page": "/nav#active-link", "role": "part" },
       { "page": "/frame#full-shell", "role": "part" }
     ],
-    "how": "A .nav in the .sidebar, one .nav-link per page with an icon and its label, sections under a .nav-section-label and folding groups as .nav-group. ActiveLink marks the current page with aria-current.",
+    "how": "A .nav in the .sidebar, one .nav-link per page with an icon and its label, sections under a .nav-section-label and folding groups as .nav-group. Blazor's NavLink marks the current page with aria-current, the root link with NavLinkMatch.All; ActiveLink answers the same for a group that opens or an area.",
     "avoid": "A link without an icon, which the collapsed rail leaves as a blank box."
   },
   {
@@ -30,10 +30,11 @@
     "phrases": [ "collapse the menu", "collapsible sidebar", "icon rail", "mini sidebar", "navigation rail" ],
     "answer": [
       { "page": "/nav#collapsed-rail", "role": "primary" },
+      { "page": "/frame#collapsing-the-sidebar", "role": "part" },
       { "page": "/topbar", "role": "part" },
       { "page": "/frame#narrow-screens", "role": "part" }
     ],
-    "how": ".collapsed on the .sidebar, toggled by a .topbar-btn--start in the header: the labels drop, the counts ride the icons and each link's data-tip becomes its hover-hint label. .layout--responsive forces the rail on a narrow screen.",
+    "how": "A .topbar-btn--start in the header flips .collapsed on the .sidebar, says so with aria-pressed and keeps the choice in the browser: the labels drop, the counts ride the icons and each link's data-tip becomes its hover-hint label. .layout--responsive forces the rail on a narrow screen, where .topbar-btn--rail takes the button away.",
     "avoid": "Hiding the sidebar altogether on a wide screen, which takes away the way to every other page."
   },
   {
@@ -138,7 +139,7 @@
       { "page": "/status-bar#six-states", "role": "part" },
       { "page": "/common-pages#session-expired", "role": "part" }
     ],
-    "how": "One .status-bar row per state inside #components-reconnect-modal in the host page; Blazor sets the state class on the container and the matching row shows. Resume and Retry are plain onclick handlers that fall back to a reload.",
+    "how": "One .status-bar row per state inside #components-reconnect-modal in the host page; Blazor sets the state class on the container and the matching row shows. Resume and Retry carry data-status-action=\"resume\" and \"retry\", which the script answers and which fall back to a reload.",
     "avoid": "Putting .status-bar on the id itself, or leaving out a state's row, which shows that state as an empty strip."
   },
   {
@@ -149,7 +150,7 @@
       { "page": "/status-bar#unhandled-error-bar", "role": "primary" },
       { "page": "/common-pages#something-went-wrong", "role": "part" }
     ],
-    "how": "A .status-bar--error strip inside #blazor-error-ui with a Reload action and a dismiss button, both plain onclick handlers because the circuit is gone by then.",
+    "how": "A .status-bar--error strip inside #blazor-error-ui with a Reload action and a dismiss button, marked data-status-action=\"reload\" and \"dismiss\" for the script, because the circuit is gone by then.",
     "avoid": "Putting the class on #blazor-error-ui itself, whose inline display: block then lays the bar out as a line of text."
   },
   {
@@ -329,9 +330,10 @@
     "answer": [
       { "page": "/common-pages#not-found", "role": "primary" },
       { "page": "/frame#full-shell", "role": "part" },
-      { "page": "/breadcrumbs#breadcrumb-trail", "role": "part" }
+      { "page": "/breadcrumbs#breadcrumb-trail", "role": "part" },
+      { "page": "/search#ranking-pages-from-c", "role": "part" }
     ],
-    "how": "The frame stays, since the reader is signed in, and one .empty-state--page sits at the top of .page under the trail. It names the reference that was not found and offers to search for it.",
+    "how": "The frame stays, since the reader is signed in, and one .empty-state--page sits at the top of .page under the trail. It names the reference that was not found and offers to search for it; RankSearchAsync finds the pages nearest the words of the address.",
     "avoid": "Dropping the frame, which takes away the nav the reader would carry on with."
   },
   {
@@ -386,7 +388,7 @@
     "answer": [
       { "page": "/page-recipes#overview-page", "role": "primary" },
       { "page": "/stat#row-of-tiles", "role": "part" },
-      { "page": "/grid#two-independent-columns", "role": "part" }
+      { "page": "/grid#column-spans", "role": "part" }
     ],
     "how": "The figures first, as a .stat-row in one card; the charts on a .sedna-grid-24 under them; then the lists that send the reader somewhere, each panel ending in a link to the page it summarises. A control for the period goes in the page head.",
     "avoid": "A period control inside one card, which reads as that card's alone when it applies to the whole page."
@@ -402,7 +404,7 @@
       { "page": "/pager#numbered-pages", "role": "part" },
       { "page": "/chip#applied-filters", "role": "part" }
     ],
-    "how": "Page head, toolbar, the chips of what is applied, the table in a card and the pager, each a child of .page so its rhythm spaces them. The toolbar's count and the pager agree.",
+    "how": "Page head, toolbar, the chips of what is applied, the table in a card and the pager, each a child of .page so its rhythm spaces them. The toolbar's count and the pager agree. On a phone .table--stack turns each row into a card, and a .table-stack-only select stands in for the sortable headings.",
     "avoid": "Swapping the table for an empty page when a filter finds nothing: the table keeps its head and one .tr-empty row; or building the page when only the search above a list is missing, which is the toolbar alone."
   },
   {

@@ -17,14 +17,14 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "work-in-panes-side-by-side", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired", "set-the-space-between-items" ],
-    "stamp": "8d5e016cbb0b7863"
+    "stamp": "dac4b8de5c65cb63"
   },
   {
     "page": "/nav",
     "useFor": "Moving between the app's pages from the sidebar: links with icons and counts, the current page marked, groups that fold, and a rail of icons.",
     "combineWith": [
       { "page": "/frame#full-shell", "how": "The .nav goes in the .sidebar under the brand, with .nav-tools at its foot: the status cards and tool links that stay in view while the links scroll." },
-      { "page": "/topbar", "how": "A .topbar-btn--start at the start of the header collapses the sidebar to its rail and expands it again." },
+      { "page": "/frame#collapsing-the-sidebar", "how": "A .topbar-btn--start at the start of the header collapses the sidebar to its rail and expands it again; .topbar-btn--rail takes it away where the rail is forced." },
       { "page": "/hover-hints", "how": "On the collapsed rail a link's data-tip is its label: the hover hint shows it beside the icon on hover, focus and a long press." },
       { "page": "/nav-layouts", "how": "When one list holds too many pages, the same links go into accordion groups, a filtered nav or an area rail." }
     ],
@@ -35,14 +35,14 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "52c349153407b498"
+    "stamp": "2d6dcd06c46ba56d"
   },
   {
     "page": "/nav-layouts",
     "useFor": "Arranging a sidebar that has outgrown one list: text-only sections, accordion groups, a filter over the links, or one nav per area chosen from a rail or the header.",
     "combineWith": [
       { "page": "/nav#nav-items", "how": "Every layout is built from the same .nav-link rows, so a link moves between them unchanged." },
-      { "page": "/nav#active-link", "how": "ActiveLink marks the current link, and an area's link by the prefix its pages share." },
+      { "page": "/nav#active-link", "how": "NavLink marks the current link; ActiveLink marks a group that opens or an area's link by the prefix its pages share." },
       { "page": "/topbar", "how": "Areas in the header are .topbar-nav links at the start of the topbar, with the sidebar listing the current area's pages." },
       { "page": "/bottombar#menu-first", "how": "On a phone the bar holds the places used most and a sheet holds the whole nav." }
     ],
@@ -52,7 +52,7 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "e0b8ffed074f87b7"
+    "stamp": "ef128d8883be14d4"
   },
   {
     "page": "/bottombar",
@@ -71,7 +71,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "4057665448bb1fa6"
+    "stamp": "7b617d15d0022d71"
   },
   {
     "page": "/topbar",
@@ -92,22 +92,23 @@
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
     "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
-    "stamp": "bdd3edecd8fb080a"
+    "stamp": "3b0d5dccdb1f8d67"
   },
   {
     "page": "/search",
     "useFor": "Searching the whole app from the header: a box in a <search> landmark the script ranks against an index the app registers, and a result panel the app writes.",
     "combineWith": [
       { "page": "/topbar", "how": "The box sits at the start of the topbar, after the nav toggles and before .topbar-spacer." },
-      { "page": "/bottombar", "how": "Under a bottom bar the box steps back on a phone, where the bar's end cell is the search." },
-      { "page": "/palette", "how": "The command palette is the keyboard's way to the same pages, and shares the search's matcher." }
+      { "page": "/bottombar", "how": "Under a bottom bar the .topbar-btn--search steps back on a phone, where the bar's end cell is the search." },
+      { "page": "/palette", "how": "The command palette is the keyboard's way to the same pages, and shares the search's matcher." },
+      { "page": "/common-pages#not-found", "how": "RankSearchAsync ranks the same index from C#, so a page that was not found can offer the nearest ones." }
     ],
     "notFor": [
       { "text": "Searching the rows of one list", "instead": "/toolbar#filters-and-a-count" },
       { "text": "Running a command by name", "instead": "/palette" }
     ],
-    "goals": [ "search-the-whole-app", "find-a-record-from-the-keyboard" ],
-    "stamp": "994d5d3ab1028ee4"
+    "goals": [ "search-the-whole-app", "find-a-record-from-the-keyboard", "say-a-page-was-not-found" ],
+    "stamp": "3b5c145afe85525b"
   },
   {
     "page": "/status-bar",
@@ -123,7 +124,7 @@
       { "text": "The state of one live feed on a page", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "show-connection-state" ],
-    "stamp": "34b5940a53be9074"
+    "stamp": "bd1c3b7f4577c421"
   },
   {
     "page": "/banner",
@@ -140,7 +141,7 @@
       { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance-page" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
-    "stamp": "03c06079e34f0b83"
+    "stamp": "e4a44a428308503b"
   },
   {
     "page": "/hover-hints",
@@ -157,7 +158,7 @@
       { "text": "Links or rich content on hover", "instead": "/popover#hover-and-long-press" }
     ],
     "goals": [ "show-status-history", "explain-a-control", "act-with-an-icon-button", "explain-a-disabled-action" ],
-    "stamp": "a9f75e380ad6bff3"
+    "stamp": "4727ef1e73e84219"
   },
   {
     "page": "/common-pages",
@@ -178,7 +179,7 @@
       { "text": "Signing in", "instead": "/page-recipes#sign-in-page" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "explain-access-denied", "say-a-page-was-not-found", "recover-from-a-server-error", "sign-in-after-the-session-expired", "warn-before-the-session-ends", "say-when-maintenance-ends", "count-down-to-a-deadline" ],
-    "stamp": "4cba0ee6dbc0600b"
+    "stamp": "97d0557e14fc73e4"
   },
   {
     "page": "/page-recipes",
@@ -199,6 +200,6 @@
       { "text": "A dashboard of panels the reader arranges", "instead": "/panel-grid#panels-the-reader-reorders" }
     ],
     "goals": [ "search-the-whole-app", "see-who-is-signed-in", "sign-in", "see-how-things-stand", "find-a-record-on-a-list-page", "read-a-record", "create-or-edit-a-record", "do-a-task-in-steps", "work-through-records", "search-everything", "change-settings", "manage-their-account", "ask-if-a-page-helped", "show-content-loading", "explain-an-empty-view", "group-settings-in-boxes", "answer-one-question-at-a-time", "jump-to-a-section", "see-the-step-they-are-on", "see-what-a-site-offers", "keep-a-list-searchable-while-it-scrolls", "change-the-appearance" ],
-    "stamp": "f442d966380216b2"
+    "stamp": "7daf51ef50879471"
   }
 ]

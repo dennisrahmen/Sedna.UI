@@ -7,7 +7,7 @@
       { "page": "/breadcrumbs#breadcrumb-trail", "role": "primary" },
       { "page": "/structure#title-and-actions", "role": "part" }
     ],
-    "how": "A .breadcrumb above the page head, every level a link and the current page a span with aria-current=\"page\".",
+    "how": "A .breadcrumb above the page head, every level a link and the current page the last .breadcrumb-item, plain text with aria-current=\"page\".",
     "avoid": "Adding breadcrumbs where the sidebar already shows the current page: they repeat it and earn nothing."
   },
   {
@@ -76,7 +76,7 @@
       { "page": "/card#guarded-card", "role": "primary" },
       { "page": "/card#over-taller-content", "role": "part" }
     ],
-    "how": "A .guard over a card with position: relative, its .guard-card saying why in one sentence and holding the one button that lifts it; the content behind is inert, so it is read but not reached.",
+    "how": "A .guard as a child of the card it covers, its .guard-card saying why in one sentence and holding the one button that lifts it; the content behind is inert, so it is read but not reached.",
     "avoid": "Leaving inert off the guarded content, which keeps every control behind the scrim in the tab order."
   },
   {
@@ -133,14 +133,15 @@
   {
     "id": "open-an-item-from-a-list",
     "goal": "Let the user pick an item from a list and open it",
-    "phrases": [ "list view", "simple list", "item list with subtitles", "clickable list rows", "mobile list" ],
+    "phrases": [ "list view", "simple list", "item list with subtitles", "clickable list rows", "mobile list", "list with hundreds of rows" ],
     "answer": [
       { "page": "/list#rows-that-open-or-act", "role": "primary" },
       { "page": "/list#rows-as-cards", "role": "part" },
+      { "page": "/list#hundreds-of-rows", "role": "part" },
       { "page": "/list#nothing-in-it", "role": "part" },
       { "page": "/badge", "role": "part" }
     ],
-    "how": "A ul.list whose rows are a.list-row to open a record or button.list-row to act, each a .list-title with a .list-sub under it and the state in .list-meta. --cards turns the same markup into separate cards for a work list.",
+    "how": "A ul.list whose rows are a.list-row to open a record or button.list-row to act, each a .list-title with a .list-sub under it and the state in .list-meta. --cards turns the same markup into separate cards for a work list, and --long keeps several hundred rows quick.",
     "avoid": "A click handler on the li: the row is a link or a button, or it has no focus, no keyboard and no announcement."
   },
   {
@@ -273,7 +274,7 @@
       { "page": "/structure#light-panel-on-a-dark-page", "role": "part" },
       { "page": "/structure#with-a-picture", "role": "part" }
     ],
-    "how": "data-variant=\"dark\" on the element: every token that differs by variant is redeclared inside it, so a .btn, a .btn--ghost, a badge, a link and a field read as they do on a dark page, and the colour-blind palette and high contrast still apply.",
+    "how": "data-variant=\"dark\" on the element: every token that differs by variant is redeclared inside it, so a .btn, a .btn--ghost, a badge, a link and a field read as they do on a dark page, and the colour-blind palette and high contrast still apply. It sets the tokens and paints nothing itself, so put it on something with a background, such as a .card.",
     "avoid": "Writing a button of your own for the dark band: the next control you put there is wrong again."
   }
 ]

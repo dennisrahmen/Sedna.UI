@@ -43,10 +43,11 @@
     "phrases": [ "edit dialog", "form in a modal", "modal form", "popup form", "dialog component with a result" ],
     "answer": [
       { "page": "/modal#component-of-its-own", "role": "primary" },
+      { "page": "/modal#form-with-an-error", "role": "part" },
       { "page": "/modal#asking-before-it-closes", "role": "part" },
       { "page": "/form#label-field-and-hint", "role": "part" }
     ],
-    "how": "A component of its own that writes a dialog.modal with its form, presented with ISednaOverlays.ShowAsync from one SednaOverlayHost in the layout and closed with Overlay.CloseAsync(result). data-close-guard asks before Escape throws away what was typed.",
+    "how": "A component of its own that writes a dialog.modal with its form, presented with ISednaOverlays.ShowAsync from one SednaOverlayHost in the layout and closed with Overlay.CloseAsync(result). data-close-guard asks before Escape throws away what was typed. A form the app checks has no method=\"dialog\": a wrong answer leaves the dialog open, its message under the field and the focus in it.",
     "avoid": "Rendering the dialog component inline in the page and opening it through a @ref: it is rendered on every visit and its state outlives each opening."
   },
   {
@@ -59,7 +60,7 @@
       { "page": "/spotlight#three-step-tour", "role": "part" }
     ],
     "how": "A .modal.deck of a few slides, one rendered at a time and keyed on the step, with a dot button per step marked aria-current=\"step\", the position in words, and Back and Next. A tour of the page itself follows once the reader has seen it.",
-    "avoid": "A deck of more than a few slides: what the reader needs to start is short, and the rest is better shown on the page itself."
+    "avoid": "A deck of more than a few slides: what the reader needs to start is short, and the rest is better shown on the page itself; or fields on a slide, which belong on a page of steps."
   },
   {
     "id": "open-a-record-beside-the-list",
