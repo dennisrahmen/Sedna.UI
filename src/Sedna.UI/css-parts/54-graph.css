@@ -24,7 +24,7 @@
    `data-graph-state` on `.graph`: loading, ready, empty, filtered or error.
    `.graph-wait` covers the canvas while loading; `.graph-empty` shows when there are
    no records at all, `.graph-empty--filtered` when there are records and the filters
-   hide every one, and `.graph-empty--error` when the data could not be read.
+   hide every one, and `.graph-empty--failed` when the data could not be read.
 
    ── Colour ──
    A record's `data-tone` is one of the series the rest of the data-visualisation
@@ -40,6 +40,9 @@
    panel together.
    ─────────────────────────────────────────────────────────────────────────── */
 .graph {
+    /* A link's line. It has to be seen by itself, so it is held to 3:1 against the ground like a
+       field's edge; --border-strong is the calmer line of a panel and is not. */
+    --graph-line: var(--field-border);
     container: sedna-graph / inline-size;
     position: relative;
     display: grid;
@@ -188,7 +191,8 @@
 .graph-tip {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 0;
+    /* rtl-ok: the script places it in the canvas's own pixels, which count from the left. */
+    left: 0;
     z-index: 3;
     display: flex;
     flex-direction: column;
@@ -225,7 +229,8 @@
 .graph-menu {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 0;
+    /* rtl-ok: the script places it in the canvas's own pixels, which count from the left. */
+    left: 0;
     z-index: 3;
     min-width: 12rem;
 }
@@ -266,13 +271,16 @@
 .graph[data-graph-state]:not([data-graph-state="loading"]) .graph-wait { display: none; }
 .graph-empty {
     display: none;
-    align-items: center;
+    /* A message with a button is taller than a small graph at a larger text size: it scrolls
+       inside the frame rather than being cut by it. */
+    align-items: safe center;
     justify-content: center;
+    overflow: auto;
     margin: 0;
 }
-.graph[data-graph-state="empty"] .graph-empty:not(.graph-empty--filtered, .graph-empty--error),
+.graph[data-graph-state="empty"] .graph-empty:not(.graph-empty--filtered, .graph-empty--failed),
 .graph[data-graph-state="filtered"] .graph-empty--filtered,
-.graph[data-graph-state="error"] .graph-empty--error { display: flex; }
+.graph[data-graph-state="error"] .graph-empty--failed { display: flex; }
 
 /* ── The legend ────────────────────────────────────────────────────────────────
    Keys for what the colours, shapes and lines mean. As filter chips — `button.chip`
@@ -377,6 +385,8 @@
     padding: var(--space-7);
     overflow: auto;
 }
+/* What stands in a split beside or around the graph, told by the split it stands in. */
+.graph-frame:fullscreen .sedna-split:has(.graph) { --graph-column: size; }
 /* Everything between the frame and the graph — a card, its body, a split — grows into
    the screen, so the graph takes whatever the toolbar and the legend leave, however deep
    the app nested it. A split stays a row; its side panel stretches with the graph. */
@@ -399,7 +409,7 @@
    so the rows share the split's height instead: beside the graph the panel is held to
    the graph's row and its `.card--fill` body scrolls, and stacked the two share the
    screen. */
-.graph-frame:fullscreen .sedna-split:has(.graph) > * { contain: size; }
+.graph-frame:fullscreen .sedna-split > * { contain: var(--graph-column, none); }
 .graph-frame:fullscreen .sedna-split:has(.graph) {
     flex: 1 1 auto;
     min-height: 0;
@@ -436,6 +446,29 @@
 [data-graph-direction="out"] .graph-direction-out,
 [data-graph-direction="in"] .graph-direction-in,
 [data-graph-direction="both"] .graph-direction-both { display: inline; }
+
+/* The drawing did not arrive and the app wrote no message for it: the list instead. */
+.graph[data-surface-fallback] {
+    display: block;
+    height: auto;
+    max-height: var(--graph-height, 26rem);
+    overflow: auto;
+}
+.graph[data-surface-fallback] .graph-canvas,
+.graph[data-surface-fallback] .graph-tools,
+.graph[data-surface-fallback] .graph-minimap { display: none; }
+.graph[data-surface-fallback] .graph-data {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: var(--space-5) var(--space-5) var(--space-5) var(--space-8);
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    color: var(--fg-soft);
+}
+.graph[data-surface-fallback] .graph-data :empty { display: none; }
 
 /* ── Without scripting ─────────────────────────────────────────────────────────
    Nothing in this library requires JavaScript, and a canvas cannot be drawn without
@@ -475,3 +508,6 @@
     .graph-menu,
     .graph-edge-tool { display: none; }
 }
+/* Printed in the light variant and on its own ground, which is also what the names are outlined
+   with. An attribute rather than @media print: the canvas is painted before that applies. */
+.graph[data-surface-paper] { background: var(--card-bg); }

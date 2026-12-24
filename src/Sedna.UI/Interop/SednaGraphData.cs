@@ -220,6 +220,9 @@ public static class SednaGraphTone
     /// <summary>The brand colour itself.</summary>
     public const string Brand = "brand";
 
+    /// <summary>The colour of what is secret or confidential.</summary>
+    public const string Secret = "secret";
+
     /// <summary>The accent colour.</summary>
     public const string Accent = "accent";
 }

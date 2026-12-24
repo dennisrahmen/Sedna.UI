@@ -158,6 +158,7 @@ function svgOf(g, ground) {
     const pad = 24;
     const x0 = bb.x1 - pad, y0 = bb.y1 - pad, w = bb.w + pad * 2, h = bb.h + pad * 2;
     const font = palette(g.colours).font;
+    const boxed = boxIcon(g.options.textScale || 1);
     const out = [];
     const title = g.el.getAttribute('aria-label');
     out.push(`<svg xmlns="${SVG_NS}" viewBox="${num(x0)} ${num(y0)} ${num(w)} ${num(h)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img"${title ? ` aria-label="${esc(title)}"` : ''} font-family="${esc(font)}">`);
@@ -225,9 +226,9 @@ function svgOf(g, ground) {
         }
         const icon = n.data('icon') ? g.icons.image(n.data('icon'), box ? stroke : ground, 32) : null;
         if (icon) {
-            // A box's icon sits 12px in from its left edge (background-position-x); a dot's is centred.
-            const size = box ? 16 : Math.min(nw, nh) * 0.56;
-            const ix = box ? p.x - nw / 2 + 12 : p.x - size / 2;
+            // A box's icon sits in from its left edge, as on the canvas; a dot's is centred.
+            const size = box ? boxed.size : Math.min(nw, nh) * 0.56;
+            const ix = box ? p.x - nw / 2 + boxed.at : p.x - size / 2;
             parts.push(`<image href="${icon}" x="${num(ix)}" y="${num(p.y - size / 2)}" width="${num(size)}" height="${num(size)}"/>`);
         }
         const label = n.style('label');
@@ -240,7 +241,7 @@ function svgOf(g, ground) {
                 const lines = wrapLines(label, maxW, `${weight} ${size}px ${font}`);
                 const lh = size * 1.35;
                 const top = p.y - ((lines.length - 1) * lh) / 2;
-                const tx = p.x + (n.data('icon') ? 10 : 0);
+                const tx = p.x + (n.data('icon') ? boxed.shift : 0);
                 parts.push(`<text x="${num(tx)}" y="${num(top)}" text-anchor="middle" dominant-baseline="middle" font-size="${num(size)}" font-weight="${weight}" fill="${colour}">`
                     + lines.map((l, i) => `<tspan x="${num(tx)}" y="${num(top + i * lh)}">${esc(l)}</tspan>`).join('') + '</text>');
             } else {

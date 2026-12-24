@@ -59,7 +59,18 @@ const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
 const rootScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
 const labelMaxPx = k => 180 * k;
 // A dot's name smaller than this on screen is not drawn at all.
-const minNamePx = k => 6 * k;
+const minNamePx = k => 9 * k;
+/* A hub's name is what a map seen from far out is read by, so it never shrinks below that size:
+   the zoom handed to a hub follows the view where its name would. */
+const hubStep = (n, k, zoom) => labelPx(n, k) * zoom / (minNamePx(k) * 1.05);
+/* A link is never thinner on screen than this. Around dots a line's width is in the drawing, so
+   seen from far out it falls under a pixel and the browser fades it away: `thin` is the zoom, in
+   coarse steps, that such a link is widened for (40-view.js). */
+const MIN_LINE = 0.75;
+const lineWidth = (e, width) => Math.max(width, MIN_LINE / (e.data('thin') || 1));
+/* How strong an ordinary link is drawn. A few hundred lines are each read; thousands are read
+   as a texture, and at full strength they are a solid patch over the records. */
+const linkStrength = count => (count <= 600 ? 1 : Math.max(0.35, Math.sqrt(600 / count)));
 const labelPx = (n, k) => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * k;
 const labelSize = (n, k) => labelPx(n, k) / zoomOf(n);
 
@@ -84,6 +95,9 @@ function textWidth(text, weight, px, family) {
     }
     return w * px / at;
 }
+/* A box's icon beside its name: its size, how far in it stands, and how far the name moves over
+   for it. Shared with the exported picture (60-export.js). */
+const boxIcon = k => ({ size: 16 * k, at: 12 * k, shift: 10 * k });
 const sizeOf = weight => Math.min(14 + 5 * Math.sqrt(Math.max(weight, 0)), 46);
 
 /* Where a dot's name goes. Beneath it, except in a hierarchy that runs sideways: there a
@@ -123,8 +137,11 @@ function styleFor(colours, icons, options, extra) {
     const toneColour = n => c(nodeTone(n, options), p.line);
     const box = n => (n.data('display') || options.nodes) === 'box';
     const nameOf = n => (box(n) ? n.data('boxLabel') : n.data('label')) || '';
-    const edgeTone = e => c(tokenOfTone(e.data('tone')), p.line);
-    const edgeWidth = e => (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1);
+    const edgeTone = e => c(tokenOfTone(e.data('tone')), p.link);
+    const edgeWidth = e => lineWidth(e, (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1));
+    const strength = linkStrength(options.links || 0);
+    // The icon of a box, in the size of its text.
+    const icon = boxIcon(k);
     // A run's colours (43-run.js): the agent's for what is running now, the semantic ones for the rest.
     const run = { agent: c('--agent-to', p.brand), go: c('--go-mark', p.line), warn: c('--warn-mark', p.line), danger: c('--danger-mark', p.line) };
     const lineIn = colour => ({ 'line-color': colour, 'target-arrow-color': colour, 'source-arrow-color': colour });
@@ -222,9 +239,9 @@ function styleFor(colours, icons, options, extra) {
                 'height': n => n.data('boxH') || 36 * k,
                 'background-color': p.raised,
                 'background-opacity': 1,
-                'background-width': 16,
-                'background-height': 16,
-                'background-position-x': 12,
+                'background-width': icon.size,
+                'background-height': icon.size,
+                'background-position-x': icon.at,
                 'background-position-y': '50%',
                 'border-width': 1.5,
                 'border-color': toneColour,
@@ -234,7 +251,7 @@ function styleFor(colours, icons, options, extra) {
                 'text-valign': 'center',
                 'text-halign': 'center',
                 'text-margin-y': 0,
-                'text-margin-x': n => (n.data('icon') ? 10 : 0),
+                'text-margin-x': n => (n.data('icon') ? icon.shift : 0),
                 'text-wrap': 'wrap',
                 'text-max-width': n => (n.data('boxW') || 120 * k) - (n.data('icon') ? 44 : 20) * k,
                 'line-height': 1.35,
@@ -370,15 +387,15 @@ function styleFor(colours, icons, options, extra) {
                 'curve-style': options.curve,
                 'taxi-direction': options.direction === 'LR' || options.direction === 'RL' ? 'horizontal' : 'vertical',
                 'taxi-turn': '50%',
-                'line-color': p.line,
+                'line-color': p.link,
                 'line-style': 'solid',
                 'line-dash-pattern': [6, 4],
-                'target-arrow-color': p.line,
-                'source-arrow-color': p.line,
+                'target-arrow-color': p.link,
+                'source-arrow-color': p.link,
                 ...arrows(options.arrows),
                 'arrow-scale': options.nodes === 'box' ? 0.9 : 0.7,
                 // The line fades, not the label on it — arrowheads fade with the line.
-                'line-opacity': options.nodes === 'box' ? 0.8 : 0.4,
+                'line-opacity': strength,
                 'label': '',
                 'font-size': (dots ? 10 : 11) * k,
                 'font-family': p.font,
@@ -401,14 +418,14 @@ function styleFor(colours, icons, options, extra) {
         // The links of a folded group, redrawn to it: straight, so every link between the same
         // two ends is one line rather than a fan of parallel curves.
         { selector: 'edge.cy-expand-collapse-meta-edge', style: { 'curve-style': 'straight' } },
-        { selector: 'edge[?muted]', style: { 'line-opacity': 0.2 } },
-        // A bridge between two islands is the quietest line on the map until its record is pointed at.
-        { selector: 'edge[?across]', style: { 'line-opacity': options.nodes === 'box' ? 0.5 : 0.16 } },
+        { selector: 'edge[?muted]', style: { 'line-opacity': 0.6 * strength } },
+        // A bridge between two islands is quieter than the links inside them until its record is pointed at.
+        { selector: 'edge[?across]', style: { 'line-opacity': 0.85 * strength } },
         // A run's links: each in its target's state unless it has its own (43-run.js).
         { selector: 'edge[run = "next"]', style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.brand), 'line-opacity': 0.5 } },
         {
             selector: 'edge[run = "skipped"]',
-            style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.line), 'line-opacity': options.nodes === 'box' ? 0.35 : 0.2 },
+            style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.link), 'line-opacity': 0.6 },
         },
         // The way the run went: data arrived where it waits as much as where it was done with.
         { selector: 'edge[run = "waiting"], edge[run = "done"]', style: { 'line-style': 'solid', ...lineIn(run.go), 'line-opacity': 1 } },
@@ -433,7 +450,7 @@ function styleFor(colours, icons, options, extra) {
         { selector: 'node.lit', style: { 'color': p.fg, 'label': nameOf, ...raise(10) } },
         {
             selector: 'edge.lit',
-            style: { 'line-opacity': 1, 'width': e => Math.max(2, (e.data('weight') || 1) * 1.6) * held(e), ...raise(10) },
+            style: { 'line-opacity': 1, 'width': e => lineWidth(e, Math.max(2, (e.data('weight') || 1) * 1.6) * held(e)), ...raise(10) },
         },
         ...(options.edgeLabels === 'none' ? [] : [{ selector: 'edge.lit[?label]', style: { 'label': 'data(label)', ...edgeName } }]),
         {

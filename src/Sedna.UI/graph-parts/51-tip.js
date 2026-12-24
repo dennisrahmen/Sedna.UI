@@ -73,7 +73,7 @@ function tips(g) {
         up.at = whereOf(r);
         if (up.tip) place(up.tip, r);
         // Above the record: its name is written beneath it, and a bubble below would cover it.
-        else window.sednaUi.tips.at(r, up.words, 'top');
+        else window.sednaUi.tips.at(r, up.words, 'top', g.el);
     }
 
     // The page has one bubble: Escape, a scroll or another hint takes it, and it is not taken back.

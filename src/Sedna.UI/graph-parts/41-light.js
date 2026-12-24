@@ -51,7 +51,7 @@ function light(g, node) {
         }
         // What is lit shows its name, which is sized on the screen: it takes the zoom a
         // name that is showing has — a link's, and a record's the declutter had hidden.
-        if (g.options.nodes !== 'box') near.filter(e => e.data('zoom') !== g.step).data('zoom', g.step);
+        if (g.options.nodes !== 'box') near.forEach(e => { const step = stepFor(g, e); if (e.data('zoom') !== step) e.data('zoom', step); });
     });
     g.lit = near;
     g.kept = near.empty() ? cy.collection() : keep;
