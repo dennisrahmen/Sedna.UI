@@ -244,4 +244,51 @@ public class SettingsChangeTests : ScriptTestBase
         // Two settings heard, a key that is not ours is not, and the attributes followed.
         Assert.Equal(["light:comfortable", "light:compact", "light:compact"], seen);
     }
+
+    /// <summary>
+    /// What the host page says for itself stands while nothing is stored. Once a stored choice has stood over it,
+    /// from before the page loaded or from this visit, taking the choice back brings it back, here and in another tab.
+    /// </summary>
+    [BrowserTheory]
+    [InlineData("dir", "dir", "rtl", "ltr", "ltr", true)]
+    [InlineData("contrast", "data-contrast", "more", "off", "off", true)]
+    [InlineData("contrast", "data-contrast", "more", "system", null, true)]
+    [InlineData("density", "data-density", "compact", "touch", "touch", true)]
+    [InlineData("density", "data-density", "compact", "comfortable", null, true)]
+    [InlineData("cvd", "data-cvd", "1", "0", null, true)]
+    [InlineData("mochi", "data-app-mochi", "on", "off", "off", true)]
+    [InlineData("dir", "dir", null, "rtl", "rtl", true)]
+    [InlineData("dir", "dir", "rtl", "ltr", "ltr", false)]
+    [InlineData("density", "data-density", "compact", "comfortable", null, false)]
+    public async Task Taking_a_choice_back_brings_the_pages_own_back(string key, string attribute, string? own, string choice, string? written, bool storedBefore)
+    {
+        var host = own is null ? "" : $"<script>document.documentElement.setAttribute('{attribute}', '{own}');</script>";
+        var page = await Open("<p>x</p>", head: host + """<script src="/js/Sedna.UI.boot.js" data-app-attrs="mochi"></script>""",
+            storage: storedBefore ? new Dictionary<string, string> { ["sedna." + key] = choice } : null);
+        Task<string?> Attr() => page.EvaluateAsync<string?>("a => document.documentElement.getAttribute(a)", attribute);
+        Task<string> Loaded() => page.EvaluateAsync<string>("k => String(sednaUi.settings.load()[k])", key);
+
+        if (!storedBefore)
+        {
+            Assert.Equal(own, await Attr());
+            // Another setting leaves the page's own alone.
+            await Js.Run(page, "() => sednaUi.settings.save('variant', 'light')");
+            Assert.Equal(own, await Attr());
+            if (key != "mochi") Assert.Equal(own, await Loaded());
+            await Js.Run(page, "([k, v]) => sednaUi.settings.save(k, v)", new[] { key, choice });
+        }
+        Assert.Equal(written, await Attr());
+
+        await Js.Run(page, "k => sednaUi.settings.save(k, null)", key);
+        Assert.Equal(own, await Attr());
+
+        await Js.Run(page, "([k, v]) => sednaUi.settings.save(k, v)", new[] { key, choice });
+        await Js.Run(page, """
+            k => {
+                localStorage.removeItem('sedna.' + k);
+                window.dispatchEvent(new StorageEvent('storage', { key: 'sedna.' + k, newValue: null, storageArea: localStorage }));
+            }
+            """, key);
+        Assert.Equal(own, await Attr());
+    }
 }

@@ -33,15 +33,20 @@ const PLUGINS = {
     bubblesets: 'cytoscape-bubblesets.js',
 };
 const pluginLoads = new Map();
+const pluginLosses = new Map();
 
 function plugin(name) {
     if (!pluginLoads.has(name)) {
-        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url).href;
-        pluginLoads.set(name, import(url).then(m => {
+        const url = new URL('../lib/cytoscape/' + PLUGINS[name], import.meta.url);
+        const lost = pluginLosses.get(name) || 0;
+        // Another address for another try, as the engine's (00-imports.js).
+        if (lost) url.searchParams.set('retry', String(lost));
+        pluginLoads.set(name, import(url.href).then(m => {
             cytoscape.use(m.default);
             return m;
         }).catch(e => {
             pluginLoads.delete(name);
+            pluginLosses.set(name, lost + 1);
             throw e;
         }));
     }

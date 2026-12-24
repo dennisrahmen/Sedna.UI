@@ -347,10 +347,10 @@
             // preventDefault in BOTH branches, because a type="search" input has a
             // native Escape that empties it. Without this the first Escape would
             // close the panel and throw the query away in the same keystroke — the
-            // browser's default runs after this handler, not instead of it.
-            e.preventDefault();
-            if (panel && !panel.hidden) close();
-            else if (target.value) clear(target);
+            // browser's default runs after this handler, not instead of it. With nothing
+            // to undo the key is what the field sits in's: a panel or a dialog closes.
+            if (panel && !panel.hidden) { e.preventDefault(); close(); }
+            else if (target.value) { e.preventDefault(); clear(target); }
             return;
         }
 

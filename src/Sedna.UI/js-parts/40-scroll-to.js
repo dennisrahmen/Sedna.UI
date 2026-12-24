@@ -95,6 +95,7 @@
 
         var box = el.getBoundingClientRect(), top = box.top, bottom = box.bottom;
         var scrollers = scrollersOf(el), reach = reachOf(el);
+        if (scrollPage && ui._.pageMoved) ui._.pageMoved();
         for (var i = 0; i < scrollers.length; i++) {
             if (!scrollPage && (i || isPage(scrollers[i]))) break;
             // Further out, what counts is what is stuck over the scroller before it.

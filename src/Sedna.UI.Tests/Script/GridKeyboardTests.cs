@@ -196,6 +196,17 @@ public class GridKeyboardTests : ScriptTestBase
         Assert.Equal(0, await page.Locator("#g [aria-selected]").CountAsync());
     }
 
+    [BrowserTheory]
+    [InlineData("<div id=\"box\" popover>", "</div>", "box.showPopover()")]
+    [InlineData("<div id=\"box\" hidden>", "</div>", "box.hidden = false")]
+    [InlineData("<details id=\"box\"><summary>Lines</summary>", "</details>", "box.open = true")]
+    public async Task A_grid_that_was_hidden_when_the_page_loaded_has_its_tab_stop_once_it_is_shown(string before, string after, string show)
+    {
+        var page = await Open(before + Grid + after);
+        await Js.Run(page, "() => { " + show + "; }");
+        await page.WaitForFunctionAsync("() => document.querySelectorAll('#g [tabindex=\"0\"]').length === 1");
+    }
+
     [BrowserFact]
     public async Task Enter_edits_a_cell_and_commits_with_one_change_and_Escape_puts_the_value_back()
     {

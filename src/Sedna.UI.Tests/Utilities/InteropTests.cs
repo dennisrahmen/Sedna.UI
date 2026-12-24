@@ -402,6 +402,24 @@ public class InteropTests : BunitContext
         Only("sednaUi.watchSettings");
     }
 
+    /// <summary>An app's component test in loose mode answers every call nobody set up with the type's default.</summary>
+    [Fact]
+    public async Task The_settings_start_once_where_the_browser_answers_nothing()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var options = new SednaUiOptions();
+        await using var settings = new SednaSettings(Wrapper(options), JSInterop.JSRuntime, options);
+        var heard = 0;
+        settings.Changed += s => { Assert.NotNull(s); heard++; };
+
+        await settings.StartAsync();
+        await settings.StartAsync();
+
+        Assert.Equal(options.Default, settings.Current.Theme);
+        Assert.Equal(1, heard);
+        Only("sednaUi.watchSettings");
+    }
+
     [Fact]
     public async Task A_start_that_failed_releases_its_reference_and_can_be_tried_again()
     {

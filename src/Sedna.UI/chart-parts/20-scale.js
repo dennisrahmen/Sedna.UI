@@ -129,6 +129,9 @@ function attrNumber(el, name) {
     return raw === null || raw === 'auto' ? null : plainNumber(raw);
 }
 
+/* Where a bar and an area stand: zero, or the end of the axis nearest to it. */
+const baseline = (lo, hi) => Math.max(lo, Math.min(0, hi));
+
 /* A linear scale from data to pixels. */
 function linear(lo, hi, from, to) {
     const span = hi - lo || 1;

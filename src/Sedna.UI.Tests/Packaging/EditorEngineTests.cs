@@ -20,12 +20,21 @@ public class EditorEngineTests
         // Loaded by relative URL from wherever an app serves the package, so its import is relative
         // too — and to the file that ships, or no editor ever starts.
         var js = File.ReadAllText(EditorJsPath);
-        var imports = Regex.Matches(js, @"^\s*import\s+[^'""]*['""]([^'""]+)['""]", RegexOptions.Multiline)
-            .Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(["../lib/quill/quill.js"], imports);
+        Assert.Equal(["../lib/quill/quill.js"], EngineImports(js));
         Assert.True(File.Exists(Path.Combine(Assets.WwwrootDir, "lib", "quill", "quill.js")));
         // No module loaded later, by name. Quill.import(…) is Quill's own registry, not a module.
-        Assert.DoesNotMatch(@"(?<![.\w])import\s*\(", js);
+        Assert.Single(Regex.Matches(js, @"(?<![.\w])import\s*\("));
+    }
+
+    /// <summary>
+    /// What a surface's module imports before anything else runs. Each address carries the module's own query,
+    /// so a module asked for again asks for its engine again too; a static import could not.
+    /// </summary>
+    internal static List<string> EngineImports(string js)
+    {
+        Assert.DoesNotMatch(new Regex(@"^\s*import\s+[^(]", RegexOptions.Multiline), js);
+        return Regex.Matches(js, @"^const \{ default: \w+ \} = await import\(new URL\('([^']+)' \+ new URL\(import\.meta\.url\)\.search, import\.meta\.url\)\.href\);", RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value).ToList();
     }
 
     [Fact]

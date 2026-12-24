@@ -404,7 +404,7 @@ window.sednaUi = window.sednaUi || {};
         var sentence = live && (from || live).getAttribute(name);
         if (!sentence) return null;
         var said = sentence.replace(/\{(\w+)\}/g, function (all, key) {
-            var value = values[key];
+            var value = values ? values[key] : null;
             return value === undefined || value === null ? '' : value;
         });
         sayText(live, said);

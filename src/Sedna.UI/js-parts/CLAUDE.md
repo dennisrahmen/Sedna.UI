@@ -71,6 +71,9 @@ may change in a patch release. Everything an app may touch is a named member on 
 
 - **A public member takes an element or its id**, through `ui._.el`, and does nothing for one that is not
   there: an exception crosses the interop boundary and ends the circuit.
+- **A container closes on Escape through `ui._.layer.onEscape`**, never with its own listener: a key that
+  something inside it has answered (`preventDefault`) is not its. Closers are asked in load order, so an
+  inner container's part loads before an outer one's.
 - **Generic UI behaviour only.** App-specific interop stays in the app's own script. If it knows about
   incidents, approvals or tours, it does not belong here.
 - **The public API is a contract.** `sednaUi` is a pinned global that consuming apps call into.

@@ -58,19 +58,27 @@
        Back and Forward are the exception. The browser keeps the window's position for each
        entry of the history and knows nothing of a box inside the page, so the position of the
        page column is kept here, and a reader who goes back stands where they left. The call
-       from LocationChanged leaves that alone. */
+       from LocationChanged leaves that alone. It ends when the reader acts, or when anything
+       scrolls the page up: the app to a record, a screen reader through the text. */
     var RETURN_MS = 5000;    // how long a page that is still rendering is brought back to its place
     var left = new Map();    // the key of a history entry -> where its page stood
-    var back = null;         // { page, win, observer, timer } after Back or Forward, until the reader acts
+    var back = null;         // after Back or Forward, until settled: where the page and the window
+                             // stood, `at` where they were last put, the observer and its timer
 
     function pageColumn() { return document.querySelector('.page, .full-layout--panes'); }
+
+    // Whether something scrolled a box up from where it was put. One whose content became shorter
+    // stands at its end instead.
+    function scrolledUp(box, from) { return box.scrollTop < from - 1 && box.scrollTop < box.scrollHeight - box.clientHeight - 1; }
 
     // A page still being rendered is too short to stand where it stood, so this runs again with
     // each change to it.
     function restore() {
-        var page = pageColumn();
+        var page = pageColumn(), root = document.scrollingElement, at = back.at;
+        if (at && ((page && page === at.el && scrolledUp(page, at.page)) || scrolledUp(root, at.win))) { settled(); return; }
         if (page && page.scrollTop < back.page) page.scrollTop = back.page;
-        if (window.scrollY < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+        if (root.scrollTop < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+        back.at = { el: page, page: page ? page.scrollTop : 0, win: root.scrollTop };
     }
     function settled() {
         if (!back) return;
@@ -84,7 +92,8 @@
         window.scrollTo(0, 0);
     }
 
-    navigation.addEventListener('currententrychange', function (e) {
+    // Without the Navigation API a page starts at the top after Back, as after any other move.
+    if (window.navigation) navigation.addEventListener('currententrychange', function (e) {
         // An entry rewritten in place has the same key, and is not somewhere else.
         if (!e.navigationType || e.navigationType === 'replace') return;
         settled();
@@ -93,18 +102,22 @@
         var was = e.navigationType === 'traverse' && now ? left.get(now.key) : null;
         if (!was) return;
         back = { page: was.page, win: was.win, observer: new MutationObserver(restore), timer: setTimeout(settled, RETURN_MS) };
-        back.observer.observe(document.documentElement, { childList: true, subtree: true });
+        back.observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
     });
-    // The reader who scrolls or presses goes on from where they are.
-    ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+    // The reader who scrolls or presses goes on from where they are. A press a screen reader
+    // makes is a click alone.
+    ['wheel', 'pointerdown', 'keydown', 'click'].forEach(function (type) {
         document.addEventListener(type, settled, { capture: true, passive: true });
     });
 
     ui.scrollPageTop = function () {
         // The place left may be higher up than where the page being left stands now.
-        if (back) { if (!back.placed) { back.placed = true; toTop(); } restore(); }
+        if (back) { if (!back.placed) { back.placed = true; back.at = null; toTop(); } restore(); }
         else toTop();
     };
+
+    // The app moves the page itself from here on.
+    ui._.pageMoved = settled;
 
     /* The browser's own IANA time zone — "Europe/Lisbon", never an offset, because an
        offset is only true until the next transition.
