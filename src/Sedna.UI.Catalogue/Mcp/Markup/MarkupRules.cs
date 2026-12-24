@@ -41,6 +41,7 @@ internal sealed class MarkupRules
     private readonly Dictionary<string, Usage> _classes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Usage> _roles = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<string>> _values = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _valued = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string[]> _blocks = new(StringComparer.Ordinal);
     private readonly CatalogueIndex _index;
 
@@ -108,6 +109,7 @@ internal sealed class MarkupRules
     private HashSet<string> ValuesOf(string css, string attribute)
     {
         var key = css + " " + attribute;
+        _valued.Add(attribute);
         if (!_values.TryGetValue(key, out var values)) _values[key] = values = new HashSet<string>(StringComparer.Ordinal);
         return values;
     }
@@ -125,7 +127,7 @@ internal sealed class MarkupRules
     /// <summary>The block that is missing beside a modifier, or null. Some modifiers stand alone, and
     /// the examples show which.</summary>
     public string? MissingBase(string name, MarkupElement element) =>
-        BaseOf(name) is { } block && !element.Classes.Contains(block) && !element.Words.Exists(w => w.Text == block)
+        BaseOf(name) is { } block && !element.Classes.Contains(block) && !element.Words.Any(w => w.Text == block)
         && _classes.TryGetValue(name, out var usage) && usage.Bare == 0
             ? block
             : null;
@@ -134,23 +136,35 @@ internal sealed class MarkupRules
     {
         if (!_blocks.TryGetValue(name, out var blocks) || blocks.Length == 0) return null;
         var family = blocks[^1];
-        foreach (var around in element.Ancestors())
+        // Kept on each element passed: the ones beside this one ask the same.
+        string? found = null;
+        var passed = new List<MarkupElement>();
+        for (var around = element.Parent; around is not null; around = around.Parent)
         {
-            string? nearest = null;
-            foreach (var word in around.Words)
-            {
-                if (word.Dynamic) continue;
-                var css = word.Text;
-                var isFamily = css == family || (css.Length > family.Length && css[family.Length] == '-'
-                    && css.StartsWith(family, StringComparison.Ordinal) && !css.Contains("--", StringComparison.Ordinal));
-                // An element with two names of the family is known by the shorter.
-                if (isFamily && (nearest is null || css.Length < nearest.Length)) nearest = css;
-            }
-
-            if (nearest is not null) return nearest;
+            if (around.Nearest.TryGetValue(family, out found)) break;
+            passed.Add(around);
+            found = NameOf(family, around);
+            if (found is not null) break;
         }
 
-        return null;
+        foreach (var around in passed) around.Nearest[family] = found;
+        return found;
+    }
+
+    /// <summary>The name of a family an element has: the shorter of two.</summary>
+    private static string? NameOf(string family, MarkupElement element)
+    {
+        string? nearest = null;
+        foreach (var word in element.Words)
+        {
+            if (word.Dynamic) continue;
+            var css = word.Text;
+            var isFamily = css == family || (css.Length > family.Length && css[family.Length] == '-'
+                && css.StartsWith(family, StringComparison.Ordinal) && !css.Contains("--", StringComparison.Ordinal));
+            if (isFamily && (nearest is null || css.Length < nearest.Length)) nearest = css;
+        }
+
+        return nearest;
     }
 
     /// <summary>
@@ -214,7 +228,7 @@ internal sealed class MarkupRules
         element.Attributes.ContainsKey("aria-label") || element.Attributes.ContainsKey("aria-labelledby")
         || element.Attributes.ContainsKey("title") || element.Attributes.ContainsKey("alt")
         || (element["id"] is { Length: > 0 } id && labelled.Contains(id))
-        || element.Ancestors().Any(a => a.Name.Equals("label", StringComparison.OrdinalIgnoreCase));
+        || element.InLabel;
 
     /// <summary>
     /// The values an attribute takes on an element, when it has another: the ones the stylesheet
@@ -222,6 +236,7 @@ internal sealed class MarkupRules
     /// </summary>
     public IReadOnlyList<string>? UnknownValue(MarkupElement element, string attribute, string value)
     {
+        if (!_valued.Contains(attribute)) return null;
         var known = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var css in element.Classes)
             if (_values.TryGetValue(css + " " + attribute, out var values)) known.UnionWith(values);
