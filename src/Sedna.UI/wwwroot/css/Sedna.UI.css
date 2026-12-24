@@ -7851,8 +7851,8 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
         transparent 100%, currentColor 100%);
 }
 .avatar-more {
-    display: inline-flex;
-    align-items: center;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
     margin-inline-start: var(--avatar-gap);
     padding-inline: var(--space-2) var(--space-4);
     color: var(--muted);

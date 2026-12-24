@@ -47,7 +47,7 @@
       { "text": "A person", "instead": "/avatar" }
     ],
     "goals": [ "tell-agents-apart", "talk-to-an-agent" ],
-    "stamp": "e778971b415934eb"
+    "stamp": "420464f139d6283f"
   },
   {
     "page": "/mochi",

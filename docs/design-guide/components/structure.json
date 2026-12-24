@@ -188,7 +188,7 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "see-what-happened-to-a-record", "open-a-record-beside-the-list" ],
-    "stamp": "a181c31ccd4e12b1"
+    "stamp": "801b33feef35a5ce"
   },
   {
     "page": "/tabs",

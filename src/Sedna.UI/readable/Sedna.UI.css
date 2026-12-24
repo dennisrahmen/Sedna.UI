@@ -13870,8 +13870,8 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
    HERE, so an out-of-scope var() is guaranteed-invalid and the margin quietly
    computes to 0 with nothing failing. */
 .avatar-more {
-    display: inline-flex;
-    align-items: center;
+    text-box: trim-both cap alphabetic;   /* centred by its capitals, as the initials beside it are */
+    padding-block: var(--cap-gap);
     margin-inline-start: var(--avatar-gap);
     padding-inline: var(--space-2) var(--space-4);
     color: var(--muted);

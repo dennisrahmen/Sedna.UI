@@ -275,6 +275,53 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         Assert.Contains("badge", problem, StringComparison.Ordinal);
     }
 
+    /// <summary>A page that gets shorter after it was read — a chart that draws into less room — ends where it ends, with something on it that is never shown whole.</summary>
+    [BrowserFact]
+    public async Task A_page_that_gets_shorter_while_it_is_measured_comes_to_an_end()
+    {
+        const string tall = """
+            () => {
+              const host = document.createElement('div');
+              host.innerHTML = '<div style="height:6px; overflow:hidden"><span class="badge">Cut</span></div><div id="alignment-spacer" style="height:4000px"></div>';
+              document.querySelector('#main').append(host);
+            }
+            """;
+        var walk = Walk("/badge", "() => document.getElementById('alignment-spacer').remove()", null, null, $"() => {{ ({Fixture})(); ({tall})(); }}", variants: 1);
+        try { await walk.WaitAsync(TimeSpan.FromSeconds(60)); }
+        catch (TimeoutException) { throw Xunit.Sdk.FailException.ForFailure("the scan goes on down a page that has ended"); }
+    }
+
+    /// <summary>An item that grows about its middle after the page was read — a legend's key that takes on its pattern — moves no centre line.</summary>
+    [BrowserFact]
+    public async Task An_item_that_grows_about_its_middle_moves_no_centre_line()
+    {
+        const string row = """
+            () => {
+              const host = document.createElement('div');
+              host.innerHTML = '<div class="alignment-grows" style="display:flex; align-items:center; gap:8px; height:40px"><span id="alignment-key" style="width:10px; height:10px; background:currentcolor"></span><span>Hardware</span></div>';
+              document.querySelector('#main').prepend(host);
+            }
+            """;
+        var problems = await Walk("/badge", "() => { const k = document.getElementById('alignment-key'); k.style.width = k.style.height = '18px'; }", null, null,
+            $"() => {{ ({Fixture})(); ({row})(); }}", variants: 1);
+        Assert.DoesNotContain(problems, p => p.Contains("alignment-grows", StringComparison.Ordinal));
+    }
+
+    /// <summary>A word on a hatch of its own hue is measured by its letters, not by the stripes behind them.</summary>
+    [BrowserFact]
+    public async Task A_word_on_a_hatch_of_its_own_colour_is_measured_by_its_letters()
+    {
+        const string row = """
+            () => {
+              const host = document.createElement('div');
+              host.innerHTML = '<div class="alignment-hatch" style="display:flex; align-items:center; gap:8px; height:40px; background:repeating-linear-gradient(0deg, color-mix(in srgb, currentcolor 40%, transparent) 0 14px, transparent 14px 40px)"><span style="width:10px; height:10px; background:currentcolor"></span><span style="line-height:36px">Tentative</span></div>';
+              document.querySelector('#main').prepend(host);
+            }
+            """;
+        var problems = await Walk("/badge", null, null, null, $"() => {{ ({Fixture})(); ({row})(); }}", variants: 1);
+        Assert.DoesNotContain(problems, p => p.Contains("alignment-hatch", StringComparison.Ordinal));
+    }
+
     private async Task<List<string>> Walk(string route, string? mutate, Dictionary<string, List<string>>? seen, System.Text.RegularExpressions.Regex? match = null, string? before = null, int variants = int.MaxValue)
     {
         var context = await app.Browser!.NewContextAsync(new()
@@ -385,8 +432,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             if (/[^\sH]/.test(n.data)) words.push(n.data.trim().slice(0, 30) + ' in ' + n.parentElement?.tagName.toLowerCase() + '.' + (n.parentElement?.className || ''));
           }
           return JSON.stringify({ y: window.__alignPos(), words, items: nodes.map((n, k) => {
-            const r = n.getBoundingClientRect();
-            return [window.__alignClear(n) ? 1 : 0, r.top + window.__alignPos() - at[k], pinned[k], r.left + scrollX - window.__alignAtX[k]];
+            const r = n.getBoundingClientRect(), down = r.top + window.__alignPos() - at[k];
+            // Last, how far its middle has moved: what grows about its middle in a row stands where it stood.
+            return [window.__alignClear(n) ? 1 : 0, down, pinned[k], r.left + scrollX - window.__alignAtX[k], down + (r.height - window.__alignAtH[k]) / 2];
           }) });
         }
         """;
@@ -418,6 +466,9 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
         var bands = new List<Task<List<string>>>();
         var suspects = new System.Collections.Concurrent.ConcurrentBag<Box>();
         var isolated = false;
+        // The rows that were off in the page as it stands, each word of them measured again by its letters alone.
+        var doubtful = new System.Collections.Concurrent.ConcurrentBag<Row>();
+        var lettersOnly = false;
         try
         {
             double lastOrigin = 0;
@@ -486,9 +537,10 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
 
                 // Alone, the glyph ink is what differs from the same picture with the box's text transparent.
                 byte[]? bareShot = null;
-                if (isolated)
+                if (isolated || lettersOnly)
                 {
-                    await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = chosen, on = true });
+                    var clear = isolated ? chosen : rows.SelectMany(r => r.Items).Where(i => i.Kind == "text").Select(i => i.K).ToArray();
+                    await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = clear, on = true });
                     try
                     {
                         // A picture taken in the frame of the change can still be the one before it: what is painted
@@ -496,7 +548,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                         await Js.Frames(page);
                         bareShot = await Shoot(before);
                     }
-                    finally { await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = chosen, on = false }); }
+                    finally { await Js.Run(page, "({ k, on }) => window.__alignNoFill(k, on)", new { k = clear, on = false }); }
                 }
 
                 // The scan draws every letter as an H: a word left on the page is measured as the word it is.
@@ -509,6 +561,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 lastOrigin = origin;
                 var here = before;
                 var bare = bareShot;
+                var unsure = lettersOnly ? null : doubtful;
                 var picked = rows.Where(r => r.Items.All(Clear)).ToList();
                 rows.RemoveAll(picked.Contains);
                 // Alone, only the box that was brought forward is judged: the others are hidden by the isolation, so their
@@ -519,7 +572,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 bands.Add(Task.Run(async () =>
                 {
                     await Decoding.WaitAsync();
-                    try { return Judge(Ink.Png.Decode(shot), bare is null ? null : Ink.Png.Decode(bare), clip.X, origin + clip.Y, here, picked, boxed, route, isolated, suspects); }
+                    try { return Judge(Ink.Png.Decode(shot), bare is null ? null : Ink.Png.Decode(bare), clip.X, origin + clip.Y, here, picked, boxed, route, isolated, suspects, unsure); }
                     finally { Decoding.Release(); }
                 }));
                 return null;
@@ -533,7 +586,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 var waiting = rows.SelectMany(r => r.Items).Concat(boxes).Min(b => b.Y);
                 if (waiting - 150 > top) top = Math.Min(waiting - 150, scan.MaxScroll);
                 if (await Take("y => window.__alignScrollTo(y)", top) is { } bad) return bad;
-                if (lastOrigin >= scan.MaxScroll - 1) break;
+                // The end the page had when it was read, or the one it has: a page that got shorter since does not reach the first.
+                if (lastOrigin >= scan.MaxScroll - 1 || lastOrigin < top - 1) break;
             }
             // What the bands left: a row or box inside a scroller of its own, or one a band never showed whole.
             // Each is brought to the middle of the viewport and measured there, or named with why it cannot be.
@@ -558,6 +612,14 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 return null;
             }
             if (await Drain("k => window.__alignShow(k)") is { } stopped) return stopped;
+            // A row that was off in the page as it stands is measured again against a picture without its words: what
+            // is painted behind a word in nearly its own colour — a hatch — is no part of it. Off again is a finding.
+            await Task.WhenAll(bands);
+            var rowsAgain = doubtful.ToList();
+            rows.AddRange(rowsAgain);
+            lettersOnly = true;
+            if (await Drain("k => window.__alignShow(k)") is { } stoppedRows) return stoppedRows;
+            judged -= rowsAgain.Count;
             // The boxes that were off in the page as it stands, and those a neighbour covers, each alone: nothing over
             // it, nothing round it painting. A box off alone too is a finding.
             await Task.WhenAll(bands);
@@ -579,18 +641,19 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
     }
 
     /// <summary>What one band's picture says: the rows whose items are off their centre line and the boxes whose text is off its middle.</summary>
-    private static List<string> Judge(Ink.Png image, Ink.Png? without, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route, bool isolated, System.Collections.Concurrent.ConcurrentBag<Box> suspects)
+    private static List<string> Judge(Ink.Png image, Ink.Png? without, double left, double top, Where at, List<Row> rows, List<Box> boxes, string route, bool isolated, System.Collections.Concurrent.ConcurrentBag<Box> suspects,
+        System.Collections.Concurrent.ConcurrentBag<Row>? doubtful)
     {
         var problems = new List<string>();
         Box Now(Box b) => b.Shifted(at.Items[b.K][1], at.Items[b.K][3]);
         foreach (var row in rows)
         {
-            var items = row.Items.Select(Now).ToList();
-            var centre = row.Centre + at.Items[row.Items[0].K][1];
+            var items = row.Items.Select(i => i.Kind == "box" ? i.Shifted(at.Items[i.K][4], at.Items[i.K][3]) : Now(i)).ToList();
+            var centre = row.Centre + at.Items[row.Items[0].K][4];
             // A word and an icon are measured on what is drawn; anything else — an avatar, a
             // ring, a pill — on its box, since what it draws inside is its own design.
             var measured = items
-                .Select(i => (Item: i, Ink: i.Kind == "box" ? [i.Y, i.Y + i.H] : Paint(image, null, left, top, i)))
+                .Select(i => (Item: i, Ink: i.Kind == "box" ? [i.Y, i.Y + i.H] : Paint(image, i.Kind == "text" ? without : null, left, top, i)))
                 .ToList();
             // An item with nothing painted has no centre: it is named, not left out of a row that is then judged without it.
             foreach (var (item, none) in measured.Where(m => m.Ink is null))
@@ -601,7 +664,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                 .ToList();
             if (centres.Count < 2) continue;
             var off = centres.Where(c => Math.Abs(c.Centre - centre) > Tolerance).ToList();
-            if (off.Count > 0)
+            if (off.Count > 0 && doubtful is not null) doubtful.Add(row);
+            else if (off.Count > 0)
                 problems.Add($"{route} {row.Path}: "
                     + string.Join(", ", off.Select(c => $"{c.Item.Kind} {c.Item.Label} {c.Centre - centre:+0.00;-0.00} at ({c.Item.X:0}, {c.Item.Y:0})"))
                     + " from the row's centre line");
@@ -859,7 +923,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             // Where its element stood when this record was made — not when the pass ended: a page that settles while the pass
             // runs moves what it has not yet recorded, and a record read against a later position would be off by that.
             const nr = node.getBoundingClientRect();
-            Object.defineProperty(b, 'stood', { value: [nr.top + sy, nr.left + sx], enumerable: false }); return b; };
+            Object.defineProperty(b, 'stood', { value: [nr.top + sy, nr.left + sx, nr.height], enumerable: false }); return b; };
           const name = el => el.tagName.toLowerCase() + (el.classList.length ? '.' + [...el.classList].join('.') : '');
           const path = el => {
             const parts = [];
@@ -1003,6 +1067,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           window.__alignNodes = all.map(it => it.node);
           window.__alignAt = all.map(it => it.stood[0]);
           window.__alignAtX = all.map(it => it.stood[1]);
+          window.__alignAtH = all.map(it => it.stood[2]);
           // Pinned — sticky or fixed, or inside something that is: placed by the viewport, so
           // it moves with the scroll, and WebKit moves one pinned to the viewport's bottom while
           // it takes a picture.

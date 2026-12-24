@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "da66e4dc83fb2e87"
+    "stamp": "930849835be384a3"
   },
   {
     "page": "/workflow-run",

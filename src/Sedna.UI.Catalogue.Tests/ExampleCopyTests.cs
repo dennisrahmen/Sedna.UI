@@ -37,9 +37,9 @@ public class ExampleCopyTests
             where !property.StartsWith("--", StringComparison.Ordinal) && !property.StartsWith('@')
             where property is not ("grid-column" or "grid-row" or "grid-area" or "anchor-name" or "position-anchor")
             where !(property == "width" && Has(item.Element, "progress-bar"))
-                && !(property is "top" or "left" or "inset-inline-end" or "width" or "height" or "border-radius"
-                    && Has(item.Element, "spotlight-hole"))
-                && !(property is "top" or "left" or "inset-inline-end" && Has(item.Element, "spotlight-tip"))
+            where !(property is "top" or "left" or "inset-inline-end" or "width" or "height" or "border-radius"
+                && Has(item.Element, "spotlight-hole"))
+            where !(property is "top" or "left" or "inset-inline-end" && Has(item.Element, "spotlight-tip"))
             select $"{item.At}: {declaration}";
 
         ExampleFiles.AssertNone(problems,
