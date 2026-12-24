@@ -1780,7 +1780,7 @@
       }
     ],
     "selector-class-pattern": [
-      "^(?!(?:alert-danger|alert-go|alert-info|alert-warn|avatar-lg|avatar-sm|badge-cyan|badge-danger|badge-go|badge-info|badge-lg|badge-orange|badge-secret|badge-sev-1|badge-sev-2|badge-sev-3|badge-sev-4|badge-sev-5|badge-sm|badge-teal|badge-warn|btn-danger|btn-ghost|btn-go|btn-icon|btn-lg|btn-primary|btn-sm|btn-warn|btn-warn-solid|callout-danger|callout-go|callout-info|callout-warn|card-grid|card-masonry|card-span-full|chat-attachment|chat-attachment-name|chat-attachment-size|chat-audio|chat-audio-bars|chat-audio-heard|chat-audio-time|chat-avatars|chat-composer-thumb|chat-link-card|chat-link-card-body|chat-media-grid|chip-lg|field-grid|form-code-sep|form-input-lg|form-input-sm|form-select-lg|form-select-sm|inbox-bell|inbox-count|modal-full|modal-lg|modal-sm|modal-xl|ql-action|ql-color-picker|ql-direction|ql-editing|ql-even|ql-expanded|ql-fill|ql-flip|ql-icon-picker|ql-picker|ql-picker-item|ql-picker-label|ql-picker-options|ql-preview|ql-remove|ql-selected|ql-stroke|ql-stroke-miter|ql-thin|ql-tooltip|ql-transparent|reconnect-attempt|reconnect-attempting|reconnect-banner|reconnect-failed|reconnect-paused|reconnect-rejected|sedna-gap-1|sedna-gap-2|sedna-gap-3|sedna-gap-4|sedna-gap-5|sedna-gap-6|sedna-mb-1|sedna-mb-2|sedna-mb-3|sedna-mb-4|sedna-mb-5|sedna-mb-6|sedna-mt-1|sedna-mt-2|sedna-mt-3|sedna-mt-4|sedna-mt-5|sedna-mt-6|spinner-lg|switch-hint|switch-text|toast-danger|toast-go|toast-info|toast-warn|tree-leaf)$)",
+      "^(?!(?:alert-danger|alert-go|alert-info|alert-warn|avatar-lg|avatar-sm|badge--ghost|badge-cyan|badge-danger|badge-go|badge-info|badge-lg|badge-orange|badge-secret|badge-sev-1|badge-sev-2|badge-sev-3|badge-sev-4|badge-sev-5|badge-sm|badge-teal|badge-warn|btn-danger|btn-ghost|btn-go|btn-icon|btn-lg|btn-primary|btn-sm|btn-warn|btn-warn-solid|callout-danger|callout-go|callout-info|callout-warn|card-grid|card-masonry|card-span-full|chart-empty--error|chat-attachment|chat-attachment-name|chat-attachment-size|chat-audio|chat-audio-bars|chat-audio-heard|chat-audio-time|chat-avatars|chat-composer-thumb|chat-link-card|chat-link-card-body|chat-media-grid|chip--active|chip-lg|context-ring--danger|context-ring--warn|deck-dot--active|drawer--open|drawer-scrim|drawer-scrim--open|field-grid|file-batch--done|file-batch--error|file-batch--paused|file-batch--warn|file-item--done|file-item--error|file-item--paused|file-item--warn|form-code-sep|form-input-lg|form-input-sm|form-select-lg|form-select-sm|graph-empty--error|inbox-bell|inbox-count|kv--text|modal-backdrop|modal-full|modal-lg|modal-sm|modal-xl|nav-status-card--fail|nav-status-card--ok|nav-status-card--warn|progress-bar--danger|progress-bar--go|progress-bar--muted|progress-bar--warn|ql-action|ql-color-picker|ql-direction|ql-editing|ql-even|ql-expanded|ql-fill|ql-flip|ql-icon-picker|ql-picker|ql-picker-item|ql-picker-label|ql-picker-options|ql-preview|ql-remove|ql-selected|ql-stroke|ql-stroke-miter|ql-thin|ql-tooltip|ql-transparent|reconnect-attempt|reconnect-attempting|reconnect-banner|reconnect-failed|reconnect-paused|reconnect-rejected|search-item--sel|sedna-gap-1|sedna-gap-2|sedna-gap-3|sedna-gap-4|sedna-gap-5|sedna-gap-6|sedna-mb-1|sedna-mb-2|sedna-mb-3|sedna-mb-4|sedna-mb-5|sedna-mb-6|sedna-mt-1|sedna-mt-2|sedna-mt-3|sedna-mt-4|sedna-mt-5|sedna-mt-6|spinner-lg|switch-hint|switch-text|tab--active|test-case--fail|test-case--pass|test-case--skip|test-case--warn|test-suite--fail|test-suite--pass|test-suite--skip|test-suite--warn|th-filter--active|toast-danger|toast-go|toast-info|toast-warn|tree-leaf)$)",
       {
         "resolveNestedSelectors": true,
         "message": "Sedna.UI renamed or removed the class of \"%s\". The class check in the app's build says what to write now, and tooling/rename-classes.py in the package writes it."
@@ -1788,14 +1788,29 @@
     ],
     "property-disallowed-list": [
       [
+        "--agent-sphere-halo",
+        "--brand-ring",
+        "--brand-ring-check",
+        "--brand-ring-soft",
         "--chat-avatars-cut-x",
         "--chat-avatars-item",
         "--chat-avatars-size",
+        "--danger-ring",
         "--editor-link-edit",
         "--editor-link-open",
         "--editor-link-remove",
         "--editor-link-save",
-        "--scrollbar-hover"
+        "--picker-invert",
+        "--scrollbar-hover",
+        "--shadow-dropdown",
+        "--shadow-flyout",
+        "--shadow-tile",
+        "--tone-ring",
+        "--tone-ring-solid",
+        "--warn-ring",
+        "--warn-ring-solid",
+        "--workflow-end-x",
+        "--workflow-start-x"
       ],
       {
         "message": "\"%s\" names a token Sedna.UI renamed or removed. The class check in the app's build says what to write now, and tooling/rename-classes.py in the package writes it."
@@ -1804,7 +1819,7 @@
     "declaration-property-value-disallowed-list": [
       {
         "/./": [
-          "/var\\(\\s*(?:--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--scrollbar-hover)(?![\\w-])/"
+          "/var\\(\\s*(?:--agent-sphere-halo|--brand-ring|--brand-ring-check|--brand-ring-soft|--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--danger-ring|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--picker-invert|--scrollbar-hover|--shadow-dropdown|--shadow-flyout|--shadow-tile|--tone-ring|--tone-ring-solid|--warn-ring|--warn-ring-solid|--workflow-end-x|--workflow-start-x)(?![\\w-])/"
         ]
       },
       {
@@ -1853,7 +1868,7 @@
         "declaration-property-value-disallowed-list": [
           {
             "/./": [
-              "/var\\(\\s*(?:--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--scrollbar-hover)(?![\\w-])/"
+              "/var\\(\\s*(?:--agent-sphere-halo|--brand-ring|--brand-ring-check|--brand-ring-soft|--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--danger-ring|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--picker-invert|--scrollbar-hover|--shadow-dropdown|--shadow-flyout|--shadow-tile|--tone-ring|--tone-ring-solid|--warn-ring|--warn-ring-solid|--workflow-end-x|--workflow-start-x)(?![\\w-])/"
             ],
             "/^(?!--)/": [
               "/#[0-9a-fA-F]{3,8}\\b/",

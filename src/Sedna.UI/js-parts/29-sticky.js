@@ -275,7 +275,7 @@
     function scrollersOf(el) {
         var list = [];
         for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-            var style = getComputedStyle(p), down = /auto|scroll/.test(style.overflowY), across = /auto|scroll/.test(style.overflowX);
+            var down = ui._.scroller(p, 'y'), across = ui._.scroller(p, 'x');
             if (down || across) list.push({ el: p, down: down, across: across });
         }
         list.push({ el: null, down: true, across: true });

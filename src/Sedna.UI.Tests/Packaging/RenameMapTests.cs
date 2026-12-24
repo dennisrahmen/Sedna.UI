@@ -162,8 +162,20 @@ public class RenameMapTests
         "id" => States.Value.Contains($"id=\"{name}\"", StringComparison.Ordinal),
         "attribute" => Regex.IsMatch(Readers.Value, $@"(?<![\w-]){Regex.Escape(RenamedName.Split(name).Name)}(?![\w-])"),
         "csharp" => MemberExists(name),
-        _ => Regex.IsMatch(Readers.Value, $@"\b{Regex.Escape(name[(name.LastIndexOf('.') + 1)..])}\b"),
+        _ => ScriptMemberExists(name.Split('.')[1..]),
     };
+
+    /// <summary>
+    /// A member set on the global (<c>ui.toast.show = …</c>), or a key of the object that is
+    /// (<c>ui.graph = { get: … }</c>). Its last word alone says nothing: "reveal" is also a button of a password field.
+    /// </summary>
+    private static bool ScriptMemberExists(string[] path)
+    {
+        if (Regex.IsMatch(Readers.Value, $@"\bui\.{string.Join(@"\.", path)}\s*=(?!=)")) return true;
+        if (path.Length < 2) return false;
+        var members = Regex.Match(Readers.Value, $@"\bui\.{string.Join(@"\.", path[..^1])}\s*=\s*\{{(?<members>.*?)\}};", RegexOptions.Singleline);
+        return members.Success && Regex.IsMatch(members.Groups["members"].Value, $@"(?<=[\s{{,]){path[^1]}\s*:");
+    }
 
     private static bool MemberExists(string name)
     {
