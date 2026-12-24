@@ -31,7 +31,9 @@ internal enum NameState
 /// <param name="state">What the place is.</param>
 /// <param name="name">The old name and what became of it.</param>
 /// <param name="most">For a name completed at run time: whether it is likely an old one.</param>
-internal sealed class NameFinding(int start, string kind, string written, NameState state, RenamedName name, bool most)
+/// <param name="among">For a name completed at run time: the old names it can be.</param>
+internal sealed class NameFinding(
+    int start, string kind, string written, NameState state, RenamedName name, bool most, IReadOnlyList<RenamedName>? among = null)
 {
     public int Start { get; } = start;
     public string Kind { get; } = kind;
@@ -44,7 +46,7 @@ internal sealed class NameFinding(int start, string kind, string written, NameSt
     public string Says => State switch
     {
         NameState.Maybe => "'" + Written + "' may be a class. " + Name.Describe(),
-        NameState.Built => "'" + Written + "' is completed at run time. " + Name.Describe() + " Check by hand what it can become.",
+        NameState.Built => "'" + Written + "' is completed at run time. " + RenamedName.DescribeMany(among ?? [Name]),
         _ => Name.Describe(),
     };
 }
@@ -78,6 +80,14 @@ internal sealed class NameScanner
     // Every pattern that is tried at one place begins with ^ and is matched against the stretch from there.
     private static readonly Regex Ident = new(@"[\w-]+");
     private static readonly Regex Word = new(@"\S+");
+    private static readonly Regex Quoted = new("""["']([\w-]+)["']""");
+    private static readonly Regex SelectorOfId = new("""(?<!=)["']#[\w-]""");
+
+    // "NavigationManager Nav" of a field, a property, a parameter or an @inject line: the type and the name.
+    private static readonly Regex Declared = new(@"(?<![\w.])([A-Z][\w.]*)(?:<[^<>\n]*>)?\??[ \t]+([A-Za-z_]\w*)\s*[;=,){]");
+    private static readonly Regex Injected = new(@"@inject[ \t]+([\w.]+)(?:<[^<>\n]*>)?[ \t]+(\w+)");
+    private static readonly Regex OwnType = new(@"\b(?:class|record|struct|interface|enum)[ \t]+([A-Za-z_]\w*)");
+    private static readonly Regex Receiver = new(@"([A-Za-z_]\w*)[!?]*\s*\.$");
     private static readonly Regex Plain = new(@"^-?[A-Za-z_][\w-]*$");
     private static readonly Regex TagName = new(@"^[A-Za-z][\w:.-]*");
     private static readonly Regex MarkupInString = new("<[A-Za-z]");
@@ -143,6 +153,10 @@ internal sealed class NameScanner
     private string? _computed;
     private HashSet<string>? _symbols;
     private HashSet<string>? _present;
+    private HashSet<string>? _quoted;
+    private bool? _selectors;
+    private HashSet<(string Name, string Type)>? _declared;
+    private HashSet<string>? _receivers;
 
     private NameScanner(string text, RenamedNames names) =>
         (_text, _names, _most) = (text, names, StepsAtLeast + (long)StepsPerCharacter * text.Length);
@@ -214,14 +228,16 @@ internal sealed class NameScanner
     private static bool Is(string path, string[] endings) => endings.Any(e => path.EndsWith(e, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The first answer for a place stands: the outer reading knows more than the inner one.</summary>
-    private void Add(int start, string kind, NameState state, RenamedName name, string? written = null, bool most = false)
+    private void Add(
+        int start, string kind, NameState state, RenamedName name, string? written = null, bool most = false, IReadOnlyList<RenamedName>? among = null)
     {
-        Put(start + _shift, kind, state, name, written, most);
+        Put(start + _shift, kind, state, name, written, most, among);
     }
 
-    private void Put(int start, string kind, NameState state, RenamedName name, string? written = null, bool most = false)
+    private void Put(
+        int start, string kind, NameState state, RenamedName name, string? written = null, bool most = false, IReadOnlyList<RenamedName>? among = null)
     {
-        if (!_found.ContainsKey((start, kind))) _found.Add((start, kind), new NameFinding(start, kind, written ?? name.Old, state, name, most));
+        if (!_found.ContainsKey((start, kind))) _found.Add((start, kind), new NameFinding(start, kind, written ?? name.Old, state, name, most, among));
     }
 
     /// <summary>Runs a scan over a stretch of the text whose holes are blanked, at its own place.</summary>
@@ -256,7 +272,8 @@ internal sealed class NameScanner
             if (joinedAfter && word.Index + word.Length == t.Length) Built(word.Index, word.Value);
             else if (hole >= 0)
             {
-                if (word.Value.Trim(Hole).Length > 0) Built(word.Index, word.Value.Substring(0, hole));
+                if (word.Value.Trim(Hole).Length > 0)
+                    Built(word.Index, word.Value.Substring(0, hole), word.Index + hole + _shift, word.Index + word.Value.LastIndexOf(Hole) + 1 + _shift);
                 else group.Holes.Add((word.Index + _shift, word.Index + word.Length + _shift));
             }
             else if (_names.OldClass(word.Value, whole) is { } name) Add(word.Index, "class", state, name);
@@ -315,11 +332,26 @@ internal sealed class NameScanner
         return t.Substring(start, Math.Min(60, (line < 0 ? end : line) - start));
     }
 
-    private void Built(int at, string prefix)
+    /// <summary>Every string of the file that is one word.</summary>
+    private HashSet<string> QuotedWords => _quoted ??= [.. Quoted.Matches(_text).Cast<Match>().Select(m => m.Groups[1].Value)];
+
+    /// <summary>A class completed at run time: by the strings of its expression, by those of the file, or by what there is.</summary>
+    private void Built(int at, string prefix, int from = 0, int to = 0)
     {
         var (old, most) = _names.Starting(prefix);
-        if (old.Count > 0) Add(at, "class", NameState.Built, _names.Of("class", old[0])!, prefix, most);
+        if (old.Count == 0) return;
+        Spend(to - from);
+        var written = Quoted.Matches(_text.Substring(from, to - from)).Cast<Match>().Select(m => m.Groups[1].Value).ToList();
+        var among = old.Where(o => written.Contains(o.Substring(prefix.Length))).ToList();
+        // Every class the expression names is one of today.
+        if (among.Count == 0 && written.Count > 0 && written.All(w => _names.IsCurrent(prefix + w))) return;
+        if (among.Count == 0) among = [.. old.Where(o => QuotedWords.Contains(o.Substring(prefix.Length)))];
+        var names = (among.Count > 0 ? among : old).Select(o => _names.Of("class", o)!).ToList();
+        Add(at, "class", NameState.Built, names[0], prefix, most || among.Count > 0, names);
     }
+
+    /// <summary>Whether the file has a string that is the selector of an id.</summary>
+    private bool WritesSelectors() => _selectors ??= SelectorOfId.IsMatch(_text);
 
     /// <summary>Old names in prose, an id or an address: named in the script's report, never changed.</summary>
     private void ReadText(string t, int a, int b)
@@ -565,7 +597,8 @@ internal sealed class NameScanner
         }
         if (!_names.Attributes.TryGetValue(attribute, out var changes)) return;
         foreach (var (value, name) in changes)
-            if ((name.On.Count == 0 || name.On.Overlaps(compound.Classes)) && RenamedNames.Takes(value, written?.Value))
+            if ((name.On.Count == 0 || name.On.Overlaps(compound.Classes)) && RenamedNames.Takes(value, written?.Value)
+                && _names.Differs(attribute, name, written?.Value, Hole, WritesSelectors))
                 Add(m.Groups[1].Index, "attribute", NameState.Use, name);
     }
 
@@ -664,6 +697,11 @@ internal sealed class NameScanner
         {
             if (t[i] is '(' or '[' && i > start)
                 i = ReadCode(t, i + 1, b, true, true, t[i] == '(' ? ')' : ']', inClass, t[i] == '(' ? t.Substring(start, i - start) : "", inUse);
+            else if (At(CodeIdent, t, i, b) is { Success: true } m)
+            {
+                ReadIdentifier(t, i, m.Value, true);
+                i += m.Length;
+            }
             else if (IsWord(t[i]) || (t[i] == '.' && i + 1 < b && IsWord(t[i + 1]))) i++;
             else break;
         }
@@ -751,10 +789,10 @@ internal sealed class NameScanner
             var m = At(Unquoted, t, i, b);
             return m.Success ? (m.Value, m.Index + m.Length) : ("", i);
         }
-        if (quote == "'" && razor && name[0] == '@')
+        if (quote.Length > 0 && razor && name[0] == '@' && (quote == "'" || !Has(t, "@", i, b)))
         {
             // An event or a directive whose value is C# as it stands.
-            var end = t.IndexOf('\'', i, b - i);
+            var end = t.IndexOf(quote, i, b - i, StringComparison.Ordinal);
             if (end < 0) end = b;
             ReadCode(t, i, end, true, true);
             return (new string(Hole, end - i), end);
@@ -792,7 +830,8 @@ internal sealed class NameScanner
         {
             if (_names.Attributes.TryGetValue(attribute.Name, out var changes))
                 foreach (var (old, name) in changes)
-                    if ((name.On.Count == 0 || name.On.Overlaps(on)) && RenamedNames.Takes(old, attribute.Value))
+                    if ((name.On.Count == 0 || name.On.Overlaps(on)) && RenamedNames.Takes(old, attribute.Value)
+                        && _names.Differs(attribute.Name, name, attribute.Value, Hole, WritesSelectors))
                         Add(attribute.At, "attribute", NameState.Use, name);
             if (attribute.Value is not { } value) continue;
             var lower = attribute.Name.ToLowerInvariant();
@@ -827,12 +866,14 @@ internal sealed class NameScanner
         var prefix = value[0] == '#' ? value.Substring(1, hole - 1) : _computed;
         if (prefix is null && _drawn > 0) return; // every drawing the expression names is written out
         var old = _names.AllOf("id").Where(n => n.Old.StartsWith(prefix ?? "", StringComparison.Ordinal))
-            .OrderBy(n => n.Old, StringComparer.Ordinal).FirstOrDefault();
-        if (old is null) return;
+            .OrderBy(n => n.Old, StringComparer.Ordinal).ToList();
+        if (old.Count == 0) return;
         // A file that writes the ids of today, and no old one, was converted.
         if (_converted ??= _names.AllOf("id").Any(n => n.New.Any(Present.Contains))
             && !_names.AllOf("id").Any(n => _text.IndexOf("\"" + n.Old + "\"", StringComparison.Ordinal) >= 0 || _text.IndexOf("'" + n.Old + "'", StringComparison.Ordinal) >= 0)) return;
-        Add(first, "id", NameState.Built, old, Shown(t, first, end), true);
+        var named = old.Where(n => QuotedWords.Contains(n.Old.Substring((prefix ?? "").Length))).ToList();
+        var among = named.Count > 0 ? named : old;
+        Add(first, "id", NameState.Built, among[0], Shown(t, first, end), true, among);
     }
 
     private bool? _converted;
@@ -1082,6 +1123,10 @@ internal sealed class NameScanner
                 {
                     Add(at, "csharp", NameState.Use, name);
                 }
+                else if (name.Extends is { } extends)
+                {
+                    if (CalledOn(t, at, word.Length, holder, extends) is { } state) Add(at, "csharp", state, name);
+                }
                 else if (t.Substring(Math.Max(0, at - 80), at - Math.Max(0, at - 80)).TrimEnd().EndsWith(".", StringComparison.Ordinal))
                 {
                     // Another type can have a member of that name: the file has to name the library's.
@@ -1104,6 +1149,35 @@ internal sealed class NameScanner
                 if (value is null && name.On.Count == 0)
                     Add(field.Groups[1].Index, "attribute", NameState.Use, name);
         }
+    }
+
+    /// <summary>
+    /// What a member with the name of a removed extension method is, by what it is called on, or null for the app's own.
+    /// </summary>
+    /// <remarks>
+    /// The type itself, and what the file declares with the extended type, are certain. What it declares with
+    /// another type is the app's. A receiver from another file (an @inject in _Imports.razor) counts when it is
+    /// named after the type, as Nav is after NavigationManager; any other is only listed.
+    /// </remarks>
+    private NameState? CalledOn(string t, int at, int length, string holder, string extends)
+    {
+        var before = Back(t, at, 80).TrimEnd();
+        if (!before.EndsWith(".", StringComparison.Ordinal)) return null;
+        var receiver = Receiver.Match(before).Groups[1].Value;
+        if (receiver == holder || receiver == extends) return NameState.Use;
+        if (_declared is null || _receivers is null)
+        {
+            _declared = [];
+            foreach (var pattern in new[] { Declared, Injected })
+                foreach (Match m in pattern.Matches(_text))
+                    _declared.Add((m.Groups[2].Value, m.Groups[1].Value.Substring(m.Groups[1].Value.LastIndexOf('.') + 1)));
+            foreach (Match m in OwnType.Matches(_text)) _declared.Add((m.Groups[1].Value, m.Groups[1].Value));
+            _receivers = [.. _declared.Select(d => d.Name)];
+        }
+        if (_receivers.Contains(receiver)) return _declared.Contains((receiver, extends)) ? NameState.Use : null;
+        if (!Has(t, "(", PastSpace(t, at + length, t.Length), t.Length)) return null; // a property, or a method that is only named
+        static string Start(string name) => name.TrimStart('_').ToLowerInvariant() is { Length: > 3 } lower ? lower.Substring(0, 3) : name.TrimStart('_').ToLowerInvariant();
+        return Start(receiver) == Start(extends) ? NameState.Use : NameState.Text;
     }
 
     /// <summary>What a string in code is, and whether it is joined to what stands before and after.</summary>

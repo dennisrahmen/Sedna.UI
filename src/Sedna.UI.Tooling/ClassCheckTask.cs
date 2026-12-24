@@ -89,6 +89,8 @@ public sealed class ClassCheckTask : ITask
         return finding.State switch
         {
             NameState.Use when finding.Name.Removed => (RemovedCode, finding.Says),
+            // The script leaves a C# member to a person.
+            NameState.Use when finding.Kind == "csharp" => (RenamedCode, finding.Says),
             NameState.Use => (RenamedCode, finding.Says + " tooling/rename-classes.py in the package converts an app's files."),
             NameState.Maybe => (UnclearCode, finding.Says),
             // A prefix most current classes share as well says nothing about the old ones.

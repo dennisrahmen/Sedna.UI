@@ -30,6 +30,7 @@ The package carries the maps under `tooling/renames/`, and `release.yml` attache
     { "kind": "attribute", "old": "data-copy-live", "changed": "It takes an id, not a selector: write it without the #." },
     { "kind": "id", "old": "nothing-yet", "new": ["sedna-state-nothing-yet"] },
     { "kind": "csharp", "old": "ISednaUi.RevealAsync", "new": ["ISednaUi.ScrollToAsync"] },
+    { "kind": "csharp", "old": "ActiveLink.CssClass", "extends": "NavigationManager", "removed": "Write class=\"nav-link\" yourself." },
     { "kind": "script", "old": "sednaUi.reveal", "new": ["sednaUi.scrollTo"] }
   ]
 }
@@ -55,8 +56,9 @@ Each line has one answer:
 | `removed` | Nothing replaces it by name. One sentence on what to use. | reports it | `SEDNAUI002` |
 | `changed` | The name stays and means something else. One sentence on what to write. | reports it | nothing: a build cannot tell a changed use from an old one |
 
-Two keys may stand beside the answer: `note`, one sentence the reader has to know as well, and `on`, the classes one of
-which the same element has to carry. A word an app also uses for itself, such as `active`, needs `on`.
+Three keys may stand beside the answer. `note` is one sentence the reader has to know as well. `on` is the classes one of
+which the same element has to carry: a word an app also uses for itself, such as `active`, needs it. `extends` is the type an
+extension method was called on.
 
 ## Rules
 
@@ -87,6 +89,18 @@ and skip `bin`, `obj`, `node_modules`, `.git`, `wwwroot/lib`, minified and gener
 with them; the other strings of the statement; the whole compound of a selector, with what is around an `:is()` or a `:not()`
 and the rule an `&` stands for. An expression beside such a class that shows nothing (`class="nav-link @Active()"`) is reported:
 by the script always, by the build and `check_markup` where its name or the file says that it writes the old class.
+
+A C# member counts after a dot in a file that names its type. An extension method counts on its own type, on what the file
+declares with the type it extends, and, where the file declares nothing, on a receiver named after that type (`Nav` for
+`NavigationManager`, injected in `_Imports.razor`). On what the file declares with another type it is the app's own method;
+on any other receiver only the script lists it, under what it left as it is.
+
+A class completed at run time is always listed by the script. The build and `check_markup` report it when a string of its
+expression, or one of the file, completes an old name, or when the library has fewer names that begin so than it had old
+ones; a scale such as `--sev-1` to `--sev-5` counts as one. An expression whose strings complete names of today is right,
+and so is the id of a state illustration whose page writes the prefix, `href="#sedna-state-@Name"`.
+
+Two tokens can become one. Where a block would then declare it more than once, the script leaves those lines and lists them.
 
 A class or an illustration's id completed at run time (`badge-@tone`, `#@art`), a lone string that may be a class and two values
 for one attribute are reported and left alone. An id, an

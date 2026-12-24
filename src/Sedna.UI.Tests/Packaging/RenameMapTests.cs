@@ -49,7 +49,7 @@ public class RenameMapTests
             var old = change.TryGetProperty("old", out var o) ? o.GetString()! : "";
             var becomes = change.TryGetProperty("new", out var n) ? n.EnumerateArray().Select(e => e.GetString()!).ToList() : [];
 
-            if (keys.Except(["kind", "old", "new", "attribute", "removed", "changed", "note", "on"]).Any()) problems.Add("a key no tool reads: " + text);
+            if (keys.Except(["kind", "old", "new", "attribute", "removed", "changed", "note", "on", "extends"]).Any()) problems.Add("a key no tool reads: " + text);
             if (!RenamedNames.Kinds.Contains(kind)) problems.Add("an unknown kind: " + text);
             else if (becomes.Append(old).Any(name => !Shapes[kind].IsMatch(name))) problems.Add($"a name that is no {kind}: " + text);
             if (!seen.Add(kind + " " + old + " " + string.Join(' ', change.TryGetProperty("on", out var on) ? on.EnumerateArray().Select(e => e.GetString()) : [])))
@@ -57,6 +57,7 @@ public class RenameMapTests
             var answers = new[] { keys.Contains("new") || keys.Contains("attribute"), keys.Contains("removed"), keys.Contains("changed") };
             if (answers.Count(a => a) != 1) problems.Add("one of new (or attribute), removed and changed: " + text);
             if (keys.Contains("new") && (becomes.Count == 0 || (kind != "class" && becomes.Count > 1))) problems.Add("only a class becomes several names: " + text);
+            if (keys.Contains("extends") && kind != "csharp") problems.Add("only a C# member extends a type: " + text);
             if (keys.Contains("attribute") && kind != "class") problems.Add("only a class becomes an attribute: " + text);
             foreach (var sentence in new[] { "removed", "changed", "note" }.Where(keys.Contains).Select(s => change.GetProperty(s).GetString()!))
                 if (!sentence.EndsWith('.') || sentence.Contains('\n', StringComparison.Ordinal)) problems.Add("advice is a sentence with its full stop: " + text);

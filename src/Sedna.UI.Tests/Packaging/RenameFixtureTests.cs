@@ -123,7 +123,7 @@ public class RenameFixtureTests
 
         Assert.Equal(one.After, Files(app.Root)[one.File]);
         var lines = one.Before.Split('\n');
-        var byHand = output.Split("Left as they are:")[0].Split('\n').Where(l => l.StartsWith("./", StringComparison.Ordinal))
+        var byHand = output.Split("\nLeft as they are:")[0].Split("\nChanged, with something to know:")[0].Split('\n').Where(l => l.StartsWith("./", StringComparison.Ordinal))
             .Select(l => l.Split(':')).Select(p => lines[int.Parse(p[1], CultureInfo.InvariantCulture) - 1][(int.Parse(p[2], CultureInfo.InvariantCulture) - 1)..]).ToList();
         Assert.True(one.ByHand.Count == byHand.Count, output);
         Assert.All(one.ByHand.Zip(byHand), p => Assert.StartsWith(p.First, p.Second, StringComparison.Ordinal));
@@ -235,7 +235,7 @@ public class RenameFixtureTests
             var text = File.ReadAllText(file);
             foreach (var f in NameScanner.Scan(text, file, names))
                 found.Add($"{path}:{text.AsSpan(0, f.Start).Count('\n') + 1}:{f.Start - (f.Start == 0 ? -1 : text.LastIndexOf('\n', f.Start - 1))} "
-                    + $"{f.Kind} {f.Written} {f.State.ToString().ToLowerInvariant()} {f.Name.Describe()}");
+                    + $"{f.Kind} {f.Written} {f.State.ToString().ToLowerInvariant()} {(f.State is NameState.Built or NameState.Maybe ? f.Says : f.Name.Describe())}");
         }
         return [.. found.Order(StringComparer.Ordinal)];
     }

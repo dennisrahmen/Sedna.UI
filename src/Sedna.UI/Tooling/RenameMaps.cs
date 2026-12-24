@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Json;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -24,6 +25,9 @@ internal sealed class RenameChange
     /// <summary>The classes the same element has to carry for the name to be the library's.</summary>
     public IReadOnlyList<string> On { get; set; } = [];
 
+    /// <summary>For an extension method: the type it was called on.</summary>
+    public string? Extends { get; set; }
+
     /// <summary>A rename of a bare attribute, applied to one written with a value.</summary>
     public RenameChange Valued(string attribute)
     {
@@ -32,7 +36,7 @@ internal sealed class RenameChange
             ? this
             : new RenameChange
             {
-                Release = Release, Kind = Kind, Old = Old, Attribute = Attribute, Removed = Removed, Changed = Changed, Note = Note, On = On,
+                Release = Release, Kind = Kind, Old = Old, Attribute = Attribute, Removed = Removed, Changed = Changed, Note = Note, On = On, Extends = Extends,
                 New = [.. New.Select(n => n.Contains("=") ? n : n + "=" + value)],
             };
     }
@@ -66,6 +70,7 @@ internal sealed class RenameMap
                 Changed = Json.Text(c, "changed"),
                 Note = Json.Text(c, "note"),
                 On = [.. Json.Items(c, "on").Select(n => n.Value)],
+                Extends = Json.Text(c, "extends"),
             })],
         };
     }
@@ -105,6 +110,9 @@ internal sealed class RenamedName(string kind, string old, string release, IEnum
     public bool Removed { get; set; }
     public bool Changed { get; set; }
 
+    /// <summary>For an extension method: the type it was called on.</summary>
+    public string? Extends { get; set; }
+
     /// <summary>What to tell the reader: the same sentence in a build, in the script and over MCP.</summary>
     public string Describe()
     {
@@ -139,6 +147,29 @@ internal sealed class RenamedName(string kind, string old, string release, IEnum
             text = who + " replaced " + shown + " with the attribute '" + string.Join(" ", Attributes) + "'";
         }
         return string.Join(". ", new[] { text }.Concat(Advice.Select(a => a.TrimEnd('.')))) + ".";
+    }
+
+    /// <summary>What became of the names a name completed at run time can be.</summary>
+    public static string DescribeMany(IReadOnlyList<RenamedName> names)
+    {
+        const int Shown = 6;
+        var first = names[0];
+        var prefix = first.Kind == "id" && first.New.Count > 0 ? first.New[0].Substring(0, first.New[0].Length - first.Old.Length) : "";
+        if (prefix.Length > 0 && names.All(n => n.New.Count == 1 && n.New[0] == prefix + n.Old))
+        {
+            return "The id of every state illustration begins with '" + prefix + "' now. Write that in the page, as in href=\"#" + prefix
+                + "@Name\", and the rest of the id in the code: a place written so is not listed again.";
+        }
+        if (names.Count == 1) return first.Describe() + " Check by hand what it can become.";
+        var shown = names.Take(Shown).Select(n =>
+        {
+            var now = new List<string>();
+            if (n.New.Count > 0) now.Add("'" + string.Join(" ", n.New) + "'");
+            if (n.Attributes.Count > 0) now.Add("the attribute '" + string.Join(" ", n.Attributes) + "'");
+            return "'" + n.Old + "' is " + (now.Count > 0 ? "now " + string.Join(" and ", now) : "gone");
+        });
+        return "Old names begin so: " + string.Join(", ", shown) + (names.Count > Shown ? ", and " + (names.Count - Shown) + " more" : "")
+            + ". Check by hand what it can become.";
     }
 
     /// <summary>"name=value" in its two parts.</summary>
@@ -191,7 +222,7 @@ internal sealed class RenamedNames
                     Known.UnionWith(change.New);
                 }
                 if (!_inside(change.Release) || !_byKind.TryGetValue(change.Kind, out var names)) continue;
-                var name = new RenamedName(change.Kind, change.Old, change.Release, change.On);
+                var name = new RenamedName(change.Kind, change.Old, change.Release, change.On) { Extends = change.Extends };
                 Follow(name, i, change);
                 if (name.On.Count > 0)
                 {
@@ -281,15 +312,34 @@ internal sealed class RenamedNames
     /// <summary>What became of a name that is the library's wherever it stands, or null.</summary>
     public RenamedName? Of(string kind, string old) => _byKind[kind].TryGetValue(old, out var name) ? name : null;
 
-    /// <summary>The old classes a class completed at run time can be, and whether most of them are old.</summary>
+    /// <summary>Whether the library has a class today.</summary>
+    public bool IsCurrent(string name) => Array.BinarySearch(_newClasses, name, StringComparer.Ordinal) >= 0;
+
+    /// <summary>
+    /// Whether a value may be one the attribute reads differently now. One whose map has "#*" took a selector and
+    /// takes an id: an id, and no value, are right as they are. An expression is asked about by <paramref name="selectors"/>.
+    /// </summary>
+    public bool Differs(string attribute, RenamedName name, string? value, char hole, Func<bool> selectors)
+    {
+        if (!name.Changed || !Attributes[attribute].Any(a => a.Value == "#*")) return true;
+        if (string.IsNullOrEmpty(value) || value!.All(c => char.IsLetterOrDigit(c) || c is '_' or '-')) return false;
+        return value!.Trim(hole).Length > 0 || selectors();
+    }
+
+    /// <summary>
+    /// The old classes a class completed at run time can be, and whether most of them are old. A scale such as
+    /// --sev-1 to --sev-5 counts as one name.
+    /// </summary>
     public (IReadOnlyList<string> Old, bool Most) Starting(string prefix)
     {
         if (prefix.Length < 2 || !prefix.EndsWith("-", StringComparison.Ordinal)) return ([], false);
         bool Can(string n) => n.Length > prefix.Length && n.StartsWith(prefix, StringComparison.Ordinal)
             && (prefix.EndsWith("--", StringComparison.Ordinal) || n[prefix.Length] != '-');
         var old = Beginning(_oldClasses, prefix).Where(Can).ToList();
-        return (old, old.Count > Beginning(_newClasses, prefix).Count(Can));
+        return (old, old.Count > Beginning(_newClasses, prefix).Where(Can).Select(n => Scale.Replace(n, "")).Distinct(StringComparer.Ordinal).Count());
     }
+
+    private static readonly Regex Scale = new(@"-?\d+$");
 
     private static string[] Sorted(IEnumerable<string> names) => [.. names.OrderBy(n => n, StringComparer.Ordinal)];
 
