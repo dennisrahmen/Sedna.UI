@@ -39,7 +39,8 @@ something, it is listed below and repeated in the class's own comment.
     (`forced-color-adjust: none`) and paints its tokens: the brand a Highlight with HighlightText on it,
     every other solid a CanvasText with Canvas on it (`--go-on-solid`, `--warn-on-solid`,
     `--danger-on-solid`, `--info-on-solid`). Over a picture the ink is `--on-media` on a Canvas scrim.
-    A coloured bar of your own writes `forced-color-adjust: none` on the element that sets its tokens.
+    A coloured top bar of your own needs no rule: the browser sets its words in the reader's CanvasText
+    on Canvas.
   - **Every colour role is the reader's palette.** The mapping is complete: a test resolves every
     colour token under forced colours, in both variants, the colour-blind palette and high contrast, and
     fails on one that still ends at a colour of the library's. Data colours — a series, the colour
