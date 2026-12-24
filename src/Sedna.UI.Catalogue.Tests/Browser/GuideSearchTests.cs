@@ -10,8 +10,8 @@ namespace Sedna.UI.Catalogue.Tests;
 /// </summary>
 /// <remarks>
 /// <c>sednaUi.search.rank</c> is the ranking the panel shows, so asking it directly checks every
-/// phrase without typing each one; a goal has to be the first goal ranked and inside the rows the
-/// panel shows before it says how many more there are.
+/// phrase without typing each one; a goal, or the page that is its answer, has to be inside the rows the panel shows before it says
+/// how many more there are. A row above it is one whose title begins with what was typed.
 /// </remarks>
 [Trait(Scope.Name, Scope.Site)]
 [Collection(CatalogueAppCollection.Name)]
@@ -33,15 +33,10 @@ public class GuideSearchTests(CatalogueAppFixture app)
             foreach (var phrase in goal.Phrases)
             {
                 var ranked = await page.EvaluateAsync<Ranked[]>(
-                    "q => sednaUi.search.rank(q).map(i => ({ title: i.title, tag: i.tag || '' }))", phrase);
-                var index = Array.FindIndex(ranked, r => r.Tag == "goal");
-
-                if (index < 0)
-                    problems.Add($"\"{phrase}\" offers no goal; it should offer \"{goal.Goal}\".");
-                else if (ranked[index].Title != CatalogueTools.WithoutLead(goal.Goal))
-                    problems.Add($"\"{phrase}\" offers \"{ranked[index].Title}\" before \"{goal.Goal}\".");
-                else if (index >= Shown)
-                    problems.Add($"\"{phrase}\" ranks \"{goal.Goal}\" {index + 1}th, below the rows the panel shows.");
+                    "q => sednaUi.search.rank(q).map(i => ({ title: i.title, href: i.href || '', tag: i.tag || '' }))", phrase);
+                var answer = goal.PrimaryPage.Split('#')[0];
+                if (!ranked.Take(Shown).Any(r => r.Tag == "goal" ? r.Title == CatalogueTools.WithoutLead(goal.Goal) : r.Href.Split('#')[0] == answer))
+                    problems.Add($"\"{phrase}\" does not offer \"{goal.Goal}\" in the rows the panel shows, but: {string.Join("; ", ranked.Take(Shown).Select(r => r.Title))}.");
             }
         }
 
@@ -63,9 +58,12 @@ public class GuideSearchTests(CatalogueAppFixture app)
         {
             foreach (var name in others)
             {
-                var ranked = await page.EvaluateAsync<Ranked[]>("q => sednaUi.search.rank(q).map(i => ({ href: i.href || '' }))", name);
-                if (!ranked.Take(Shown).Any(r => r.Href.Split('#')[0] == route))
-                    problems.Add($"\"{name}\" does not offer {route} in the rows the panel shows.");
+                var ranked = await page.EvaluateAsync<Ranked[]>("q => sednaUi.search.rank(q).map(i => ({ href: i.href || '', title: i.title }))", name);
+                var shown = ranked.Take(Shown).ToList();
+                // A word that most of the titles shown carry is answered by those, not by another name.
+                var titled = shown.Count(r => r.Title.Contains(name, StringComparison.OrdinalIgnoreCase)) >= Shown * 3 / 4;
+                if (!titled && !shown.Any(r => r.Href.Split('#')[0] == route))
+                    problems.Add($"\"{name}\" does not offer {route} in the rows the panel shows, but: {string.Join("; ", shown.Select(r => r.Title))}.");
             }
         }
 

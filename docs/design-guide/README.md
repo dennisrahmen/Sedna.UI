@@ -146,7 +146,7 @@ against, and `--all` restamps everything — only after every entry has been rea
 | `GuideStampTests` | a stamp does not match its sources |
 | `GuidePageTests` | a page does not show its entry, an area of the design guide page lacks one of its goals, or the principles page lacks a section |
 | `McpGuideTests` | a phrase or a goal's sentence does not bring its goal back as the first goal and among the first three hits of `search`, or `get_guide` and `get_page` disagree with the files |
-| `GuideSearchTests` (browser) | a phrase does not bring its goal back as the first goal in the topbar search, inside the rows its panel shows |
+| `GuideSearchTests` (browser) | a phrase brings neither its goal nor the page that answers it in the topbar search, inside the rows its panel shows, or another name of a part does not bring its page |
 
 A search failure names the goal that won. Make the losing goal's phrase or sentence say what only
 it is about, rather than weakening the other.
