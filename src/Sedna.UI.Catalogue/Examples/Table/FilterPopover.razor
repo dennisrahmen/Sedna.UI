@@ -1,12 +1,12 @@
 <div class="card" style="max-width:22.5rem">
-    <table class="table">
+    <table class="table" aria-label="Orders">
         <thead>
             <tr>
                 <th scope="col">Order</th>
                 <th scope="col" class="col-filtered">
                     <div class="sedna-row sedna-gap-0">
                         <span>Status<span class="visually-hidden">, filtered</span></span>
-                        <button class="th-filter th-filter--active" type="button" popovertarget="fp-status" aria-label="Filter by status, 2 chosen"><i class="ri-filter-3-line"></i></button>
+                        <button class="th-filter" data-filtered type="button" popovertarget="fp-status" aria-label="Filter by status, 2 chosen"><i class="ri-filter-3-line"></i></button>
                         <div class="popover" id="fp-status" popover role="dialog" aria-label="Filter by status">
                             <strong class="popover-title">Status</strong>
                             <div class="sedna-col">
@@ -46,10 +46,10 @@
             </tr>
         </thead>
         <tbody>
-            <tr><td>ORD-4187</td><td><span class="badge badge--info">Open</span></td><td class="col-muted">14 Sep 2026</td></tr>
-            <tr><td>ORD-4209</td><td><span class="badge badge--info">Open</span></td><td class="col-muted">12 Sep 2026</td></tr>
-            <tr><td>ORD-4176</td><td><span class="badge badge--warn">Held</span></td><td class="col-muted">9 Sep 2026</td></tr>
-            <tr><td>ORD-4204</td><td><span class="badge badge--warn">Held</span></td><td class="col-muted">8 Sep 2026</td></tr>
+            <tr><td class="text-nowrap">ORD-4187</td><td><span class="badge badge--info">Open</span></td><td class="col-muted">14 Sep 2026</td></tr>
+            <tr><td class="text-nowrap">ORD-4209</td><td><span class="badge badge--info">Open</span></td><td class="col-muted">12 Sep 2026</td></tr>
+            <tr><td class="text-nowrap">ORD-4176</td><td><span class="badge badge--warn">Held</span></td><td class="col-muted">9 Sep 2026</td></tr>
+            <tr><td class="text-nowrap">ORD-4204</td><td><span class="badge badge--warn">Held</span></td><td class="col-muted">8 Sep 2026</td></tr>
         </tbody>
     </table>
 </div>

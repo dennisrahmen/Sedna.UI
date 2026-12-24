@@ -10,7 +10,8 @@
    page, where it stands at the page's top edge (`--page-sticky-top`) and under a
    `.toolbar--sticky` that shares a parent with the table (`--toolbar-sticky-reach`).
    A `.card` round the table clips without scrolling, so the head in a card sticks to
-   the page.
+   the page. On a phone the card scrolls the table sideways instead (30-cards.css), and
+   the head stays with its rows.
 
    `--table-sticky-top` is where the head pins, set on the table: for a bar of the app's
    own that stays over the list, or a scroller with padding of its own.
@@ -83,11 +84,13 @@
     z-index: 2;
 }
 /* Doubled, to outweigh the footer's own translucent surface further down. */
-.table.table--sticky-foot tfoot :is(td, th) {
+.table.table--sticky-foot tfoot td,
+.table.table--sticky-foot tfoot th {
     background-color: var(--surface-here, var(--bg));
     background-image: linear-gradient(var(--surface-soft), var(--surface-soft));
 }
-.table thead .tr-pinned > :is(td, th) {
+.table thead .tr-pinned > td,
+.table thead .tr-pinned > th {
     background-color: var(--surface-here, var(--bg));
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
     border-bottom-color: var(--border-strong);
@@ -111,10 +114,13 @@
    by that instead, its own place in the whole table, odd numbers striped — a header
    row is row 1, so the body's second row is the first striped, as without it. Both
    rules stay at (0,2,3) through `:where()`, so row selection still wins the tie. */
-.table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > :is(td, th),
-.table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > :is(td, th),
+.table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > td,
+.table--zebra tbody tr:nth-child(even of :where(:not(:empty))):where(:not([aria-rowindex])) > th,
+.table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > td,
+.table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"]) > th,
 .table--zebra tbody tr:is([aria-rowindex$="1"], [aria-rowindex$="3"], [aria-rowindex$="5"], [aria-rowindex$="7"], [aria-rowindex$="9"])::after { background: var(--surface-soft); }
-.table--zebra .tr-clickable:not([aria-selected="true"]):hover > :is(td, th),
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover > td,
+.table--zebra .tr-clickable:not([aria-selected="true"]):hover > th,
 .table--zebra .tr-clickable:not([aria-selected="true"]):hover::after { background: var(--bg-hover); }
 
 /* ── Sortable header ────────────────────────────────────────────────────────
@@ -122,7 +128,7 @@
    cell — a click target that is only the label text is a smaller target than it
    looks. The arrow is keyed off aria-sort, which is what a screen reader announces,
    so the two cannot disagree. */
-.table th[aria-sort] { padding: 0; }
+.table tr > th[aria-sort] { padding: 0; }
 .th-sort {
     display: flex;
     align-items: center;
@@ -138,6 +144,8 @@
     text-align: start;
     cursor: pointer;
 }
+.table tr > th:first-child > .th-sort { padding-inline-start: var(--cell-pad-edge); }
+.table tr > th:last-child > .th-sort { padding-inline-end: var(--cell-pad-edge); }
 .th-sort:hover { color: var(--fg); background: var(--surface-strong); }
 .th-sort:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 /* The caret is drawn with borders rather than taken from the icon font. Two
@@ -174,6 +182,8 @@
    exists to set, silently. A class in `@layer sedna.utilities` wins that collision on
    layer order instead; this file is in sedna.paint, so it needs the specificity. */
 .table .col-num { text-align: end; font-variant-numeric: tabular-nums; }
+/* A figure and its unit are one word; a column's name may still break. */
+.table td.col-num { white-space: nowrap; }
 
 /* ── Row selection ──────────────────────────────────────────────────────────
    aria-selected on the <tr>, not a class, so the state the reader is told matches
@@ -184,19 +194,22 @@
    above, which then loses on source order. Without it selection is (0,2,2) and an
    even striped row would show the stripe instead of the selection — the more
    important of the two signals, silently dropped. */
-.table tbody tr[aria-selected="true"] > :is(td, th),
+.table tbody tr[aria-selected="true"] > td,
+.table tbody tr[aria-selected="true"] > th,
 .table tbody tr[aria-selected="true"]::after { background: var(--brand-tint); }
 
 /* The marker goes on the FIRST cell, not on every one. An inset shadow is drawn
    per box, so `> td` gave each cell its own 3px rule and the row read as a set of
    vertical dividers rather than one leading edge. It cannot go on the <tr>: a
    row's box is not painted when the table's borders are collapsed. */
-.table:not(.table--pin-start) tbody tr[aria-selected="true"] > :is(td, th):first-child { position: relative; }
+.table:not(.table--pin-start) tbody tr[aria-selected="true"] > td:first-child,
+.table:not(.table--pin-start) tbody tr[aria-selected="true"] > th:first-child { position: relative; }
 /* Drawn over the lines above and below the row, as the detail row's rule is, so the bar
    fills the row from line to line and two selected rows read as one bar. An inset shadow
    stopped at the cell's padding box, a border short at each end. The stacked layout keeps the
    shadow: its cells carry their label in the ::before this one would be. */
-.table:not(.table--stack) tbody tr[aria-selected="true"] > :is(td, th):first-child::before {
+.table:not(.table--stack) tbody tr[aria-selected="true"] > td:first-child::before,
+.table:not(.table--stack) tbody tr[aria-selected="true"] > th:first-child::before {
     content: "";
     position: absolute;
     inset-block: -1px;
@@ -205,7 +218,8 @@
     background: var(--selected);
     pointer-events: none;
 }
-.table--stack tbody tr[aria-selected="true"] > :is(td, th):first-child { box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected); }
+.table--stack tbody tr[aria-selected="true"] > td:first-child,
+.table--stack tbody tr[aria-selected="true"] > th:first-child { box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--selected); }
 
 /* A cell that holds only a checkbox and its label. An inline-flex box sits on the line's
    baseline with the strut's descent under it, so the box stood a few pixels above the middle
@@ -289,10 +303,17 @@
 .table--pin-end { border-collapse: separate; border-spacing: 0; --pin-bg: var(--surface-here, var(--bg)); }
 .table--pin-start { --pin-edge-start: var(--shadow-edge-start); }
 .table--pin-end   { --pin-edge-end:   var(--shadow-edge-end); }
+/* What a pinned column covers, for what the keyboard reaches in the others (16-frame-page-scroll.css);
+   29-sticky.js writes its width on the table. */
+.table--pin-start { --table-pin-start-measured: 0px; --sticky-reach-inline-start: var(--table-pin-start-measured); }
+.table--pin-end   { --table-pin-end-measured: 0px; --sticky-reach-inline-end: var(--table-pin-end-measured); }
 
-.table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
-.table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
-.table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]) {
+.table--pin-start tbody tr > td:first-child:not([colspan]),
+.table--pin-start tbody tr > th:first-child:not([colspan]),
+.table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+.table--pin-start thead .tr-pinned > th:first-child:not([colspan]),
+.table--pin-start tfoot tr > td:first-child:not([colspan]),
+.table--pin-start tfoot tr > th:first-child:not([colspan]) {
     --pin-shadow: var(--pin-edge-start);
     position: sticky;
     inset-inline-start: 0;
@@ -301,9 +322,12 @@
     background-image: linear-gradient(var(--pin-tint, transparent), var(--pin-tint, transparent));
     box-shadow: var(--pin-shadow);
 }
-.table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
-.table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
-.table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) {
+.table--pin-end tbody tr > td:last-child:not([colspan]),
+.table--pin-end tbody tr > th:last-child:not([colspan]),
+.table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+.table--pin-end thead .tr-pinned > th:last-child:not([colspan]),
+.table--pin-end tfoot tr > td:last-child:not([colspan]),
+.table--pin-end tfoot tr > th:last-child:not([colspan]) {
     --pin-shadow: var(--pin-edge-end);
     position: sticky;
     inset-inline-end: 0;
@@ -352,27 +376,39 @@
    70-rtl.css's `[dir="rtl"] .table--pin-start` can outrank it. */
 @container not scroll-state(scrollable: inline-start) {
     .table--pin-start thead th:first-child:not([colspan]),
-    .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
-    .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
-    .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
+    .table--pin-start tbody tr > td:first-child:not([colspan]),
+    .table--pin-start tbody tr > th:first-child:not([colspan]),
+    .table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+    .table--pin-start thead .tr-pinned > th:first-child:not([colspan]),
+    .table--pin-start tfoot tr > td:first-child:not([colspan]),
+    .table--pin-start tfoot tr > th:first-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 }
 @container not scroll-state(scrollable: inline-end) {
     .table--pin-end thead th:last-child:not([colspan]),
-    .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
-    .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
-    .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
+    .table--pin-end tbody tr > td:last-child:not([colspan]),
+    .table--pin-end tbody tr > th:last-child:not([colspan]),
+    .table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+    .table--pin-end thead .tr-pinned > th:last-child:not([colspan]),
+    .table--pin-end tfoot tr > td:last-child:not([colspan]),
+    .table--pin-end tfoot tr > th:last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 }
 /* The same two facts as attributes, written by 22-scroll-edge.js, for the engine
    without scroll-state() — WebKit, where a table that fit still drew the end
    shadow. Where the query works the two agree. */
 :is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead th:first-child:not([colspan]),
-:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tbody tr > :is(td, th):first-child:not([colspan]),
-:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead .tr-pinned > :is(td, th):first-child:not([colspan]),
-:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tfoot tr > :is(td, th):first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tbody tr > td:first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tbody tr > th:first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead .tr-pinned > td:first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start thead .tr-pinned > th:first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tfoot tr > td:first-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-start] .table--pin-start tfoot tr > th:first-child:not([colspan]),
 :is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead th:last-child:not([colspan]),
-:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tbody tr > :is(td, th):last-child:not([colspan]),
-:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead .tr-pinned > :is(td, th):last-child:not([colspan]),
-:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tfoot tr > :is(td, th):last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tbody tr > td:last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tbody tr > th:last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead .tr-pinned > td:last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end thead .tr-pinned > th:last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tfoot tr > td:last-child:not([colspan]),
+:is(.sedna-scroll-x, .sedna-scroll-fit)[data-scroll-end] .table--pin-end tfoot tr > th:last-child:not([colspan]) { --pin-shadow: 0 0 0 transparent; }
 
 /* ── Group rows ─────────────────────────────────────────────────────────────
    A row that heads the rows after it — a state, a day, a customer — written as
@@ -487,7 +523,8 @@
     letter-spacing: 0;
     color: var(--fg);
 }
-.tr-filter :is(.form-input, .form-select) { width: 100%; min-width: 0; }
+.tr-filter .form-input,
+.tr-filter .form-select { width: 100%; min-width: 0; }
 .table--sticky:has(.tr-filter) { --table-filter-measured: calc(var(--control-height-sm) + var(--cell-pad-y) + 1px); }
 
 /* One filter per type of column, each built from a control that already exists and
@@ -506,7 +543,8 @@
    labels the field rather than being a value beside it, and a narrow column cannot
    spare 20px around a glyph. A number field gives up its spin buttons for the same
    room. The group and the segmented control fill the cell like the fields do. */
-.tr-filter :is(.input-group, .form-trigger) { width: 100%; min-width: 0; }
+.tr-filter .input-group,
+.tr-filter .form-trigger { width: 100%; min-width: 0; }
 .tr-filter .segmented { display: flex; width: 100%; }
 .tr-filter .segmented-option { flex: 1 1 0; justify-content: center; padding-inline: var(--space-3); }
 .tr-filter .input-affix { padding-inline: var(--space-3); border-inline: 0; }
@@ -532,7 +570,10 @@
 .table--sticky thead tr:not(.tr-filter) > th.col-filtered {
     box-shadow: inset 0 -2px 0 var(--brand-soft), 0 -1px 0 var(--bg-elevated);
 }
-.tr-filter > th.col-filtered :is(.form-input, .form-select, .input-group, .segmented) {
+.tr-filter > th.col-filtered .form-input,
+.tr-filter > th.col-filtered .form-select,
+.tr-filter > th.col-filtered .input-group,
+.tr-filter > th.col-filtered .segmented {
     border-color: var(--brand-soft);
 }
 
@@ -544,13 +585,13 @@
      <th>
        <div class="sedna-row sedna-gap-0">
          Status
-         <button class="th-filter th-filter--active" type="button" popovertarget="status-filter"
+         <button class="th-filter" data-filtered type="button" popovertarget="status-filter"
                  aria-label="Filter by status, 2 chosen"><i class="ri-filter-3-line"></i></button>
          <div class="popover" id="status-filter" popover>…</div>
        </div>
      </th>
 
-   `.th-filter--active` is the column's filter being set: the button fills and
+   `data-filtered` on it is the column's filter being set: the button fills and
    carries a dot, which is what an admin grid's funnel does. Say so in the
    aria-label as well.
 
@@ -580,9 +621,9 @@
 .th-filter:hover { background: var(--bg-hover); color: var(--fg); }
 .th-filter:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .table th[aria-sort] .th-filter { margin-inline-end: var(--space-3); }
-.th-filter--active,
-.th-filter--active:hover { background: var(--brand-tint); color: var(--brand-text); }
-.th-filter--active::after {
+.th-filter[data-filtered],
+.th-filter[data-filtered]:hover { background: var(--brand-tint); color: var(--brand-text); }
+.th-filter[data-filtered]::after {
     content: '';
     position: absolute;
     inset-block-start: 2px;
@@ -689,7 +730,8 @@
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
 }
-.table:is([role="grid"], [role="treegrid"]) :is(td, th)[aria-selected="true"] {
+.table:is([role="grid"], [role="treegrid"]) td[aria-selected="true"],
+.table:is([role="grid"], [role="treegrid"]) th[aria-selected="true"] {
     --pin-tint: var(--brand-tint);
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
 }
@@ -724,11 +766,13 @@
     --cell-invalid-mark: var(--field-border-danger);
     --cell-mark-size: 7px;
 }
-.table :is(td, th):is([data-dirty], [aria-invalid="true"], :has(> .cell-editor)) { position: relative; }
+.table td:is([data-dirty], [aria-invalid="true"], :has(> .cell-editor)),
+.table th:is([data-dirty], [aria-invalid="true"], :has(> .cell-editor)) { position: relative; }
 /* A cell that holds its value and nothing visible besides its editor is a cell of words,
    and is trimmed to its capitals as one is in 32-tables.css — so a column of edited
    values sits on the line the rest of the row does. */
-.table :is(td, th):has(> .cell-editor):not(:has(> :not(.cell-editor, .visually-hidden))) {
+.table td:has(> .cell-editor):not(:has(> :not(.cell-editor, .visually-hidden))),
+.table th:has(> .cell-editor):not(:has(> :not(.cell-editor, .visually-hidden))) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(var(--cell-pad-y) + var(--cap-gap));
 }
@@ -752,6 +796,8 @@
     text-align: inherit;
     resize: none;
 }
+.table tr > :first-child > .cell-editor { padding-inline-start: var(--cell-pad-edge); }
+.table tr > :last-child > .cell-editor { padding-inline-end: var(--cell-pad-edge); }
 .table textarea.cell-editor { padding-block: var(--cell-pad-y); }
 /* The edge and its states weigh less than the rule above, so each state only has to
    outweigh the one before it. */
@@ -768,7 +814,8 @@
 /* The corner mark, at the cell's block-start inline-end corner, drawn with two borders
    so it mirrors on a right-to-left page with nothing restated. Over the editor, so a
    rejected value is marked while it is edited too. */
-.table :is(td, th):is([data-dirty], [aria-invalid="true"], :has(> .cell-editor[aria-invalid="true"]))::after {
+.table td:is([data-dirty], [aria-invalid="true"], :has(> .cell-editor[aria-invalid="true"]))::after,
+.table th:is([data-dirty], [aria-invalid="true"], :has(> .cell-editor[aria-invalid="true"]))::after {
     content: '';
     position: absolute;
     inset-block-start: 0;
@@ -777,14 +824,17 @@
     border-inline-start: var(--cell-mark-size) solid transparent;
     pointer-events: none;
 }
-.table :is(td, th)[data-dirty] { --cell-mark: var(--cell-dirty-mark); }
-.table :is(td, th):is([aria-invalid="true"], :has(> .cell-editor[aria-invalid="true"])) { --cell-mark: var(--cell-invalid-mark); }
+.table td[data-dirty],
+.table th[data-dirty] { --cell-mark: var(--cell-dirty-mark); }
+.table td:is([aria-invalid="true"], :has(> .cell-editor[aria-invalid="true"])),
+.table th:is([aria-invalid="true"], :has(> .cell-editor[aria-invalid="true"])) { --cell-mark: var(--cell-invalid-mark); }
 
 /* A row in edit mode: every editor in it shows as a field, the row takes the soft
    surface, and its save and cancel buttons are the app's — `data-row-save` and
    `data-row-cancel` on them let Enter and Escape in an editor press them. Keep the
    same size of button in the row in both modes, and the row keeps its height. */
-.table tbody tr[data-editing] > :is(td, th),
+.table tbody tr[data-editing] > td,
+.table tbody tr[data-editing] > th,
 .table tbody tr[data-editing]::after { background: var(--surface-soft); }
 .table tbody tr[data-editing] { --pin-tint: var(--surface-soft); }
 
@@ -880,6 +930,9 @@
     --col-width: 10rem;
     --col-min: 4rem;
     --col-max: 40rem;
+    --fill-on: initial;
+    --fill-end: initial;
+    --fill-cell-max: initial;
     table-layout: fixed;
     inline-size: 0;
     min-inline-size: 100%;
@@ -890,20 +943,27 @@
    app writes, no keyboard grid and no reading order; the row highlights below name it
    beside their cells, so a row lights up end to end. */
 .table--fixed tr::after {
-    content: '';
+    content: var(--fill-end, '');
     display: table-cell;
     padding: 0;
     border-bottom: 1px solid var(--border);
 }
+.table--fixed > :last-child > tr:last-child::after { border-block-end-width: var(--table-last-line); }
 .table--fixed > thead > tr::after { background: var(--table-head-bg); }
 .table--fixed.table--sticky > thead > tr::after {
     background: var(--bg-elevated);
     box-shadow: inset 0 -1px 0 var(--border), 0 -1px 0 var(--bg-elevated);
 }
-.table--fixed > thead > tr:first-child > :is(th, td) {
-    inline-size: clamp(var(--col-min), var(--col-width), var(--col-max));
+.table--fixed > thead > tr:first-child > th,
+.table--fixed > thead > tr:first-child > td {
+    --col-here: clamp(var(--col-min), var(--col-width), var(--col-max));
+    --col-held: var(--fill-on) var(--col-here);
+    inline-size: var(--col-here);
+    min-inline-size: var(--col-held, auto);
+    max-inline-size: var(--col-held, none);
 }
-.table--fixed :is(th, td) {
+.table--fixed th,
+.table--fixed td {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -922,23 +982,29 @@
    which is nothing once the others outgrow the box. So a table with a fill column is laid
    out automatically, with every other column pinned to its width from both sides and no
    body cell allowed to widen one: the columns still say how wide they are, the grips still
-   move them, and the fill column alone takes the rest. */
+   move them, and the fill column alone takes the rest.
+
+   The table asks once whether it has one and hands the answer down: `--fill-on` is empty
+   when it has, which makes `--col-held` a width, and unset when it has not, which leaves
+   `--col-held` unset too. */
 .table--fixed:has(> thead > tr:first-child > .col-fill) {
+    --fill-on: ;
+    --fill-end: none;
+    --fill-cell-max: 0px;
     table-layout: auto;
     inline-size: 100%;
 }
-.table--fixed:has(> thead > tr:first-child > .col-fill) tr::after { content: none; }
-.table--fixed:has(> thead > tr:first-child > .col-fill) > thead > tr:first-child > :is(th, td) {
-    min-inline-size: clamp(var(--col-min), var(--col-width), var(--col-max));
-    max-inline-size: clamp(var(--col-min), var(--col-width), var(--col-max));
-}
-.table--fixed:has(> thead > tr:first-child > .col-fill) > thead > tr:first-child > .col-fill {
+.table--fixed > thead > tr:first-child > .col-fill:is(th, td) {
     inline-size: auto;
     min-inline-size: var(--col-min);
     max-inline-size: none;
 }
-.table--fixed:has(> thead > tr:first-child > .col-fill) > :is(tbody, tfoot) > tr > :is(th, td),
-.table--fixed:has(> thead > tr:first-child > .col-fill) > thead > tr:not(:first-child) > :is(th, td) { max-inline-size: 0; }
+.table--fixed > tbody > tr > td,
+.table--fixed > tbody > tr > th,
+.table--fixed > tfoot > tr > td,
+.table--fixed > tfoot > tr > th,
+.table--fixed > thead > tr:not(:first-child) > td,
+.table--fixed > thead > tr:not(:first-child) > th { max-inline-size: var(--fill-cell-max, none); }
 
 /* The grip's cell holds it; a sticky or pinned cell is positioned already, and zero
    specificity leaves it so. The grip is the top of the cell's own stacking (3), and the
@@ -998,7 +1064,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 
    The inset rule on the left is the only thing saying it belongs to the row above;
    a plain indent reads as an unrelated row that happens to start further in. */
-.tr-detail > td {
+.table .tr-detail > td {
     position: relative;
     padding: 0;
     background: var(--surface-soft);
@@ -1055,31 +1121,42 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
    anything the reader scans down a column of.
 
    The header is hidden rather than removed, because the cells still reference it
-   for screen readers.
+   for screen readers. What it holds to press or type in — a sort button, a filter, a
+   select-all box — leaves the tab order, because nobody could see it take the focus. Give
+   a phone those controls above the table, in a `.table-stack-only`: a "Sort by" select
+   and the filters, shown only while the table is stacked.
 
    Only geometry and a token-valued surface here — a layout query decides how much
    room there is, never what something looks like. A viewport query, because a table
    cannot be the container its own rows are measured against. */
+@media (width > 40rem) {
+    .table-stack-only { display: none; }
+}
 @media (max-width: 40rem) {
     .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .table--stack thead :is(a, button, input, select, textarea, [tabindex]) { visibility: hidden; }
     .table--stack tr::after { content: none; }
     .table--stack tr { display: block; margin-bottom: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }
     /* A body cell is one block: its label floats at the start, and everything else in
        it — a link, a line under it, an icon beside a word — flows at the end edge as one
        value, laid out the way it is in a wide cell. A flex row made each child a value
-       of its own and spaced them apart. */
-    .table--stack :is(tbody, tfoot) :is(td, th) { display: flow-root; text-align: end; border-bottom: 1px solid var(--divider); }
+       of its own and spaced them apart. The label is not trimmed to its capitals, so a cell
+       of plain words is not either: label and value stand on one line, in rows of one height. */
+    .table--stack :is(tbody, tfoot) td,
+    .table--stack :is(tbody, tfoot) th { display: flow-root; text-align: end; border-bottom: 1px solid var(--divider); }
+    .table.table--stack > :is(tbody, tfoot) > tr:not(.tr-empty, .tr-busy, .tr-more) > td,
+    .table.table--stack > :is(tbody, tfoot) > tr:not(.tr-empty, .tr-busy, .tr-more) > th { text-box: normal; padding: var(--cell-pad-y) var(--cell-pad-x); }
     /* The value wraps at the end edge whatever keeps a wide cell on one line — a muted
        column, a fitted one, a fixed table's ellipsis: a card has no column to run into,
        and a value that cannot wrap makes the table wider than the screen. */
-    .table.table--stack :is(tbody, tfoot) :is(td, th) { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+    .table.table--stack :is(tbody, tfoot) td,
+    .table.table--stack :is(tbody, tfoot) th { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
     /* A card is as wide as the screen, and a cell as wide as its card: every width a column
        gives its cells — a fixed table's fill rule, which holds a body cell at zero so only
        the header sizes a column, a control's floor, a prose column's ceiling, a fitted
-       column's 1% — sized a column that is no longer there. Undone here, the fill rule by
-       its own selector because nothing lighter outweighs it. */
-    .table.table--stack :is(tbody, tfoot) > tr > :is(td, th),
-    .table--stack.table--fixed:has(> thead > tr:first-child > .col-fill) > :is(tbody, tfoot) > tr > :is(th, td) {
+       column's 1% — sized a column that is no longer there. */
+    .table.table--stack :is(tbody, tfoot) > tr > td,
+    .table.table--stack :is(tbody, tfoot) > tr > th {
         inline-size: auto;
         min-inline-size: 0;
         max-inline-size: none;
@@ -1087,9 +1164,12 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     /* A cell with nothing to show is not a line of the card: the blank cell a table that
        fills its width ends with, `aria-hidden`, and any empty cell with no label. An empty
        cell with a `data-label` stays — a field the record leaves blank is still a field. */
-    .table--stack tr > :is(td, th):is([aria-hidden="true"], :empty:not([data-label])) { display: none; }
-    .table--stack tr > :is(td, th):nth-last-child(1 of :not([aria-hidden="true"], :empty:not([data-label]))) { border-bottom: none; }
-    .table--stack :is(td, th)[data-label]::before {
+    .table--stack tr > td:is([aria-hidden="true"], :empty:not([data-label])),
+    .table--stack tr > th:is([aria-hidden="true"], :empty:not([data-label])) { display: none; }
+    .table--stack tr > td:nth-last-child(1 of :not([aria-hidden="true"], :empty:not([data-label]))),
+    .table--stack tr > th:nth-last-child(1 of :not([aria-hidden="true"], :empty:not([data-label]))) { border-bottom: none; }
+    .table--stack td[data-label]::before,
+    .table--stack th[data-label]::before {
         content: attr(data-label);
         float: inline-start;
         margin-inline-end: var(--space-6);
@@ -1101,17 +1181,20 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     }
     /* A cell with no data-label — an actions cell — keeps the full width instead of
        leaving an empty gutter where the label would be. */
-    .table--stack :is(tbody, tfoot) :is(td, th):not([data-label]) { text-align: start; }
+    .table--stack :is(tbody, tfoot) td:not([data-label]),
+    .table--stack :is(tbody, tfoot) th:not([data-label]) { text-align: start; }
     /* A group row is the heading of the cards under it: the full width, not a card. */
     .table--stack .tr-group { border-width: 0; }
     /* A virtualized table's spacer row keeps its height and nothing else. */
     .table--stack tr:empty { margin: 0; border-width: 0; }
     /* In a card, the records keep their own boxes and the card gives them room: drawn
        against the card's border, each box's edge doubled it with no gutter between. */
+    .table--stack { --table-last-line: 1px; }
     .card > .table--stack { position: relative; display: block; padding: var(--space-5); }
     /* The hidden head is pinned to the table's own corner, so its one pixel never stands
        past the card's edge where a block table's static position would leave it. */
     .card > .table--stack > thead { inset-block-start: 0; inset-inline-start: 0; }
-    .card > .table--stack > :is(tbody, tfoot) { display: block; }
+    .card > .table--stack > tbody,
+    .card > .table--stack > tfoot { display: block; }
     .card > .table--stack > :is(tbody, tfoot):last-child > tr:last-child { margin-bottom: 0; }
 }

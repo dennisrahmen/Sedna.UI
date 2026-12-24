@@ -72,12 +72,12 @@ public class McpReferenceToolTests(CatalogueAppFixture app)
     {
         var result = await Mcp.Tool("check_markup", new
         {
-            markup = """<div class="kv kv--text"><span class="k">Owner</span><span class="v">Alex Fischer</span></div>""",
+            markup = """<div class="kv"><span class="k">Owner</span><span class="v">Alex Fischer</span><span class="kv-action"><a href="#">Change</a></span></div>""",
             installedVersion = "0.27.0",
         });
 
         var names = Names(result.GetProperty("notInInstalledVersion")).ToList();
-        Assert.Contains(".kv--text", names);
+        Assert.Contains(".kv-action", names);
         Assert.DoesNotContain(".kv", names);
         Assert.False(string.IsNullOrEmpty(result.GetProperty("meta").GetProperty("warning").GetString()));
     }

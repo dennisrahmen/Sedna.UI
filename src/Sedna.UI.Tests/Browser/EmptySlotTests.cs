@@ -31,7 +31,7 @@ public class EmptySlotTests : ScriptTestBase
         Assert.Contains("card-head-lead", slots);
 
         var part = Assets.StripComments(File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", "69-empty-slots.css")));
-        var hidden = Regex.Match(part, @":is\((?<l>[^)]*)\):empty").Groups["l"].Value;
+        var hidden = Regex.Match(part, @"(?<l>(\.[a-z][a-z0-9-]+:empty,?\s*)+)\{").Groups["l"].Value;
         var listed = Regex.Matches(hidden, @"\.([a-z][a-z0-9-]+)").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
 
         var missing = slots.Where(s => !listed.Contains(s) && !Exempt.ContainsKey(s)).Order(StringComparer.Ordinal).ToList();
@@ -39,7 +39,7 @@ public class EmptySlotTests : ScriptTestBase
         var stale = Exempt.Keys.Where(s => !slots.Contains(s) || listed.Contains(s)).ToList();
         Assert.True(stale.Count == 0, "Exempt slots that are gone or listed: " + string.Join(", ", stale));
         // A second list, so a misspelt name is not a rule that never matches.
-        var css2 = css.Replace(hidden, "", StringComparison.Ordinal);
+        var css2 = Regex.Replace(css, @"\.[a-z][a-z0-9-]+:empty,?", "");
         var unknown = listed.Where(c => !Regex.IsMatch(css2, $@"\.{Regex.Escape(c)}(?![\w-])")).ToList();
         Assert.True(unknown.Count == 0, "69-empty-slots.css names classes nothing else declares: " + string.Join(", ", unknown));
     }

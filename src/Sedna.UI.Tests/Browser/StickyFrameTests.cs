@@ -9,19 +9,19 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class StickyFrameTests : ScriptTestBase
 {
-    private static string Rows(int count) => string.Concat(Enumerable.Range(0, count).Select(i =>
-        $"""<tr><td>ORD-{i}</td>{string.Concat(Enumerable.Range(0, 6).Select(_ => "<td>Waiting on stock</td>"))}</tr>"""));
+    private static string Rows(int count, int columns = 6) => string.Concat(Enumerable.Range(0, count).Select(i =>
+        $"""<tr><td>ORD-{i}</td>{string.Concat(Enumerable.Range(0, columns).Select(_ => "<td>Waiting on stock</td>"))}</tr>"""));
 
     private static string Frame(string content, int width) => $"""
         <div class="layout" style="height:500px; width:{width}px"><div class="content">
           <main class="page" id="scroller">{content}</main></div></div>
         """;
 
-    private static string Table(string wrapper, string min) => $"""
+    private static string Table(string wrapper, string min, int columns = 6) => $"""
         <div class="{wrapper}" id="frame" tabindex="0" role="group" aria-label="Orders">
           <table class="table table--sticky" id="table" style="min-inline-size: {min}">
-            <thead id="thead"><tr><th>Order</th>{string.Concat(Enumerable.Range(0, 6).Select(i => $"<th>Col {i}</th>"))}</tr></thead>
-            <tbody>{Rows(40)}</tbody></table></div>
+            <thead id="thead"><tr><th>Order</th>{string.Concat(Enumerable.Range(0, columns).Select(i => $"<th>Col {i}</th>"))}</tr></thead>
+            <tbody>{Rows(40, columns)}</tbody></table></div>
         """;
 
     [Fact]
@@ -62,7 +62,7 @@ public class StickyFrameTests : ScriptTestBase
               <div class="toolbar-actions"><button class="btn" type="button" id="action">Export</button></div>
             </div>
             """;
-        var (page, _) = await OpenStyled(Frame(bar + Table("card", "20rem"), 375));
+        var (page, _) = await OpenStyled(Frame(bar + Table("card", "20rem", 1), 375));
         // The state is for a screen narrower than 40rem.
         await page.SetViewportSizeAsync(375, 700);
         await Js.Frames(page, 3);

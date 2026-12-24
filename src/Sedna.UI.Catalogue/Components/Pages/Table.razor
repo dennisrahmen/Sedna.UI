@@ -38,6 +38,12 @@
             <strong>It throws away column alignment</strong>, so it is right for records read one at a
             time and wrong for anything scanned down a column. Narrow this window to see it.
         </p>
+        <p>
+            The headings are not seen while the table is stacked, so their sort buttons and filters leave the
+            tab order too. Put what the reader still needs above the table in a
+            <code>.table-stack-only</code>, which shows only then: a &ldquo;Sort by&rdquo; select, the filters,
+            &ldquo;Select all&rdquo;.
+        </p>
     </CatExample>
 </CatGroup>
 
@@ -116,8 +122,11 @@
         <i class="ri-arrow-left-right-line"></i>
         <div class="callout-body">
             <span class="callout-title">Wide tables</span>
-            Wrap the table in a <code>.sedna-scroll-x</code> container, so the
-            page body never scrolls sideways.
+            A table straight in a <a href="/card"><code>.card</code></a> scrolls sideways in the card when it
+            is wider than it, and the card's head and foot stay in place. A table anywhere else, and one
+            that is wider than its card on a desktop, goes in a <code>.sedna-scroll-x</code> with
+            <code>tabindex="0"</code>, <code>role="group"</code> and an <code>aria-label</code>, so the page
+            never scrolls sideways and the keyboard can move the table.
         </div>
     </div>
 
@@ -128,7 +137,7 @@
             and with none the page, where it pins at the page's top edge and under a
             <a href="/toolbar#toolbar-that-stays-in-view"><code>.toolbar--sticky</code></a> that shares
             its parent. A card around the table clips without scrolling, so a head in a card sticks to
-            the page. <code>--table-sticky-top</code> on the table moves where it pins.
+            the page; on a phone the card scrolls the table sideways, and the head stays with its rows. <code>--table-sticky-top</code> on the table moves where it pins.
         </p>
         <p>
             A table that also scrolls sideways, in a <code>.sedna-scroll-x</code>, scrolls in its own
@@ -244,7 +253,7 @@
         <p>
             For a table too narrow for a filter row, a <code>.th-filter</code> button at the end of the
             heading opens the column's filter in a <a href="/popover">popover</a>.
-            <code>.th-filter--active</code> fills it and adds a dot while the filter is set; say the same
+            <code>data-filtered</code> on the button fills it and adds a dot while the filter is set; say the same
             in its <code>aria-label</code>. Beside a <code>.th-sort</code>, wrap the two in a
             <code>.sedna-row.sedna-gap-0</code>. <strong>Open both.</strong>
         </p>

@@ -75,7 +75,7 @@ public class FrameBreakpointTests : ScriptTestBase
               </div>
               <div class="nav-tools">
                 <div class="nav-tools-sep"></div>
-                <a class="nav-status-card nav-status-card--ok" href="#"><span class="nav-status-dot"></span><span class="nav-status-label">Queue</span><span class="nav-status-state">Running</span></a>
+                <a class="nav-status-card" data-state="done" href="#"><span class="nav-status-dot"></span><span class="nav-status-label">Queue</span><span class="nav-status-state">Running</span></a>
                 <p class="sidebar-wide">A note at the foot.</p>
               </div>
             </nav>

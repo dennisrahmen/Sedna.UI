@@ -63,7 +63,6 @@ public class BrandTextContrastTests
     /// </remarks>
     private static readonly Dictionary<string, (Ink Kind, string[] Tints)> Uses = new(StringComparer.Ordinal)
     {
-        [".markdown-body a"] = (Ink.Text, []),
         [".text-brand"] = (Ink.Text, []),
         [".nav-link.active"] = (Ink.Text, ["--brand-tint"]),
         [".nav-link.active i"] = (Ink.Icon, ["--brand-tint"]),
@@ -104,6 +103,8 @@ public class BrandTextContrastTests
         [".workflow-node.workflow-node--add:hover .workflow-node-title"] = (Ink.Text, ["--brand-tint"]),
         [".workflow-node.workflow-node--add:hover .workflow-node-icon"] = (Ink.Icon, ["--brand-tint"]),
         // The first series' glyph on its tile, which is a tint of the glyph's own colour on the card.
+        [".progress-bar"] = (Ink.Icon, []),
+        [".series-brand"] = (Ink.Icon, []),
         [".workflow-node-icon.series-1"] = (Ink.Icon, []),
         // The brand as a drawn value tone: a bar, a mark or a swatch, never text.
         [".series-brand"] = (Ink.Icon, []),
@@ -151,8 +152,8 @@ public class BrandTextContrastTests
         // A filtered column's heading, on the header's ground; its header filter button, a glyph
         // on the tint it fills with.
         [".table th.col-filtered"] = (Ink.Text, ["--table-head-bg"]),
-        [".th-filter--active"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
-        [".th-filter--active:hover"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
+        [".th-filter[data-filtered]"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
+        [".th-filter[data-filtered]:hover"] = (Ink.Icon, ["--table-head-bg", "--brand-tint"]),
         [".steps > li[aria-current=\"step\"]::before"] = (Ink.Text, []),
         // A tree's picked or current row, on the tint it fills with.
         [".tree [aria-selected=\"true\"] > .tree-row"] = (Ink.Text, ["--brand-tint"]),

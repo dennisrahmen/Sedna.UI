@@ -65,7 +65,7 @@
       { "page": "/card#sections-inside-one-body", "role": "part" },
       { "page": "/badge", "role": "part" }
     ],
-    "how": "A .card with the record's name in .card-head and its state in .card-head-right, and a .kv row per field in the body: values that are figures or ids in the monospace column, prose with .kv--text. .card-section divides the body where the fields fall into groups.",
+    "how": "A .card with the record's name in .card-head and its state in .card-head-right, and a .kv row per field in the body: an id or a host with .kv--mono. .card-section divides the body where the fields fall into groups.",
     "avoid": "A table of one row, or a card in a card only to group fields: a card in a card is an object inside an object."
   },
   {

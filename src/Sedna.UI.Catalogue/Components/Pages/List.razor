@@ -64,6 +64,18 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.List.Long" Title="Hundreds of rows" Demo="ex-demo--block">
+        <p>
+            <code>.list--long</code> lets the browser leave out the work for the rows that are off screen, so
+            a list of several hundred opens and resizes at once. Find in page, a link to a row and the
+            keyboard reach every row as before. <code>--list-row-size</code> is the height a row is taken to
+            have until it has been drawn &mdash; 3.5rem, a row of two lines; set it near the real height, so
+            the scrollbar stays steady. A row then cuts what it draws outside itself, so a menu in one opens
+            as a <a href="/popover">popover</a>. A table of thousands of rows is
+            <a href="/table-large">a different matter</a>.
+        </p>
+    </CatExample>
+
     <h3 id="elsewhere">Rows in other places <CatAnchor Id="elsewhere" /></h3>
     <p class="cat-lede">
         <code>.list-row--flush</code> drops the row's own padding where the container already

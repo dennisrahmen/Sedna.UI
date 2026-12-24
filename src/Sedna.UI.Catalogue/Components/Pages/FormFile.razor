@@ -44,7 +44,7 @@
         </p>
         <p>
             The file list is a real <code>&lt;ul&gt;</code>, so the count is announced. Sizes are
-            monospace so a column of them lines up. <code>.file-item--error</code> carries the icon as
+            monospace so a column of them lines up. <code>data-state="failed"</code> on the item carries the icon as
             well as the colour.
         </p>
     </CatExample>
@@ -76,7 +76,7 @@
             Put the types in <code>accept</code> too, so the picker offers only those.
         </p>
         <p>
-            A file the app turns away stays in the list as a <code>.file-item--error</code>, with the reason
+            A file the app turns away stays in the list as a <code>.file-item</code> with <code>data-state="failed"</code>, the reason
             in its <code>.file-meta</code> &mdash; &ldquo;24 MB is over the 10 MB limit&rdquo;, not
             &ldquo;invalid file&rdquo; &mdash; and a <code>.form-error</code> under the zone says how many were
             not added. The checks are the app's; nothing here reads a file.

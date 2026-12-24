@@ -277,8 +277,8 @@ public class UnitsLayoutTests : GraphTestBase
         var (page, errors) = await OpenStyled("""
             <span class="badge badge--mono" id="badge"><i class="ri-file-copy-line" id="badge-icon"></i><span>ORD-1</span></span>
             <kbd class="kbd" id="kbd"><i class="ri-arrow-up-line" id="kbd-icon"></i> K</kbd>
-            <dl class="kv"><dt class="k">Order</dt><dd class="v" id="v"><span class="badge badge--go" id="v-badge">Open</span> ORD-1</dd></dl>
-            <dl class="kv kv--text"><dt class="k">Note</dt><dd class="v" id="text-v">Plain words</dd></dl>
+            <dl class="kv kv--mono"><dt class="k">Order</dt><dd class="v" id="v"><span class="badge badge--go" id="v-badge">Open</span> ORD-1</dd></dl>
+            <dl class="kv"><dt class="k">Note</dt><dd class="v" id="text-v">Plain words</dd></dl>
             <p>Text with <code id="code">code <a href="#" id="code-link">link</a></code></p>
             """);
         var adjust = await page.EvaluateAsync<Dictionary<string, string>>("""

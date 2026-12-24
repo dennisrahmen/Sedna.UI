@@ -21,6 +21,18 @@
    24. `--heatmap-cell` is the cell's side, set by `--sm` and `--lg` or by the app. A
    year of cells is wider than a phone, so an app puts a long one in a `.sedna-scroll`.
 
+   The days and the months are labels round the grid, in a `.heatmap-plot`: `.heatmap-cols`
+   over it and `.heatmap-rows` beside it, on the grid's own tracks. A column's label says
+   where it stands with `grid-column`; the rows' are one <span> per row, empty where a label
+   would crowd its neighbour. Both are `aria-hidden`: the picture's label and the hints say
+   which day it is.
+
+     <div class="heatmap-plot">
+       <div class="heatmap-cols" aria-hidden="true"><span style="grid-column: 1">Jun</span> …</div>
+       <div class="heatmap-rows" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span> …</div>
+       <div class="heatmap" role="img" aria-label="…">…</div>
+     </div>
+
    The grid is one picture: `role="img"` and a label that says the totals and the
    busiest stretch. Each cell's `data-tip` is the detail for the eye. In forced colours
    the steps become the reader's own ink mixed into their canvas, and every cell is
@@ -50,6 +62,31 @@
 .heatmap-cell--4 { background: var(--heat-4); }
 /* The cell the hint is about. An outline, so it moves nothing and forced colours keeps it. */
 .heatmap-cell[data-tip]:hover { outline: 1px solid var(--fg-soft); }
+
+/* One cell size for the grid and its labels: an app that sets its own sets it here. */
+.heatmap-plot {
+    --heatmap-cell: 12px;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: var(--space-2) var(--space-3);
+    inline-size: max-content;
+}
+.heatmap-plot:has(> .heatmap--sm) { --heatmap-cell: 9px; }
+.heatmap-plot:has(> .heatmap--lg) { --heatmap-cell: 16px; }
+.heatmap-cols,
+.heatmap-rows {
+    display: grid;
+    gap: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-1);
+    line-height: var(--heatmap-cell);
+    white-space: nowrap;
+}
+.heatmap-cols { grid-column: 2; grid-auto-columns: var(--heatmap-cell); grid-auto-rows: 1rem; justify-content: start; }
+.heatmap-cols > span { grid-row: 1; inline-size: 0; }
+.heatmap-rows { grid-column: 1; grid-row: 2; grid-auto-rows: var(--heatmap-cell); text-align: end; }
+.heatmap-plot > .heatmap { --heatmap-cell: inherit; grid-column: 2; grid-row: 2; }
 
 /* "Less ▢▢▢▢▢ More": the steps in order, with the app's words at either end. The cells
    are the same `.heatmap-cell`s, at the size of the heatmap the legend sits under. */

@@ -83,6 +83,41 @@ public class StickyReachTests : ScriptTestBase
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    // What sticks to a scroller's inline edge covers what scrolls sideways under it.
+    [Theory]
+    [InlineData("ltr")]
+    [InlineData("rtl")]
+    public async Task Tabbing_sideways_never_lands_under_a_pinned_column_or_a_timelines_labels(string dir)
+    {
+        if (NoBrowser) return;
+        var cells = string.Concat(Enumerable.Range(0, 12).Select(i => $"<td style=\"min-width:110px\"><a class=\"stop\" href=\"#\">Value {i}</a></td>"));
+        var pills = string.Concat(Enumerable.Range(1, 12).Select(i => $"<a class=\"cal-event stop\" href=\"#\" style=\"grid-column: {i}; grid-row: 1\">Event {i}</a>"));
+        var (page, _) = await OpenStyled($"""
+            <div style="width: 360px">
+              <div class="sedna-scroll-x"><table class="table table--pin-start table--pin-end"><tbody><tr><td>ORD-4209</td>{cells}<td>Open</td></tr></tbody></table></div>
+              <div class="sedna-scroll-x"><div class="cal-timeline" style="--cal-columns: 12; --cal-column-min: 90px"><div class="cal-timeline-row"><span class="cal-timeline-label">Dock 1</span><div class="cal-row-events">{pills}</div></div></div></div>
+            </div>
+            """);
+        await Js.Run(page, $"() => document.documentElement.dir = '{dir}'");
+        await Js.Frames(page, 3);
+        var under = new List<string>();
+        foreach (var key in Enumerable.Repeat(Keys.Tab, 24).Concat(Enumerable.Repeat("Shift+" + Keys.Tab, 23)))
+        {
+            await page.Keyboard.PressAsync(key);
+            await Js.Frames(page, 2);
+            var name = await page.EvaluateAsync<string>("""
+                () => {
+                  const el = document.activeElement, r = el.getBoundingClientRect(), box = el.closest('.sedna-scroll-x');
+                  if (!box) return '';
+                  const over = [...box.querySelectorAll('.cal-timeline-label, td:first-child, td:last-child')].filter(s => !s.contains(el)).map(s => s.getBoundingClientRect());
+                  return over.some(o => Math.min(o.right, r.right) - Math.max(o.left, r.left) > 2 && Math.min(o.bottom, r.bottom) > Math.max(o.top, r.top)) ? el.textContent : '';
+                }
+                """);
+            if (name.Length > 0) under.Add($"{key}: {name}");
+        }
+        Assert.True(under.Count == 0, string.Join("; ", under));
+    }
+
     [Fact]
     public async Task A_link_to_a_heading_leaves_it_clear_of_the_toolbar()
     {

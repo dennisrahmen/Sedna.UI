@@ -80,7 +80,7 @@
       { "page": "/form-file#dropzone-and-file-list", "role": "part" },
       { "page": "/progress#determinate-and-indeterminate", "role": "part" }
     ],
-    "how": "The dropzone above, one .file-item per file under it with a progress bar while it goes, and --done or --error once it lands, the failure's reason in its meta line. A .file-batch over the list counts the whole batch in words and holds the actions on all of it.",
+    "how": "The dropzone above, one .file-item per file under it with a progress bar while it goes, and data-state done or failed once it lands, the failure's reason in its meta line. A .file-batch over the list counts the whole batch in words and holds the actions on all of it.",
     "avoid": "Saying a failure only by its red colour: the status glyph's shape and the meta line say it too, with a retry beside it."
   },
   {

@@ -45,7 +45,7 @@
                     <div class="kv"><span class="k">Owner</span><span class="v">@service.Fields.GetValueOrDefault("owner")</span></div>
                     @* data-on-call arrives under the browser's own name for it: onCall. *@
                     <div class="kv"><span class="k">On call</span><span class="v">@service.Fields.GetValueOrDefault("onCall")</span></div>
-                    <div class="kv"><span class="k">Host</span><span class="v">@(service.Meta ?? "—")</span></div>
+                    <div class="kv kv--mono"><span class="k">Host</span><span class="v">@(service.Meta ?? "—")</span></div>
                 </div>
                 <div class="card-foot">
                     <button class="btn btn--sm" type="button" @onclick="Clear">Clear</button>

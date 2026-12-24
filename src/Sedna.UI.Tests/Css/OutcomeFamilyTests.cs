@@ -6,7 +6,7 @@ namespace Sedna.UI.Tests;
 /// <summary>
 /// Every family that reports how something went — a test, a suite, an upload, a monitored
 /// dependency, an agent's step — paints the same three outcomes: it went well, it went with
-/// something to look at, it went wrong.
+/// something to look at, it went wrong — and names them with the same words.
 /// </summary>
 /// <remarks>
 /// <c>.test-case</c> had pass, fail and skip but no warn, though the warn tone runs through the
@@ -17,6 +17,9 @@ namespace Sedna.UI.Tests;
 /// </remarks>
 public class OutcomeFamilyTests
 {
+    /// <summary>The one list of outcomes <c>data-state</c> takes on these families.</summary>
+    private static readonly string[] Outcomes = ["done", "failed", "warn", "running", "waiting", "skipped", "paused"];
+
     private static readonly string[] Success = ["pass", "passed", "ok", "done", "success", "healthy"];
     private static readonly string[] Failure = ["fail", "failed", "error", "down"];
 
@@ -95,12 +98,14 @@ public class OutcomeFamilyTests
     [InlineData("nav-status-card")]
     [InlineData("file-item")]
     [InlineData("file-batch")]
-    public void A_modifier_family_names_its_warning_warn(string family)
+    public void An_outcome_is_a_data_state_from_one_list(string family)
     {
-        // A warning is `--warn` everywhere a tone is a modifier — the button's, the alert's, the
-        // output line's — so an app that knows one family knows them all.
-        var states = Families()[family];
-        Assert.True(states.TryGetValue("warn", out var tones) && tones.Contains("warn"),
-            $".{family}--warn is missing, or is not painted in the warn tone.");
+        // An app writes the outcome it has, and the same word works on every family that shows one.
+        var css = Assets.StripComments(Assets.Css);
+        var states = Regex.Matches(css, $@"\.{family}\[data-state=""(?<s>[a-z]+)""\]").Select(m => m.Groups["s"].Value).ToHashSet(StringComparer.Ordinal);
+        Assert.Superset(new HashSet<string>(["done", "warn", "failed"], StringComparer.Ordinal), states);
+        Assert.Empty(states.Except(Outcomes));
+        foreach (var state in Outcomes.Append("ok").Append("pass").Append("fail").Append("error").Append("skip"))
+            Assert.DoesNotContain($".{family}--{state}", css, StringComparison.Ordinal);
     }
 }

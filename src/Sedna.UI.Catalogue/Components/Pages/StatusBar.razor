@@ -14,17 +14,19 @@
         Blazor has put a number in it.
     </p>
 
-    <table class="table">
-        <thead><tr><th>Modifier</th><th>What it says</th></tr></thead>
-        <tbody>
-            <tr><td><code>.status-bar--reconnecting</code></td><td>the circuit dropped and is being re-established &mdash; the only one that pulses</td></tr>
-            <tr><td><code>.status-bar--paused</code></td><td>the server released the circuit and kept the state</td></tr>
-            <tr><td><code>.status-bar--failed</code></td><td>reconnecting is over; retry, and reload if that fails</td></tr>
-            <tr><td><code>.status-bar--resume-failed</code></td><td>the state the server held could not be resumed; optional, falls back to <code>--failed</code></td></tr>
-            <tr><td><code>.status-bar--expired</code></td><td>the session is gone from the server</td></tr>
-            <tr><td><code>.status-bar--error</code></td><td>an unhandled error reached the browser</td></tr>
-        </tbody>
-    </table>
+    <div class="card">
+        <table class="table">
+            <thead><tr><th>Modifier</th><th>What it says</th></tr></thead>
+            <tbody>
+                <tr><td><code>.status-bar--reconnecting</code></td><td>the circuit dropped and is being re-established &mdash; the only one that pulses</td></tr>
+                <tr><td><code>.status-bar--paused</code></td><td>the server released the circuit and kept the state</td></tr>
+                <tr><td><code>.status-bar--failed</code></td><td>reconnecting is over; retry, and reload if that fails</td></tr>
+                <tr><td><code>.status-bar--resume-failed</code></td><td>the state the server held could not be resumed; optional, falls back to <code>--failed</code></td></tr>
+                <tr><td><code>.status-bar--expired</code></td><td>the session is gone from the server</td></tr>
+                <tr><td><code>.status-bar--error</code></td><td>an unhandled error reached the browser</td></tr>
+            </tbody>
+        </table>
+    </div>
 </CatExample>
 
 <CatSnippet Name="StatusBar/HostPage.html" Title="Reconnect rows in the host page">
@@ -36,18 +38,20 @@
         you write the rows while the framework sets those classes:
     </p>
 
-    <table class="table">
-        <thead><tr><th>Blazor sets</th><th>The row that shows</th></tr></thead>
-        <tbody>
-            <tr><td><code>components-reconnect-show</code></td><td><code>.status-bar--reconnecting</code></td></tr>
-            <tr><td><code>components-reconnect-retrying</code></td><td><code>.status-bar--reconnecting</code>, with its counter revealed</td></tr>
-            <tr><td><code>components-reconnect-paused</code></td><td><code>.status-bar--paused</code>, or the reconnecting row if there is none</td></tr>
-            <tr><td><code>components-reconnect-failed</code></td><td><code>.status-bar--failed</code></td></tr>
-            <tr><td><code>components-reconnect-resume-failed</code></td><td><code>.status-bar--resume-failed</code>, or the failed row if there is none</td></tr>
-            <tr><td><code>components-reconnect-rejected</code></td><td><code>.status-bar--expired</code></td></tr>
-            <tr><td><code>components-reconnect-hide</code></td><td class="col-muted">none &mdash; connected</td></tr>
-        </tbody>
-    </table>
+    <div class="card">
+        <table class="table">
+            <thead><tr><th>Blazor sets</th><th>The row that shows</th></tr></thead>
+            <tbody>
+                <tr><td><code>components-reconnect-show</code></td><td><code>.status-bar--reconnecting</code></td></tr>
+                <tr><td><code>components-reconnect-retrying</code></td><td><code>.status-bar--reconnecting</code>, with its counter revealed</td></tr>
+                <tr><td><code>components-reconnect-paused</code></td><td><code>.status-bar--paused</code>, or the reconnecting row if there is none</td></tr>
+                <tr><td><code>components-reconnect-failed</code></td><td><code>.status-bar--failed</code></td></tr>
+                <tr><td><code>components-reconnect-resume-failed</code></td><td><code>.status-bar--resume-failed</code>, or the failed row if there is none</td></tr>
+                <tr><td><code>components-reconnect-rejected</code></td><td><code>.status-bar--expired</code></td></tr>
+                <tr><td><code>components-reconnect-hide</code></td><td class="col-muted">none &mdash; connected</td></tr>
+            </tbody>
+        </table>
+    </div>
 
     <p>
         <code>retrying</code> is added <em>alongside</em> <code>show</code> and only reveals the

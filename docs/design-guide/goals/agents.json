@@ -78,7 +78,7 @@
       { "page": "/agent-chat#context-usage", "role": "part" },
       { "page": "/popover#hover-and-long-press", "role": "part" }
     ],
-    "how": "A .context-ring filled to --value, a role=\"meter\" with the value in aria-valuenow, --warn and --danger as it fills. In a ghost button it opens a hover card that breaks the window down by kind of token, with what each cost.",
+    "how": "A .context-ring filled to --value, a role=\"meter\" with the value in aria-valuenow, .series-warn and .series-danger as it fills. In a ghost button it opens a hover card that breaks the window down by kind of token, with what each cost.",
     "avoid": "A ring with no number anywhere, which tells the reader that it is filling but not how near the limit it is."
   },
   {

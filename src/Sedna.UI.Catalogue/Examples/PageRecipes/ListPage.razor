@@ -34,6 +34,12 @@
             <option>EU-West</option>
             <option>Nordics</option>
         </select>
+        <select class="form-select toolbar-input table-stack-only" aria-label="Sort by">
+            <option selected>Newest first</option>
+            <option>Oldest first</option>
+            <option>Most lines</option>
+            <option>Fewest lines</option>
+        </select>
     </div>
     <div class="toolbar-actions">
         <span class="toolbar-count">84 of 1,204</span>
@@ -53,7 +59,7 @@
 </div>
 
 <div class="card">
-    <table class="table table--stack">
+    <table class="table table--stack" aria-label="Orders">
         <thead>
             <tr>
                 <th scope="col" aria-sort="descending"><button class="th-sort" type="button">Order</button></th>

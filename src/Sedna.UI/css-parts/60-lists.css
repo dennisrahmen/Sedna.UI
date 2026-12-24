@@ -107,7 +107,7 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 @container not style(--list-lines: 1) {
     .list-row > * { align-self: flex-start; }
 }
-.list-row:has(> .list-main > .list-meta:first-child) > * { align-self: flex-start; }
+.list-row:has(> .list-main > .list-meta:first-child) { align-items: flex-start; }
 
 /* Inside a card the rows meet the card's edges, so the divider spans the full
    width instead of floating with a gap at each end. */
@@ -164,6 +164,18 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .list--cards > .sticky-group-head,
 .card > .list--cards > .sticky-group-head { padding-inline: calc(var(--list-pad-inline) + 1px); }
 
+/* A name in a table's cell keeps room for a word: the table scrolls before it is cut to a letter. */
+.table:not(.table--fixed, .table--stack) td > .list-row--flush { min-inline-size: 9rem; }
+
+/* ── A list of hundreds of rows ─────────────────────────────────────────────
+   `.list--long` lets the browser skip the rows that are off screen, which keeps a list of
+   several hundred quick to open and to resize; find-in-page and the keyboard still reach
+   them. `--list-row-size` is the height a row is taken to have until it has been drawn; the
+   nearer it is, the steadier the scrollbar. A row draws nothing outside itself then, so a
+   menu in one opens as a popover. */
+.list--long { --list-row-size: 3.5rem; }
+.list--long > li { content-visibility: auto; contain-intrinsic-block-size: auto var(--list-row-size); }
+
 /* ── A row with actions after it ────────────────────────────────────────────
    A row that is a link or a button holds no second control: a button in a link is not
    HTML. `.list-item` is the class for the <li> of such a row, with its actions as
@@ -191,13 +203,13 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 .drawer-body--flush > .list:not(.list--cards) > .list-item { --list-item-end: var(--space-8); }
 /* The whole height, so the ring and the strip of --row-hover-accent run the item's edge. */
 .list-item > .list-row { flex: 1; min-width: 0; align-self: stretch; }
-.list-item > :not(.list-row) { flex-shrink: 0; }
+.list-item > :not(.list-row) { flex-shrink: 0; align-self: var(--list-action-align, auto); margin-block-start: var(--list-action-top, 0px); }
 :is(.list, .card > .list, .drawer-body--flush > .list) > li.list-item > .list-row { padding-inline-end: var(--space-4); }
 /* Beside a row of several lines the actions stand on its first, as a trailing slot does. */
 @container not style(--list-lines: 1) {
     .list-item > :not(.list-row) { align-self: flex-start; margin-block-start: var(--list-pad-block); }
 }
-.list-item:has(> .list-row > .list-main > .list-meta:first-child) > :not(.list-row) { align-self: flex-start; margin-block-start: var(--list-pad-block); }
+.list-item:has(> .list-row > .list-main > .list-meta:first-child) { --list-action-align: flex-start; --list-action-top: var(--list-pad-block); }
 
 /* The row hands its paint to the item. */
 .list > li.list-item > .list-row:is(*, :hover, :active, [aria-current="true"], [aria-selected="true"]) { background: none; }
@@ -265,7 +277,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
    stand on the first line's baseline, so a status stays beside the first line of a
    name that runs to two. */
 .list--tasks { --list-lines: none; }
-.list--tasks > li > .list-row > :is(.list-main, .list-status) { align-self: baseline; }
+.list--tasks > li > .list-row > .list-main,
+.list--tasks > li > .list-row > .list-status { align-self: baseline; }
 .list--tasks > li > a.list-row .list-title { color: var(--accent-text); }
 .list-status {
     flex-shrink: 0;
@@ -349,9 +362,11 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 /* Done is FILLED, pending is outlined. That difference survives a colour-blind
    palette, a greyscale print and forced colours, which a green-vs-grey fill would
-   not — so no markup has to be added to carry a tick. */
+   not. A done step's number has done its job: a check stands in its place, as on an
+   agent's step. */
 .steps > li[data-state="done"] { color: var(--fg-soft); }
 .steps > li[data-state="done"]::before {
+    content: "\2713" / "";
     background: var(--go-solid);
     border-color: var(--go-solid);
     color: var(--go-on-solid);
@@ -365,9 +380,10 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 /* Four steps or more in a narrow row stand under each other: beside each other their names would have
    less room than one long word takes. The marker shares its baseline with the name's first line, and the
-   connector runs down from it. */
+   connector runs down from it. The two selectors together are every step of a row of four or more. */
 @container sedna-steps (width < 30rem) {
-    .steps:has(> li:nth-child(4)) > li {
+    .steps > li:nth-last-child(n+4),
+    .steps > li:nth-last-child(n+4) ~ li {
         flex: 0 0 100%;
         flex-direction: row;
         align-items: baseline;
@@ -375,9 +391,12 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
         padding: 0;
         text-align: start;
     }
-    .steps:has(> li:nth-child(4)) > li:not(:last-child) { padding-block-end: var(--space-6); }
-    .steps:has(> li:nth-child(4)) > li::before { flex-shrink: 0; }
-    .steps:has(> li:nth-child(4)) > li:not(:last-child)::after {
+    .steps > li:nth-last-child(n+4):not(:last-child),
+    .steps > li:nth-last-child(n+4) ~ li:not(:last-child) { padding-block-end: var(--space-6); }
+    .steps > li:nth-last-child(n+4)::before,
+    .steps > li:nth-last-child(n+4) ~ li::before { flex-shrink: 0; }
+    .steps > li:nth-last-child(n+4):not(:last-child)::after,
+    .steps > li:nth-last-child(n+4) ~ li:not(:last-child)::after {
         top: var(--step-marker);
         bottom: 0;
         inset-inline-start: calc(var(--step-marker) / 2);
@@ -385,7 +404,8 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
         border-top: 0;
         border-inline-start: 1px solid var(--border);
     }
-    .steps:has(> li:nth-child(4)) > li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
+    .steps > li:nth-last-child(n+4)[data-state="done"]:not(:last-child)::after,
+    .steps > li:nth-last-child(n+4) ~ li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
 }
 
 /* ── Stacking group headers ─────────────────────────────────────────────────

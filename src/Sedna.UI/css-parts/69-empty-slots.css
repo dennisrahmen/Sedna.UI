@@ -10,15 +10,48 @@
 
    A slot that is a live region is not here: a region that is not rendered while it is
    empty is not announced when it fills. EmptySlotTests holds every slot of the library to
-   this list or to a reason for not being on it. */
-:is(.card-head-lead, .card-head-right, .page-head-actions, .toolbar-filters, .toolbar-actions,
-    .page-banner-actions, .toast-actions, .empty-state-actions, .popover-actions, .form-actions,
-    .datepicker-actions, .inbox-item-actions, .artifact-actions, .file-item-actions,
-    .file-batch-actions, .media-player-actions, .lightbox-actions, .chat-actions,
-    .agent-plan-actions, .agent-approval-actions, .rule-group-actions, .form-signature-actions,
-    .form-section-action, .form-combo-actions, .list-meta, .file-meta, .agent-step-meta,
-    .agent-tool-meta, .search-item-meta, .palette-item-meta, .cal-agenda-meta, .form-combo-option-meta):empty { display: none; }
+   this list or to a reason for not being on it.
 
-:is(.page-banner > .page-banner-actions, .page-banner-body > .page-banner-actions, .toast-actions,
-    .empty-state-actions, .popover-actions, .form-actions, .datepicker-actions,
-    .inbox-item-actions):not(:has(> *)) { margin: 0; padding: 0; border: 0; }
+   Written out rather than in one `:is()`: an engine files a rule by the class of its last part,
+   and a rule whose last part is a list is tried on every element of the page. */
+.card-head-lead:empty,
+.card-head-right:empty,
+.page-head-actions:empty,
+.toolbar-filters:empty,
+.toolbar-actions:empty,
+.page-banner-actions:empty,
+.toast-actions:empty,
+.empty-state-actions:empty,
+.popover-actions:empty,
+.form-actions:empty,
+.datepicker-actions:empty,
+.inbox-item-actions:empty,
+.artifact-actions:empty,
+.file-item-actions:empty,
+.file-batch-actions:empty,
+.media-player-actions:empty,
+.lightbox-actions:empty,
+.chat-actions:empty,
+.agent-plan-actions:empty,
+.agent-approval-actions:empty,
+.rule-group-actions:empty,
+.form-signature-actions:empty,
+.form-section-action:empty,
+.form-combo-actions:empty,
+.list-meta:empty,
+.file-meta:empty,
+.agent-step-meta:empty,
+.agent-tool-meta:empty,
+.search-item-meta:empty,
+.palette-item-meta:empty,
+.cal-agenda-meta:empty,
+.form-combo-option-meta:empty { display: none; }
+
+.page-banner > .page-banner-actions:not(:has(> *)),
+.page-banner-body > .page-banner-actions:not(:has(> *)),
+.toast-actions:not(:has(> *)),
+.empty-state-actions:not(:has(> *)),
+.popover-actions:not(:has(> *)),
+.form-actions:not(:has(> *)),
+.datepicker-actions:not(:has(> *)),
+.inbox-item-actions:not(:has(> *)) { margin: 0; padding: 0; border: 0; }

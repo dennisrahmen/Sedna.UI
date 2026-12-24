@@ -362,7 +362,7 @@ public class FileLayoutTests : ScriptTestBase
               </span>
               <span class="file-item-actions" id="running-actions"><button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Pause">P</button></span>
             </li>
-            <li class="file-item file-item--paused" id="paused">
+            <li class="file-item" data-state="paused" id="paused">
               <span class="file-item-main">
                 <span class="file-item-name">dock-4.mp4</span>
                 <span class="progress" role="progressbar" aria-label="Paused"><span class="progress-bar" style="width:30%"></span></span>
@@ -370,7 +370,7 @@ public class FileLayoutTests : ScriptTestBase
               </span>
               <i class="ri-pause-circle-line file-item-status" role="img" aria-label="Paused"></i>
             </li>
-            <li class="file-item file-item--error" id="failed">
+            <li class="file-item" data-state="failed" id="failed">
               <span class="file-item-main">
                 <span class="file-item-name">checklist.docx</span>
                 <span class="file-meta" id="failed-meta"><span>The connection dropped at 40%</span></span>
@@ -437,9 +437,9 @@ public class FileLayoutTests : ScriptTestBase
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled("""
             <div class="file-batch" id="run"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
-            <div class="file-batch file-batch--paused" id="paused"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
-            <div class="file-batch file-batch--done" id="done"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
-            <div class="file-batch file-batch--error" id="error"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
+            <div class="file-batch" data-state="paused" id="paused"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
+            <div class="file-batch" data-state="done" id="done"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
+            <div class="file-batch" data-state="failed" id="error"><span class="file-batch-main">a</span><span class="progress"><span class="progress-bar" style="width:50%"></span></span></div>
             """);
 
         var colours = new List<string>();

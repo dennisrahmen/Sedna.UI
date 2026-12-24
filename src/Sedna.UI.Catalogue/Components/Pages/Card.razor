@@ -102,15 +102,18 @@
     </CatExample>
 
     <CatExample TExample="Examples.Card.TableCard" Title="Table in a card" Demo="ex-demo--block">
-        <p>No <code>.card-body</code> &mdash; the table brings its own cell padding.</p>
+        <p>
+            No <code>.card-body</code> &mdash; the table brings its own cell padding, starts and ends in line
+            with the card's title, and scrolls sideways in the card where the card is narrower than it.
+        </p>
     </CatExample>
 
     <CatExample TExample="Examples.Card.KeyValueRows" Title="Key/value rows" Demo="ex-demo--block">
         <p>
-            <code>.kv</code> pushes label and value apart; the value takes the monospace token, so
-            numbers and IDs align down the column. A value that is prose &mdash; a name, a role, a
-            date &mdash; takes <code>.kv--text</code> on the row: the body font, broken only between
-            words. In a narrow row the key keeps its words, up to half the row, and the value wraps.
+            <code>.kv</code> pushes label and value apart; the value is set in the body font with
+            tabular figures, broken only between words. A value the reader copies or compares character
+            by character &mdash; an order number, a host, a hash &mdash; takes <code>.kv--mono</code> on
+            the row. In a narrow row the key keeps its words, up to half the row, and the value wraps.
         </p>
     </CatExample>
 

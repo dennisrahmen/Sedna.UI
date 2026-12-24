@@ -269,10 +269,10 @@ public class CalendarLayoutTests : ScriptTestBase
             """;
 
         var (page, _) = await OpenStyled(
-            Week("weighted", "cal-week--by-lanes", "width: 506px")
+            Week("weighted", "cal-week--by-lanes", "--cal-day-min: 0px; width: 506px")
             + Week("floored", "cal-week--by-lanes", "--cal-day-min: 60px; width: 506px")
             + Week("even", "", "width: 506px")
-            + $"""<div style="width: 300px"><div class="sedna-scroll-x">{Week("narrow", "cal-week--by-lanes", "--cal-day-min: 60px")}</div></div>""");
+            + $"""<div style="width: 300px">{Week("narrow", "cal-week--by-lanes", "--cal-day-min: 60px")}</div>""");
 
         var m = await page.EvaluateAsync<double[]>("""
             () => {
@@ -286,7 +286,7 @@ public class CalendarLayoutTests : ScriptTestBase
                 const col = document.querySelector('#weighted .cal-day-col'), cs = getComputedStyle(col);
                 const base = col.offsetWidth - col.clientWidth + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
                 return [(w[1] - base) / (w[0] - base), offset('weighted'), Math.max(...e) - Math.min(...e), Math.min(...f), Math.min(...n),
-                        document.getElementById('narrow').getBoundingClientRect().width];
+                        document.getElementById('narrow').scrollWidth];
             }
             """);
 
@@ -296,6 +296,94 @@ public class CalendarLayoutTests : ScriptTestBase
         Assert.True(m[3] >= 59.5, $"A day is {m[3]}px, under --cal-day-min.");
         Assert.True(m[4] >= 59.5, $"A day in a narrow scroller is {m[4]}px, under --cal-day-min.");
         Assert.True(m[5] >= 56 + 7 * 60 - 1, "The week shrank below its days' minimum instead of scrolling.");
+    }
+
+    private static string PhoneWeek(string width) => $"""
+        <div class="cal-week" id="week" role="group" aria-label="Week" style="--cal-hours: 20; --cal-week-max-height: 300px; width: {width}">
+          <div class="cal-week-head" id="head"><span></span>{string.Concat(Enumerable.Range(14, 7).Select(d => $"<span class=\"cal-weekday\">Thu {d}</span>"))}</div>
+          <div class="cal-week-body"><div class="cal-hours" id="hours"><span class="cal-hour">07:00</span></div>
+            {string.Concat(Enumerable.Range(0, 7).Select(d => $"<div class=\"cal-day-col\"><a class=\"cal-block\" href=\"#\" style=\"--cal-start: {d * 2}; --cal-span: 1.5\"><span class=\"cal-event-time\">09:30</span> <span>Stocktake</span></a><a class=\"cal-block\" href=\"#\" style=\"--cal-start: {d * 2 + 4}; --cal-span: 1\">Audit</a></div>"))}
+          </div>
+        </div>
+        """;
+
+    [Fact]
+    public async Task A_narrow_week_scrolls_in_its_own_frame_and_keeps_its_hours_its_heading_and_whole_words()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(PhoneWeek("320px"));
+        var m = await page.EvaluateAsync<double[]>("""
+            () => {
+                const w = document.getElementById('week'), r = e => e.getBoundingClientRect();
+                const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map(b => Math.round(b.top))).size; };
+                const words = Math.max(...[...document.querySelectorAll('.cal-weekday, .cal-event-time')].map(lines));
+                const day = Math.min(...[...document.querySelectorAll('.cal-day-col')].map(c => r(c).width));
+                w.scrollLeft = 200; w.scrollTop = 150;
+                return [words, day, w.scrollLeft, w.scrollTop, r(document.getElementById('hours')).left - r(w).left, r(document.getElementById('head')).top - r(w).top, r(w).width];
+            }
+            """);
+        Assert.Equal(1, m[0]);
+        Assert.True(m[1] >= 79.5, $"A day is {m[1]}px.");
+        Assert.Equal(200, m[2], 1.0);
+        Assert.Equal(150, m[3], 1.0);
+        Assert.InRange(m[4], 0, 1.5);
+        Assert.InRange(m[5], 0, 1.5);
+        Assert.Equal(320, m[6], 1.0);
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    public async Task What_the_keyboard_reaches_in_a_week_stands_clear_of_the_hours_and_the_heading()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled(PhoneWeek("320px"));
+        await Js.Frames(page, 3);
+        var under = new List<string>();
+        foreach (var key in Enumerable.Repeat("Tab", 14).Concat(Enumerable.Repeat("Shift+Tab", 13)))
+        {
+            await page.Keyboard.PressAsync(key.Replace("Tab", Keys.Tab, StringComparison.Ordinal));
+            await Js.Frames(page, 3);
+            var gap = await page.EvaluateAsync<double[]>("""
+                () => { const e = document.activeElement.getBoundingClientRect(), r = id => document.getElementById(id).getBoundingClientRect(); return [e.left - r('hours').right, e.top - r('head').bottom]; }
+                """);
+            if (gap[0] < -1.5 || gap[1] < -1.5) under.Add($"{key}: {gap[0]:0.#}, {gap[1]:0.#}");
+        }
+        Assert.True(under.Count == 0, string.Join("; ", under));
+    }
+
+    [Fact]
+    public async Task The_now_line_runs_behind_an_event_and_its_dot_in_front()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled("""
+            <style>.cal-now { pointer-events: auto !important; }</style>
+            <div class="cal-week" style="--cal-days: 1; --cal-hours: 4; width: 300px"><div class="cal-week-body"><div class="cal-hours"></div>
+              <div class="cal-day-col"><a class="cal-block" id="block" href="#" style="--cal-start: 1; --cal-span: 2">Stocktake</a><div class="cal-now" id="now" style="--cal-at: 2"></div></div></div></div>
+            """);
+        var hits = await page.EvaluateAsync<string[]>("""
+            () => { const n = document.getElementById('now').getBoundingClientRect(), at = x => document.elementFromPoint(x, n.top + 1).id; return [at(n.left + 60), at(n.left + 1)]; }
+            """);
+        Assert.Equal(["block", "now"], hits);
+    }
+
+    [Fact]
+    public async Task A_pill_too_narrow_for_its_time_and_its_title_keeps_the_title_and_says_the_time()
+    {
+        if (NoBrowser) return;
+        var (page, _) = await OpenStyled($"""
+            <div class="cal-month" style="width: 340px"><div class="cal-row">{Days(7)}<div class="cal-row-events">
+              <a class="cal-event" id="narrow" href="#" style="grid-column: 1; grid-row: 1"><span class="cal-event-time">09:00</span> <span>Carrier review</span></a>
+              <a class="cal-event" id="wide" href="#" style="grid-column: 3 / span 3; grid-row: 1"><span class="cal-event-time">09:00</span> <span>Carrier review of the whole region</span></a>
+            </div></div></div>
+            """);
+        var m = await page.EvaluateAsync<double[]>("""
+            () => ['narrow', 'wide'].flatMap(id => { const [t, s] = document.getElementById(id).children; return [t.getBoundingClientRect().width, s.scrollWidth > s.clientWidth && getComputedStyle(s).textOverflow === 'ellipsis' ? 1 : 0]; })
+            """);
+        Assert.True(m[0] <= 1);
+        Assert.Equal(1, m[1]);
+        Assert.True(m[2] > 20);
+        Assert.Equal(1, m[3]);
+        await Microsoft.Playwright.Assertions.Expect(page.Locator("#narrow")).ToHaveAccessibleNameAsync("09:00 Carrier review");
     }
 
     public static IEnumerable<object[]> FillsAndHues()
@@ -309,7 +397,7 @@ public class CalendarLayoutTests : ScriptTestBase
     public async Task Every_hue_changes_every_fill_and_filled_text_is_readable(string variant)
     {
         if (NoBrowser) return;
-        string[] hues = ["", "go", "warn", "danger", "info", "cyan", "orange", "teal"];
+        string[] hues = ["brand", "go", "warn", "danger", "info", "secret", "cyan", "orange", "teal"];
         string[] fills = ["", "filled", "outline", "tentative"];
         var body = string.Concat(fills.SelectMany(f => hues.Select(h =>
         {

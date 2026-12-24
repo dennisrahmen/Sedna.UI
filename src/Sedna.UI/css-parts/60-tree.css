@@ -165,7 +165,7 @@
 .table[role="treegrid"] tr[aria-level="7"] { --tree-depth: 6; }
 .table[role="treegrid"] tr[aria-level="8"] { --tree-depth: 7; }
 .table[role="treegrid"] tr > :has(> .tree-toggle) {
-    padding-inline-start: calc(var(--cell-pad-x) + var(--tree-depth, 0) * var(--treegrid-indent));
+    padding-inline-start: calc(var(--cell-pad-edge) + var(--tree-depth, 0) * var(--treegrid-indent));
     white-space: nowrap;
 }
 /* The toggle is a slot of its own: wide enough for the caret and for the spinner that takes its
@@ -218,4 +218,4 @@
     height: 2px;
     background: var(--on-control);
 }
-.tree [aria-disabled="true"] > .tree-row > .tree-check { opacity: 0.5; }
+.tree [aria-disabled="true"] > .tree-row > .tree-check { opacity: var(--disabled-opacity); }

@@ -25,6 +25,19 @@
     border-radius: var(--radius-small);
     animation: sedna-skeleton var(--skeleton-duration) ease-in-out infinite;
 }
+/* A busy surface steps its content back because it is the old content. A placeholder is not, and
+   stepped back it is not seen, so a surface that holds one stays at full strength. */
+.card[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.modal[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.drawer[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.sheet[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.list[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.table[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.stat-row[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.output-panel[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.chat[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.graph-frame[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)),
+.form-section[aria-busy="true"]:has(.skeleton:not(.graph-wait, .chart-wait)) { --busy-opacity: 1; }
 /* A line of text. Two of these with different widths read as a paragraph. */
 .skeleton-text {
     --skeleton-width: auto;

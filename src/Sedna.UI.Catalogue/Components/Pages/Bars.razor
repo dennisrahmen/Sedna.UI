@@ -18,7 +18,8 @@
         <code>.series-6</code> are the categorical run &mdash; the brand first, then hues ordered
         so neighbours differ &mdash; for parts that are merely different from each other.
         <code>.series-go</code>, <code>.series-warn</code>, <code>.series-danger</code>,
-        <code>.series-info</code> and <code>.series-muted</code> are the semantic families, for a part that <em>means</em> something. Never colour a
+        <code>.series-info</code>, <code>.series-secret</code>, <code>.series-brand</code> and
+        <code>.series-muted</code> are the semantic families, for a part that <em>means</em> something. Never colour a
         category with a semantic family: a red slice says &ldquo;danger&rdquo; whether or not the
         data does. The brand is the default, so one series needs no modifier.
     </div>
@@ -69,15 +70,23 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Bars.StackBarMeaning" Title="Private and shared" Demo="ex-demo--block">
+        <p>
+            <code>.series-secret</code> is the part others cannot see and <code>.series-brand</code> the
+            app's own, in the same colours as the badges and buttons that say the same.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Bars.StackBarMarked" Title="Target and totals" Demo="ex-demo--block">
         <p>
             <code>.stack-bar-figure</code> holds a <code>.stack-bar</code> with the marks and labels a
             bare bar has no room for. A target is the meter's own <code>.meter-mark</code> at
             <code>--at</code>, with its <code>.meter-mark-label</code> over the bar and a
             <code>data-tip</code> that says the whole target on hover. The
-            <code>.stack-bar-labels</code> line under the bar puts a <code>.stack-bar-label</code> on each
+            <code>.stack-bar-labels</code> line under the bar puts a <code>.stack-bar-label</code> on a
             boundary, at the running total's <code>--at</code>, and a <code>.stack-bar-total</code> at the
-            end. The bar's label says every number, so the line of labels is <code>aria-hidden</code>.
+            end; a boundary close to the end &mdash; past about 88% &mdash; goes without one, because on a
+            phone the two would touch. The bar's label says every number, so the line of labels is <code>aria-hidden</code>.
         </p>
     </CatExample>
 </CatGroup>

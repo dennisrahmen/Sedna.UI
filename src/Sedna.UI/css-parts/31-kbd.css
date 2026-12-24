@@ -24,7 +24,7 @@
     line-height: round(1.5em, 2px);
 }
 .kbd i { font-size: 1.05em; line-height: 1; }
-.kbd--sm { font-size: var(--text-1); padding-inline: var(--space-1); }
+.kbd--sm { line-height: round(1.3em, 2px); font-size: var(--text-1); padding-inline: var(--space-1); }
 .kbd--lg { font-size: var(--text-3); padding-inline: var(--space-3); }
 
 .kbd-combo {

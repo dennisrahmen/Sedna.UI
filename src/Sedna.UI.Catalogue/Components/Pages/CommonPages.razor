@@ -98,18 +98,20 @@
         <a href="/state-art">The full set is on State art</a>.
     </p>
 
-    <table class="table">
-        <thead>
-            <tr><th>Page</th><th>Shell</th><th>Drawing</th><th>Primary action</th></tr>
-        </thead>
-        <tbody>
-            <tr><td>Access denied</td><td><code>.auth-layout</code></td><td><code>#sedna-state-no-access</code></td><td>Request the role</td></tr>
-            <tr><td>Not found</td><td><code>.layout</code> &rarr; <code>.page</code></td><td><code>#sedna-state-not-found</code></td><td>Search for the reference</td></tr>
-            <tr><td>Server error</td><td><code>.auth-layout</code></td><td><code>#sedna-state-server-error</code></td><td>Try again</td></tr>
-            <tr><td>Session expired</td><td><code>.auth-layout</code></td><td><code>#sedna-state-session-expired</code></td><td>Sign in</td></tr>
-            <tr><td>Maintenance</td><td><code>.auth-layout</code></td><td><code>#sedna-state-maintenance</code></td><td>Check again</td></tr>
-        </tbody>
-    </table>
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr><th>Page</th><th>Shell</th><th>Drawing</th><th>Primary action</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Access denied</td><td><code>.auth-layout</code></td><td><code>#sedna-state-no-access</code></td><td>Request the role</td></tr>
+                <tr><td>Not found</td><td><code>.layout</code> &rarr; <code>.page</code></td><td><code>#sedna-state-not-found</code></td><td>Search for the reference</td></tr>
+                <tr><td>Server error</td><td><code>.auth-layout</code></td><td><code>#sedna-state-server-error</code></td><td>Try again</td></tr>
+                <tr><td>Session expired</td><td><code>.auth-layout</code></td><td><code>#sedna-state-session-expired</code></td><td>Sign in</td></tr>
+                <tr><td>Maintenance</td><td><code>.auth-layout</code></td><td><code>#sedna-state-maintenance</code></td><td>Check again</td></tr>
+            </tbody>
+        </table>
+    </div>
 
     <p>
         Sign-in itself is not on this list because it is not a state — it is a form, and it belongs in an

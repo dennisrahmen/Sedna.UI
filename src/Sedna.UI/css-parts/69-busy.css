@@ -53,9 +53,11 @@
     animation: sedna-busy-bar var(--progress-duration) ease-in-out infinite;
 }
 :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] > * {
-    opacity: 0.55;
+    opacity: var(--busy-opacity, 0.55);
     pointer-events: none;
 }
+/* A table's heading and caption are not what is being replaced: they stay readable over the rows that are. */
+.table[aria-busy="true"] > :is(thead, caption) { opacity: 1; }
 /* A percentage `background-position` is measured against the track less the bar, so the
    bar's own width decides where "outside" is: for a bar 30% wide, -30 / 70 puts its far
    edge on the track's near edge, and 100 / 70 puts its near edge on the track's far edge.

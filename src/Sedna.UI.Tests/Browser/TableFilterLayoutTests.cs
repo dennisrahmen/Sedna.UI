@@ -110,7 +110,7 @@ public class TableFilterLayoutTests : ScriptTestBase
                 <th class="col-filtered">
                   <div class="sedna-row sedna-gap-0">
                     Status
-                    <button class="th-filter th-filter--active" type="button" popovertarget="p" aria-label="Filter by status"><i class="ri-filter-3-line"></i></button>
+                    <button class="th-filter" data-filtered type="button" popovertarget="p" aria-label="Filter by status"><i class="ri-filter-3-line"></i></button>
                     <div class="popover" id="p" popover><strong class="popover-title">Status</strong><span id="prose">Open or held</span></div>
                   </div>
                 </th>

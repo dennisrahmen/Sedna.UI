@@ -81,8 +81,8 @@
 :where(.sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
     .nav-scroll, .nav-areas-list, .topbar-nav, .modal-body, .deck-body, .drawer-body, .editor-body, .md-preview, .markdown-body pre, .markdown-body table,
     .ql-editor, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree, .tabs, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .graph-frame:fullscreen,
-    .code-block pre, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
-    .drag-board, .media-transcript > ol, .palette-list, .cal-week-body, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
+    .code-block pre, pre.code-block, .code-block--clamped pre, .diff-body, .page-toc, .tr-detail-body, .listbox, .carousel-track, .prose table, .prose--foreign pre,
+    .drag-board, .media-transcript > ol, .palette-list, .cal-week, .chat-bubble pre, .chat-pane > .chat, .chat-flyover > .chat,
     .inbox-list, .artifact-body, .output, .workflow, .menu) { position: relative; }
 
 /* A scroller that is a column keeps its children's height and scrolls. As flex items they would
@@ -93,7 +93,7 @@
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week-body, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -106,6 +106,8 @@
      --sticky-reach-start   how far, from the edge of the scroller at its start, the parts
                             stuck there reach
      --sticky-reach-end     the same at its end
+     --sticky-reach-inline-start, --sticky-reach-inline-end   the same sideways, from the
+                            scroller's inline edges
 
    Each is the foot of the lowest part stuck at that edge, from the scroller's edge, and
    already includes the parts above it: a table's head under a toolbar under the
@@ -115,7 +117,8 @@
 
      .toolbar--sticky, .page-head--collapse, .table--sticky (its head, a pinned record,
      a group row and its foot), .form-actions--sticky and --save-bar, .sticky-group-head,
-     .topbar--sticky, a flowing page's own bars, .cal-agenda-head and .chat-day
+     .topbar--sticky, a flowing page's own bars, .cal-agenda-head, .cal-week-head and .chat-day;
+     sideways, .cal-hours, .cal-timeline-label and a table's pinned columns
 
    Used as `scroll-margin` on what the keyboard reaches and what a link names, rather
    than `scroll-padding` on each scroller, because a part's parent is rarely the scroller
@@ -134,6 +137,7 @@
     scroll-margin-block:
         max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px))
         max(var(--sticky-reach-end, 0px), var(--page-reach-end, 0px));
+    scroll-margin-inline: var(--sticky-reach-inline-start, 0px) var(--sticky-reach-inline-end, 0px);
 }
 :where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention) {
     --page-reach-start: 0px;
@@ -146,11 +150,13 @@
 :where(dialog, [popover], .popover, .menu, .search-panel, .form-combo-panel, .form-combo-list, .listbox, .palette-list, .modal-body, .drawer-body, .deck-body, .editor-slash, .editor-mention,
     .sedna-scroll, .sedna-scroll-x, .sedna-scroll-fit[data-scroll-fit], .card--fill > .card-body, .card--resizable > .card-body,
     .nav-scroll, .nav-areas-list, .md-preview, .ql-editor, .editor-body, .form-check-list--scroll, .tree, .page-toc, .drag-board,
-    .media-transcript > ol, .cal-week-body, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
+    .media-transcript > ol, .cal-week, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .chat, .inbox-list, .artifact-body, .output, .workflow, .code-block--clamped pre,
     .toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .page-head--collapse,
-    .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .chat-day) {
+    .table--sticky thead, .table--sticky tfoot, .sticky-group-head, .topbar--sticky, .cal-agenda-head, .cal-week-head, .chat-day) {
     --sticky-reach-start: 0px;
     --sticky-reach-end: 0px;
+    --sticky-reach-inline-start: 0px;
+    --sticky-reach-inline-end: 0px;
 }
 
 /* ── The rhythm between page sections ───────────────────────────────────────
