@@ -63,7 +63,7 @@ public class PlaceholderContrastTests
         foreach (Match rule in Rule.Matches(css))
         {
             var colour = Regex.Match(rule.Groups["body"].Value,
-                @"(?<![-\w])color\s*:\s*var\(\s*(?<t>--[a-z0-9-]+)\s*\)");
+                @"(?<![-\w])color\s*:\s*var\(\s*(?:--field-placeholder,\s*var\(\s*)?(?<t>--[a-z0-9-]+)\s*\)");
             if (!colour.Success) continue;
 
             foreach (var part in rule.Groups["selector"].Value.Split(','))

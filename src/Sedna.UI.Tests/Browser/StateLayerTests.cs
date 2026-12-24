@@ -58,7 +58,7 @@ public class StateLayerTests : ScriptTestBase
     {
         if (NoBrowser) return;
         var (page, _) = await OpenStyled(Fixture(""));
-        await page.EvaluateAsync("v => { document.documentElement.setAttribute('data-variant', v); addEventListener('click', e => e.preventDefault(), true); }", variant);
+        await Js.Run(page, "v => { document.documentElement.setAttribute('data-variant', v); addEventListener('click', e => e.preventDefault(), true); }", variant);
         await Still(page);
         var flat = new List<string>();
         foreach (var family in ControlFamily.All)
@@ -88,7 +88,7 @@ public class StateLayerTests : ScriptTestBase
         await Still(page);
         var able = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var family in ControlFamily.All) able[family.Class] = await Read(page, family.Class);
-        await page.EvaluateAsync("""
+        await Js.Run(page, """
             native => {
               addEventListener('click', e => e.preventDefault(), true);
               for (const e of document.querySelectorAll('[data-control]'))

@@ -393,7 +393,7 @@ button.deck-dot::before {
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
 button.deck-dot:hover { background: var(--muted); }
-button.deck-dot[aria-current]:hover { background: var(--brand-soft); }
+button.deck-dot[aria-current]:not([aria-current="false"]):hover { background: var(--brand-soft); }
 
 /* The head and the foot follow the panel's corners, one border in. */
 /* The panel names its head and foot, whatever wraps them: a `<form method="dialog">` does. */

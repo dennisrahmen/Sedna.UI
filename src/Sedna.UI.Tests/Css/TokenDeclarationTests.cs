@@ -68,9 +68,13 @@ public class TokenDeclarationTests
         var read = Assets.ReferencedCustomProperties(css);
         read.UnionWith(Regex.Matches(css, @"style\(\s*(--[\w-]+)").Select(m => m.Groups[1].Value));
 
+        // A script may put a name together: `var(--orb-${role})`.
+        var families = Regex.Matches(script, @"(--[a-z][\w-]*-)\$\{").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+
         var unread = Assets.DeclaredCustomProperties(css)
             .Where(t => !read.Contains(t) && !palette.Contains(t) && !ReadElsewhere.ContainsKey(t))
             .Where(t => !Regex.IsMatch(script, Regex.Escape(t) + @"(?![\w-])"))
+            .Where(t => !families.Any(f => t.StartsWith(f, StringComparison.Ordinal)))
             .Order(StringComparer.Ordinal).ToList();
         Assert.True(unread.Count == 0, "Nothing reads these. Use them or take them out: " + string.Join(", ", unread));
 
