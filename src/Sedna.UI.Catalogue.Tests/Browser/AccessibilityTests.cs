@@ -1,6 +1,7 @@
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using Sedna.UI.Catalogue.Tests.TestSupport;
+using Sedna.UI.Tests.TestSupport;
 
 namespace Sedna.UI.Catalogue.Tests;
 
@@ -10,8 +11,7 @@ namespace Sedna.UI.Catalogue.Tests;
 /// <remarks>
 /// <para>
 /// It finds the WCAG failures a source scan cannot see at all: a missing accessible
-/// name, a broken label association, a contrast pair the token audit did not think
-/// to check. The catalogue is the only place the library's markup is all rendered
+/// name, a broken label association. The catalogue is the only place the library's markup is all rendered
 /// at once, so this is the only place they can be found.
 /// </para>
 /// <para>
@@ -52,40 +52,41 @@ public class AccessibilityTests(CatalogueAppFixture app)
         node.Target.ToString()!.Contains("select", StringComparison.Ordinal)
         && node.Target.ToString()!.Contains("button", StringComparison.Ordinal);
 
-    [Fact]
+    [BrowserTheory]
     [Trait(ScanKind.Name, ScanKind.Scan)]
-    public async Task Every_page_passes_axe()
+    [MemberData(nameof(RoutedPages.ScannedAsTheoryData), MemberType = typeof(RoutedPages))]
+    public async Task Every_page_passes_axe(string route)
     {
-        if (app.NoBrowser) return;
+        if (route.Length == 0) return;
 
-        var problems = new List<string>();
-
-        foreach (var route in RoutedPages.Scanned)
+        var page = await app.OpenInteractiveAsync(route);
+        try
         {
-            var page = await app.OpenInteractiveAsync(route);
-
             var result = await RouteWait.Of(route, page.RunAxe(new AxeRunOptions
             {
                 RunOnly = new RunOnlyOptions { Type = "tag", Values = Tags },
+                // ContrastScanTests asks this of the whole page in every theme; here axe would see the first screen of one.
+                Rules = new Dictionary<string, RuleOptions> { ["color-contrast"] = new() { Enabled = false } },
             }), "running axe");
+
+            // A rule that throws is reported as incomplete, not as a violation, with this check in it.
+            var problems = result.Incomplete
+                .SelectMany(r => r.Nodes.SelectMany(n => n.None).Where(c => c.Id == "error-occurred").Select(c => $"{r.Id} failed to run: {c.Data}"))
+                .ToList();
 
             foreach (var violation in result.Violations)
             {
                 var nodes = violation.Id == "button-name"
                     ? violation.Nodes.Where(n => !IsTheSelectsOwnButton(n)).ToList()
                     : violation.Nodes.ToList();
-
                 if (nodes.Count == 0) continue;
 
-                problems.Add(
-                    $"{route}: {violation.Id} ({violation.Impact}) — {violation.Help} "
-                    + $"[{string.Join(", ", nodes.Take(3).Select(n => n.Target))}]");
+                problems.Add($"{violation.Id} ({violation.Impact}) — {violation.Help} [{string.Join(", ", nodes.Take(3).Select(n => n.Target))}]");
             }
 
-            await RouteWait.Of(route, page.CloseAsync(), "closing the page");
+            Assert.True(problems.Count == 0, $"{route}:\n  " + string.Join("\n  ", problems));
         }
-
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+        finally { await page.CloseAsync(); }
     }
 
     [Fact]

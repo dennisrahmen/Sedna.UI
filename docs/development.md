@@ -287,6 +287,11 @@ catalogue's examples are the library's own markup, so a violation there is one e
 copying — which makes it the cheapest place in the project to catch one, and the reason it catches
 library defects rather than only catalogue ones.
 
+`ContrastScanTests` asks axe for the contrast of every text on every page, dark and light, each with the
+colour-blind palette and with high contrast, in a viewport as tall as the page, because axe passes over what
+is scrolled out of view. A failure names the selector, both colours, the ratio and the themes it fails in. The
+scan also fails when axe could judge too little of a page, or stopped on an error of its own.
+
 **One trap.** Nearly everything interactive here has a `transition`, and
 `getComputedStyle` read immediately after a class or checkedness change returns the value at t=0 — the
 one being transitioned *away* from. That reads exactly like a broken selector.
