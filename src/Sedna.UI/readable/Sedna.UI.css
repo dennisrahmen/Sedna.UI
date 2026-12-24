@@ -4120,8 +4120,8 @@ a.topbar-version--pre:hover {
    class an app chooses.
 
    Two things to know before switching it on:
-     · Below that width a collapse toggle does nothing, because the rail is forced.
-       Hide the toggle at that width, or leave it and accept the no-op.
+     · Below that width a collapse button has nothing to do, because the rail is forced:
+       `.topbar-btn--rail` on the button takes it away there.
      · The rules below mirror 12-frame-collapsed-rail.css. CSS cannot alias a
        selector, so the list is repeated rather than shared, and
        `The_responsive_frame_mirrors_the_collapsed_rail` fails if the two drift.
@@ -4205,6 +4205,7 @@ a.topbar-version--pre:hover {
        specificity — a topbar's own narrow behaviour must not depend on which shell it
        happens to be inside. */
     .layout--responsive .user-email { display: none; }
+    .layout--responsive .topbar-btn--rail { display: none; }
 }
 
 /* Under ~560px the name goes too, leaving the avatar. The sign-out button and any
@@ -4694,7 +4695,7 @@ a.topbar-version--pre:hover {
 /* Where the keyboard is, which is a different thing from where the pointer is.
    Both land on the same tint here because the two never disagree: the pointer
    moving over a result also moves the selection. */
-.search-item:is(.search-item--sel, [aria-selected="true"]) { background: var(--bg-hover); }
+.search-item[aria-selected="true"] { background: var(--bg-hover); }
 .search-item:hover { background: var(--bg-hover); text-decoration: none; }
 
 .search-item-title {
@@ -8133,12 +8134,13 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
      <SednaStateArt />
      …
      <svg class="state-art state-art--lg" aria-hidden="true">
-       <use href="#no-access" />
+       <use href="#sedna-state-no-access" />
      </svg>
 
-   Thirteen symbols: nothing-yet, no-results, filtered-out, no-access, failed,
-   waiting, not-found, server-error, session-expired, maintenance, all-done,
-   first-run, offline.
+   Symbols: sedna-state-nothing-yet, sedna-state-no-results, sedna-state-filtered-out,
+   sedna-state-no-access, sedna-state-failed, sedna-state-waiting, sedna-state-not-found,
+   sedna-state-server-error, sedna-state-session-expired, sedna-state-maintenance,
+   sedna-state-all-done, sedna-state-first-run, sedna-state-offline.
 
    ── Why a sprite in the page, and not a file ──
    A `<use>` pointing at an external file is rendered as a document of its own in
@@ -8153,7 +8155,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
    reader still has to read the sentence to learn whether there is no data, no
    permission, or no connection. A drawing per state is the part that can be read
    before the text. It is not a second icon set: an icon set is a vocabulary an app
-   draws from, and this is thirteen fixed pictures of thirteen fixed states.
+   draws from, and this is one fixed picture for each of a few fixed states.
 
    The icon is still available, as `.state-icon` below, for what the sprite cannot
    say: which kind of thing is missing — invoices, attachments, members. Pick the glyph
@@ -10641,6 +10643,14 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    puts there. Anything else between the two breaks the pairing and the block sits
    flush: put a hint in the control's own `.choice-hint` instead, where it lines up
    with the label anyway. */
+
+/* Whether the box is ticked, as a property a transition runs on: a render that writes `checked`
+   sends no event, and the transition's `transitionrun` is what the script hears instead
+   (js-parts/00-core.js, `onChecked`). Nothing is drawn with it, so it stays under reduced motion. */
+@property --sedna-checked { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.form-check, .switch { transition: --sedna-checked 1ms; }
+.form-check:has(> input:checked), .switch:has(> input:checked) { --sedna-checked: 1; }
+
 .choice-dependent {
     display: flex;
     flex-direction: column;
@@ -12007,11 +12017,13 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
    reader still types into it; nothing dims the page, because the field is on it. A
    tap outside moves the focus and closes the list, as it does anywhere. On a page whose
    viewport does not resize for the on-screen keyboard the keyboard covers the bottom
-   edge — such a page sets `interactive-widget=resizes-content` in its viewport meta. */
+   edge — such a page sets `interactive-widget=resizes-content` in its viewport meta.
+   A box that cannot be scrolled clear of the sheet keeps its list beside it: the script says so
+   with `data-combo-anchored` on the field. */
 /* px on purpose: the phone and portrait tablet widths are a device class, and the sheet is
    for a thumb, whatever the text size. */
 @media (max-width: 767px) {
-    .form-combo:not(.form-combo--inline) > .form-combo-panel {
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel {
         inset: auto 0 0;
         position-area: none;
         position-try-fallbacks: none;
@@ -12026,7 +12038,9 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
         border-radius: var(--radius-panel) var(--radius-panel) 0 0;
         box-shadow: var(--shadow-modal);
     }
-    .form-combo:not(.form-combo--inline) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    /* Opening scrolls the box to the top of what it scrolls in, clear of the bars that stick there. */
+    .form-combo-box { scroll-margin-block-start: calc(max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px)) + var(--space-7)); }
 }
 
 /* `.form-combo--fit` sizes the panel to its longest row, so a long name is read
@@ -25272,14 +25286,14 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
      <div class="chat-pane">
        <div class="chat-pinned">…</div>
        <div class="chat" role="log" tabindex="0" data-follow>…</div>
-       <button class="chat-jump" type="button" data-output-follow>Jump to latest <i class="ri-arrow-down-line"></i></button>
+       <button class="chat-jump" type="button" data-follow-resume>Jump to latest <i class="ri-arrow-down-line"></i></button>
        <form class="chat-composer" data-enter-submit>…</form>
      </div>
 
    `data-follow` on the thread keeps it at its end while messages arrive and while one is
    being written, and lets go when the reader scrolls up (27-output.js, the output pane's
    own mechanism). `.chat-jump` sits over the thread's bottom edge, after it in the source.
-   With `data-output-follow` it is there only while the thread has let go, and leads back;
+   With `data-follow-resume` it is there only while the thread has let go, and leads back;
    without it, when it shows and what it does are the app's. */
 .chat-pane {
     position: relative;
@@ -25352,7 +25366,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 }
 .chat-jump:hover { color: var(--fg); border-color: var(--border-hover); }
 .chat-jump:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
-.chat-jump[data-output-follow]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
+.chat-jump[data-follow-resume]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
 /* What is pinned, at the top of the pane. */
 .chat-pinned {
     display: flex;
@@ -25399,8 +25413,9 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
    above the home indicator, with the unread count on it. The FAB's corner and the
    FAB's rung — it IS the page's one floating action where a chat is the page's job.
 
-   The flyover is the panel it opens: a `popover`, so it is in the top layer, closes
-   on Escape and light dismiss, and needs no script to show. Fixed in the same
+   The flyover is the panel it opens: a `popover="manual"` with `role="dialog"`, so it is in the
+   top layer, stays open while the reader works on the page, and needs no script to show. The
+   script closes it on Escape from inside and gives the focus back to what opened it. Fixed in the same
    corner, a phone's full width, a desktop's card. Its parts are the thread and the
    composer above, under a head that names the conversation and closes it. */
 /* The launcher's size is stated once: the launcher draws it, and the flyover sits above it and
@@ -26152,7 +26167,7 @@ button.inbox-item-title {
          </div>
          <div class="artifact-actions">
            <span class="chat-versions">…</span>
-           <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy-target="#art-code" aria-label="Copy">…</button>
+           <button class="btn btn--sm btn--ghost btn--icon" type="button" data-copy-target="art-code" aria-label="Copy">…</button>
            <a class="btn btn--sm btn--ghost btn--icon" href="…" download aria-label="Download">…</a>
          </div>
        </header>
@@ -26578,7 +26593,7 @@ button.inbox-item-title {
    `.output-panel` holds a `.output-head`, the pane and a `.output-jump` button. While
    a `data-follow` pane is on its newest line the button is gone; when the reader
    scrolls up, Sedna.UI.js marks the pane `data-follow-paused` and the button appears
-   over the foot of the pane. `data-output-follow` on the button scrolls back down and
+   over the foot of the pane. `data-follow-resume` on the button scrolls back down and
    follows again. Without the script there is no following, and no button either. */
 .output-panel { position: relative; }
 .output-jump {

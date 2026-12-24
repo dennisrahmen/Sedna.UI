@@ -18,8 +18,8 @@ window.sednaUi = window.sednaUi || {};
     function language(v) {
         return typeof v === 'string' && v.length <= 35 && LANGUAGE.test(v) ? v : '';
     }
-    function cookieTail() {
-        return ';path=/;max-age=31536000;SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
+    function cookieTail(ended) {
+        return ';path=/;max-age=' + (ended ? 0 : 31536000) + ';SameSite=Lax' + (location.protocol === 'https:' ? ';Secure' : '');
     }
     function score(needle, haystack, penalty) {
         if (!needle) return 1;
@@ -42,6 +42,40 @@ window.sednaUi = window.sednaUi || {};
         }
         var span = last - first + 1;
         return 400 - (span - n.length) - first - penalty;
+    }
+    function rank(records, query, fieldsOf) {
+        var q = String(query || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        var words = q.split(' ');
+        function best(fields, term) {
+            var top = score(term, fields[0][0], fields[0][1] || 0);
+            for (var i = 1; i < fields.length; i++) {
+                var text = fields[i][0], penalty = fields[i][1] || 0;
+                if (!text || text.toLowerCase().indexOf(term) < 0) continue;
+                top = Math.max(top, score(term, text, penalty));
+                if (!fields[i][2] || text.indexOf(',') < 0) continue;
+                text.split(',').forEach(function (name) {
+                    name = name.trim();
+                    if (name.toLowerCase().indexOf(term) < 0) return;
+                    top = Math.max(top, score(term, name, penalty) + (name.length === term.length ? 10 : 0));
+                });
+            }
+            return top;
+        }
+        var out = [];
+        records.forEach(function (record, i) {
+            var fields = fieldsOf(record), s = best(fields, q);
+            if (words.length > 1) {
+                var sum = 0;
+                for (var w = 0; w < words.length && sum >= 0; w++) {
+                    var each = best(fields, words[w]);
+                    sum = each < 0 ? -1 : sum + each;
+                }
+                if (sum >= 0) s = Math.max(s, sum / words.length - 50);
+            }
+            if (s >= 0) out.push({ record: record, s: s, i: i });
+        });
+        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+        return out.map(function (r) { return r.record; });
     }
     function fill(template, slots) {
         if (!template) return null;
@@ -146,6 +180,11 @@ window.sednaUi = window.sednaUi || {};
             queueMicrotask(function () { queued = false; fn(); });
         };
     }
+    function onChecked(fn) {
+        document.addEventListener('transitionrun', function (e) {
+            if (e.propertyName === '--sedna-checked') fn();
+        });
+    }
     function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
     function zoomOf(el) {
         var z = el.currentCSSZoom;
@@ -159,16 +198,93 @@ window.sednaUi = window.sednaUi || {};
         if (!isFinite(n)) return fallback;
         return /[^m]s$/.test(s) ? n * 1000 : n;
     }
-    function say(live, name, values) {
-        var sentence = live && live.getAttribute(name);
+    function say(live, name, values, from) {
+        var sentence = live && (from || live).getAttribute(name);
         if (!sentence) return null;
         var said = sentence.replace(/\{(\w+)\}/g, function (all, key) {
-            return values && values[key] !== undefined ? values[key] : '';
+            var value = values[key];
+            return value === undefined || value === null ? '' : value;
         });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
+        sayText(live, said);
         return said;
     }
-    ui._ = { say: say, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    function sayText(live, text) {
+        live.textContent = live.textContent === text ? text + '\u00a0' : text;
+    }
+    function el(target) {
+        if (typeof target === 'string') return document.getElementById(target);
+        return target instanceof Element ? target : null;
+    }
+    var named = 0;
+    function idOf(node, prefix) {
+        if (!node.id) node.id = prefix + ++named;
+        return node.id;
+    }
+    function targeting(panel) {
+        return panel.id ? document.querySelector('[popovertarget="' + CSS.escape(panel.id) + '"]') : null;
+    }
+    function sheetWidth() { return window.matchMedia('(max-width: 767px)').matches; }
+    function scroller(node, axis, script) {
+        var style = getComputedStyle(node), o = axis === 'x' ? style.overflowX : style.overflowY;
+        return o === 'auto' || o === 'scroll' || (script === true && o === 'hidden');
+    }
+    function scrolls(node, axis) {
+        return (axis === 'x' ? node.scrollWidth > node.clientWidth : node.scrollHeight > node.clientHeight)
+            && scroller(node, axis);
+    }
+    function scrollerOf(node) {
+        for (var p = node.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            if (scroller(p, 'y')) return p;
+        }
+        return null;
+    }
+    var FLICK_WINDOW = 100;
+    function speed() {
+        var points = [];
+        return {
+            add: function (at, time) {
+                points.push({ at: at, time: time });
+                while (points.length > 2 && time - points[1].time >= FLICK_WINDOW) points.shift();
+            },
+            at: function (time) {
+                var i = points.length - 1, last = points[i], first = points[i - 1];
+                if (!first || time - last.time >= FLICK_WINDOW) return 0;
+                for (i -= 2; i >= 0 && time - points[i].time < FLICK_WINDOW; i--) first = points[i];
+                return (last.at - first.at) / Math.max(1, time - first.time);
+            }
+        };
+    }
+    function followed(button) {
+        var id = button.getAttribute('aria-controls');
+        if (id) return document.getElementById(id);
+        var panel = button.closest('.output-panel, .chat-pane, .chat-flyover');
+        if (panel) return panel.querySelector(panel.matches('.output-panel') ? '.output' : '.chat');
+        for (var at = button.parentElement; at; at = at.parentElement) {
+            var found = at.querySelector('.workflow[data-follow]');
+            if (found) return found;
+        }
+        return null;
+    }
+    function onBackdrop(dialog, e) {
+        if (e.target !== dialog) return false;
+        var r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    }
+    function backdropPress(beside, act) {
+        var down = null;
+        document.addEventListener('pointerdown', function (e) {
+            down = e.button === 0 ? beside(e) : null;
+        }, true);
+        document.addEventListener('pointerup', function (e) {
+            if (down && beside(e) !== down) down = null;
+        }, true);
+        document.addEventListener('click', function (e) {
+            var was = down;
+            down = null;
+            if (was && e.button === 0 && !e.defaultPrevented && beside(e) === was) act(was);
+        });
+    }
+    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
     ui.configure = function (opts) {
         if (!opts) return;
         Object.keys(opts).forEach(function (k) {
@@ -222,6 +338,29 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('beforetoggle', track, true);
     document.addEventListener('toggle', track, true);
     document.addEventListener('close', track, true);
+    var openers = new WeakMap();
+    function stays(el) { return el instanceof HTMLElement && el.matches('[popover="manual"][role="dialog"]'); }
+    document.addEventListener('beforetoggle', function (e) {
+        var panel = e.target;
+        if (!stays(panel)) return;
+        if (e.newState === 'open') {
+            var from = e.source || document.activeElement;
+            openers.set(panel, from && from !== document.body && !panel.contains(from) ? from : null);
+            return;
+        }
+        if (!panel.contains(document.activeElement)) return;
+        var to = openers.get(panel);
+        if (to && to.isConnected) to.focus({ preventScroll: true });
+    }, true);
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || ui._.composing(e)) return;
+        var panel = e.target instanceof Element ? e.target.closest('[popover="manual"][role="dialog"]:popover-open') : null;
+        if (!panel) return;
+        var inner = e.target.closest(':popover-open, dialog[open]');
+        if (inner !== panel || panel.querySelector(':popover-open, dialog:modal')) return;
+        e.preventDefault();
+        panel.hidePopover();
+    });
     var watched = [];
     var observer = null;
     function settle(fn) { try { fn(); } catch (e) { /* the next one still runs */ } }
@@ -294,6 +433,22 @@ window.sednaUi = window.sednaUi || {};
             try { fn(current); } catch (e) { /* a bad listener is not the theme's problem */ }
         });
     }
+    var own = {
+        dir: readRaw(key('dir')) ? '' : document.documentElement.dir,
+        contrast: readRaw(key('contrast')) ? null : document.documentElement.getAttribute('data-contrast')
+    };
+    function forget(k) {
+        try { localStorage.removeItem(key(k)); } catch (e) { /* ignore */ }
+        var root = document.documentElement;
+        if (k === 'lang' && config.langCookie) {
+            document.cookie = key('lang') + '=' + core.cookieTail(true);
+        }
+        if (k === 'dir') root.dir = own.dir;
+        if (k === 'contrast') {
+            if (own.contrast === null) root.removeAttribute('data-contrast');
+            else root.setAttribute('data-contrast', own.contrast);
+        }
+    }
     ui.settings = {
         load: function () {
             var g = function (k) { return readRaw(key(k)); };
@@ -310,6 +465,7 @@ window.sednaUi = window.sednaUi || {};
             };
         },
         save: function (k, value) {
+            if (value === null || value === undefined) { forget(k); this.apply(); return; }
             if (k === 'lang' && !core.language(value)) return;
             try { localStorage.setItem(key(k), value); } catch (e) { /* ignore */ }
             if (k === 'lang') {
@@ -484,8 +640,13 @@ window.sednaUi = window.sednaUi || {};
             var b = box.getBoundingClientRect();
             var pos = preferred || 'top';
             var gap = 8, m = 6, vw = window.innerWidth, vh = window.innerHeight;
-            if (pos === 'top' && r.top < b.height + gap + m) pos = 'bottom';
-            else if (pos === 'bottom' && r.bottom + b.height + gap + m > vh) pos = 'top';
+            var room = { top: r.top, bottom: vh - r.bottom, left: r.left, right: vw - r.right };
+            var across = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+            if (!across[pos]) pos = 'top';
+            var fits = function (side) {
+                return room[side] >= (side === 'left' || side === 'right' ? b.width : b.height) + gap + m;
+            };
+            pos = [pos, across[pos], 'bottom', 'top'].filter(fits)[0] || (room.bottom >= room.top ? 'bottom' : 'top');
             var x, y;
             if (pos === 'left')        { x = r.left - b.width - gap; y = r.top + r.height / 2 - b.height / 2; }
             else if (pos === 'right')  { x = r.right + gap;          y = r.top + r.height / 2 - b.height / 2; }
@@ -692,6 +853,7 @@ window.sednaUi = window.sednaUi || {};
     var soon = ui._.coalesce(function () { refresh(document); });
     function init() {
         refresh(document);
+        ui._.onChecked(soon);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
         new MutationObserver(function (records) {
             var added = false;
@@ -709,31 +871,25 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     var RESTORE_MS = 1400;
+    var timers = new WeakMap();   // a button -> the end of its flash
     function textFor(btn) {
         if (btn.hasAttribute('data-copy')) return btn.getAttribute('data-copy') || '';
-        var sel = btn.getAttribute('data-copy-target');
-        var node = sel
-            ? document.querySelector(sel)
+        var id = btn.getAttribute('data-copy-target');
+        var node = id
+            ? document.getElementById(id)
             : (btn.closest('.code-block') || document).querySelector('pre');
         return node ? (node.innerText || node.textContent || '') : '';
     }
     function flash(btn, ok) {
-        clearTimeout(+btn.dataset.copyTimer || 0);
+        clearTimeout(timers.get(btn));
         btn.setAttribute('data-copied', ok ? 'ok' : 'failed');
-        var live = liveOf(btn);
-        if (live) {
-            var word = live.getAttribute(ok ? 'data-copy-say-ok' : 'data-copy-say-failed') || '';
-            live.textContent = live.textContent === word ? word + '\u00a0' : word;
-        }
-        btn.dataset.copyTimer = setTimeout(function () {
+        var live = ui._.el(btn.getAttribute('data-copy-live'));
+        ui._.say(live, ok ? 'data-copy-say-ok' : 'data-copy-say-failed');
+        timers.set(btn, setTimeout(function () {
             btn.removeAttribute('data-copied');
-            delete btn.dataset.copyTimer;
+            timers.delete(btn);
             if (live) live.textContent = '';
-        }, RESTORE_MS);
-    }
-    function liveOf(btn) {
-        var sel = btn.getAttribute('data-copy-live');
-        return sel ? document.querySelector(sel) : null;
+        }, RESTORE_MS));
     }
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-copy], [data-copy-target]');
@@ -793,6 +949,7 @@ window.sednaUi = window.sednaUi || {};
     function init() {
         syncAll(document);
         document.addEventListener('change', soon, true);
+        ui._.onChecked(soon);
         document.addEventListener('reset', function () { setTimeout(soon, 0); }, true);
         new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
     }
@@ -875,6 +1032,9 @@ window.sednaUi = window.sednaUi || {};
         if (box && box.matches(BOX)) sync(box, t);
         syncReadouts();
     }
+    ui.range = {
+        refresh: function () { syncAll(); }
+    };
     function init() {
         syncAll();
         document.addEventListener('input', onInput, true);
@@ -896,7 +1056,8 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('keydown', function (e) {
         var t = e.target;
         if (!readonly(t)) return;
-        if (e.key === 'Tab' || e.key === 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+        var opens = e.altKey && /^Arrow/.test(e.key);
+        if (e.key === 'Tab' || e.key === 'Escape' || e.ctrlKey || e.metaKey || (e.altKey && !opens)) return;
         if (t instanceof HTMLInputElement && t.type === 'text') return;   // a combo's input carries `readonly` itself
         e.preventDefault();
     }, true);
@@ -1014,15 +1175,9 @@ window.sednaUi = window.sednaUi || {};
         return null;
     }
     function say(host, kind, from, to, rows) {
-        var live = liveFor(host);
-        var sentence = live && live.getAttribute('data-transfer-' + kind);
-        if (!sentence) return;
-        var said = sentence.replace(/\{(count|items|from|to)\}/g, function (all, name) {
-            if (name === 'count') return String(rows.length);
-            if (name === 'items') return rows.map(textOf).join(', ');
-            return nameOf(name === 'from' ? from : to);
+        ui._.say(liveFor(host), 'data-transfer-' + kind, {
+            count: rows.length, items: rows.map(textOf).join(', '), from: nameOf(from), to: nameOf(to)
         });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
     }
     function carry(from, to, rows) {
         var inOrder = sorted(to);
@@ -1071,19 +1226,15 @@ window.sednaUi = window.sednaUi || {};
         say(host, kind, from, to, rows);
         return rows.length;
     }
+    function press(target, direction) {
+        var el = ui._.el(target), host = el && el.closest('[data-transfer]');
+        if (!host) return 0;
+        var list = lists(host)[direction === 'add' ? 'from' : 'to'];
+        return request(host, direction, list ? selectedIn(list) : []);
+    }
     ui.transfer = {
-        add: function (host) {
-            var el = host && host.closest ? host.closest('[data-transfer]') : null;
-            if (!el) return 0;
-            var pair = lists(el);
-            return request(el, 'add', pair.from ? selectedIn(pair.from) : []);
-        },
-        remove: function (host) {
-            var el = host && host.closest ? host.closest('[data-transfer]') : null;
-            if (!el) return 0;
-            var pair = lists(el);
-            return request(el, 'remove', pair.to ? selectedIn(pair.to) : []);
-        }
+        add: function (host) { return press(host, 'add'); },
+        remove: function (host) { return press(host, 'remove'); }
     };
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-transfer] [data-transfer-add], [data-transfer] [data-transfer-remove]');
@@ -1142,7 +1293,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < open.length; i++) {
             var panel = open[i];
             var trigger = ui.popover ? ui.popover.triggerOf(panel)
-                : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null);
+                : ui._.targeting(panel);
             if (stale(scroller, panel, trigger)) {
                 panel.hidePopover();
             }
@@ -1155,9 +1306,7 @@ window.sednaUi = window.sednaUi || {};
             var origin = ui._.menuOrigin ? ui._.menuOrigin(panel) : undefined;
             var close = origin === null
                 ? !(panel === scroller || panel.contains(scroller))
-                : stale(scroller, panel, origin === undefined
-                    ? (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null)
-                    : origin);
+                : stale(scroller, panel, origin === undefined ? ui._.targeting(panel) : origin);
             if (close) {
                 panel.hidePopover();
             }
@@ -1168,9 +1317,10 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < open.length; i++) {
             var host = open[i].closest('[data-combo]');
             if (host.classList.contains('form-combo--inline')) continue;
+            if (ui._.sheetWidth() && !host.hasAttribute('data-combo-anchored')) continue;
             var panel = host.querySelector('.form-combo-panel');
             var box = host.querySelector('.form-combo-box');
-            if (panel && stale(scroller, panel, box)) ui.combo.close(host);
+            if (panel && stale(scroller, panel, box) && !ui._.comboStands(host)) ui.combo.close(host);
         }
     }
     document.addEventListener('scroll', function (e) {
@@ -1184,8 +1334,7 @@ window.sednaUi = window.sednaUi || {};
     var openedFrom = new WeakMap();
     var watching = new WeakMap();   // an open panel -> stops watching for its trigger leaving
     function invokerOf(panel, source) {
-        return source || (ui.popover ? ui.popover.triggerOf(panel)
-            : (panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null));
+        return source || (ui.popover ? ui.popover.triggerOf(panel) : ui._.targeting(panel));
     }
     document.addEventListener('beforetoggle', function (e) {
         var panel = e.target;
@@ -1318,8 +1467,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function scroller(el, axis) {
         for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-            var o = getComputedStyle(p)[axis === 'x' ? 'overflowX' : 'overflowY'];
-            if ((o === 'auto' || o === 'scroll') && (axis === 'x' ? p.scrollWidth > p.clientWidth : p.scrollHeight > p.clientHeight)) return p;
+            if (ui._.scrolls(p, axis)) return p;
         }
         return null;
     }
@@ -1563,7 +1711,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function bodyRows(grid) {
         var out = [];
-        for (var b = 0; b < grid.tBodies.length; b++) {
+        for (var b = 0; grid.tBodies && b < grid.tBodies.length; b++) {
             var rows = grid.tBodies[b].rows;
             for (var i = 0; i < rows.length; i++) if (rows[i].cells.length) out.push(rows[i]);
         }
@@ -1740,7 +1888,7 @@ window.sednaUi = window.sednaUi || {};
     });
     ui.grid = {
         range: function (grid) {
-            grid = typeof grid === 'string' ? document.getElementById(grid) : grid;
+            grid = ui._.el(grid);
             var s = grid && state.get(grid);
             if (!s || !s.picked.length) return null;
             var top = Infinity, left = Infinity, bottom = -1, right = -1;
@@ -1754,12 +1902,12 @@ window.sednaUi = window.sednaUi || {};
             return bottom < 0 ? null : { top: top, left: left, bottom: bottom, right: right };
         },
         expanded: function (grid) {
-            grid = typeof grid === 'string' ? document.getElementById(grid) : grid;
+            grid = ui._.el(grid);
             if (!grid) return [];
             return bodyRows(grid).filter(function (r) { return expandable(r) && expanded(r); }).map(valueOf);
         },
         refresh: function (grid) {
-            refresh(typeof grid === 'string' ? document.getElementById(grid) : grid || null);
+            refresh(ui._.el(grid));
         }
     };
     var scheduled = false;
@@ -1806,7 +1954,8 @@ window.sednaUi = window.sednaUi || {};
         for (var j = 0; j < marked.length; j++) if (!folded.has(marked[j])) marked[j].removeAttribute('data-group-hidden');
     }
     ui.groups = {
-        toggle: function (toggle) {
+        toggle: function (target) {
+            var toggle = ui._.el(target);
             if (!toggle) return;
             toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
             apply(toggle);
@@ -1844,7 +1993,6 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var typed = new WeakMap();
     var anchors = new WeakMap();
-    var counter = 0;
     function listboxOf(el) { return el && el.closest ? el.closest('.listbox[role="listbox"]') : null; }
     function multi(box) { return box.getAttribute('aria-multiselectable') === 'true'; }
     function disabled(box) { return box.getAttribute('aria-disabled') === 'true'; }
@@ -1878,9 +2026,8 @@ window.sednaUi = window.sednaUi || {};
         var all = optionsOf(box);
         for (var i = 0; i < all.length; i++) if (all[i] !== o) all[i].removeAttribute('data-active');
         if (!o) { box.removeAttribute('aria-activedescendant'); return; }
-        if (!o.id) o.id = 'sedna-listbox-option-' + (++counter);
         o.setAttribute('data-active', '');
-        box.setAttribute('aria-activedescendant', o.id);
+        box.setAttribute('aria-activedescendant', ui._.idOf(o, 'sedna-listbox-option-'));
         if (o.scrollIntoView) o.scrollIntoView({ block: 'nearest' });
     }
     function announce(box) {
@@ -1978,7 +2125,8 @@ window.sednaUi = window.sednaUi || {};
         if (handled) e.preventDefault();
     });
     ui.listbox = {
-        values: function (box) {
+        values: function (target) {
+            var box = ui._.el(target);
             return box ? optionsOf(box).filter(isOn).map(valueOf) : [];
         }
     };
@@ -2031,7 +2179,9 @@ window.sednaUi = window.sednaUi || {};
         if (open && !toggle.closest('.fab-dial')) raise(panel, true);
         if (open) startFilter(panel);
         if (open && ui._.layer) {
-            watching.set(panel, ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } }));
+            var toggleStays = ui._.layer.whenGone(toggle, function () { if (panel.isConnected) { lower(panel); panel.hidden = true; } });
+            var panelStays = ui._.layer.whenGone(panel, function () { toggle.setAttribute('aria-expanded', 'false'); });
+            watching.set(panel, function () { toggleStays(); panelStays(); });
         }
     }
     function closeAll(except) {
@@ -2154,16 +2304,18 @@ window.sednaUi = window.sednaUi || {};
         setSub(item, false);
     }
     document.addEventListener('keydown', function (e) {
-        if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
-        var btn = e.target instanceof Element ? e.target.closest('[data-menu-toggle], [popovertarget]') : null;
-        if (!btn || btn !== e.target) return;
+        var first = e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'PageUp';
+        if ((!first && ['ArrowUp', 'End', 'PageDown'].indexOf(e.key) < 0) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ui._.composing(e)) return;
+        var btn = e.target === document.body ? document.querySelector('[data-menu-toggle][aria-expanded="true"]') : e.target;
+        if (!(btn instanceof Element) || !btn.matches('[data-menu-toggle], [popovertarget]')) return;
         var panel = btn.hasAttribute('data-menu-toggle') ? panelOf(btn) : document.getElementById(btn.getAttribute('popovertarget'));
         if (!panel || !panel.classList.contains('menu')) return;
         var shown = btn.hasAttribute('data-menu-toggle') ? btn.getAttribute('aria-expanded') === 'true' : panel.matches(':popover-open');
+        if (!shown && e.key.indexOf('Arrow') !== 0) return;
         e.preventDefault();
         if (!shown) btn.click();
         var list = items(panel);
-        var to = e.key === 'ArrowDown' ? list[0] : list[list.length - 1];
+        var to = first ? list[0] : list[list.length - 1];
         if (!filterOf(panel) && to) to.focus();
     });
     document.addEventListener('keydown', function (e) {
@@ -2175,8 +2327,8 @@ window.sednaUi = window.sednaUi || {};
         if (e.key === 'ArrowDown') next = list[(at + 1) % list.length];
         else if (e.key === 'ArrowUp' && at === 0 && filter) next = filter;
         else if (e.key === 'ArrowUp') next = list[(at - 1 + list.length) % list.length];
-        else if (e.key === 'Home') next = list[0];
-        else if (e.key === 'End') next = list[list.length - 1];
+        else if (e.key === 'Home' || e.key === 'PageUp') next = list[0];
+        else if (e.key === 'End' || e.key === 'PageDown') next = list[list.length - 1];
         else if (e.key === (getComputedStyle(menu).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight') && item.hasAttribute('data-menu-sub')) {
             var sub = subOf(item);
             if (sub) { setSub(item, true); next = items(sub)[0]; }
@@ -2377,19 +2529,12 @@ window.sednaUi = window.sednaUi || {};
         point.style.top = Math.round(y / z) + 'px';
         return point;
     }
-    function byId(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
     function openAt(panel, x, y, on) {
-        panel = byId(panel);
-        on = byId(on) || null;
+        panel = ui._.el(panel);
+        on = ui._.el(on);
         if (!panel) return false;
         if (down.size) {
-            var wake = function () {
-                document.removeEventListener('pointerup', wake, true);
-                document.removeEventListener('pointercancel', wake, true);
-                setTimeout(function () { show(panel, x, y, on); }, 0);
-            };
-            document.addEventListener('pointerup', wake, true);
-            document.addEventListener('pointercancel', wake, true);
+            waiting.push(function () { show(panel, x, y, on); });
             return true;
         }
         show(panel, x, y, on);
@@ -2412,8 +2557,18 @@ window.sednaUi = window.sednaUi || {};
     ui._.menuOrigin = function (panel) { return origins.has(panel) ? origins.get(panel) : undefined; };
     var down = new Set();   // the pointers that are down
     document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
-    document.addEventListener('pointerup', function (e) { down.delete(e.pointerId); }, true);
-    document.addEventListener('pointercancel', function (e) { down.delete(e.pointerId); }, true);
+    var waiting = [];       // menus that open on the release
+    function wake() {
+        var list = waiting;
+        waiting = [];
+        if (list.length) setTimeout(function () { list.forEach(function (open) { open(); }); }, 0);
+    }
+    function lifted(e) { down.delete(e.pointerId); wake(); }
+    document.addEventListener('pointerup', lifted, true);
+    document.addEventListener('pointercancel', lifted, true);
+    function away() { down.clear(); wake(); }
+    window.addEventListener('blur', away);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) away(); });
     document.addEventListener('mousedown', function (e) {
         if (e.button !== 2 && !(e.button === 0 && e.ctrlKey)) return;
         var on = e.target instanceof Element ? e.target.closest('[data-menu-context]') : null;
@@ -2517,16 +2672,16 @@ window.sednaUi = window.sednaUi || {};
         if (panel && panel.matches(':popover-open')) panel.hidePopover();
     }
     ui.popover = {
-        show: show,
-        hide: hide,
-        toggle: function (panel, trigger) {
+        show: function (panel, trigger) { show(ui._.el(panel), ui._.el(trigger)); },
+        hide: function (panel) { hide(ui._.el(panel)); },
+        toggle: function (target, trigger) {
+            var panel = ui._.el(target);
             if (!panel) return;
-            if (panel.matches(':popover-open')) hide(panel); else show(panel, trigger);
+            if (isOpen(panel)) hide(panel); else show(panel, ui._.el(trigger));
         },
-        triggerOf: function (panel) {
-            var t = triggers.get(panel);
-            if (t) return t;
-            return panel.id ? document.querySelector('[popovertarget="' + panel.id + '"]') : null;
+        triggerOf: function (target) {
+            var panel = ui._.el(target);
+            return panel ? triggers.get(panel) || ui._.targeting(panel) : null;
         }
     };
     function target(trigger) {
@@ -2595,6 +2750,17 @@ window.sednaUi = window.sednaUi || {};
         wasOpen = wasAt = null;
         return at === trigger;
     }
+    function act(trigger, panel, here) {
+        var card = trigger.hasAttribute('data-popover-hover');
+        if (card) { clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null; }
+        if (here && (!card || pinned.has(panel))) {
+            cancelFill();
+            pinned.delete(panel);
+            hide(panel);
+            return;
+        }
+        request(panel, trigger, card);
+    }
     document.addEventListener('click', function (e) {
         var trigger = e.target instanceof Element ? e.target.closest('[data-popover]') : null;
         if (!trigger) return;
@@ -2608,20 +2774,7 @@ window.sednaUi = window.sednaUi || {};
         }
         e.preventDefault();
         e.stopPropagation();
-        var here = openAt(panel, trigger);
-        if (trigger.hasAttribute('data-popover-hover')) {
-            clearTimeout(hoverTimer); clearTimeout(leaveTimer); hovered = null;
-            if (pinned.has(panel) && here) {
-                cancelFill();
-                pinned.delete(panel);
-                hide(panel);
-                return;
-            }
-            request(panel, trigger, true);
-            return;
-        }
-        if (here) { cancelFill(); hide(panel); return; }
-        request(panel, trigger, false);
+        act(trigger, panel, openAt(panel, trigger));
     });
     document.addEventListener('keydown', function (e) {
         if ((e.key !== 'Enter' && e.key !== ' ') || ui._.composing(e)) return;
@@ -2632,8 +2785,7 @@ window.sednaUi = window.sednaUi || {};
         var panel = target(trigger);
         if (!panel) return;
         e.preventDefault();
-        if (isOpen(panel) && triggers.get(panel) === trigger) { cancelFill(); hide(panel); }
-        else request(panel, trigger, false);
+        act(trigger, panel, isOpen(panel) && triggers.get(panel) === trigger);
     });
     var hoverTimer = 0, leaveTimer = 0, hovered = null;
     function hoverOnly(trigger) { return trigger.getAttribute('data-popover-hover') === 'only'; }
@@ -2734,7 +2886,10 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('contextmenu', function (e) {
         if ((press && press.trigger.contains(e.target)) || (pressedOn && pressedOn.contains(e.target))) e.preventDefault();
     }, true);
-    document.addEventListener('keydown', function () { held = null; }, true);
+    document.addEventListener('keydown', function (e) {
+        held = null;
+        if (e.key === 'Escape' && !ui._.composing(e)) { clearTimeout(hoverTimer); cancelFill(); }
+    }, true);
     document.addEventListener('toggle', function (e) {
         var panel = e.target;
         if (!panel || !panel.matches || !panel.matches('[popover]')) return;
@@ -2779,8 +2934,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function scrollsInside(target, frame) {
         for (var p = target; p && p !== frame; p = p.parentElement) {
-            var o = getComputedStyle(p).overflowY;
-            if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return true;
+            if (ui._.scrolls(p, 'y')) return true;
         }
         return false;
     }
@@ -3476,6 +3630,7 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
     var PICKER = '[data-color-picker]';
     var states = new WeakMap();
+    var seen = new WeakMap();   // a value field -> the text its picker last read from it or wrote in it
     var writing = false;
     var drag = null;
     function clamp(n, lo, hi) { return n < lo ? lo : n > hi ? hi : n; }
@@ -3547,16 +3702,22 @@ window.sednaUi = window.sednaUi || {};
     }
     function stateOf(picker) {
         var st = states.get(picker);
-        if (st) return st;
-        st = { h: 0, s: 1, v: 1, a: 1 };
-        var fields = own(picker, '[data-color-value]');
-        for (var i = 0; i < fields.length; i++) {
-            var c = parse(fields[i].value);
-            if (c) { set(st, c); break; }
+        if (!st) {
+            st = { h: 0, s: 1, v: 1, a: 1 };
+            states.set(picker, st);
         }
-        states.set(picker, st);
+        var fields = own(picker, '[data-color-value]').filter(news), taken = false;
+        for (var i = 0; i < fields.length; i++) {
+            seen.set(fields[i], fields[i].value);
+            var c = taken ? null : parse(fields[i].value);
+            if (!c) continue;
+            if (fields[i].type === 'color') c.a = st.a;
+            set(st, c);
+            taken = true;
+        }
         return st;
     }
+    function news(field) { return seen.get(field) !== field.value; }
     function set(st, c) {
         var hsv = rgbToHsv(c.r, c.g, c.b);
         if (hsv.s > 0 && hsv.v > 0) st.h = hsv.h;
@@ -3607,6 +3768,7 @@ window.sednaUi = window.sednaUi || {};
             if (fields[i] === skip) continue;
             var text = format(fields[i], st);
             if (fields[i].value !== text) { fields[i].value = text; changed.push(fields[i]); }
+            seen.set(fields[i], fields[i].value);
         }
         return changed;
     }
@@ -3718,6 +3880,7 @@ window.sednaUi = window.sednaUi || {};
         if (t.hasAttribute('data-color-value')) {
             var text = format(t, stateOf(picker));
             if (t.value !== text) t.value = text;
+            seen.set(t, t.value);
         } else if (!t.hasAttribute('data-color-hue') && !t.hasAttribute('data-color-alpha') && !t.hasAttribute('data-color-channel')) {
             return;
         }
@@ -3728,14 +3891,15 @@ window.sednaUi = window.sednaUi || {};
     function syncAll() {
         var pickers = document.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
-            var known = states.has(pickers[i]);
-            if (!known || !pickers[i].style.getPropertyValue('--picker-hue')) render(pickers[i]);
+            var known = states.has(pickers[i]) && pickers[i].style.getPropertyValue('--picker-hue');
+            if (!known || own(pickers[i], '[data-color-value]').some(news)) render(pickers[i]);
         }
     }
     function resync(form) {
         var pickers = form.querySelectorAll(PICKER);
         for (var i = 0; i < pickers.length; i++) {
             states.delete(pickers[i]);
+            own(pickers[i], '[data-color-value]').forEach(function (f) { seen.delete(f); });
             render(pickers[i]);
         }
     }
@@ -3749,6 +3913,12 @@ window.sednaUi = window.sednaUi || {};
         document.addEventListener('pointerup', onPointerUp);
         document.addEventListener('pointercancel', onPointerUp);
         document.addEventListener('keydown', onKeyDown);
+        ['focusin', 'pointerdown', 'keydown'].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                var picker = e.target.closest && e.target.closest(PICKER);
+                if (picker && own(picker, '[data-color-value]').some(news)) render(picker, e.target.hasAttribute('data-color-value') ? e.target : null);
+            }, true);
+        });
         document.addEventListener('reset', function (e) {
             var form = e.target;
             setTimeout(function () { if (form && form.querySelectorAll) resync(form); }, 0);
@@ -3970,8 +4140,7 @@ window.sednaUi = window.sednaUi || {};
             return;
         }
         if (!option.hasAttribute('data-active')) option.setAttribute('data-active', '');
-        if (option.id) input.setAttribute('aria-activedescendant', option.id);
-        else input.removeAttribute('aria-activedescendant');
+        input.setAttribute('aria-activedescendant', ui._.idOf(option, 'sedna-combo-option-'));
         if (scroll && option.scrollIntoView) option.scrollIntoView({ block: 'nearest' });
     }
     function settle(host, fresh) {
@@ -3989,9 +4158,16 @@ window.sednaUi = window.sednaUi || {};
         var rows = stops(host);
         if (!rows.length) return;
         var at = rows.indexOf(activeOf(host));
-        var to = at < 0 ? (step > 0 ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, at + step));
-        setActive(host, rows[to], true);
+        go(host, rows, at < 0 ? (step > 0 ? 0 : rows.length - 1) : at + step);
+    }
+    function go(host, rows, to) {
+        if (!rows.length) return;
+        setActive(host, rows[Math.max(0, Math.min(rows.length - 1, to))], true);
         requestMore(host);
+    }
+    function page(host) {
+        var list = listOf(host), row = activeOf(host) || reachable(host)[0];
+        return Math.max(1, Math.floor((list ? list.clientHeight : 0) / ((row && row.offsetHeight) || 1)) - 1);
     }
     function open(host) {
         var input = inputOf(host);
@@ -4000,7 +4176,23 @@ window.sednaUi = window.sednaUi || {};
         if (!isOpen(host)) input.setAttribute('aria-expanded', 'true');
         filter(host);
         settle(host);
+        stand(host);
         requestMore(host);
+    }
+    var stood = new WeakMap();
+    ui._.comboStands = function (host) {
+        return stood.has(host) && Math.abs(boxOf(host).getBoundingClientRect().top - stood.get(host)) < 1;
+    };
+    function stand(host) {
+        var panel = host.querySelector('.form-combo-panel'), box = boxOf(host);
+        host.removeAttribute('data-combo-anchored');
+        stood.delete(host);
+        if (!box || inline(host) || !ui._.sheetWidth()) return;
+        if (!covered()) return;
+        box.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (covered()) host.setAttribute('data-combo-anchored', '');
+        stood.set(host, box.getBoundingClientRect().top);
+        function covered() { return box.getBoundingClientRect().bottom > panel.getBoundingClientRect().top; }
     }
     function close(host) {
         var input = inputOf(host);
@@ -4194,8 +4386,8 @@ window.sednaUi = window.sednaUi || {};
         more.click();
     }
     ui.combo = {
-        open: function (el) { var host = hostOf(el); if (host) open(host); },
-        close: function (el) { var host = hostOf(el); if (host) close(host); }
+        open: function (target) { var host = hostOf(ui._.el(target)); if (host) open(host); },
+        close: function (target) { var host = hostOf(ui._.el(target)); if (host) close(host); }
     };
     document.addEventListener('mousedown', function (e) {
         var host = hostOf(e.target);
@@ -4311,6 +4503,20 @@ window.sednaUi = window.sednaUi || {};
                 if (e.altKey && e.key === 'ArrowUp') { close(host); return; }
                 if (!openNow) { open(host); return; }
                 move(host, e.key === 'ArrowDown' ? 1 : -1);
+                return;
+            case 'Home':
+            case 'End':
+                if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                if (input.value) { if (ui._.keyIdle(input, e.key)) e.preventDefault(); return; }
+                if (!host.querySelector('.form-combo-panel')) return;
+                e.preventDefault();
+                if (openNow) go(host, stops(host), e.key === 'Home' ? 0 : Infinity);
+                return;
+            case 'PageUp':
+            case 'PageDown':
+                if (!openNow || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                e.preventDefault();
+                move(host, e.key === 'PageUp' ? -page(host) : page(host));
                 return;
             case 'Enter':
                 var active = openNow ? activeOf(host) : null;
@@ -4553,8 +4759,9 @@ window.sednaUi = window.sednaUi || {};
         'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'
     ];
     var dismissed = new WeakMap();
-    function field(el) {
-        return el && el.nodeType === 1 && el.matches('textarea[data-suggestion]') ? el : null;
+    function field(target) {
+        var el = ui._.el(target);
+        return el && el.matches('textarea[data-suggestion]') ? el : null;
     }
     function mirrorOf(area) {
         var host = area.closest('.ghost-field');
@@ -4694,7 +4901,6 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     var TRIGGER = /(^|\s)@([^\s@]{0,40})$/;
-    var ids = 0;
     var open = null;    // { field, list, start, end } while a list is open
     var dismissed = new WeakMap();
     function fieldOf(el) {
@@ -4723,7 +4929,7 @@ window.sednaUi = window.sednaUi || {};
             all[i].setAttribute('aria-selected', on ? 'true' : 'false');
         }
         if (item) {
-            field.setAttribute('aria-activedescendant', item.id);
+            field.setAttribute('aria-activedescendant', ui._.idOf(item, 'sedna-mention-'));
             item.scrollIntoView({ block: 'nearest' });
         } else {
             field.removeAttribute('aria-activedescendant');
@@ -4768,12 +4974,9 @@ window.sednaUi = window.sednaUi || {};
         }
         if (open && open.list !== list) close();
         list.setAttribute('role', 'listbox');
-        if (!list.id) list.id = 'sedna-mention-list-' + (++ids);
-        for (var k = 0; k < all.length; k++) {
-            all[k].setAttribute('role', 'option');
-            if (!all[k].id) all[k].id = 'sedna-mention-' + (++ids);
-        }
-        if (!field.hasAttribute('aria-controls')) field.setAttribute('aria-controls', list.id);
+        var listId = ui._.idOf(list, 'sedna-mention-list-');
+        for (var k = 0; k < all.length; k++) all[k].setAttribute('role', 'option');
+        if (!field.hasAttribute('aria-controls')) field.setAttribute('aria-controls', listId);
         list.hidden = false;
         open = { field: field, list: list, start: at.start, end: at.end };
         var visible = shown(list);
@@ -4811,10 +5014,16 @@ window.sednaUi = window.sednaUi || {};
         if (open && e.target === open.field) update(open.field, false);
     });
     window.addEventListener('keydown', function (e) {
+        if (open && !open.list.isConnected) close();
         if (!open || e.target !== open.field || ui._.composing(e)) return;
         var plain = !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
         if (e.key === 'ArrowDown' && plain) move(1);
         else if (e.key === 'ArrowUp' && plain) move(-1);
+        else if ((e.key === 'PageUp' || e.key === 'PageDown') && plain) {
+            var ends = shown(open.list);
+            if (ends.length) setActive(open.list, open.field, ends[e.key === 'PageUp' ? 0 : ends.length - 1]);
+        } else if (plain && ui._.keyIdle(open.field, e.key)) {
+        }
         else if ((e.key === 'Enter' || e.key === 'Tab') && plain) {
             choose(shown(open.list).filter(function (it) { return it.hasAttribute('data-active'); })[0]);
         } else if (e.key === 'Escape') {
@@ -4874,7 +5083,7 @@ window.sednaUi = window.sednaUi || {};
     function clear(input) {
         if (!input.value) return;
         input.value = '';
-        apply(input);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
     }
     function showArea(item) {
         var sidebar = item.closest('.sidebar') || document;
@@ -4887,16 +5096,17 @@ window.sednaUi = window.sednaUi || {};
         }
     }
     ui.nav = {
-        filter: function (input, query) {
+        filter: function (target, query) {
+            var input = ui._.el(target);
             if (!input) return 0;
             if (typeof query === 'string') input.value = query;
             return apply(input);
         },
         showArea: function (itemOrPanelId) {
-            var item = typeof itemOrPanelId === 'string'
-                ? document.querySelector('[data-nav-area][aria-controls="' + itemOrPanelId + '"]')
-                : itemOrPanelId;
-            if (item) showArea(item);
+            var named = typeof itemOrPanelId === 'string'
+                && document.querySelector('[data-nav-area][aria-controls="' + CSS.escape(itemOrPanelId) + '"]');
+            var item = named || ui._.el(itemOrPanelId);
+            if (item && item.matches('[data-nav-area]')) showArea(item);
         },
         moveRegion: function (step) { return moveRegion(step < 0 ? -1 : 1); }
     };
@@ -4929,6 +5139,10 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('input', function (e) {
         if (e.target.matches && e.target.matches('[data-nav-filter]')) apply(e.target);
     });
+    new MutationObserver(function (records) {
+        if (!records.some(function (r) { return r.addedNodes.length; })) return;
+        document.querySelectorAll('.nav[data-filtering] [data-nav-filter]').forEach(apply);
+    }).observe(document.documentElement, { childList: true, subtree: true });
     document.addEventListener('keydown', function (e) {
         var input = e.target.closest && e.target.closest('[data-nav-filter]');
         if (!input || ui._.composing(e)) return;
@@ -5031,7 +5245,6 @@ window.sednaUi = window.sednaUi || {};
     var kinds = [];
     var states = new WeakMap();   // input → { row, id, moved, fresh, typed }
     var told = new WeakMap();     // live region → what it last said
-    var counter = 0;
     function find(input) {
         if (!(input instanceof Element)) return null;
         for (var i = 0; i < kinds.length; i++) {
@@ -5067,9 +5280,8 @@ window.sednaUi = window.sednaUi || {};
             s.input.removeAttribute('aria-activedescendant');
             return;
         }
-        if (!row.id) row.id = 'sedna-row-' + (++counter);
+        write(s.input, 'aria-activedescendant', ui._.idOf(row, 'sedna-row-'));
         state.id = row.id;
-        write(s.input, 'aria-activedescendant', row.id);
     }
     function settle(s) {
         var state = stateOf(s.input), rows = rowsOf(s), row = null;
@@ -5155,7 +5367,10 @@ window.sednaUi = window.sednaUi || {};
             if (!e.repeat && (state.moved || !busy(s))) state.row.click();
             return;
         }
-        if (!rows.length) return;
+        if (!rows.length) {
+            if (ui._.keyIdle(e.target, e.key)) e.preventDefault();
+            return;
+        }
         e.preventDefault();
         if (e.key === 'ArrowDown') move(s, rows[(at + 1) % rows.length]);
         else if (e.key === 'ArrowUp') move(s, rows[(at - 1 + rows.length) % rows.length]);
@@ -5280,7 +5495,7 @@ window.sednaUi = window.sednaUi || {};
         var scope = root && root.querySelectorAll ? root : document;
         var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
         for (var i = 0; i < strips.length; i++) {
-            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link.active, .topbar-nav-link[aria-current="page"]');
+            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link[aria-current]:not([aria-current="false"])');
             if (now) bringIn(strips[i], now);
         }
     }
@@ -5323,7 +5538,6 @@ window.sednaUi = window.sednaUi || {};
     });
 })(window.sednaUi);
 (function (ui) {
-    var score = ui._.score;
     var commands = [];
     var dialog = null;
     var lists = 0;       // ids given to lists after the first
@@ -5340,19 +5554,8 @@ window.sednaUi = window.sednaUi || {};
     function here() { return stack.length ? stack[stack.length - 1].id : null; }
     function on(c, page) { return (c.page || null) === (page || null); }
     function rank(query, page) {
-        var out = [];
-        for (var i = 0; i < commands.length; i++) {
-            var c = commands[i];
-            if (!on(c, page)) continue;
-            var best = score(query, c.label, 0);
-            if (c.keywords) {
-                var k = score(query, c.keywords, 200);
-                if (k > best) best = k;
-            }
-            if (best >= 0) out.push({ c: c, s: best, i: i });
-        }
-        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-        return out.map(function (r) { return r.c; });
+        var here = commands.filter(function (c) { return on(c, page); });
+        return ui._.rank(here, query, function (c) { return [[c.label, 0], [c.keywords, 200, true]]; });
     }
     var fill = ui._.fill;
     function template(name) {
@@ -5404,7 +5607,7 @@ window.sednaUi = window.sednaUi || {};
             if (loading) list.appendChild(loading);
         }
         if (shown.length && keep > 0) highlight(Math.min(keep, items().length - 1));
-        else if (shown.length) input.setAttribute('aria-activedescendant', list.id + '-0');
+        else if (items().length) input.setAttribute('aria-activedescendant', ui._.idOf(items()[0], list.id + '-'));
         else input.removeAttribute('aria-activedescendant');
         var live = dialog.querySelector('[data-palette-live]');
         if (query.trim()) ui._.rows.tell(live, busy() ? 'loading' : ranked.length ? 'results' : 'empty', ranked.length, query);
@@ -5444,7 +5647,7 @@ window.sednaUi = window.sednaUi || {};
         for (var i = 0; i < all.length; i++) {
             all[i].setAttribute('aria-selected', String(i === at));
         }
-        input.setAttribute('aria-activedescendant', all[at].id);
+        input.setAttribute('aria-activedescendant', ui._.idOf(all[at], list.id + '-'));
         all[at].scrollIntoView({ block: 'nearest' });
     }
     function run(i) {
@@ -5502,7 +5705,6 @@ window.sednaUi = window.sednaUi || {};
             if (e.key === 'Escape' && stack.length && !ui._.composing(e)) { e.preventDefault(); back(); }
         });
         own.addEventListener('click', function (e) {
-            if (e.target === own) { close(); return; }
             if (e.target.closest && e.target.closest('[data-palette-back]')) back();
         });
         new MutationObserver(function () {
@@ -5554,9 +5756,10 @@ window.sednaUi = window.sednaUi || {};
         var field = inputOf(e.target);
         if (field) ui._.rows.reset(field);
     }, true);
-    document.addEventListener('click', function (e) {
-        if (e.target instanceof Element && e.target.matches('dialog' + SERVED) && e.target.open) e.target.close();
-    });
+    ui._.backdropPress(function (e) {
+        var d = e.target instanceof Element ? e.target.closest('dialog.palette[open], dialog[data-palette][open]') : null;
+        return d && ui._.onBackdrop(d, e) ? d : null;
+    }, function (d) { d.close(); });
     document.addEventListener('keydown', function (e) {
         if ((e.key !== 'k' && e.key !== 'K') || ui._.composing(e)) return;
         if (!e.ctrlKey && !e.metaKey) return;
@@ -5569,7 +5772,6 @@ window.sednaUi = window.sednaUi || {};
     });
 })(window.sednaUi);
 (function (ui) {
-    var score = ui._.score;
     var MAX = 8;
     var items = [];
     var panel = null;      // the app's [data-search-panel] for the active box
@@ -5586,49 +5788,11 @@ window.sednaUi = window.sednaUi || {};
     function live() {
         return (box && box.querySelector('[data-search-live]')) || document.querySelector('[data-search-live]');
     }
-    function best(item, term) {
-        var s = score(term, item.title, 0);
-        var fields = [[item.code, 150], [item.keywords, 250], [item.meta, 350]];
-        for (var i = 0; i < fields.length; i++) {
-            var text = fields[i][0];
-            if (!text || text.toLowerCase().indexOf(term) < 0) continue;
-            var other = score(term, text, fields[i][1]);
-            if (other > s) s = other;
-        }
-        if (item.keywords && item.keywords.indexOf(',') >= 0) {
-            var names = item.keywords.split(',');
-            for (var k = 0; k < names.length; k++) {
-                var name = names[k].trim();
-                if (name.toLowerCase().indexOf(term) < 0) continue;
-                var named = score(term, name, 250) + (name.length === term.length ? 10 : 0);
-                if (named > s) s = named;
-            }
-        }
-        return s;
-    }
     function rank(query) {
-        var q = (query || '').trim().toLowerCase();
-        if (!q) return [];
-        var terms = q.split(/\s+/);
-        var out = [];
-        for (var i = 0; i < items.length; i++) {
-            var s = best(items[i], q);
-            if (terms.length > 1) {
-                var sum = 0, all = true;
-                for (var t = 0; t < terms.length; t++) {
-                    var each = best(items[i], terms[t]);
-                    if (each < 0) { all = false; break; }
-                    sum += each;
-                }
-                if (all) {
-                    var mean = sum / terms.length - 50;
-                    if (mean > s) s = mean;
-                }
-            }
-            if (s >= 0) out.push({ item: items[i], s: s, i: i });
-        }
-        out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
-        return out.map(function (r) { return r.item; });
+        if (!String(query || '').trim()) return [];
+        return ui._.rank(items, query, function (i) {
+            return [[i.title, 0], [i.code, 150], [i.keywords, 250, true], [i.meta, 350]];
+        });
     }
     function panelFor(target) {
         var named = target.getAttribute('data-search');
@@ -5678,7 +5842,6 @@ window.sednaUi = window.sednaUi || {};
         node.setAttribute('aria-selected', String(i === 0));
         node.setAttribute('tabindex', '-1');
         node.id = list.id + '-item-' + i;
-        node.classList.toggle('search-item--sel', i === 0);
         node.addEventListener('click', function (e) { pick(i, e); });
         node.addEventListener('mouseenter', function () { highlight(i); });
         return node;
@@ -5704,7 +5867,7 @@ window.sednaUi = window.sednaUi || {};
                 var more = fill(template('more'), { count: cut });
                 if (more) list.appendChild(more);
             }
-            input.setAttribute('aria-activedescendant', list.id + '-item-0');
+            if (rows().length) input.setAttribute('aria-activedescendant', ui._.idOf(rows()[0], list.id + '-item-'));
         }
         ui._.rows.tell(live(), total ? 'results' : 'empty', total, query);
         open();
@@ -5731,9 +5894,8 @@ window.sednaUi = window.sednaUi || {};
         at = (next + all.length) % all.length;
         for (var i = 0; i < all.length; i++) {
             all[i].setAttribute('aria-selected', String(i === at));
-            all[i].classList.toggle('search-item--sel', i === at);
         }
-        input.setAttribute('aria-activedescendant', all[at].id);
+        input.setAttribute('aria-activedescendant', ui._.idOf(all[at], list.id + '-item-'));
         all[at].scrollIntoView({ block: 'nearest' });
     }
     function pick(i, e) {
@@ -6007,22 +6169,15 @@ window.sednaUi = window.sednaUi || {};
         if (!live) return;
         var back = kind === 'cancel' || !drag.zone;
         var zone = back ? (drag.home || drag.from) : drag.zone;
-        var sentence = zone.getAttribute('data-drag-' + kind) || live.getAttribute('data-drag-' + kind);
-        if (!sentence) return;
+        var from = zone.hasAttribute('data-drag-' + kind) ? zone : live;
         var count = others(zone).length + 1;
         var index = back ? drag.start : drag.index;
         var cell = drag.cells ? panelNow(back) : null;
         if (cell) index = cell.position;
-        var said = sentence.replace(/\{(item|items|zone|position|count|column|row)\}/g, function (all, name) {
-            if (name === 'item') return drag.name;
-            if (name === 'items') return String(drag.carried.length);
-            if (name === 'zone') return zoneName(zone);
-            if (name === 'position') return String(index + 1);
-            if (name === 'column') return cell ? String(cell.x + 1) : '';
-            if (name === 'row') return cell ? String(cell.y + 1) : '';
-            return String(count);
-        });
-        live.textContent = live.textContent === said ? said + '\u00a0' : said;
+        ui._.say(live, 'data-drag-' + kind, {
+            item: drag.name, items: drag.carried.length, zone: zoneName(zone), position: index + 1, count: count,
+            column: cell && cell.x + 1, row: cell && cell.y + 1
+        }, from);
     }
     function clearEdge() {
         if (drag.edge) drag.edge.removeAttribute('data-drop-edge');
@@ -6349,16 +6504,10 @@ window.sednaUi = window.sednaUi || {};
         if (p > hi - EDGE) return Math.ceil(SPEED * frames * Math.min(1, (p - (hi - EDGE)) / EDGE));
         return 0;
     }
-    function scrollable(el, axis) {
-        var cs = getComputedStyle(el);
-        var overflow = axis === 'y' ? cs.overflowY : cs.overflowX;
-        if (!/(auto|scroll|overlay)/.test(overflow)) return false;
-        return axis === 'y' ? el.scrollHeight > el.clientHeight : el.scrollWidth > el.clientWidth;
-    }
     function tryScroll(el, x, y, frames) {
         var r = el.getBoundingClientRect();
-        var dy = x >= r.left && x <= r.right && scrollable(el, 'y') ? speed(y, r.top, r.bottom, frames) : 0;
-        var dx = y >= r.top && y <= r.bottom && scrollable(el, 'x') ? speed(x, r.left, r.right, frames) : 0;
+        var dy = x >= r.left && x <= r.right && ui._.scrolls(el, 'y') ? speed(y, r.top, r.bottom, frames) : 0;
+        var dx = y >= r.top && y <= r.bottom && ui._.scrolls(el, 'x') ? speed(x, r.left, r.right, frames) : 0;
         if (!dx && !dy) return false;
         var top = el.scrollTop, left = el.scrollLeft;
         el.scrollBy({ left: dx, top: dy, behavior: 'instant' });
@@ -6619,6 +6768,11 @@ window.sednaUi = window.sednaUi || {};
         if (!item || !zoneOf(item) || disabled(item) || disabled(zoneOf(item)) || resting(zoneOf(item))) return null;
         return el === keyOwner(item) ? item : null;
     }
+    function sayLocked(e) {
+        var item = e.target instanceof Element ? e.target.closest('[data-drag-item]') : null;
+        if (!item || e.target !== keyOwner(item) || !disabled(item)) return;
+        if (ui._.say(liveFor(item), 'data-drag-locked', { item: itemName(item) })) e.preventDefault();
+    }
     var MOVES = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
     document.addEventListener('keydown', function (e) {
         if (drag && drag.mode === 'keyboard') {
@@ -6642,7 +6796,7 @@ window.sednaUi = window.sednaUi || {};
         }
         if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
         var item = keyTarget(e.target);
-        if (!item) return;
+        if (!item) { sayLocked(e); return; }
         e.preventDefault();
         swallowKeyup = e.key === ' ';
         begin(item, 'keyboard', 0, 0);
@@ -6813,8 +6967,8 @@ window.sednaUi = window.sednaUi || {};
     var STEP = 16, KEEP = 48;
     var CONTROL = 'a[href], button, input, select, textarea, summary, label, [contenteditable]:not([contenteditable="false"]), [tabindex]';
     function dialogOf(ref) {
-        var d = typeof ref === 'string' ? document.getElementById(ref) : ref;
-        return d instanceof Element && d.matches('dialog.modal[data-movable]') ? d : null;
+        var d = ui._.el(ref);
+        return d && d.matches('dialog.modal[data-movable]') ? d : null;
     }
     function at(d) {
         return {
@@ -7317,10 +7471,14 @@ window.sednaUi = window.sednaUi || {};
         var f = lengthOf(handle.getAttribute('data-resize-fold'));
         return isNaN(f) ? null : f;
     }
+    function sayDrawn(handle) {
+        var p = parts(handle);
+        if (p) handle.setAttribute('aria-valuenow', String(Math.round(size(p))));
+    }
     function restore(handle, p, before, now) {
         if (before) p.target.style.setProperty(p.property, before);
         else p.target.style.removeProperty(p.property);
-        if (now === null) handle.removeAttribute('aria-valuenow');
+        if (now === null) sayDrawn(handle);
         else handle.setAttribute('aria-valuenow', now);
     }
     function fold(handle, p, before, now) {
@@ -7335,13 +7493,13 @@ window.sednaUi = window.sednaUi || {};
         properties(handle).forEach(function (property, i) {
             p.target.style.removeProperty(property);
             var edge = i === 0 && properties(handle).length === 1 ? handle : edgeOf(handle, p.target, property);
-            if (edge) edge.removeAttribute('aria-valuenow');
+            if (edge) sayDrawn(edge);
             done({ target: p.target, property: property, key: p.key }, null);
         });
     }
     ui.resize = {
-        reset: reset,
-        step: function (handle, n) { return grow(handle, Number(n)); }
+        reset: function (target) { var handle = ui._.el(target); if (handle) reset(handle); },
+        step: function (target, n) { return grow(ui._.el(target), Number(n)); }
     };
     function sizeSession(handle, list, x0, y0) {
         var single = list.length === 1, a0 = list[0];
@@ -7351,8 +7509,18 @@ window.sednaUi = window.sednaUi || {};
             a.start = a.value = size(a.p);
             a.dir = sign(handle, a.p);
             a.zoom = ui._.zoomOf(a.p.target);
+            a.before = a.p.target.style.getPropertyValue(a.p.property);
+            a.now = a.handle.getAttribute('aria-valuenow');
         });
         return {
+            cancel: function () {
+                handle.removeAttribute('data-resize-folding');
+                list.forEach(function (a) {
+                    if (a.aria) { restore(a.handle, a.p, a.before, a.now); return; }
+                    if (a.before) a.p.target.style.setProperty(a.p.property, a.before);
+                    else a.p.target.style.removeProperty(a.p.property);
+                });
+            },
             move: function (ev) {
                 list.forEach(function (a) {
                     var wanted = a.start + ((a.p.block ? ev.clientY - y0 : ev.clientX - x0) / a.zoom * a.dir);
@@ -7420,6 +7588,7 @@ window.sednaUi = window.sednaUi || {};
                 });
                 panelPreview(s, target, want, limits, lead);
             },
+            cancel: function () { panelDone(s, target, was, false); },
             end: function (released) { panelDone(s, target, was, released); }
         };
     }
@@ -7452,14 +7621,27 @@ window.sednaUi = window.sednaUi || {};
             if (ev.pointerId !== e.pointerId) return;
             if (handle.isConnected) session.move(ev); else up(ev);
         }
-        function up(ev) {
-            if (ev.pointerId !== e.pointerId) return;
+        function off() {
             document.removeEventListener('pointermove', move, true);
             document.removeEventListener('pointerup', up, true);
             document.removeEventListener('pointercancel', up, true);
+            document.removeEventListener('keydown', escape, true);
             handle.removeAttribute('data-resizing');
+        }
+        function up(ev) {
+            if (ev.pointerId !== e.pointerId) return;
+            off();
             session.end(ev.type === 'pointerup');
         }
+        function escape(ev) {
+            if (ev.key !== 'Escape' || ui._.composing(ev)) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            off();
+            try { handle.releasePointerCapture(e.pointerId); } catch (err) { /* already gone */ }
+            session.cancel();
+        }
+        document.addEventListener('keydown', escape, true);
         document.addEventListener('pointermove', move, true);
         document.addEventListener('pointerup', up, true);
         document.addEventListener('pointercancel', up, true);
@@ -7585,20 +7767,17 @@ window.sednaUi = window.sednaUi || {};
         setFollowing(pane, true);
     }
     ui.output = {
-        follow: follow,
-        isFollowing: function (pane) { return !!pane && atBottom(pane); }
+        follow: function (pane) { follow(ui._.el(pane)); },
+        isFollowing: function (target) {
+            var pane = ui._.el(target);
+            return !!pane && !!pane[STATE] && pane.hasAttribute('data-follow') && pane[STATE].following;
+        }
     };
-    function paneFor(button) {
-        var id = button.getAttribute('aria-controls');
-        if (id) return document.getElementById(id);
-        var panel = button.closest('.output-panel, .chat-pane, .chat-flyover');
-        return panel ? panel.querySelector(panel.matches('.output-panel') ? '.output' : '.chat') : null;
-    }
     document.addEventListener('click', function (e) {
-        var button = e.target && e.target.closest ? e.target.closest('[data-output-follow]') : null;
+        var button = e.target && e.target.closest ? e.target.closest('[data-follow-resume]') : null;
         if (!button) return;
-        var pane = paneFor(button);
-        if (!pane) return;
+        var pane = ui._.followed(button);
+        if (!pane || !pane.matches(PANES)) return;
         e.preventDefault();
         var held = document.activeElement === button;
         follow(pane);
@@ -7745,27 +7924,17 @@ window.sednaUi = window.sednaUi || {};
         centre(canvas, true);
     }
     ui.workflow = {
-        follow: follow,
-        isFollowing: function (canvas) {
-            if (!canvas) return false;
-            var step = stepAtWork(canvas);
-            return !step || inView(canvas, step);
+        follow: function (canvas) { follow(ui._.el(canvas)); },
+        isFollowing: function (target) {
+            var canvas = ui._.el(target);
+            return !!canvas && !!canvas[STATE] && canvas.hasAttribute('data-follow') && canvas[STATE].following;
         }
     };
-    function canvasFor(button) {
-        var id = button.getAttribute('aria-controls');
-        if (id) return document.getElementById(id);
-        for (var el = button.parentElement; el; el = el.parentElement) {
-            var found = el.querySelector('.workflow[data-follow]');
-            if (found) return found;
-        }
-        return null;
-    }
     document.addEventListener('click', function (e) {
-        var button = e.target && e.target.closest ? e.target.closest('[data-workflow-follow]') : null;
+        var button = e.target && e.target.closest ? e.target.closest('[data-follow-resume]') : null;
         if (!button) return;
-        var canvas = canvasFor(button);
-        if (!canvas) return;
+        var canvas = ui._.followed(button);
+        if (!canvas || !canvas.matches('.workflow')) return;
         e.preventDefault();
         follow(canvas);
     });
@@ -7955,7 +8124,8 @@ window.sednaUi = window.sednaUi || {};
     var watched = new WeakSet();
     var pending = false;
     function refresh(root) {
-        var scope = root && root.querySelectorAll ? root : document;
+        var scope = root === undefined || root === null ? document : ui._.el(root);
+        if (!scope) return 0;
         var all = scope.querySelectorAll('[data-clamp-toggle]');
         for (var i = 0; i < all.length; i++) {
             measure(all[i]);
@@ -7973,8 +8143,8 @@ window.sednaUi = window.sednaUi || {};
         requestAnimationFrame(function () { pending = false; refresh(); });
     }
     ui.clamp = {
-        toggle: function (button, open) {
-            if (typeof button === 'string') button = document.getElementById(button);
+        toggle: function (target, open) {
+            var button = ui._.el(target);
             if (!button) return false;
             var next = open === undefined ? !isOpen(button) : !!open;
             button.setAttribute('aria-expanded', String(next));
@@ -8010,7 +8180,8 @@ window.sednaUi = window.sednaUi || {};
         if (text) text.textContent = other;
     }
     ui.codeBlock = {
-        toggle: function (block, expanded) {
+        toggle: function (target, expanded) {
+            var block = ui._.el(target);
             if (!block) return;
             var open = expanded === undefined ? block.classList.contains(CLAMPED) : expanded;
             block.classList.toggle(CLAMPED, !open);
@@ -8038,8 +8209,8 @@ window.sednaUi = window.sednaUi || {};
     var said = new WeakMap();
     var heading = new WeakMap();
     function rootOf(el) {
-        if (typeof el === 'string') el = document.getElementById(el);
-        return el && el.closest ? el.closest('[data-carousel]') : null;
+        el = ui._.el(el);
+        return el ? el.closest('[data-carousel]') : null;
     }
     function trackOf(c) { return c.querySelector('.carousel-track'); }
     function slidesOf(track) {
@@ -8081,16 +8252,9 @@ window.sednaUi = window.sednaUi || {};
         if (!live || index < 0) return;
         var slide = slides[index];
         var label = slide.getAttribute('aria-label') || '';
-        var sentence = live.getAttribute('data-carousel-say');
-        var text = sentence
-            ? sentence.replace(/\{(position|count|label)\}/g, function (all, name) {
-                if (name === 'position') return String(index + 1);
-                if (name === 'count') return String(slides.length);
-                return label;
-            })
-            : label;
-        if (!text) return;
-        live.textContent = live.textContent === text ? text + '\u00a0' : text;
+        if (!ui._.say(live, 'data-carousel-say', { position: index + 1, count: slides.length, label: label }) && label) {
+            ui._.sayText(live, label);
+        }
     }
     function mark(c, speak) {
         var track = trackOf(c);
@@ -8215,14 +8379,6 @@ window.sednaUi = window.sednaUi || {};
     else watch();
 })(window.sednaUi);
 (function (ui) {
-    function scrollerOf(el) {
-        for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-            var o = getComputedStyle(p).overflowY;
-            if (o === 'auto' || o === 'scroll') return p;
-        }
-        return null;
-    }
-    ui._.scrollerOf = scrollerOf;
     function targetOf(link) {
         var href = link.getAttribute('href');
         if (!href || href.length < 2 || href.charAt(0) !== '#') return null;
@@ -8234,7 +8390,7 @@ window.sednaUi = window.sednaUi || {};
         }
         var target = document.getElementById(id);
         if (target || id.toLowerCase() !== 'top') return target;
-        return { top: scrollerOf(link) };
+        return { top: ui._.scrollerOf(link) };
     }
     function focusOn(target) {
         target.focus({ preventScroll: true });
@@ -8268,6 +8424,9 @@ window.sednaUi = window.sednaUi || {};
         if (!target) return;
         e.preventDefault();
         moveTo(target);
+        if (link.closest('[data-spy]')) {
+            history.replaceState(history.state, '', location.pathname + location.search + link.getAttribute('href'));
+        }
     });
 })(window.sednaUi);
 (function (ui) {
@@ -8282,8 +8441,12 @@ window.sednaUi = window.sednaUi || {};
             buttons[i].setAttribute('aria-pressed', String(!!target && document.fullscreenElement === target));
         }
     }
+    function named(target) {
+        return target === undefined || target === null ? document.documentElement : ui._.el(target);
+    }
     function toggle(element) {
-        var target = element || document.documentElement;
+        var target = named(element);
+        if (!target) return Promise.resolve(false);
         if (document.fullscreenElement === target) {
             return document.exitFullscreen().then(function () { sync(); return false; }, function () { sync(); return true; });
         }
@@ -8293,7 +8456,8 @@ window.sednaUi = window.sednaUi || {};
     ui.fullscreen = {
         toggle: toggle,
         isOn: function (element) {
-            return document.fullscreenElement === (element || document.documentElement);
+            var target = named(element);
+            return !!target && document.fullscreenElement === target;
         }
     };
     document.addEventListener('click', function (e) {
@@ -8390,7 +8554,7 @@ window.sednaUi = window.sednaUi || {};
             sheet: sheet,
             id: e.pointerId,
             y0: e.clientY,
-            t0: e.timeStamp,
+            speed: ui._.speed(),
             dy: 0,
             moved: 0,
             captured: false,
@@ -8398,11 +8562,13 @@ window.sednaUi = window.sednaUi || {};
             snap: snap,
             rest: snap ? (1 - shareOf(sheet)) * height : 0
         };
+        drag.speed.add(e.clientY, e.timeStamp);
         sheet.classList.add(DRAGGING);
         e.preventDefault();
     });
     document.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
+        drag.speed.add(e.clientY, e.timeStamp);
         var moved = Math.abs(e.clientY - drag.y0);
         if (moved > 3 && !drag.captured) {
             drag.captured = true;
@@ -8417,7 +8583,7 @@ window.sednaUi = window.sednaUi || {};
         var d = drag;
         drag = null;
         try { d.sheet.releasePointerCapture(e.pointerId); } catch (err) { /* already gone */ }
-        var speed = d.dy / Math.max(1, e.timeStamp - d.t0);
+        var speed = d.speed.at(e.timeStamp);
         if (d.moved > 3) dragged = true;
         if (e.type === 'pointercancel') {
             if (d.snap) rest(d.sheet, shareOf(d.sheet)); else springBack(d.sheet);
@@ -8470,9 +8636,6 @@ window.sednaUi = window.sednaUi || {};
         }
         return { links: links, targets: targets };
     }
-    function scrollerOf(el) {
-        return ui._.scrollerOf(el);
-    }
     function scrollingElement(spy) {
         return spy.root || document.scrollingElement || document.documentElement;
     }
@@ -8484,8 +8647,7 @@ window.sednaUi = window.sednaUi || {};
     function listScroller(spy, link) {
         for (var el = link.parentElement; el; el = el.parentElement) {
             if (el.scrollHeight > el.clientHeight + 1) {
-                var o = getComputedStyle(el).overflowY;
-                if (o === 'auto' || o === 'scroll' || o === 'hidden') return el;
+                if (ui._.scroller(el, 'y', true)) return el;
             }
             if (el === spy.nav) return null;
         }
@@ -8518,13 +8680,12 @@ window.sednaUi = window.sednaUi || {};
     function current(spy) {
         if (spy.links.length === 0) return -1;
         if (atEnd(spy)) return spy.links.length - 1;
-        var above = -1;
-        for (var i = 0; i < spy.targets.length; i++) {
-            var s = spy.state.get(spy.targets[i]);
-            if (s === 'in') return i;
-            if (s === 'above') above = i;
+        var edge = spy.root ? spy.root.getBoundingClientRect().top : 0;
+        for (var i = 0; i < spy.targets.length; i++) if (spy.inside.has(spy.targets[i])) return i;
+        for (var j = spy.targets.length - 1; j > 0; j--) {
+            if (spy.targets[j].getBoundingClientRect().top < edge) return j;
         }
-        return above >= 0 ? above : 0;
+        return 0;
     }
     function update(spy) {
         if (spy.pinned >= 0) mark(spy, spy.pinned);
@@ -8543,8 +8704,8 @@ window.sednaUi = window.sednaUi || {};
             nav: nav,
             links: found.links,
             targets: found.targets,
-            root: found.targets.length ? scrollerOf(found.targets[0]) : null,
-            state: new Map(),
+            root: found.targets.length ? ui._.scrollerOf(found.targets[0]) : null,
+            inside: new Set(),
             pinned: -1,
             pinnedAt: null,
             marked: -1,
@@ -8553,9 +8714,8 @@ window.sednaUi = window.sednaUi || {};
         };
         spy.io = new IntersectionObserver(function (entries) {
             for (var i = 0; i < entries.length; i++) {
-                var e = entries[i];
-                var top = e.rootBounds ? e.rootBounds.top : 0;
-                spy.state.set(e.target, e.isIntersecting ? 'in' : (e.boundingClientRect.top < top ? 'above' : 'below'));
+                if (entries[i].isIntersecting) spy.inside.add(entries[i].target);
+                else spy.inside.delete(entries[i].target);
             }
             update(spy);
         }, { root: spy.root, rootMargin: '0px 0px -60% 0px', threshold: 0 });
@@ -9008,7 +9168,8 @@ window.sednaUi = window.sednaUi || {};
     var md = ui.md = ui.md || {};
     md._seq = 0;
     md.init = function (root) {
-        root = root || document;
+        root = root === undefined || root === null || root === document ? document : ui._.el(root);
+        if (!root) return;
         var editors = root.matches && root.matches('.md-editor')
             ? [root]
             : root.querySelectorAll('.md-editor');
@@ -9068,7 +9229,7 @@ window.sednaUi = window.sednaUi || {};
             } else {
                 renderPreview();
             }
-            var numbers = root.querySelectorAll('[data-md-count]');
+            var numbers = (root.closest('.form-field') || root).querySelectorAll('[data-md-count]');
             if (numbers.length) {
                 var c = counts(ta.value);
                 for (var i = 0; i < numbers.length; i++) {
@@ -10105,7 +10266,8 @@ window.sednaUi = window.sednaUi || {};
         toCell(ta, prevStart, prev, pipes(prev).length - 2);
         return true;
     }
-    md.apply = function (ta, cmd) {
+    md.apply = function (target, cmd) {
+        var ta = ui._.el(target);
         if (!ta || typeof ta.selectionStart !== 'number' || ta.readOnly || ta.disabled) return false;
         var level = /^h([1-6])$/.exec(cmd);
         if (level) heading(ta, +level[1]);
@@ -10136,7 +10298,8 @@ window.sednaUi = window.sednaUi || {};
         ta.focus();
         return true;
     };
-    md.insert = function (ta, text) {
+    md.insert = function (target, text) {
+        var ta = ui._.el(target);
         if (!ta || typeof ta.selectionStart !== 'number') return;
         text = text == null ? '' : String(text);
         edit(ta, ta.selectionStart, ta.selectionEnd, text);
@@ -10160,13 +10323,13 @@ window.sednaUi = window.sednaUi || {};
     }
     var FILES_KEPT = 20, fileSeq = 0, held = new WeakMap();
     md.file = function (ta, id) {
-        var files = held.get(ta);
+        var files = held.get(ui._.el(ta));
         return files && files.get(id) || null;
     };
     function offer(root, ta, list) {
         list = Array.prototype.slice.call(list || []).filter(Boolean);
         if (!list.length) return false;
-        var files = held.get(ta);
+        var files = held.get(ui._.el(ta));
         if (!files) held.set(ta, files = new Map());
         var listed = list.map(function (file) {
             var id = 'file-' + (++fileSeq);
@@ -10264,31 +10427,80 @@ window.sednaUi = window.sednaUi || {};
     ui.viewportWidth = function () {
         return window.innerWidth;
     };
-    ui.scrollPageTop = function () {
-        var page = document.querySelector('.page, .full-layout--panes');
+    var RETURN_MS = 5000;    // how long a page that is still rendering is brought back to its place
+    var left = new Map();    // the key of a history entry -> where its page stood
+    var back = null;         // { page, win, observer, timer } after Back or Forward, until the reader acts
+    function pageColumn() { return document.querySelector('.page, .full-layout--panes'); }
+    function restore() {
+        var page = pageColumn();
+        if (page && page.scrollTop < back.page) page.scrollTop = back.page;
+        if (window.scrollY < back.win) window.scrollTo({ top: back.win, behavior: 'instant' });
+    }
+    function settled() {
+        if (!back) return;
+        back.observer.disconnect();
+        clearTimeout(back.timer);
+        back = null;
+    }
+    function toTop() {
+        var page = pageColumn();
         if (page) page.scrollTop = 0;
         window.scrollTo(0, 0);
+    }
+    navigation.addEventListener('currententrychange', function (e) {
+        if (!e.navigationType || e.navigationType === 'replace') return;
+        settled();
+        var page = pageColumn(), now = navigation.currentEntry;
+        left.set(e.from.key, { page: page ? page.scrollTop : 0, win: window.scrollY });
+        var was = e.navigationType === 'traverse' && now ? left.get(now.key) : null;
+        if (!was) return;
+        back = { page: was.page, win: was.win, observer: new MutationObserver(restore), timer: setTimeout(settled, RETURN_MS) };
+        back.observer.observe(document.documentElement, { childList: true, subtree: true });
+    });
+    ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
+        document.addEventListener(type, settled, { capture: true, passive: true });
+    });
+    ui.scrollPageTop = function () {
+        if (back) { if (!back.placed) { back.placed = true; toTop(); } restore(); }
+        else toTop();
     };
     ui.timeZone = function () {
         return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
     };
     ui.getItem = function (k) { return readRaw(k); };
     ui.setItem = function (k, value) {
-        try { localStorage.setItem(k, value); } catch (e) { /* ignore */ }
+        try {
+            if (value === null || value === undefined) localStorage.removeItem(k);
+            else localStorage.setItem(k, value);
+        } catch (e) { /* ignore */ }
     };
     var watchers = Object.create(null);
     var nextWatcher = 1;
+    var RETELL = 5000, RETELL_MOST = 60000;   // how long an answer is waited for, doubled each time
     ui.watchSettings = function (ref) {
-        var id = nextWatcher++;
-        watchers[id] = ui.settings.onChange(function (settings) {
+        var id = nextWatcher++, timer = 0;
+        function gone(e) {
+            clearTimeout(timer);
+            if (!ui.unwatchSettings(id)) return;
+            var said = String(e && e.message || e);
+            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+        }
+        function tell(settings, wait) {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (watchers[id]) tell(ui.settings.load(), Math.min(wait * 2, RETELL_MOST));
+            }, wait);
+            var mine = timer;
+            function answered() { if (timer === mine) clearTimeout(timer); }
             try {
-                var call = ref.invokeMethodAsync('SettingsChanged', settings);
-                if (call && call.catch) call.catch(function () { ui.unwatchSettings(id); });
+                Promise.resolve(ref.invokeMethodAsync('SettingsChanged', settings)).then(answered, gone);
             } catch (e) {
-                ui.unwatchSettings(id);
+                gone(e);
             }
-        });
-        return id;
+        }
+        var off = ui.settings.onChange(function (settings) { tell(settings, RETELL); });
+        watchers[id] = function () { clearTimeout(timer); off(); };
+        return { id: id, settings: ui.settings.load() };
     };
     ui.unwatchSettings = function (id) {
         var off = watchers[id];
@@ -10323,9 +10535,8 @@ window.sednaUi = window.sednaUi || {};
     function scrollersOf(el) {
         var list = [], root = document.scrollingElement;
         for (var p = el; p; p = p.parentElement) {
-            var style = getComputedStyle(p);
-            if (p !== el && p !== root && p !== document.body && /^(auto|scroll)$/.test(style.overflowY) && p.scrollHeight > p.clientHeight) list.push(p);
-            if (style.position === 'fixed') return list;
+            if (p !== el && p !== root && p !== document.body && ui._.scrolls(p, 'y')) list.push(p);
+            if (getComputedStyle(p).position === 'fixed') return list;
         }
         if (root && root.scrollHeight > root.clientHeight) list.push(root);
         return list;
@@ -10347,8 +10558,8 @@ window.sednaUi = window.sednaUi || {};
         scroller.scrollTo({ top: at, behavior: ui._.reducedMotion() ? 'instant' : 'smooth' });
         return by;
     }
-    ui.reveal = function (target, scrollPage) {
-        var el = typeof target === 'string' ? document.getElementById(target) : target;
+    ui.scrollTo = function (target, scrollPage) {
+        var el = ui._.el(target);
         if (!el || !el.isConnected || !el.getClientRects().length) return false;
         var box = el.getBoundingClientRect(), top = box.top, bottom = box.bottom;
         var scrollers = scrollersOf(el), reach = reachOf(el);
@@ -10923,32 +11134,15 @@ window.sednaUi = window.sednaUi || {};
         if (by === 'closerequest' || by === 'none') return false;
         return by !== 'any';   // the platform does this one
     }
-    var besideDown = null;
-    function beside(e) {
+    ui._.backdropPress(function (e) {
         var t = e.target instanceof Element ? e.target : null;
-        if (!t) return null;
-        var d = t.closest('dialog[open]');
+        var d = t && t.closest('dialog[open]');
         if (!d || !dismissible(d)) return null;
         if (d.classList.contains('lightbox')) {
             return t === d || (t.classList.contains('lightbox-stage') && t.parentElement === d) ? d : null;
         }
-        if (t !== d) return null;
-        var r = d.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom ? d : null;
-    }
-    document.addEventListener('pointerdown', function (e) {
-        besideDown = e.button === 0 ? beside(e) : null;
-    }, true);
-    document.addEventListener('pointerup', function (e) {
-        if (besideDown && beside(e) !== besideDown) besideDown = null;
-    }, true);
-    document.addEventListener('click', function (e) {
-        var was = besideDown;
-        besideDown = null;
-        var d = e.button === 0 && !e.defaultPrevented ? beside(e) : null;
-        if (!d || d !== was) return;
-        d.requestClose();
-    });
+        return ui._.onBackdrop(d, e) ? d : null;
+    }, function (d) { d.requestClose(); });
     function syncToggles(d) {
         if (!d.id) return;
         var toggles = document.querySelectorAll('[aria-controls][aria-expanded]');
@@ -11429,20 +11623,17 @@ window.sednaUi = window.sednaUi || {};
         raise();
         return host;
     }
-    var onStack = { hover: false, focus: false };
+    var overStack = false;
     var comeFrom = null;   // the element the focus was on before it entered the stack
     function watchStack(el) {
-        onStack.hover = onStack.focus = false;
-        el.addEventListener('mouseenter', function () { onStack.hover = true; syncAll(); });
-        el.addEventListener('mouseleave', function () { onStack.hover = false; syncAll(); });
+        overStack = false;
+        el.addEventListener('mouseenter', function () { overStack = true; syncAll(); });
+        el.addEventListener('mouseleave', function () { overStack = false; syncAll(); });
         el.addEventListener('focusin', function (e) {
-            onStack.focus = true;
             if (e.relatedTarget instanceof Element && !el.contains(e.relatedTarget)) comeFrom = e.relatedTarget;
             syncAll();
         });
-        el.addEventListener('focusout', function (e) {
-            if (!el.contains(e.relatedTarget)) { onStack.focus = false; syncAll(); }
-        });
+        el.addEventListener('focusout', function () { setTimeout(syncAll, 0); });
     }
     function reach(toast) {
         return toast && toast.querySelector ? toast.querySelector('button, a[href], [tabindex]') : null;
@@ -11455,6 +11646,7 @@ window.sednaUi = window.sednaUi || {};
         var focused = el.contains(document.activeElement);
         var to = focused ? (reach(el.nextElementSibling) || reach(el.previousElementSibling)) : null;
         if (el.parentNode) el.parentNode.removeChild(el);
+        syncAll();
         if (host && !host.children.length) {
             if (unwatch) { unwatch(); unwatch = null; }
             if (host.parentNode) host.parentNode.removeChild(host);
@@ -11496,8 +11688,6 @@ window.sednaUi = window.sednaUi || {};
     function wire(entry, el) {
         el.addEventListener('mouseenter', function () { entry.hover = true; sync(entry); });
         el.addEventListener('mouseleave', function () { entry.hover = false; sync(entry); });
-        el.addEventListener('focusin', function () { entry.focus = true; sync(entry); });
-        el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) { entry.focus = false; sync(entry); } });
         swipe(entry, el);
         el.addEventListener('click', function (e) {
             if (!entry.template) return;
@@ -11524,7 +11714,7 @@ window.sednaUi = window.sednaUi || {};
             s = null;
             if (!was.swiping) return;
             if (e.type === 'pointerup') swiped.arm(500);   // a cancelled press sends no click
-            var speed = was.toward / Math.max(1, e.timeStamp - was.t);
+            var speed = was.speed.at(e.timeStamp) * was.dir;
             if (e.type === 'pointerup' && (was.toward >= Math.min(FAR, el.offsetWidth / 3) || (was.toward >= FLICK && speed >= FLICK_SPEED))) {
                 entry.remove(null);
                 return;
@@ -11536,18 +11726,19 @@ window.sednaUi = window.sednaUi || {};
         el.addEventListener('pointerdown', function (e) {
             if (e.button !== 0 || !e.isPrimary || !el.querySelector('.toast-close')) return;
             s = {
-                id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, toward: 0, swiping: false,
+                id: e.pointerId, x: e.clientX, y: e.clientY, speed: ui._.speed(), toward: 0, swiping: false,
                 dir: getComputedStyle(el).direction === 'rtl' ? -1 : 1
             };
+            s.speed.add(e.clientX, e.timeStamp);
         });
         el.addEventListener('pointermove', function (e) {
             if (!s || e.pointerId !== s.id) return;
+            s.speed.add(e.clientX, e.timeStamp);
             var dx = e.clientX - s.x, dy = e.clientY - s.y;
             if (!s.swiping) {
                 if (Math.abs(dy) >= SLOP && Math.abs(dy) > Math.abs(dx)) { s = null; return; }   // a scroll, not a swipe
                 if (Math.abs(dx) < SLOP) return;
                 s.swiping = true;
-                s.t = e.timeStamp;
                 s.x = e.clientX;
                 dx = 0;
                 el.setAttribute('data-toast-swiping', '');
@@ -11564,8 +11755,9 @@ window.sednaUi = window.sednaUi || {};
         el.addEventListener('pointercancel', settle);
     }
     function holding(entry) {
-        return !!(entry.hover || entry.focus || entry.queued ||
-            (host && entry.el.parentNode === host && host.classList.contains('toast-stack--pile') && (onStack.hover || onStack.focus)));
+        var at = document.activeElement;
+        return !!(entry.hover || entry.queued || entry.el.contains(at) ||
+            (host && entry.el.parentNode === host && host.classList.contains('toast-stack--pile') && (overStack || host.contains(at))));
     }
     function sync(entry) { if (holding(entry)) hold(entry); else release(entry); }
     function syncAll() { for (var id in live) sync(live[id]); }
@@ -11623,6 +11815,7 @@ window.sednaUi = window.sednaUi || {};
             if (next) next.focus({ preventScroll: true });
         }
         timeOut(entry, opts);
+        syncAll();
     }
     function hold(entry) {
         if (entry.held) return;
@@ -11645,7 +11838,7 @@ window.sednaUi = window.sednaUi || {};
         var id = nextId++;
         var entry = {
             id: id, el: document.createElement('div'), timer: 0, held: false, left: 0, started: 0, waiters: [], template: false,
-            hover: false, focus: false, queued: false
+            hover: false, queued: false
         };
         wire(entry, entry.el);
         entry.remove = function (value, later) {
@@ -11701,7 +11894,7 @@ window.sednaUi = window.sednaUi || {};
     };
     ui.toast.present = function (template, data, opts) {
         opts = opts || {};
-        var t = typeof template === 'string' ? document.getElementById(template) : template;
+        var t = ui._.el(template);
         var slots = Object.create(null), href = null;
         Object.keys(data || {}).forEach(function (k) {
             if (k === 'href') href = data[k]; else slots[k] = data[k];
@@ -11722,6 +11915,7 @@ window.sednaUi = window.sednaUi || {};
         var fresh = !host || !host.isConnected;
         if (entry) {
             var hadFocus = entry.el.contains(document.activeElement);
+            entry.hover = false;   // the pointer enters the new element or is not on it
             wire(entry, node);
             entry.el.replaceWith(node);
             entry.el = node;
@@ -11738,6 +11932,7 @@ window.sednaUi = window.sednaUi || {};
         if (!node.isConnected) add(entry, fresh);
         else limit();
         timeOut(entry, opts);
+        syncAll();
         return entry.id;
     };
     ui.toast.result = function (id) {

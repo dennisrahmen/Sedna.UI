@@ -1816,7 +1816,7 @@
     "chat-jump": {
       "family": "chat-jump",
       "attributes": [
-        "[data-output-follow]"
+        "[data-follow-resume]"
       ],
       "pseudoClasses": [
         ":focus-visible",
@@ -5489,18 +5489,12 @@
     },
     "search-item": {
       "family": "search-item",
-      "variants": [
-        "search-item--sel"
-      ],
       "attributes": [
         "[aria-selected=\"true\"]"
       ],
       "pseudoClasses": [
         ":hover"
       ]
-    },
-    "search-item--sel": {
-      "family": "search-item"
     },
     "search-item-meta": {
       "family": "search-item-meta"
@@ -7403,6 +7397,7 @@
     "topbar-btn": {
       "family": "topbar-btn",
       "variants": [
+        "topbar-btn--rail",
         "topbar-btn--search",
         "topbar-btn--start"
       ],
@@ -7410,6 +7405,9 @@
         ":focus-visible",
         ":hover"
       ]
+    },
+    "topbar-btn--rail": {
+      "family": "topbar-btn"
     },
     "topbar-btn--search": {
       "family": "topbar-btn"

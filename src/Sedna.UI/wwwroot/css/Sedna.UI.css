@@ -2180,6 +2180,7 @@ a.topbar-version--pre:hover {
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
     .layout--responsive .sidebar.sidebar--areas .nav-areas { border-inline-end: none; }
     .layout--responsive .user-email { display: none; }
+    .layout--responsive .topbar-btn--rail { display: none; }
 }
 @media (max-width: 35rem) {
     .layout--responsive .user-info,
@@ -2468,7 +2469,7 @@ a.topbar-version--pre:hover {
     text-decoration: none;
     cursor: pointer;
 }
-.search-item:is(.search-item--sel, [aria-selected="true"]) { background: var(--bg-hover); }
+.search-item[aria-selected="true"] { background: var(--bg-hover); }
 .search-item:hover { background: var(--bg-hover); text-decoration: none; }
 .search-item-title {
     overflow-x: clip;
@@ -5865,6 +5866,9 @@ fieldset.form-section--box:disabled > legend { color: var(--muted); }
 fieldset.form-section--box:disabled { border-color: var(--border); }
 .form-section--filled { background: var(--surface-soft); }
 .form-section--filled > :not(legend, summary, .form-section-action) { --section-tint: var(--surface-soft); }
+@property --sedna-checked { syntax: '<integer>'; inherits: false; initial-value: 0; }
+.form-check, .switch { transition: --sedna-checked 1ms; }
+.form-check:has(> input:checked), .switch:has(> input:checked) { --sedna-checked: 1; }
 .choice-dependent {
     display: flex;
     flex-direction: column;
@@ -6714,7 +6718,7 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     }
 }
 @media (max-width: 767px) {
-    .form-combo:not(.form-combo--inline) > .form-combo-panel {
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel {
         inset: auto 0 0;
         position-area: none;
         position-try-fallbacks: none;
@@ -6729,7 +6733,8 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
         border-radius: var(--radius-panel) var(--radius-panel) 0 0;
         box-shadow: var(--shadow-modal);
     }
-    .form-combo:not(.form-combo--inline) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    .form-combo:not(.form-combo--inline, [data-combo-anchored]) > .form-combo-panel > :is(.form-combo-list, .tree) { max-height: 50dvh; }
+    .form-combo-box { scroll-margin-block-start: calc(max(var(--sticky-reach-start, 0px), var(--page-reach-start, 0px)) + var(--space-7)); }
 }
 .form-combo--fit { --form-combo-panel-width: max-content; }
 .form-combo--fit > .form-combo-panel { max-width: min(36rem, 100vw - 2 * var(--space-7)); }
@@ -14671,7 +14676,7 @@ button.cal-more[aria-expanded="true"] { background: var(--brand-tint); color: va
 }
 .chat-jump:hover { color: var(--fg); border-color: var(--border-hover); }
 .chat-jump:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
-.chat-jump[data-output-follow]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
+.chat-jump[data-follow-resume]:not(.chat[data-follow-paused] ~ .chat-jump) { display: none; }
 .chat-pinned {
     display: flex;
     align-items: center;

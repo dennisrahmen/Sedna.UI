@@ -522,8 +522,14 @@ The version is pinned and does not float. Before bumping it:
    `data-cvd`, `data-contrast`, `data-density`) and with the system's forced colours on, since the
    `brand.css` block carries a wrapper for them.
 
-After bumping it, build. The package's class check warns `SEDNAUI001` for each use of a class a release
-renamed, with the classes that replace it, and `SEDNAUI002` for one it removed. Apply the renames with the
-package's script — `python3 -I ~/.nuget/packages/sedna.ui/<VERSION>/tooling/rename-classes.py --from
-<the previous version> --dry-run .` prints the diff, and without `--dry-run` it writes it. Replace a
-removed class by the release notes. Do not silence either warning to finish an upgrade.
+After bumping it:
+
+1. Restore, then apply the renames with the package's script — `python3 -I
+   ~/.nuget/packages/sedna.ui/<VERSION>/tooling/rename-classes.py --from <the previous version> --dry-run .`
+   prints the diff, and without `--dry-run` it writes it. It lists the places it leaves to you.
+2. Build. The package's class check warns `SEDNAUI001` for a name a release renamed, `SEDNAUI002` for one it
+   removed, with what to use, and `SEDNAUI003` for a place to look at: a class completed at run time or a
+   string that may be a class. Work through all three; do not silence one to finish an upgrade. When a
+   `SEDNAUI003` place turns out to be right, write the class out in full or leave the file out with
+   `SednaUiClassCheckExclude`.
+3. Pass each page's markup to `check_markup`, and look at the pages again as in step 3 above.
