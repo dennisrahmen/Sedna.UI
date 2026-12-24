@@ -81,8 +81,6 @@ public class MenuTests : ScriptTestBase
         </div>
         """;
 
-    private static Task<string> Focused(IPage page) => page.EvaluateAsync<string>("() => document.activeElement.id");
-
     [Fact]
     public async Task A_letter_moves_to_the_next_item_whose_label_starts_with_it()
     {
@@ -94,27 +92,27 @@ public class MenuTests : ScriptTestBase
         await page.Locator("#incoming").FocusAsync();
 
         await page.Keyboard.PressAsync("p");
-        Assert.Equal("packing", await Focused(page));
+        Assert.Equal("packing", await FocusedId(page));
         // The same letter again cycles, passing over the disabled item.
         await page.Clock.RunForAsync(1000);
         await page.Keyboard.PressAsync("p");
-        Assert.Equal("picking", await Focused(page));
+        Assert.Equal("picking", await FocusedId(page));
 
         // Letters typed together are one word, matched from the item the focus is on.
         await page.Clock.RunForAsync(1000);
         await page.Keyboard.PressAsync("p");
         await page.Keyboard.PressAsync("a");
-        Assert.Equal("packing", await Focused(page));
+        Assert.Equal("packing", await FocusedId(page));
 
         // data-label is what an item is found by when it has one.
         await page.Clock.RunForAsync(1000);
         await page.Keyboard.PressAsync("r");
-        Assert.Equal("returns", await Focused(page));
+        Assert.Equal("returns", await FocusedId(page));
 
         // A letter nothing starts with leaves the focus where it is.
         await page.Clock.RunForAsync(1000);
         await page.Keyboard.PressAsync("z");
-        Assert.Equal("returns", await Focused(page));
+        Assert.Equal("returns", await FocusedId(page));
     }
 
     // ── a menu that filters ─────────────────────────────────────────────────
@@ -147,7 +145,7 @@ public class MenuTests : ScriptTestBase
 
         await page.Locator("#trigger").ClickAsync();
         // The menu opens with the reader typing into its filter.
-        Assert.Equal("filter", await Focused(page));
+        Assert.Equal("filter", await FocusedId(page));
         Assert.Equal(new[] { "filter", "fulfilment", "incoming", "packing", "sep", "after-sale", "returns", "refunds" }, await Shown(page));
 
         await page.Keyboard.TypeAsync("re");
@@ -181,15 +179,15 @@ public class MenuTests : ScriptTestBase
         await page.Keyboard.TypeAsync("re");
 
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("returns", await Focused(page));
+        Assert.Equal("returns", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("refunds", await Focused(page));
+        Assert.Equal("refunds", await FocusedId(page));
         // Wraps over the visible items only.
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("returns", await Focused(page));
+        Assert.Equal("returns", await FocusedId(page));
         // Up from the first item goes back to the filter.
         await page.Keyboard.PressAsync("ArrowUp");
-        Assert.Equal("filter", await Focused(page));
+        Assert.Equal("filter", await FocusedId(page));
 
         // Enter in the filter chooses the first match, which closes the menu.
         await page.Keyboard.PressAsync("Enter");
@@ -256,20 +254,20 @@ public class MenuTests : ScriptTestBase
         Assert.True(await page.EvaluateAsync<bool>(MenuShown));
 
         await page.Keyboard.PressAsync(Keys.Tab);                   // to the next item: still open
-        Assert.Equal("last", await Focused(page));
+        Assert.Equal("last", await FocusedId(page));
         await Js.Frames(page);
         Assert.True(await page.EvaluateAsync<bool>(MenuShown));
 
         await page.Keyboard.PressAsync(Keys.Tab);                   // out of it: closed, focus moved on
         await page.WaitForFunctionAsync($"() => !({MenuShown})()");
-        Assert.Equal("after", await Focused(page));
+        Assert.Equal("after", await FocusedId(page));
 
         await Js.Run(page, open);
         await Js.Run(page, "() => document.getElementById('first').focus()");
         Assert.True(await page.EvaluateAsync<bool>(MenuShown));
         await page.Keyboard.PressAsync(Keys.ShiftTab);              // and backwards out of it
         await page.WaitForFunctionAsync($"() => !({MenuShown})()");
-        Assert.NotEqual("first", await Focused(page));
+        Assert.NotEqual("first", await FocusedId(page));
         Assert.Empty(errors);
     }
 
@@ -291,6 +289,6 @@ public class MenuTests : ScriptTestBase
         await page.Keyboard.TypeAsync("as");
         Assert.True(await page.EvaluateAsync<bool>("() => document.getElementById('snooze').hidden"));
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("assign", await Focused(page));
+        Assert.Equal("assign", await FocusedId(page));
     }
 }

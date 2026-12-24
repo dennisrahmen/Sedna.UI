@@ -45,7 +45,7 @@ public class ReducedMotionTests
     [Fact]
     public void Every_transition_and_animation_can_be_switched_off()
     {
-        var offSwitches = Selectors(Assets.StripComments(ReadPart(Part)));
+        var offSwitches = Selectors(Assets.StripComments(Assets.CssPart(Part)));
 
         var missing = new List<string>();
 
@@ -80,7 +80,7 @@ public class ReducedMotionTests
     {
         // The vacuity guard. A selector parser that quietly stopped matching would
         // make the test above pass by finding nothing on either side.
-        Assert.True(Selectors(Assets.StripComments(ReadPart(Part))).Count >= 20);
+        Assert.True(Selectors(Assets.StripComments(Assets.CssPart(Part))).Count >= 20);
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public class ReducedMotionTests
 
         // A rule that only restates tokens switches nothing off and claims nothing: the
         // workflow's still light is a colour every line fading into it has to agree on.
-        var stale = Selectors(Assets.StripComments(ReadPart(Part)), offSwitchesOnly: true)
+        var stale = Selectors(Assets.StripComments(Assets.CssPart(Part)), offSwitchesOnly: true)
             .Except(declared, StringComparer.Ordinal)
             .OrderBy(s => s, StringComparer.Ordinal)
             .ToList();
@@ -147,7 +147,4 @@ public class ReducedMotionTests
         body.Split(';').Select(d => d.Trim()).Where(d => d.Length > 0).All(d => d.StartsWith("--", StringComparison.Ordinal));
 
     private static string Normalise(string selector) => Assets.Squash(selector);
-
-    private static string ReadPart(string name) =>
-        File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", name));
 }

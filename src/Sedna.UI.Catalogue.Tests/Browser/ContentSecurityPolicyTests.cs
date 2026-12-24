@@ -22,7 +22,6 @@ namespace Sedna.UI.Catalogue.Tests;
 /// </para>
 /// </remarks>
 [Collection(CatalogueAppCollection.Name)]
-[Trait(ScanKind.Name, ScanKind.Scan)]
 public class ContentSecurityPolicyTests(CatalogueAppFixture app)
 {
     public static TheoryData<string> Pages() => RoutedPages.ScannedAsTheoryData();
@@ -81,6 +80,7 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
 
     [Theory]
     [MemberData(nameof(Pages))]
+    [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task A_page_breaks_no_part_of_the_policy(string route)
     {
         if (app.NoBrowser || route.Length == 0) return;

@@ -211,11 +211,16 @@ public class BrowserFloorTests
         Assert.True(trust > 0 && trust < history,
             $"{Suite}'s container test job does not mark the checkout safe before git reads it.");
 
-        // The image carries no Python, and the app tooling's tests start python3.
-        var python = Regex.Match(yaml, @"apt-get install[^\n]*\bpython3\b");
+        // The image carries no Python, and the app tooling's tests start python3. It is the
+        // runner's own, built for the runner's Ubuntu release, so the two releases agree.
+        var python = yaml.IndexOf("uses: actions/setup-python@", image.Index, StringComparison.Ordinal);
         var test = yaml.IndexOf("dotnet test", image.Index, StringComparison.Ordinal);
-        Assert.True(python.Success && python.Index > image.Index && python.Index < test,
-            $"{Suite}'s container test job does not install python3 before the tests, which start it.");
+        Assert.True(python > 0 && python < test,
+            $"{Suite}'s container test job does not set up python3 before the tests, which start it.");
+        var runner = Regex.Matches(yaml[..image.Index], @"runs-on:\s*(?<os>\S+)")[^1].Groups["os"].Value;
+        var release = Regex.Match(yaml[image.Index..], @"^[^\n]*:v[\d.]+-(?<name>\w+)").Groups["name"].Value;
+        Assert.True((runner, release) is ("ubuntu-24.04", "noble") or ("ubuntu-26.04", "resolute"),
+            $"{Suite}'s container test job runs on {runner} in an image of {release}: use the runner of the image's release, whose Python runs inside it.");
 
         var csprojs = Directory.GetFiles(Path.Combine(Assets.RepoRoot, "src"), "*.Tests.csproj", SearchOption.AllDirectories);
         var checkedAny = false;

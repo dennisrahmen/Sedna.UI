@@ -28,8 +28,6 @@ public class DaysTests : ScriptTestBase
         </div>
         """;
 
-    private static Task<string> Active(IPage page) => page.EvaluateAsync<string>("() => document.activeElement.id");
-
     private static Task<string[]> Stops(IPage page) =>
         page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('#m .cal-day[tabindex=\"0\"]')].map(b => b.id)");
 
@@ -42,29 +40,29 @@ public class DaysTests : ScriptTestBase
 
         await page.FocusAsync("#before");
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("d8", await Active(page));
+        Assert.Equal("d8", await FocusedId(page));
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("after", await Active(page));
+        Assert.Equal("after", await FocusedId(page));
 
         await page.FocusAsync("#d8");
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("d9", await Active(page));
+        Assert.Equal("d9", await FocusedId(page));
         Assert.Equal(["d9"], await Stops(page));
         await page.Keyboard.PressAsync("ArrowLeft");
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("d7", await Active(page));
+        Assert.Equal("d7", await FocusedId(page));
 
         // A row up: the day above across, and past a disabled one.
         await page.Keyboard.PressAsync("ArrowUp");
-        Assert.Equal("d2", await Active(page));
+        Assert.Equal("d2", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("d2", await Active(page));            // d1 is disabled and the outside cell is no button
+        Assert.Equal("d2", await FocusedId(page));            // d1 is disabled and the outside cell is no button
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("d9", await Active(page));            // d2 is in the third column, as d9 is
+        Assert.Equal("d9", await FocusedId(page));            // d2 is in the third column, as d9 is
         await page.Keyboard.PressAsync("Home");
-        Assert.Equal("d7", await Active(page));
+        Assert.Equal("d7", await FocusedId(page));
         await page.Keyboard.PressAsync("End");
-        Assert.Equal("d13", await Active(page));
+        Assert.Equal("d13", await FocusedId(page));
         Assert.Empty(errors);
     }
 
@@ -75,11 +73,11 @@ public class DaysTests : ScriptTestBase
         var (page, _) = await OpenStyled(Month("rtl"));
         await page.FocusAsync("#d8");
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("d9", await Active(page));
+        Assert.Equal("d9", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("d8", await Active(page));
+        Assert.Equal("d8", await FocusedId(page));
         await page.Keyboard.PressAsync("Home");
-        Assert.Equal("d13", await Active(page));
+        Assert.Equal("d13", await FocusedId(page));
     }
 
     [Fact]
@@ -98,9 +96,9 @@ public class DaysTests : ScriptTestBase
         Assert.Equal("-1", await page.GetAttributeAsync("#jan", "tabindex"));
         await page.FocusAsync("#feb");
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("may", await Active(page));    // the same column, the row below
+        Assert.Equal("may", await FocusedId(page));    // the same column, the row below
         await page.Keyboard.PressAsync("ArrowUp");
-        Assert.Equal("feb", await Active(page));
+        Assert.Equal("feb", await FocusedId(page));
         // Days that are not buttons are left as they are.
         Assert.Null(await page.GetAttributeAsync("#ev", "tabindex"));
     }
@@ -123,7 +121,7 @@ public class DaysTests : ScriptTestBase
         await page.EvaluateAsync<bool>("() => { document.getElementById('d9').setAttribute('aria-disabled', 'true'); return true; }");
         await page.FocusAsync("#d8");
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("d10", await Active(page));            // d9 is aria-disabled
+        Assert.Equal("d10", await FocusedId(page));            // d9 is aria-disabled
 
         // The first enabled day of the grid has nothing before it: the key is not taken.
         await page.FocusAsync("#d2");
@@ -132,7 +130,7 @@ public class DaysTests : ScriptTestBase
                     document.getElementById('d2').dispatchEvent(e); return e.defaultPrevented; }
             """);
         Assert.False(taken);
-        Assert.Equal("d2", await Active(page));
+        Assert.Equal("d2", await FocusedId(page));
         var up = await page.EvaluateAsync<bool>("""
             () => { const e = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true });
                     document.getElementById('d2').dispatchEvent(e); return e.defaultPrevented; }

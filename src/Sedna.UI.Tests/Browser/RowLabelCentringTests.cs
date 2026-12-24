@@ -15,9 +15,6 @@ public class RowLabelCentringTests : ScriptTestBase
     /// <summary>The scan's tolerance: a pixel and a sixteenth of one.</summary>
     private const double Tolerance = 1.0 + 1.0 / 16;
 
-    /// <summary>An offset past the tolerance and under this is listed as a warning and does not fail; this much and more fails.</summary>
-    private const double Notice = 2.0;
-
     /// <summary>The utilities a row may carry for its label to inherit.</summary>
     private static readonly string?[] Classes =
         [null, "text-sm", "text-xs", "text-lg", "text-xl", "text-mono", "text-muted", "text-nums"];
@@ -51,9 +48,7 @@ public class RowLabelCentringTests : ScriptTestBase
         {
             var row = (await page.Locator($"#r{i}").BoundingBoxAsync())!;
             var d = Ink.Centre(ink[i]) - (row.Y + row.Height / 2);
-            if (Math.Abs(d) > Tolerance && Math.Abs(d) < Notice)
-                Console.Error.WriteLine($"Under 2px, not failing: /row-label <{tag}> in a row with class \"{classes[i]}\" at a {root}px root is {d:+0.00;-0.00}px from the middle of its {row.Height:0.0}px row");
-            if (Math.Abs(d) >= Notice) off.Add($"<{tag}> in a row with class \"{classes[i]}\" is {d:+0.00;-0.00}px from the middle of its {row.Height:0.0}px row");
+            if (Math.Abs(d) > Tolerance) off.Add($"<{tag}> in a row with class \"{classes[i]}\" is {d:+0.00;-0.00}px from the middle of its {row.Height:0.0}px row");
         }
 
         Assert.True(off.Count == 0, $"At a {root}px root: {string.Join("; ", off)}.");

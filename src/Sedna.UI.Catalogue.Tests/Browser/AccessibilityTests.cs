@@ -24,7 +24,6 @@ namespace Sedna.UI.Catalogue.Tests;
 /// </para>
 /// </remarks>
 [Collection(CatalogueAppCollection.Name)]
-[Trait(ScanKind.Name, ScanKind.Scan)]
 public class AccessibilityTests(CatalogueAppFixture app)
 {
     private static List<string> Tags => ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -54,6 +53,7 @@ public class AccessibilityTests(CatalogueAppFixture app)
         && node.Target.ToString()!.Contains("button", StringComparison.Ordinal);
 
     [Fact]
+    [Trait(ScanKind.Name, ScanKind.Scan)]
     public async Task Every_page_passes_axe()
     {
         if (app.NoBrowser) return;

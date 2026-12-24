@@ -9,7 +9,7 @@ namespace Sedna.UI.Tests;
 /// from outside that the editor once held.
 /// </summary>
 [Collection(ClipboardCollection.Name)]
-public class EditorContentTests : ScriptTestBase
+public class EditorContentTests : EditorTestBase
 {
     private static string Editor(string value, string toolbar, string attrs = "data-editor-eager") => $"""
         <div class="editor" data-editor id="note" {attrs}>
@@ -18,16 +18,6 @@ public class EditorContentTests : ScriptTestBase
           <textarea id="note-value" data-editor-value hidden aria-label="Note">{value}</textarea>
         </div>
         """;
-
-    private async Task<IPage> OpenEditor(string body)
-    {
-        var page = await Open(body, head: StylesheetTag);
-        await page.WaitForFunctionAsync("() => document.getElementById('note')?.dataset.editorState === 'ready'");
-        return page;
-    }
-
-    private static Task<string> Html(IPage page) =>
-        page.EvaluateAsync<string>("() => sednaUi.editor.get('note').then(h => h.html())");
 
     [Fact]
     public async Task A_value_set_from_outside_loads_even_when_the_editor_held_it_before()

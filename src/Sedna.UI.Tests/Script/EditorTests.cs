@@ -14,7 +14,7 @@ namespace Sedna.UI.Tests;
 /// read from the textarea, because that is what a form posts and what a binding reads.
 /// </remarks>
 [Collection(ClipboardCollection.Name)]
-public class EditorTests : ScriptTestBase
+public class EditorTests : EditorTestBase
 {
     private const string Toolbar = """
         <div class="editor-toolbar" role="toolbar" aria-label="Formatting">
@@ -45,21 +45,6 @@ public class EditorTests : ScriptTestBase
           <textarea id="note-value" name="note" data-editor-value hidden placeholder="Write it here" {textarea}>{value}</textarea>
         </div>
         """;
-
-    private async Task<IPage> OpenEditor(string body)
-    {
-        var page = await Open(body, head: StylesheetTag);
-        await page.WaitForFunctionAsync("() => document.getElementById('note')?.dataset.editorState === 'ready'");
-        return page;
-    }
-
-    // Read two frames on: the editor writes the field back when Quill reports a change, and
-    // Quill hears typing through a mutation observer that runs after the key has landed.
-    private static async Task<string> Value(IPage page)
-    {
-        await Js.Frames(page);
-        return await page.EvaluateAsync<string>("() => document.getElementById('note-value').value");
-    }
 
     private static Task<string?> Pressed(IPage page, string id) =>
         page.Locator("#" + id).GetAttributeAsync("aria-pressed");
@@ -326,9 +311,6 @@ public class EditorTests : ScriptTestBase
         """;
 
     private static string MediaEditor(string value = "") => Editor(value, toolbar: MediaToolbar, link: MediaForm);
-
-    private static Task<string> Html(IPage page) =>
-        page.EvaluateAsync<string>("() => sednaUi.editor.get('note').then(e => e.html())");
 
     /// <summary>
     /// Quill writes the value of its own formula and video into the HTML as it is, unescaped. The editor holds no formula, and its video is

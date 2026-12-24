@@ -27,14 +27,14 @@ public class ForcedColorsFocusTests
 
         var restated = Rule.Matches(forced)
             .Where(m => Regex.IsMatch(m.Groups["body"].Value, @"(?<![-\w])outline\s*:\s*(?!none)"))
-            .SelectMany(m => SplitSelectors(m.Groups["selector"].Value))
+            .SelectMany(m => Assets.SplitSelectors(m.Groups["selector"].Value))
             .Select(Normalise)
             .ToHashSet(StringComparer.Ordinal);
 
         var rings = Rule.Matches(Tokens.WithoutMediaBlocks(css))
             .Where(m => m.Groups["body"].Value.Contains("var(--focus-ring)", StringComparison.Ordinal)
                         || m.Groups["body"].Value.Contains("var(--field-ring)", StringComparison.Ordinal))
-            .SelectMany(m => SplitSelectors(m.Groups["selector"].Value))
+            .SelectMany(m => Assets.SplitSelectors(m.Groups["selector"].Value))
             // A token that names the ring (--field-ring) is a role, not a ring drawn on anything.
             .Where(s => !s.StartsWith(":root", StringComparison.Ordinal))
             .Select(s => (Selector: s, Key: Normalise(s)))
@@ -64,13 +64,13 @@ public class ForcedColorsFocusTests
         var css = Assets.StripComments(Assets.Css);
         var forced = Rule.Matches(ForcedBlocks(css))
             .Where(m => Regex.IsMatch(m.Groups["body"].Value, @"(?<![-\w])outline\s*:\s*(?!none)"))
-            .SelectMany(m => SplitSelectors(m.Groups["selector"].Value)
+            .SelectMany(m => Assets.SplitSelectors(m.Groups["selector"].Value)
                 .Select(sel => (Key: Normalise(sel), Inside: Regex.IsMatch(m.Groups["body"].Value, @"outline-offset\s*:\s*-"))))
             .ToList();
 
         var inside = Rule.Matches(Tokens.WithoutMediaBlocks(css))
             .Where(m => Regex.IsMatch(m.Groups["body"].Value, @"box-shadow\s*:\s*inset 0 0 0 \d+px var\(--focus-ring\)"))
-            .SelectMany(m => SplitSelectors(m.Groups["selector"].Value))
+            .SelectMany(m => Assets.SplitSelectors(m.Groups["selector"].Value))
             .Where(sel => sel.Contains(":focus", StringComparison.Ordinal))
             .Select(sel => (Selector: sel, Key: Normalise(sel)))
             .ToList();
@@ -100,25 +100,6 @@ public class ForcedColorsFocusTests
         s = Regex.Replace(s, @"\[aria-invalid=""true""\]", "");
         s = Regex.Replace(s, @"::-?[a-z-]+$", "");
         return s;
-    }
-
-    private static IEnumerable<string> SplitSelectors(string list)
-    {
-        var depth = 0;
-        var current = new StringBuilder();
-        foreach (var c in list)
-        {
-            if (c == '(') depth++;
-            if (c == ')') depth--;
-            if (c == ',' && depth == 0)
-            {
-                if (current.ToString().Trim() is { Length: > 0 } s) yield return s;
-                current.Clear();
-                continue;
-            }
-            current.Append(c);
-        }
-        if (current.ToString().Trim() is { Length: > 0 } last) yield return last;
     }
 
     /// <summary>The bodies of every <c>@media (forced-colors: active)</c> block, braces counted.</summary>

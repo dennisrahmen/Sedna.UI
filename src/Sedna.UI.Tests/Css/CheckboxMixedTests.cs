@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.RegularExpressions;
 using Sedna.UI.Tests.TestSupport;
 
@@ -35,7 +34,7 @@ public class CheckboxMixedTests
     /// <summary>Every selector in the sheet outside its media blocks, squashed.</summary>
     private static List<string> Selectors() =>
         Rule.Matches(Tokens.WithoutMediaBlocks(Assets.StripComments(Assets.Css)))
-            .SelectMany(m => SplitSelectors(m.Groups["selector"].Value))
+            .SelectMany(m => Assets.SplitSelectors(m.Groups["selector"].Value))
             .Select(Assets.Squash)
             .Where(s => !s.StartsWith('@'))
             .ToList();
@@ -110,24 +109,5 @@ public class CheckboxMixedTests
         Assert.Equal(
             [@".pick-list input[type=""checkbox""]:checked", @".pick-row[aria-checked=""true""] > .pick-box"],
             Uncovered(planted));
-    }
-
-    private static IEnumerable<string> SplitSelectors(string list)
-    {
-        var depth = 0;
-        var current = new StringBuilder();
-        foreach (var c in list)
-        {
-            if (c == '(') depth++;
-            if (c == ')') depth--;
-            if (c == ',' && depth == 0)
-            {
-                if (current.ToString().Trim() is { Length: > 0 } s) yield return s;
-                current.Clear();
-                continue;
-            }
-            current.Append(c);
-        }
-        if (current.ToString().Trim() is { Length: > 0 } last) yield return last;
     }
 }

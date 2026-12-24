@@ -25,21 +25,20 @@ public class ShardTests
     }
 
     [Fact]
-    public void A_route_belongs_to_the_shard_its_text_names_whatever_else_is_listed()
+    public void The_shares_do_not_depend_on_the_order_the_routes_come_in()
     {
-        // Fixed values: the function is the same in every process and on every machine, so
-        // the four CI jobs agree on who runs what. Changing it moves routes between jobs.
-        Assert.Equal([1, 1, 4], new[] { "/", "/badge", "/table" }.Select(r => Shard.Of(r, 4)));
-        foreach (var route in RoutedPages.All)
-            Assert.Equal(Shard.Of(route, 4), Shard.Of(route, 4));
+        var all = RoutedPages.All;
+        for (var k = 1; k <= 12; k++)
+            Assert.Equal(new Shard(k, 12).Select(all), new Shard(k, 12).Select(all.Reverse()).Reverse());
     }
 
-    [Fact]
-    public void Four_shards_are_close_to_even_over_the_real_routes()
+    [Theory]
+    [InlineData(4)]
+    [InlineData(12)]
+    public void No_shard_takes_much_longer_than_the_average(int n)
     {
-        var sizes = Enumerable.Range(1, 4).Select(k => new Shard(k, 4).Select(RoutedPages.All).Count).ToList();
-        var mean = RoutedPages.All.Count / 4.0;
-        Assert.All(sizes, s => Assert.InRange(s, mean * 0.7, mean * 1.3));
+        var seconds = Enumerable.Range(1, n).Select(k => new Shard(k, n).Select(RoutedPages.All).Sum(ScanSeconds.Of)).ToList();
+        Assert.InRange(seconds.Max(), 0, seconds.Average() * 1.15);
     }
 
     [Theory]

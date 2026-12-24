@@ -10,7 +10,7 @@ build/bundle-js.sh --check    # fail if it is out of date (CI-friendly)
 
 `The_shipped_script_matches_its_parts` fails the build if the two disagree.
 
-`Sedna.UI.boot.js` is **not** part of this. It is a separate ~40-line file loaded in `<head>` to
+`Sedna.UI.boot.js` is **not** part of this. It is a separate, short file loaded in `<head>` to
 apply the stored theme before first paint, and it must stay standalone — bundling it would defeat its
 entire purpose.
 

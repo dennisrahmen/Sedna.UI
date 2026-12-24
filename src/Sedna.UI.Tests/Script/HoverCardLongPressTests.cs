@@ -31,9 +31,6 @@ public class HoverCardLongPressTests : ScriptTestBase
             }
             """);
 
-    private static Task<bool> IsOpen(IPage page, string id) =>
-        page.EvaluateAsync<bool>("id => document.getElementById(id).matches(':popover-open')", id);
-
     [Fact]
     public async Task A_long_press_opens_the_card_and_the_link_is_not_followed()
     {
@@ -43,16 +40,16 @@ public class HoverCardLongPressTests : ScriptTestBase
 
         await Touch(page, "link", "pointerdown");
         await page.Clock.RunForAsync(450);
-        Assert.False(await IsOpen(page, "order-card"), "The card opened before the press was long.");
+        Assert.False(await PopoverIsOpen(page, "order-card"), "The card opened before the press was long.");
         await page.Clock.RunForAsync(100);
-        Assert.True(await IsOpen(page, "order-card"));
+        Assert.True(await PopoverIsOpen(page, "order-card"));
         Assert.Equal("true", await page.Locator("#link").GetAttributeAsync("aria-expanded"));
 
         // Lifting the finger fires the platform's click; the press has already acted.
         await Touch(page, "link", "pointerup");
         await page.Locator("#link").DispatchEventAsync("click");
         Assert.Equal("", await page.EvaluateAsync<string>("() => location.hash"));
-        Assert.True(await IsOpen(page, "order-card"));
+        Assert.True(await PopoverIsOpen(page, "order-card"));
 
         // The platform's own long-press menu would cover the card.
         var refused = await page.EvaluateAsync<bool>("""
@@ -82,12 +79,12 @@ public class HoverCardLongPressTests : ScriptTestBase
             """);
         Assert.True(refused);
         await page.Clock.RunForAsync(500);
-        Assert.True(await IsOpen(page, "costs-card"));
+        Assert.True(await PopoverIsOpen(page, "costs-card"));
 
         await Touch(page, "costs", "pointerup");
         await page.Locator("#costs").DispatchEventAsync("click");
         Assert.Equal(0, await page.EvaluateAsync<int>("() => window.opened || 0"));
-        Assert.True(await IsOpen(page, "costs-card"));
+        Assert.True(await PopoverIsOpen(page, "costs-card"));
 
         // The next tap is a tap again: the trigger's own action runs.
         await Touch(page, "costs", "pointerdown");
@@ -109,14 +106,14 @@ public class HoverCardLongPressTests : ScriptTestBase
         await page.Clock.RunForAsync(120);
         await Touch(page, "costs", "pointerup");
         await page.Clock.RunForAsync(1000);
-        Assert.False(await IsOpen(page, "costs-card"), "A tap opened the card by holding or by hover.");
+        Assert.False(await PopoverIsOpen(page, "costs-card"), "A tap opened the card by holding or by hover.");
 
         // A finger that moves is scrolling, however long it stays down.
         await Touch(page, "link", "pointerdown");
         await page.Clock.RunForAsync(200);
         await Touch(page, "link", "pointermove", dx: 30);
         await page.Clock.RunForAsync(800);
-        Assert.False(await IsOpen(page, "order-card"), "A finger that moved opened the card.");
+        Assert.False(await PopoverIsOpen(page, "order-card"), "A finger that moved opened the card.");
         await Touch(page, "link", "pointercancel");
     }
 
@@ -130,8 +127,8 @@ public class HoverCardLongPressTests : ScriptTestBase
         var page = await Open(Body, head: StylesheetTag + $"<style>#link {{ --hover-delay: {delay} }}</style>", clockPausedAt: new DateTime(2030, 1, 1));
         await page.HoverAsync("#link");
         await page.Clock.RunForAsync(800);
-        Assert.False(await IsOpen(page, "order-card"));
+        Assert.False(await PopoverIsOpen(page, "order-card"));
         await page.Clock.RunForAsync(200);
-        Assert.True(await IsOpen(page, "order-card"));
+        Assert.True(await PopoverIsOpen(page, "order-card"));
     }
 }

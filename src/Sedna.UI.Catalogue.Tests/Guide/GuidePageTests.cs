@@ -17,7 +17,7 @@ public class GuidePageTests(CatalogueAppFixture app)
         var problems = new List<string>();
         foreach (var entry in GuideFiles.Guide.Entries)
         {
-            var html = WebUtility.HtmlDecode(await Get(entry.Page));
+            var html = WebUtility.HtmlDecode(await app.Html(entry.Page));
             if (!html.Contains("class=\"cat-guide\"", StringComparison.Ordinal))
                 problems.Add($"{entry.Page} renders no guide panel.");
             else if (!html.Contains(entry.UseFor, StringComparison.Ordinal))
@@ -30,7 +30,7 @@ public class GuidePageTests(CatalogueAppFixture app)
     [Fact]
     public async Task A_page_with_no_entry_shows_no_panel()
     {
-        Assert.DoesNotContain("cat-guide\"", await Get("/getting-started"), StringComparison.Ordinal);
+        Assert.DoesNotContain("cat-guide\"", await app.Html("/getting-started"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -41,12 +41,12 @@ public class GuidePageTests(CatalogueAppFixture app)
         foreach (var group in guide.Goals.GroupBy(g => g.Group))
         {
             var route = Components.Pages.DesignGuidePage.HrefOf(group.Key);
-            var html = await Get(route);
+            var html = await app.Html(route);
             foreach (var goal in group)
                 Assert.True(html.Contains($"id=\"{goal.Id}\"", StringComparison.Ordinal), $"{route} has no card with id \"{goal.Id}\".");
         }
 
-        var principles = await Get("/principles");
+        var principles = await app.Html("/principles");
         foreach (var id in guide.Sections.Select(s => s.Id))
             Assert.True(principles.Contains($"id=\"{id}\"", StringComparison.Ordinal), $"/principles has no element with id \"{id}\".");
     }
@@ -55,16 +55,9 @@ public class GuidePageTests(CatalogueAppFixture app)
     public async Task An_area_shows_its_own_goals_and_no_others()
     {
         var guide = GuideFiles.Guide;
-        var html = await Get(Components.Pages.DesignGuidePage.HrefOf("Forms"));
+        var html = await app.Html(Components.Pages.DesignGuidePage.HrefOf("Forms"));
 
         Assert.All(guide.Goals.Where(g => g.Group != "Forms"),
             g => Assert.DoesNotContain($"id=\"{g.Id}\"", html, StringComparison.Ordinal));
-    }
-
-    private async Task<string> Get(string route)
-    {
-        var response = await app.Client.GetAsync(new Uri(route, UriKind.Relative));
-        Assert.True(response.IsSuccessStatusCode, $"{route} returned {(int)response.StatusCode}.");
-        return await response.Content.ReadAsStringAsync();
     }
 }

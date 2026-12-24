@@ -98,29 +98,29 @@ public class ModifierKeysTests : ScriptTestBase
         Assert.Equal(["a"], await page.EvaluateAsync<string[]>("() => [...document.querySelectorAll('[role=toolbar] button')].filter(b => !b.disabled && b.tabIndex === 0).map(b => b.id)"));
         await page.FocusAsync("#before");
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("a", await Active(page));
+        Assert.Equal("a", await FocusedId(page));
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("after", await Active(page));
+        Assert.Equal("after", await FocusedId(page));
 
         await page.FocusAsync("#a");
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("c", await Active(page));      // the disabled one is passed over, the aria-disabled one is not
+        Assert.Equal("c", await FocusedId(page));      // the disabled one is passed over, the aria-disabled one is not
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("d", await Active(page));
+        Assert.Equal("d", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("m", await Active(page));      // not the menu's own item
+        Assert.Equal("m", await FocusedId(page));      // not the menu's own item
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("a", await Active(page));      // wraps
+        Assert.Equal("a", await FocusedId(page));      // wraps
         await page.Keyboard.PressAsync("End");
-        Assert.Equal("m", await Active(page));
+        Assert.Equal("m", await FocusedId(page));
         await page.Keyboard.PressAsync("Home");
-        Assert.Equal("a", await Active(page));
+        Assert.Equal("a", await FocusedId(page));
 
         // The last control used is where Tab comes back to.
         await page.FocusAsync("#d");
         await page.FocusAsync("#after");
         await page.Keyboard.PressAsync(Keys.ShiftTab);
-        Assert.Equal("d", await Active(page));
+        Assert.Equal("d", await FocusedId(page));
     }
 
     [Fact]
@@ -133,13 +133,13 @@ public class ModifierKeysTests : ScriptTestBase
             """);
         await page.FocusAsync("#a");
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("b", await Active(page));
+        Assert.Equal("b", await FocusedId(page));
 
         await page.FocusAsync("#v1");
         await page.Keyboard.PressAsync("ArrowRight");
-        Assert.Equal("v1", await Active(page));
+        Assert.Equal("v1", await FocusedId(page));
         await page.Keyboard.PressAsync("ArrowDown");
-        Assert.Equal("v2", await Active(page));
+        Assert.Equal("v2", await FocusedId(page));
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public class ModifierKeysTests : ScriptTestBase
             """);
         await page.FocusAsync("#f");
         await page.Keyboard.PressAsync("ArrowLeft");
-        Assert.Equal("f", await Active(page));
+        Assert.Equal("f", await FocusedId(page));
 
         await Js.Run(page, "() => { const b = document.createElement('button'); b.id = 'late'; b.type = 'button'; b.textContent = 'Late'; document.getElementById('bar').append(b); }");
         await page.WaitForFunctionAsync("() => document.getElementById('late').tabIndex === -1");
@@ -207,7 +207,7 @@ public class ModifierKeysTests : ScriptTestBase
         // Tab from outside reaches the toolbar.
         await page.FocusAsync("#before");
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Equal("redo", await Active(page));
+        Assert.Equal("redo", await FocusedId(page));
     }
 
     [Fact]
@@ -251,7 +251,4 @@ public class ModifierKeysTests : ScriptTestBase
             """);
         Assert.Null(await page.GetAttributeAsync("#b", "tabindex"));
     }
-
-    private static Task<string> Active(Microsoft.Playwright.IPage page) =>
-        page.EvaluateAsync<string>("() => document.activeElement.id");
 }

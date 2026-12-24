@@ -10,7 +10,7 @@ namespace Sedna.UI.Tests;
 /// editor that did not opt in or does not take images.
 /// </summary>
 [Collection(ClipboardCollection.Name)]
-public class EditorInlineImageTests : ScriptTestBase
+public class EditorInlineImageTests : EditorTestBase
 {
     // An 8x8 white PNG.
     private const string Png =
@@ -25,13 +25,6 @@ public class EditorInlineImageTests : ScriptTestBase
         </div>
         """;
 
-    private async Task<IPage> OpenEditor(string body)
-    {
-        var page = await Open(body, head: StylesheetTag);
-        await page.WaitForFunctionAsync("() => document.getElementById('note')?.dataset.editorState === 'ready'");
-        return page;
-    }
-
     private static Task Paste(IPage page, string type, int bytes = 0) => Js.Run(page, $$"""
         async () => {
             const q = document.querySelector('.ql-editor');
@@ -42,8 +35,6 @@ public class EditorInlineImageTests : ScriptTestBase
             q.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
         }
         """);
-
-    private static Task<string> Value(IPage page) => page.EvaluateAsync<string>("() => document.getElementById('note-value').value");
 
     [Fact]
     public async Task A_pasted_screenshot_nobody_takes_is_kept_in_the_document()

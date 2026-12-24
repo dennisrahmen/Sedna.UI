@@ -31,9 +31,6 @@ public class ChartLayoutTests : ScriptTestBase
     private static Task Drawn(Microsoft.Playwright.IPage page, string id) =>
         page.WaitForFunctionAsync($"() => document.getElementById('{id}').hasAttribute('data-chart-state')");
 
-    private static Task<double> Height(Microsoft.Playwright.IPage page, string id) =>
-        page.EvaluateAsync<double>($"() => document.getElementById('{id}').getBoundingClientRect().height");
-
     [Fact]
     public async Task The_sizes_set_the_height_and_the_drawing_fills_it()
     {

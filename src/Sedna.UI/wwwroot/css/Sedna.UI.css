@@ -8943,6 +8943,7 @@ a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
     .code-block-copy { opacity: 1; }
 }
 .code-block-head .code-block-copy { position: static; opacity: 1; }
+:is(.code-block-head, .code-block-copy) > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .code-block--clamped { --code-lip: 4.25rem; }
 .code-block--clamped pre {
     max-height: var(--code-clamp);
@@ -11224,6 +11225,7 @@ html { --group-head-h: 2rem; }
     user-select: none;
 }
 .redacted i { font-size: var(--text-4); }
+.redacted > span:not([class]):not(:empty, :has(*)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .prose--foreign { overflow-wrap: anywhere; }
 .prose--foreign th,
 .prose--foreign td { overflow-wrap: normal; }

@@ -271,6 +271,18 @@ public abstract class ScriptTestBase : BrowserTestBase
         return await page.EvaluateAsync<string>("() => document.documentElement.dataset.variant");
     }
 
+    /// <summary>The id of the element that has the focus.</summary>
+    protected static Task<string> FocusedId(IPage page) =>
+        page.EvaluateAsync<string>("() => document.activeElement.id");
+
+    /// <summary>The height an element is drawn at.</summary>
+    protected static Task<double> Height(IPage page, string id) =>
+        page.EvaluateAsync<double>("id => document.getElementById(id).getBoundingClientRect().height", id);
+
+    /// <summary>Whether a popover is open.</summary>
+    protected static Task<bool> PopoverIsOpen(IPage page, string id) =>
+        page.EvaluateAsync<bool>("id => document.getElementById(id).matches(':popover-open')", id);
+
     /// <summary>
     /// What the page last put on the clipboard: read back from the clipboard where the
     /// engine allows it, otherwise as recorded on its way there.
