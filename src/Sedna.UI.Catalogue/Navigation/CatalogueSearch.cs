@@ -26,15 +26,29 @@ namespace Sedna.UI.Catalogue.Navigation;
 /// user should be able to do — "upload a file", "data grid" — offers the part to start from.
 /// <c>GuideSearchTests</c> types every phrase into the box.
 /// </para>
+/// <para>
+/// The browser ranks this list with the library's own matcher, as an app's search does, so the box
+/// answers while a page is still connecting. The words come from where the MCP server's search has
+/// them: <see cref="SearchWords"/>' other names for a part, and the German ones, each on the page
+/// that <see cref="CatalogueRanker"/> answers with.
+/// </para>
 /// </remarks>
 internal sealed class CatalogueSearch
 {
-    public CatalogueSearch(CatalogueIndex index, DesignGuide guide)
+    public CatalogueSearch(CatalogueIndex index, DesignGuide guide, SearchWords words, CatalogueRanker ranker)
     {
         ArgumentNullException.ThrowIfNull(index);
         ArgumentNullException.ThrowIfNull(guide);
+        ArgumentNullException.ThrowIfNull(words);
+        ArgumentNullException.ThrowIfNull(ranker);
 
         var labels = CataloguePages.All.ToDictionary(p => p.Route, p => p.Label, StringComparer.Ordinal);
+
+        // A word of another language belongs to the page its English finds.
+        var foreign = words.Translations
+            .Select(t => (t.Word, Found: ranker.Find(t.English, e => e.Kind == "page")))
+            .Where(t => t.Found.Close)
+            .ToLookup(t => t.Found.Hits[0].Entry.Ref, t => t.Word, StringComparer.Ordinal);
 
         var pages = CataloguePages.All.Select(page => new SearchItem
         {
@@ -42,12 +56,17 @@ internal sealed class CatalogueSearch
             Href = page.Route,
             Code = page.Route,
             Meta = page.Blurb,
-            Keywords = $"{page.Keywords} {page.Group} {page.Section}",
+            // Commas make each a name of its own, so the last counts as much as the first.
+            Keywords = string.Join(", ", words.OtherNames.GetValueOrDefault(page.Route, [])
+                .Concat(foreign[page.Route])
+                .Concat($"{page.Keywords} {page.Group} {page.Section}".Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                .Distinct(StringComparer.OrdinalIgnoreCase)),
         });
 
         var goals = guide.Goals.Select(goal => new SearchItem
         {
-            Title = goal.Goal,
+            // Every goal begins with the same words, and here the reader is that user.
+            Title = CatalogueTools.WithoutLead(goal.Goal),
             Href = goal.PrimaryPage,
             Meta = DesignGuide.LabelOf(goal.PrimaryPage),
             Tag = "goal",
@@ -63,7 +82,9 @@ internal sealed class CatalogueSearch
             Href = $"{example.Route}#{Slug.From(example.Title)}",
             Meta = labels.GetValueOrDefault(example.Route, example.Page),
             Tag = "example",
-            Keywords = string.Join(' ', example.Classes),
+            Keywords = words.OtherNames.TryGetValue(example.Id, out var names)
+                ? $"{string.Join(", ", names)}, {string.Join(' ', example.Classes)}"
+                : string.Join(' ', example.Classes),
         });
 
         Items = [.. pages, .. goals, .. examples];

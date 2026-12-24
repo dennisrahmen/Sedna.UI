@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using Sedna.UI.Catalogue.Mcp;
 using Sedna.UI.Catalogue.Tests.TestSupport;
 
 namespace Sedna.UI.Catalogue.Tests;
@@ -36,7 +38,7 @@ public class GuideSearchTests(CatalogueAppFixture app)
 
                 if (index < 0)
                     problems.Add($"\"{phrase}\" offers no goal; it should offer \"{goal.Goal}\".");
-                else if (ranked[index].Title != goal.Goal)
+                else if (ranked[index].Title != CatalogueTools.WithoutLead(goal.Goal))
                     problems.Add($"\"{phrase}\" offers \"{ranked[index].Title}\" before \"{goal.Goal}\".");
                 else if (index >= Shown)
                     problems.Add($"\"{phrase}\" ranks \"{goal.Goal}\" {index + 1}th, below the rows the panel shows.");
@@ -47,8 +49,33 @@ public class GuideSearchTests(CatalogueAppFixture app)
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    [Fact]
+    public async Task Every_other_name_of_a_part_offers_its_page_in_the_topbar_search()
+    {
+        if (app.NoBrowser) return;
+        var page = await app.OpenInteractiveAsync("/");
+        await page.WaitForFunctionAsync("() => sednaUi.search.rank('data grid').length > 0");
+
+        var problems = new List<string>();
+        var names = app.Services.GetRequiredService<SearchWords>().OtherNames.Where(n => n.Key[0] == '/').ToList();
+        Assert.NotEmpty(names);
+        foreach (var (route, others) in names)
+        {
+            foreach (var name in others)
+            {
+                var ranked = await page.EvaluateAsync<Ranked[]>("q => sednaUi.search.rank(q).map(i => ({ href: i.href || '' }))", name);
+                if (!ranked.Take(Shown).Any(r => r.Href.Split('#')[0] == route))
+                    problems.Add($"\"{name}\" does not offer {route} in the rows the panel shows.");
+            }
+        }
+
+        await page.CloseAsync();
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
     private sealed class Ranked
     {
+        public string Href { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string Tag { get; set; } = string.Empty;
     }
