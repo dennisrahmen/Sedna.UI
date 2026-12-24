@@ -146,7 +146,7 @@
     "phrases": [ "empty state", "no data", "nothing to show", "zero state", "blank slate", "nothing found message" ],
     "answer": [
       { "page": "/empty-state#empty", "role": "primary" },
-      { "page": "/state-art#thirteen-states", "role": "part" },
+      { "page": "/state-art#state-illustrations", "role": "part" },
       { "page": "/list#nothing-in-it", "role": "part" },
       { "page": "/table#nothing-found-and-refreshing", "role": "part" },
       { "page": "/page-recipes#empty-list-on-first-visit", "role": "part" }
@@ -273,7 +273,7 @@
     "goal": "Let the user tell at a glance which state a view is in",
     "phrases": [ "empty state illustration", "spot illustration", "state illustration", "error illustration" ],
     "answer": [
-      { "page": "/state-art#thirteen-states", "role": "primary" },
+      { "page": "/state-art#state-illustrations", "role": "primary" },
       { "page": "/state-art#three-sizes", "role": "part" },
       { "page": "/empty-state", "role": "part" }
     ],
