@@ -85,6 +85,26 @@ public class GraphPluginTests : GraphTestBase
         </ul>
         """;
 
+    /// <summary>At another address, as the loader asks for a module: some browsers answer the first one from memory.</summary>
+    [BrowserFact]
+    public async Task A_plugin_that_did_not_arrive_is_asked_for_again_at_another_address()
+    {
+        var page = await OpenGraph(Graph(attrs: "data-graph-eager"));
+        await Ready(page);
+        var blocked = true;
+        var asked = new List<string>();
+        await page.RouteAsync(new Regex(@"/cytoscape-expand-collapse\.js"), route =>
+        {
+            asked.Add(route.Request.Url);
+            return blocked ? route.FulfillAsync(new() { Status = 503 }) : route.FallbackAsync();
+        });
+        const string fold = "async () => { try { const g = await sednaUi.graph.get('g'); await g.collapse(); return 'folded'; } catch { return 'lost'; } }";
+        Assert.Equal("lost", await Eval<string>(page, fold));
+        blocked = false;
+        Assert.Equal("folded", await Eval<string>(page, fold));
+        Assert.Equal(2, asked.Distinct().Count());
+    }
+
     [BrowserFact]
     public async Task Fcose_lays_out_nested_groups_the_same_way_every_time()
     {

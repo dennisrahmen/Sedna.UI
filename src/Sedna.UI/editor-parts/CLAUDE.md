@@ -18,7 +18,8 @@ in step with any change to the surface.
 
 The parts are concatenated into **one** module and share its top-level scope. The build checks both:
 
-- **Only `00-imports.js` imports** — Quill, by relative path. Nothing is imported later.
+- **Only `00-imports.js` imports** — Quill, by relative path and with the module's own query, which is how
+  the loader asks for both again. Nothing is imported later.
 - **Only `99-exports.js` exports** — `attach` and `sweep`, for the loader. A script reaches an editor
   through `sednaUi.editor.get()`, never through an import of this file.
 

@@ -18,7 +18,8 @@ keep it in step with any change to the surface.
 The parts are concatenated into **one** module and share its top-level scope, so a function in
 `40-view.js` calls one in `22-style.js` directly. Two consequences, both checked by the build:
 
-- **Only `00-imports.js` imports** — the engine, by relative path. A plugin is not imported at the top:
+- **Only `00-imports.js` imports** — the engine, by relative path and with the module's own query, which
+  is how the loader asks for both again. A plugin is not imported at the top:
   `plugin(name)` in `30-layouts.js` imports it the first time a graph needs it.
 - **Only `99-exports.js` exports** — `attach`, `sweep` and `normalise`, for the front door. A script
   reaches a graph through `sednaUi.graph.get()`, never through an import of this file.

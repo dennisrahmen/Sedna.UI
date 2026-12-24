@@ -84,6 +84,32 @@ public class SurfaceLoadingTests : ScriptTestBase
         Assert.Null(await page.GetAttributeAsync("#s", "data-surface-fallback"));
     }
 
+    /// <summary>Each file a surface imports beside its own module.</summary>
+    [BrowserTheory]
+    [InlineData("graph", "cytoscape/cytoscape")]
+    [InlineData("editor", "quill/quill")]
+    public async Task An_engine_that_never_arrives_is_asked_for_again_when_the_browser_is_back(string name, string engine)
+    {
+        var blocked = true;
+        var page = await Open("<main></main>", head: StylesheetTag);
+        await page.RouteAsync(new Regex($@"/lib/{engine}\.js"), route =>
+            blocked ? route.FulfillAsync(new() { Status = 503 }) : route.FallbackAsync());
+        await Js.Run(page, "html => { document.querySelector('main').innerHTML = html; }", Markup[name]);
+        await page.WaitForFunctionAsync($"() => document.getElementById('s').getAttribute('data-{name}-state') === 'error'");
+
+        blocked = false;
+        await Js.Run(page, "() => window.dispatchEvent(new Event('online'))");
+        await Started(page, name);
+        Assert.Null(await page.GetAttributeAsync("#s", "data-surface-fallback"));
+    }
+
+    [Fact]
+    public void Every_engine_a_module_imports_is_lost_in_the_test_above()
+    {
+        var engines = Names.Where(n => Directory.GetFiles(Path.Combine(Assets.ProjectDir, n + "-parts"), "00-*.js")
+            .Any(f => File.ReadAllText(f).Contains("import(", StringComparison.Ordinal)));
+        Assert.Equal(["editor", "graph"], engines.Order());
+    }
     [BrowserTheory]
     [MemberData(nameof(Modules))]
     public async Task One_lost_request_is_made_again(string name)
@@ -121,7 +147,7 @@ public class SurfaceLoadingTests : ScriptTestBase
     public void The_theme_is_every_attribute_the_settings_write_on_the_root()
     {
         var settings = File.ReadAllText(Path.Combine(Assets.ProjectDir, "js-parts", "10-settings.js"));
-        var written = Regex.Matches(settings, @"root\.setAttribute\('(data-[a-z]+)'").Select(m => m.Groups[1].Value).Distinct().ToList();
+        var written = Regex.Matches(settings, @"(?:root\.setAttribute|put)\('(data-[a-z]+)'").Select(m => m.Groups[1].Value).Distinct().ToList();
         Assert.NotEmpty(written);
 
         var loader = File.ReadAllText(Path.Combine(Assets.ProjectDir, "js-parts", "42-surfaces.js"));
