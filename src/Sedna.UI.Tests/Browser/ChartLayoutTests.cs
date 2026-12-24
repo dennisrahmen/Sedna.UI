@@ -57,6 +57,26 @@ public class ChartLayoutTests : ScriptTestBase
         Assert.Empty(errors);
     }
 
+    [BrowserTheory]
+    [InlineData("ltr")]
+    [InlineData("rtl")]
+    public async Task A_scatter_s_last_number_stands_whole_inside_the_drawing(string dir)
+    {
+        var (page, errors) = await OpenStyled($"""
+            <div style="width:300px" dir="{dir}">{Chart("s", "scatter", rows: "<thead><tr><th>Size</th><th>Time</th></tr></thead><tbody><tr><td>4</td><td>92</td></tr><tr><td>98</td><td>210</td></tr></tbody>")}</div>
+            """);
+        await Drawn(page, "s");
+
+        var past = await page.EvaluateAsync<double>("""
+            () => {
+              const s = document.querySelector('#s .chart-svg').getBoundingClientRect();
+              return Math.max(...[...document.querySelectorAll('#s .chart-tick')].map(t => { const r = t.getBoundingClientRect(); return Math.max(s.left - r.left, r.right - s.right); }));
+            }
+            """);
+        Assert.True(past <= 0.5, $"A number on an axis is cut by {past:0.#}px at the drawing's edge.");
+        Assert.Empty(errors);
+    }
+
     [BrowserFact]
     public async Task The_table_is_hidden_from_the_eye_and_not_from_a_screen_reader()
     {
