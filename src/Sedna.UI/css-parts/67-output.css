@@ -401,7 +401,6 @@
    test. A failed test's message and trace follow it in an `.output-trace`, under the
    name. Times are tabular, at the row's end, so they line up down the run. */
 .test-suite {
-    --test-caret: 8px;
     border-top: 1px solid var(--divider);
 }
 .test-suite > summary,
@@ -446,7 +445,7 @@
 
 .test-cases { margin: 0; padding: 0; list-style: none; }
 /* A test stands under its suite's icon: the caret's width and a gap further in. */
-.test-case { flex-wrap: wrap; padding-inline-start: calc(var(--list-pad-inline) + var(--test-caret) + var(--space-4)); }
+.test-case { flex-wrap: wrap; padding-inline-start: calc(var(--list-pad-inline) + var(--caret-width) + var(--space-4)); }
 .test-case + .test-case { border-top: 1px solid var(--divider); }
 .test-case--skip > .test-case-name { color: var(--muted); }
 .test-case > .output-trace {

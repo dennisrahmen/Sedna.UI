@@ -127,8 +127,8 @@ public class ListItemTests : ScriptTestBase
         await page.FocusAsync("#plain .list-row");
         await page.Keyboard.PressAsync(Keys.Tab);
         Assert.Equal("row", await page.EvaluateAsync<string>("() => document.activeElement.id"));
-        var focused = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('row')).boxShadow");
-        Assert.Contains("2px inset", focused, StringComparison.Ordinal);
+        var focused = await page.EvaluateAsync<string[]>("() => { const s = getComputedStyle(document.getElementById('row')); return [s.outlineStyle, s.outlineWidth, s.outlineOffset]; }");
+        Assert.Equal(["solid", "2px", "-2px"], focused);
         Assert.Equal(plain, await page.EvaluateAsync<string>(Paint, "item"));
     }
 

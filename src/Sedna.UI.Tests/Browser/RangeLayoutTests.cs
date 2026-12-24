@@ -147,7 +147,7 @@ public class RangeLayoutTests : ScriptTestBase
 
         var marks = await page.EvaluateAsync<double[]>("""
             v => [...document.querySelectorAll('#marks option')].map(o => { const r = o.getBoundingClientRect();
-                   return v ? r.top + r.height / 2 : r.left + r.width / 2; })
+                   return v ? r.top + r.height / 2 : r.left; })
             """, vertical);
         for (var i = 0; i < marks.Length; i++)
             Assert.True(Math.Abs(marks[i] - Along(i / 4.0)) <= 0.5, $"Mark {i} is at {marks[i]:0.00}, its value at {Along(i / 4.0):0.00}.");

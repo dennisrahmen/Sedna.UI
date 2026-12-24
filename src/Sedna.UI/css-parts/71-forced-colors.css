@@ -231,7 +231,7 @@
     .choice-tile:has(> input:checked:where(:not(:focus-visible))),
     .form-check-list--cards > .form-check:has(> input:checked) { outline: 1px solid Highlight; }
     /* A row that shares its item with actions is marked round both. */
-    .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]) { outline: none; }
+    .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]):not(:focus-visible) { outline: none; }
     /* A selected table row is a tint and an inset bar, and neither is painted here. Each
        cell is outlined inside its own box, so the row reads as one marked band. */
     .table tbody tr[aria-selected="true"] > td { outline: 2px solid Highlight; outline-offset: -2px; }

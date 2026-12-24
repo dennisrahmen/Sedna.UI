@@ -49,7 +49,7 @@
 .bare-brand:hover { text-decoration: none; }
 /* The brand gives way first on a narrow header: its name ends in an ellipsis, not under the next control. */
 .bare-brand { min-width: 0; }
-.bare-brand > span { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+.bare-brand > span:not(.brand-logo) { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
 .bare-brand .brand-logo { width: 28px; height: 28px; border-radius: var(--radius-surface); flex-shrink: 0; }
 
 /* The word beside this component's icon is a <span> of its own and the component is a flex row, so the word is a flex item and a

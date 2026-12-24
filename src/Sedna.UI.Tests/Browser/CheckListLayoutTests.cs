@@ -127,10 +127,10 @@ public class CheckListLayoutTests : ScriptTestBase
         await page.UncheckAsync("#ck");
         var off = await page.EvaluateAsync<string[]>("""
             () => [getComputedStyle(document.getElementById('sw-dep')).display,
-                   getComputedStyle(document.getElementById('ck-dep')).opacity,
+                   (getComputedStyle(document.getElementById('ck-dep')).getPropertyValue('--fg') === getComputedStyle(document.documentElement).getPropertyValue('--disabled-fg') ? 'dimmed' : 'plain') + ' ' + getComputedStyle(document.getElementById('ck-dep')).opacity,
                    String(document.getElementById('ck-dep').inert)]
             """);
-        Assert.Equal(["none", "0.45", "true"], off);
+        Assert.Equal(["none", "dimmed 1", "true"], off);
         Assert.Empty(errors);
     }
 
@@ -146,22 +146,22 @@ public class CheckListLayoutTests : ScriptTestBase
                 input.focus();
                 const focusable = document.activeElement === input;
                 input.blur();
-                return [getComputedStyle(document.getElementById('every-dep')).opacity,
+                return [(getComputedStyle(document.getElementById('every-dep')).getPropertyValue('--fg') === getComputedStyle(document.documentElement).getPropertyValue('--disabled-fg') ? 'dimmed' : 'plain') + ' ' + getComputedStyle(document.getElementById('every-dep')).opacity,
                         String(focusable),
                         getComputedStyle(document.getElementById('every-2-dep')).display];
             }
             """;
-        Assert.Equal(["1", "true", "flex"], await page.EvaluateAsync<string[]>(State));
+        Assert.Equal(["plain 1", "true", "flex"], await page.EvaluateAsync<string[]>(State));
         var start = await page.EvaluateAsync<double[]>(
             "() => ['every-dep', 'every-label'].map(id => document.getElementById(id).getBoundingClientRect().left)");
         Assert.Equal(start[1], start[0], 0.01);
 
         await page.CheckAsync("#every");
         await page.CheckAsync("#every-2");
-        Assert.Equal(["0.45", "false", "none"], await page.EvaluateAsync<string[]>(State));
+        Assert.Equal(["dimmed 1", "false", "none"], await page.EvaluateAsync<string[]>(State));
 
         await page.UncheckAsync("#every");
-        Assert.Equal("1", (await page.EvaluateAsync<string[]>(State))[0]);
+        Assert.Equal("plain 1", (await page.EvaluateAsync<string[]>(State))[0]);
         Assert.Empty(errors);
     }
 

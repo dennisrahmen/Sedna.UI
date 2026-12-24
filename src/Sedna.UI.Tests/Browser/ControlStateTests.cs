@@ -163,9 +163,10 @@ public class ControlStateTests : ScriptTestBase
         var styles = await page.EvaluateAsync<string[]>("""
             () => {
                 const s = id => getComputedStyle(document.getElementById(id));
-                const editorRing = s('e').boxShadow;
+                const ring = id => s(id).outlineStyle + ' ' + s(id).outlineColor + ' ' + s(id).outlineOffset;
+                const editorRing = ring('e');
                 document.getElementById('f').focus();
-                return [s('off').boxShadow, s('on').boxShadow, s('on').backgroundColor, editorRing, s('f').boxShadow];
+                return [s('off').boxShadow, s('on').boxShadow, s('on').backgroundColor, editorRing, ring('f')];
             }
             """);
 
@@ -174,6 +175,7 @@ public class ControlStateTests : ScriptTestBase
         // The swatch's own colour comes through --swatch, not a default.
         Assert.NotEqual(0, await ColourReader.Alpha(page, styles[2]));
         // The frame shows the same ring a focused field does.
+        Assert.StartsWith("solid", styles[3], StringComparison.Ordinal);
         Assert.Equal(styles[4], styles[3]);
     }
 }

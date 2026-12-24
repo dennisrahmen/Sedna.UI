@@ -173,7 +173,7 @@ public class OverlayDialogTests : ScriptTestBase
         var width = "() => document.getElementById('w').getBoundingClientRect().width";
         var before = await page.EvaluateAsync<double>(width);
         await Js.Run(page, "() => document.getElementById('d').showModal()");
-        Assert.Equal("hidden", await page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).overflowY"));
+        Assert.Equal("hidden", await page.EvaluateAsync<string>("() => getComputedStyle(document.body).overflowY"));
         Assert.Equal("auto", await page.EvaluateAsync<string>("() => getComputedStyle(document.documentElement).scrollbarGutter"));
         Assert.Equal(before, await page.EvaluateAsync<double>(width), 1);
         Assert.Empty(errors);

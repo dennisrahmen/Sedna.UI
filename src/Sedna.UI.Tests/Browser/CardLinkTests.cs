@@ -98,11 +98,11 @@ public class CardLinkTests : ScriptTestBase
             document.body.append(probe);
             const want = getComputedStyle(probe).color;
             probe.remove();
-            return [s.boxShadow, s.outlineStyle, want];
+            return [s.outlineColor, s.outlineStyle, want];
         }");
 
-        Assert.Contains(ring[2], ring[0], StringComparison.Ordinal);
-        Assert.Equal("none", ring[1]);
+        Assert.Equal(ring[2], ring[0]);
+        Assert.Equal("solid", ring[1]);
     }
 
     [Fact]

@@ -132,11 +132,11 @@ public class OutputLayoutTests : ScriptTestBase
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled(Trace(720));
         await Assertions.Expect(page.Locator("#ext")).ToBeHiddenAsync();
-        var closed = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').transform");
+        var closed = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').rotate");
 
         await page.ClickAsync("#fold-summary");
         await Assertions.Expect(page.Locator("#ext")).ToBeVisibleAsync();
-        var open = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').transform");
+        var open = await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('fold-summary'), '::before').rotate");
         Assert.NotEqual(closed, open);
 
         var colours = await page.EvaluateAsync<string[]>("""
@@ -275,7 +275,7 @@ public class OutputLayoutTests : ScriptTestBase
         if (NoBrowser) return;
         var (page, errors) = await OpenStyled($"""<div id="ltr">{Run}</div><div dir="rtl">{Run.Replace("id=\"", "id=\"r-", StringComparison.Ordinal)}</div>""");
         var t = await page.EvaluateAsync<string[]>("""
-            () => ['skipped', 'r-skipped'].map(id => getComputedStyle(document.querySelector('#' + id + ' > summary'), '::before').transform)
+            () => ['skipped', 'r-skipped'].map(id => getComputedStyle(document.querySelector('#' + id + ' > summary'), '::before').rotate)
             """);
         Assert.NotEqual(t[0], t[1]);
         Assert.NotEqual("none", t[1]);

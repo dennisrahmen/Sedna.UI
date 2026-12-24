@@ -224,10 +224,10 @@ public class ChartLayoutTests : ScriptTestBase
         if (NoBrowser) return;
         var (page, _) = await OpenStyled($"""<div style="width:480px">{Chart("c")}</div>""");
         await Drawn(page, "c");
-        const string Ring = "() => getComputedStyle(document.getElementById('c'), '::after').boxShadow";
+        const string Ring = "() => getComputedStyle(document.getElementById('c'), '::after').outlineStyle";
 
         await page.Keyboard.PressAsync(Keys.Tab);
-        Assert.Contains("inset", await page.EvaluateAsync<string>(Ring), StringComparison.Ordinal);
+        Assert.Equal("solid", await page.EvaluateAsync<string>(Ring));
 
         await Js.Run(page, "() => document.getElementById('c').setAttribute('data-chart-pointer', '')");
         Assert.Equal("none", await page.EvaluateAsync<string>(Ring));

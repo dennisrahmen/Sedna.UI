@@ -760,6 +760,8 @@
     outline-offset: var(--focus-ring-inset);
 }
 .table .cell-editor[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--field-border-danger); }
+/* The ring stands inside the danger edge, so both are seen. */
+.table .cell-editor[aria-invalid="true"]:focus { outline-offset: calc(var(--focus-ring-inset) - 1px); }
 
 /* The corner mark, at the cell's block-start inline-end corner, drawn with two borders
    so it mirrors on a right-to-left page with nothing restated. Over the editor, so a

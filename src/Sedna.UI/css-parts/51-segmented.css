@@ -61,7 +61,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-6);
+    padding: max(0px, min(var(--space-2), calc((var(--control-height) - 1lh) / 2 - 1px - var(--space-1)))) var(--space-6);
     border-radius: var(--radius-inner);
     color: var(--muted);
     font-size: var(--text-4);

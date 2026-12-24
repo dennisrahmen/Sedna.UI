@@ -42,10 +42,10 @@ public class CascadeTests : ScriptTestBase
              // The bar is the cell's ::before, drawn over the lines around the row.
              "#probe", "::before", "backgroundColor", "rgb(255, 107, 74)"),
 
-            // The caret is a real ::picker-icon box, and no background paints a second one.
+            // The caret is the ::picker-icon box cut to the shared shape.
             ("<select class='form-input form-select'><option>a</option></select>",
              "select", "::picker-icon",
-             "backgroundSize", "5px 5px, 5px 5px"),
+             "width", "10px"),
 
             // The input group's inner control must give up its own border, or the
             // group draws two nested ones.

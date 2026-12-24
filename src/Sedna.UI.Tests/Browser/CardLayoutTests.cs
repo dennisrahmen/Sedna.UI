@@ -73,7 +73,7 @@ public class CardLayoutTests : ScriptTestBase
         ("warning",    "paddingTop",         "8px",  "8px"),
         ("warning",    "paddingInlineStart", "16px", "12px"),
         // The first tab's label sits on the body's gutter, in both densities.
-        ("tab",        "paddingTop",         "8px",  "8px"),
+        ("tab",        "paddingTop",         "8px",  "6px"),
         ("tab",        "paddingInlineStart", "16px", "12px"),
         ("tabs-right", "paddingInlineEnd",   "16px", "12px"),
         // Rows and group heads that meet the card's edges keep their text on its gutter.
