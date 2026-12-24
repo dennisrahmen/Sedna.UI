@@ -117,7 +117,7 @@
       { "page": "/mochi#on-a-divider", "role": "part" }
     ],
     "how": "The Mochi and the element share a .mochi-host and data-perch says which edge it sits on, peeks over or hangs from; point stands it beside an anchor named with anchor-name, with no script.",
-    "avoid": "Forgetting the room a perch needs: it draws outside the element, and the host does not grow for it."
+    "avoid": "Forgetting the room a perch needs: it draws outside the element, and .mochi-host--room on the host keeps that room clear."
   },
   {
     "id": "show-the-agents-reasoning",

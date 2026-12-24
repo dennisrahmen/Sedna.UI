@@ -173,9 +173,10 @@
     "answer": [
       { "page": "/form-text#read-only-values", "role": "primary" },
       { "page": "/form-text#not-editable-three-ways", "role": "part" },
-      { "page": "/form-text#editable-beside-read-only", "role": "part" }
+      { "page": "/form-text#editable-beside-read-only", "role": "part" },
+      { "page": "/form-choice#read-only-choices", "role": "part" }
     ],
-    "how": "A value that never was editable is a .form-value-display at the input's height, so a row of mixed fields does not step up and down. A value the form still posts is readonly on the input, and disabled is for a control that does not apply.",
+    "how": "A value that never was editable is a .form-value-display at the input's height, so a row of mixed fields does not step up and down. A value the form still posts is readonly on the input, or aria-readonly=\"true\" on a checkbox, switch or select, and disabled is for a control that does not apply.",
     "avoid": "Disabling a field to show a value, which takes it out of the tab order and the post and greys out what the reader came to read."
   },
   {

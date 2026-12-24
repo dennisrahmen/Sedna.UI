@@ -5,11 +5,12 @@
     "phrases": [ "data table", "data grid", "show records in a table", "list with columns", "compare rows" ],
     "answer": [
       { "page": "/table#toolbar-in-a-card", "role": "primary" },
+      { "page": "/table#two-header-rows", "role": "part" },
       { "page": "/toolbar", "role": "part" },
       { "page": "/pager", "role": "part" },
       { "page": "/badge", "role": "part" }
     ],
-    "how": "A toolbar above a card, the table straight inside the card, and the pager after it. Figures go in .col-num columns so they line up, a row's state is a badge in words, and secondary columns take .col-muted.",
+    "how": "A toolbar above a card, the table straight inside the card, and the pager after it. Figures go in .col-num columns so they line up, a row's state is a badge in words, and secondary columns take .col-muted. A heading over several columns is a th with scope=\"colgroup\" in a row above theirs.",
     "avoid": "Using a table for the fields of one record, which reads better as key/value rows in a card."
   },
   {
@@ -18,6 +19,7 @@
     "phrases": [ "sort a table", "sortable columns", "order by column", "click a header to sort", "sort" ],
     "answer": [
       { "page": "/table#sortable-numeric-and-selected", "role": "primary" },
+      { "page": "/table#sorting-from-c", "role": "part" },
       { "page": "/table-columns#moving-a-column", "role": "part" }
     ],
     "how": "A th-sort button fills each sortable heading and aria-sort on the th says the direction, which is what draws the arrow. SednaSort keeps the column and direction and carries them in the address.",
@@ -116,7 +118,7 @@
       { "page": "/toolbar#with-a-selection", "role": "part" },
       { "page": "/menu#anchored-under-a-trigger", "role": "part" }
     ],
-    "how": "While rows are selected the toolbar says how many in words, with Select all and Clear on the leading side and the actions on the selection at the trailing end. Anything destructive goes in the overflow menu, naming the count it acts on.",
+    "how": "While rows are selected the toolbar says how many in words, with Select all and Clear on the leading side and the actions on the selection at the trailing end. A destructive action is a soft .btn--danger or an item in the overflow menu, and its confirmation names the count it acts on.",
     "avoid": "Treating the rows on one page as the whole result set: selecting all of the results is a separate, explicit choice."
   },
   {
@@ -260,7 +262,7 @@
       { "page": "/tracker#calendar-of-activity", "role": "primary" },
       { "page": "/tracker#hours-by-day-in-two-sizes", "role": "part" }
     ],
-    "how": "A .heatmap of cells, each a step from --1 to --4 that the app bands from its own data, and a .heatmap-legend from less to more.",
+    "how": "A .heatmap of cells, each a step from --1 to --4 that the app bands from its own data, and a .heatmap-legend from less to more. A .heatmap-plot around it holds the months in .heatmap-cols and the days in .heatmap-rows.",
     "avoid": "Colouring cells by hand: the steps are one hue moving away from the card, which keeps their order in every theme and in forced colours."
   },
   {
@@ -270,9 +272,11 @@
     "answer": [
       { "page": "/chart#lines-from-a-table", "role": "primary" },
       { "page": "/chart#columns-tooltip-and-legend", "role": "part" },
+      { "page": "/chart#patterns-for-filled-series", "role": "part" },
+      { "page": "/chart#planned-and-confidential-series", "role": "part" },
       { "page": "/chart#loading-empty-and-failed", "role": "part" }
     ],
-    "how": "A [data-chart] holding the app's own table of the figures, which is the data and the text alternative at once, with the app's legend and tooltip around the drawing.",
+    "how": "A [data-chart] holding the app's own table of the figures, which is the data and the text alternative at once, with the app's legend and tooltip around the drawing. data-chart-patterns tells filled series apart without colour, and data-line=\"dotted\" on a column's heading draws planned values.",
     "avoid": "Reaching for a chart where a bar list, a meter or a sparkline would say it with no script."
   },
   {

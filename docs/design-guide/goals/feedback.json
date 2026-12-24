@@ -160,7 +160,8 @@
     "phrases": [ "error state", "failed to load", "retry button", "load error", "offline state" ],
     "answer": [
       { "page": "/empty-state#waiting-and-failed", "role": "primary" },
-      { "page": "/chart#loading-empty-and-failed", "role": "part" }
+      { "page": "/chart#loading-empty-and-failed", "role": "part" },
+      { "page": "/table#rows-that-failed-to-load", "role": "part" }
     ],
     "how": ".empty-state--failed in the place of the part that failed, with what was tried in .empty-state-detail and a Try again button, while the rest of the page shows as usual. Offline has its own drawing, because only a request that never left is worth retrying at once.",
     "avoid": "Replacing the whole page with an error when one panel failed, which takes away everything that did load."

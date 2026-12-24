@@ -16,13 +16,13 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "a4e4b60a7312737a"
+    "stamp": "f428265163d8e197"
   },
   {
     "page": "/carousel",
     "useFor": "A row of slides the reader may move through one at a time and is fine to miss: what a release brings, records worth a look.",
     "combineWith": [
-      { "page": "/modal#dots-that-only-show-position", "how": "The dots are the deck's .deck-dot buttons, each with data-carousel-to naming its slide." },
+      { "page": "/modal#slides-with-progress-dots", "how": "The dots are the deck's .deck-dot buttons, each with data-carousel-to naming its slide." },
       { "page": "/card", "how": "Each slide is a card of its own, side by side with --carousel-per-view and a peek at the next." },
       { "page": "/structure#over-a-slideshow", "how": "Each slide can be a page head with a picture, for a slideshow that opens a start page." }
     ],
@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "4c301ea9a919e3de"
+    "stamp": "165b6a711731107a"
   },
   {
     "page": "/files",
@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "84122fb68da083ec"
+    "stamp": "c7729950e7f296d8"
   },
   {
     "page": "/video",
@@ -65,7 +65,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "43762259be08f26f"
+    "stamp": "082b8c86562da599"
   },
   {
     "page": "/audio",
@@ -81,7 +81,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "7021f4d02f159dad"
+    "stamp": "14f42a5e78878401"
   },
   {
     "page": "/prose",
@@ -97,7 +97,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "5945b7a7e59c3209"
+    "stamp": "97837836a21c24e6"
   },
   {
     "page": "/markdown",
@@ -114,7 +114,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "dc7460bffb42d49d"
+    "stamp": "b2a0454c8ec57d36"
   },
   {
     "page": "/diff",
@@ -129,7 +129,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "6e9b06578ce93ac6"
+    "stamp": "ec94cffd27cf5ab1"
   },
   {
     "page": "/code-blocks",
@@ -145,7 +145,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "b06f7855df305395"
+    "stamp": "d0037c5be49fc59a"
   },
   {
     "page": "/pdf",
@@ -160,7 +160,7 @@
       { "text": "A picture of a scanned page", "instead": "/media#contain-or-cover" }
     ],
     "goals": [ "read-a-pdf" ],
-    "stamp": "a07ba6ff2a93f378"
+    "stamp": "34e89402d3aa6796"
   },
   {
     "page": "/qr",
@@ -173,7 +173,7 @@
       { "text": "An address the reader clicks", "instead": "/media#link-preview" }
     ],
     "goals": [ "show-a-qr-code", "download-a-qr-code" ],
-    "stamp": "aba476a0de074f38"
+    "stamp": "a53a764185127308"
   },
   {
     "page": "/editor",
@@ -192,7 +192,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "408ed1e159cb8ad8"
+    "stamp": "a3ae84b86945d987"
   },
   {
     "page": "/chat",
@@ -211,6 +211,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "606821c482327066"
+    "stamp": "72de25446835408a"
   }
 ]
