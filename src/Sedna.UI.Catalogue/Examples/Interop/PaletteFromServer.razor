@@ -90,7 +90,10 @@
             _found = await FindAsync(_query.Trim(), token);
             _busy = false;
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A newer keystroke won, and its search sets the state.
+        }
     }
 
     private static async Task<List<Record>> FindAsync(string query, CancellationToken token)

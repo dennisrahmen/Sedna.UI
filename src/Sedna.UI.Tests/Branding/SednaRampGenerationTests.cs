@@ -144,7 +144,7 @@ public class SednaRampGenerationTests
 
             Assert.True(shift <= 0.5, $"{main} step {step} = {SednaRamp.FromMain(main)[step]} is {shift:0.0} degrees off the main colour's hue.");
             foreach (var (from, to) in new[] { (r, dark.R), (g, dark.G), (b, dark.B) })
-                Assert.True(from == 0 || to > 0, $"{main} step {step} = {SednaRamp.FromMain(main)[step]} lost a channel the main colour has.");
+                Assert.True(from <= 0 || to > 0, $"{main} step {step} = {SednaRamp.FromMain(main)[step]} lost a channel the main colour has.");
         }
     }
 
