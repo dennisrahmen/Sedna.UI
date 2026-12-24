@@ -68,12 +68,13 @@ internal sealed class AgentText(IHttpClientFactory clients, ILogger<AgentText> l
             (a toast, a hover hint, a graph, a chart, a rich-text editor), and the app writes the markup around them.
 
             Every page below is also available as Markdown: the link given here, or the page's address with
-            `Accept: {MarkdownType}`. Every page in one file: {CatalogueLinks.Site}llms-full.txt
+            `Accept: {MarkdownType}`. Every page in one file, very large, for an index or a download and not for a
+            context window: {CatalogueLinks.Site}llms-full.txt
 
             An agent writing Sedna.UI markup should use the MCP server rather than copy from memory. It is public,
             unauthenticated and read-only, over Streamable HTTP at {CatalogueLinks.Mcp}. It searches by what the
-            user should be able to do, returns the exact markup of every example, and checks a page's classes
-            against the stylesheet.
+            user should be able to do, returns the exact markup of every example, and checks markup against
+            the stylesheet and the examples.
 
             """);
 
@@ -89,6 +90,8 @@ internal sealed class AgentText(IHttpClientFactory clients, ILogger<AgentText> l
 
             ## Optional
 
+            - [Rules for an app's CLAUDE.md]({CatalogueLinks.Repo}/blob/main/docs/CLAUDE.consuming-app.md): what an agent follows in an app that uses the library
+            - [Agent skill]({CatalogueLinks.Repo}/tree/main/skills): the same, as a skill to install
             - [Source repository]({CatalogueLinks.Repo}): the library, the catalogue and the MCP server, Apache-2.0
             - [NuGet package]({CatalogueLinks.NuGet}): install with `dotnet add package Sedna.UI`
             - [Releases]({CatalogueLinks.Releases}): release notes, which list every class each release adds and removes
