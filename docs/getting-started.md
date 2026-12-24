@@ -327,8 +327,11 @@ A page is the children of `.page`, one after the other. `Components/Pages/Home.r
   [Nav layouts](https://www.sedna-ui.com/nav-layouts) have the other arrangements, such as a bottom bar on a phone.
 - **`SednaOverlayHost`** shows modals, drawers and sheets that are components of their own; see
   [The C# surface](#the-c-surface).
-- The template's `NotFound.razor` and `Error.razor` work as they are.
-  [Common pages](https://www.sedna-ui.com/common-pages) has finished ones.
+- The template's `NotFound.razor` and `Error.razor` are plain text in the frame. Replace them with those of
+  [Common pages](https://www.sedna-ui.com/common-pages): copy
+  [Not found](https://www.sedna-ui.com/common-pages#not-found) into `NotFound.razor`, without its sidebar and
+  topbar, which your layout has. Give the page a `<PageTitle>`, and make its title an `<h1 class="empty-state-title">`:
+  the template's page has neither, so the tab stays empty and `FocusOnNavigate` has nothing to focus.
 
 ## Branding
 

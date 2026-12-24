@@ -106,8 +106,8 @@
       { "page": "/menu#anchored-under-a-trigger", "role": "part" },
       { "page": "/page-recipes#account-page", "role": "part" }
     ],
-    "how": "A .user-widget at the end of the topbar, its trigger the avatar, the name and the e-mail, and a .menu under it with the account's links and Sign out after a separator.",
-    "avoid": "Declaring role=\"menu\" on it: its items are ordinary links and buttons that tab."
+    "how": "A .user-widget at the end of the topbar, its trigger the avatar, the name and the e-mail, and a .menu under it with the account's links and Sign out after a separator. data-menu-toggle on the .user-trigger opens it; an aria-label on the trigger names the account, because a phone shows the avatar alone.",
+    "avoid": "A .menu-anchor inside the .user-widget or on it, which places the panel wrongly: the widget is the anchor; or declaring role=\"menu\", as the items are ordinary links and buttons that tab."
   },
   {
     "id": "switch-between-apps",
@@ -536,12 +536,13 @@
   {
     "id": "change-the-appearance",
     "goal": "Let the user choose dark or light, the theme, the density and the language",
-    "phrases": [ "dark mode toggle", "switch to dark mode", "light and dark theme", "language switcher", "change the language", "appearance settings", "theme settings" ],
+    "phrases": [ "dark mode toggle", "switch to dark mode", "light and dark theme", "language switcher", "change the language", "appearance settings", "theme settings", "theme switch in settings", "theme switcher" ],
     "answer": [
-      { "page": "/page-recipes#settings-page", "role": "primary" },
+      { "page": "/page-recipes#settings-panel", "role": "primary" },
+      { "page": "/page-recipes#settings-page", "role": "part" },
       { "page": "/segmented", "role": "part" }
     ],
-    "how": "One control per choice on the settings page, bound to ISednaSettings, which stores it, applies it at once and says when the system changes it. The script page has the panel's C#.",
+    "how": "One control per choice on the settings page, bound to ISednaSettings, which stores it, applies it at once and says when the system changes it. The settings panel is the C# for all of them; the settings page recipe is the page around it.",
     "avoid": "A toggle that sets data-variant itself, so the choice is lost on the next visit."
   }
 ]

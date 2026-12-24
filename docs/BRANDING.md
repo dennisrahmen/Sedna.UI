@@ -302,6 +302,25 @@ to break that relationship.
 If a theme's brand hue lands near a semantic family, §3.3's rule applies — move the family
 (`--danger`, `--go`, `--info`, `--accent`, `--secret`), and `--indigo` when the sixth series lands on it.
 
+**A teal, cyan or blue-green brand lands on series 2 or 4.** The brand is the first series, series 2 is
+cyan and series 4 is teal, and those two do not follow a main colour: two lines of one chart read as one.
+Give the two series the hue the brand left free, in the app's own stylesheet, once for each variant:
+
+```css
+/* for a teal brand such as #0f8a7e */
+:root,
+:root :where([data-variant="dark"])  { --viz-2: #da6c1e; --viz-4: #2fefbe; }
+:root[data-variant="light"],
+:root [data-variant="light"]         { --viz-2: #da6c1e; --viz-4: #033816; }
+```
+
+A colour of your own has to be 3:1 or more against `--card-bg`, because it draws lines and marks, and
+4.5:1 or more against the ink of an avatar's initials on it, `--on-viz-2` for the second and `--on-viz` for the
+others. Look at the [chart page](https://www.sedna-ui.com/chart) in your theme, in both variants, with all
+six series. The other way is to leave the two tones out, see
+[charts](charts.md#when-the-brand-comes-near-another-series). An orange brand meets series 3 and a
+violet one series 5 in the same way.
+
 ### 4.5 Changing the base
 
 The base — canvas, chrome, cards, borders, muted text — is the `slate` ramp, worked out from `--base`, the

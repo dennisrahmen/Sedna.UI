@@ -177,6 +177,18 @@ Bars, areas and slices have no marker: `data-chart-patterns` gives them a patter
 Under forced colours each series keeps its hue, mixed with the reader's own text colour so that it is seen
 on their ground. On paper a chart is drawn with the light variant's colours, its legend with it.
 
+### When the brand comes near another series
+
+Series 1 is the brand. A brand that is teal, cyan or blue-green comes near series 2 (cyan) and 4 (teal), an
+orange one near series 3, a violet one near series 5, and an indigo one near series 6. There are two ways to
+keep them apart:
+
+- **Leave the near tones out.** With no more than four series, give each its tone in the data rather than
+  taking the run 1 to 6: for a teal brand 1, 3, 5 and 6. This changes nothing else.
+- **Move the near series.** `--indigo` moves series 6 with the theme. For the others set `--viz-2` to `--viz-5`
+  in the app's stylesheet, for both variants. That moves the series everywhere, in graphs and avatars too;
+  [branding](BRANDING.md#44-minimum-viable-rebrand) has values for a teal brand and what a colour has to hold.
+
 ### Filling the app's markup
 
 Every `[data-chart-field="name"]` inside the tooltip gets that field of the point as text — never as

@@ -118,7 +118,7 @@
       { "page": "/toolbar#with-a-selection", "role": "part" },
       { "page": "/menu#anchored-under-a-trigger", "role": "part" }
     ],
-    "how": "While rows are selected the toolbar says how many in words, with Select all and Clear on the leading side and the actions on the selection at the trailing end. A destructive action is a soft .btn--danger or an item in the overflow menu, and its confirmation names the count it acts on.",
+    "how": "A toolbar says how many rows are selected in words, with Select all and Clear on the leading side and the actions on the selection at the trailing end. It keeps its room while nothing is selected, so ticking a row does not move the rows, and with .table--stack a .table-stack-only checkbox in it stands in for the one in the heading. A destructive action is a soft .btn--danger or an item in the overflow menu, and its confirmation names the count it acts on.",
     "avoid": "Treating the rows on one page as the whole result set: selecting all of the results is a separate, explicit choice."
   },
   {
