@@ -84,8 +84,9 @@ again twice, over about two seconds. Then the element carries `data-<name>-state
 - otherwise the element also carries `data-surface-fallback`, and the stylesheet shows what the page
   shows without the script: a chart's table, a graph's list, an editor's textarea.
 
-It is tried again when the browser is back online, when the tab is shown again, and when the reader
-scrolls away and back. An app can offer a button that calls `sednaUi.<name>.get(id)`, which tries at once.
+The module and the engine it imports are tried again when the browser is back online, when the tab is
+shown again, and when the reader scrolls away and back. An app can offer a button that calls
+`sednaUi.<name>.get(id)`, which tries at once.
 
 ## Leaving and coming back
 
