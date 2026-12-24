@@ -1836,6 +1836,9 @@
       "pseudoClasses": [
         ":focus",
         ":focus-visible"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "chart--fill": {
@@ -4204,6 +4207,9 @@
         ":focus",
         ":focus-visible",
         ":fullscreen"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "graph--fill": {
@@ -6626,12 +6632,14 @@
     "sedna-col": {
       "family": "sedna-col",
       "attributes": [
-        "[data-scroll-fit]"
+        "[data-scroll-fit]",
+        "[data-surface-fallback]"
       ],
       "combinedWith": [
         "artifact-body",
         "cal-week",
         "card-body",
+        "chart",
         "chart-empty",
         "chat",
         "deck-body",
@@ -6642,6 +6650,7 @@
         "editor-slash",
         "form-check-list--scroll",
         "form-combo-list",
+        "graph",
         "graph-empty",
         "inbox-list",
         "listbox",
