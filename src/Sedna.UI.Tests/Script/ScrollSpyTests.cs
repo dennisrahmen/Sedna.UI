@@ -56,6 +56,21 @@ public class ScrollSpyTests : ScriptTestBase
             "id => document.getElementById(id).getAttribute('aria-current') === 'location'", linkId);
 
     [Fact]
+    public async Task A_jump_past_several_sections_marks_the_one_that_is_read_in_both_directions()
+    {
+        if (NoBrowser) return;
+        var (page, errors) = await OpenStyled(Fixture);
+        await WaitFor(page, "l-one");
+
+        // Into the middle of a section's text, whose heading never came through the band.
+        await Js.Run(page, "() => { box.scrollTo({ top: document.getElementById('s-two').offsetTop - box.offsetTop + 300, behavior: 'instant' }); }");
+        await WaitFor(page, "l-two");
+        await Js.Run(page, "() => { box.scrollTo({ top: document.getElementById('s-one-a').offsetTop - box.offsetTop + 300, behavior: 'instant' }); }");
+        await WaitFor(page, "l-one-a");
+        Assert.Empty(errors);
+    }
+
+    [Fact]
     public async Task At_the_top_the_first_section_is_current()
     {
         if (NoBrowser) return;
