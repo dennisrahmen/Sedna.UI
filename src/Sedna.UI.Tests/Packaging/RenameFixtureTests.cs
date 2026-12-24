@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using Microsoft.Build.Framework;
 using Sedna.UI.Tests.TestSupport;
 using Sedna.UI.Tooling;
 
@@ -169,6 +171,42 @@ public class RenameFixtureTests
         }
     }
 
+    [Fact]
+    public void A_file_the_build_cannot_read_is_warned_about_and_the_next_one_is_checked()
+    {
+        var folder = Directory.CreateTempSubdirectory("sedna-class-check-");
+        try
+        {
+            var tangled = Path.Combine(folder.FullName, "Tangled.razor");
+            var plain = Path.Combine(folder.FullName, "Plain.razor");
+            const string Old = "<i class=\"badge--ghost badge\"></i>";
+            File.WriteAllText(tangled, Old + string.Concat(Enumerable.Repeat("@if (a) { <p title=\"@(b(", 5_000)));
+            File.WriteAllText(plain, Old);
+            var engine = new WarningsOnly();
+
+            var done = new ClassCheckTask
+            {
+                BuildEngine = engine,
+                Files = [new TaskFile(tangled), new TaskFile(plain)],
+                Maps = [.. Directory.GetFiles(Path.Combine(Assets.RepoRoot, "docs", "renames"), "*.json").Select(m => new TaskFile(m))],
+                History = Path.Combine(Assets.ProjectDir, "Contract", "class-history.json"),
+            }.Execute();
+
+            Assert.True(done);
+            Assert.Collection(engine.Warnings,
+                w =>
+                {
+                    Assert.Equal((ClassCheckTask.UnclearCode, tangled), (w.Code, w.File));
+                    Assert.StartsWith("The file was not checked for old names. ", w.Message, StringComparison.Ordinal);
+                },
+                w => Assert.Equal(plain, w.File));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     // ── Plumbing ─────────────────────────────────────────────────────────────────────
 
     private static RenameMap ReadMap(string path)
@@ -251,5 +289,32 @@ public class RenameFixtureTests
         }
 
         public void Dispose() => Directory.Delete(Root, recursive: true);
+    }
+
+    private sealed class WarningsOnly : IBuildEngine
+    {
+        public List<BuildWarningEventArgs> Warnings { get; } = [];
+        public bool ContinueOnError => true;
+        public int LineNumberOfTaskNode => 0;
+        public int ColumnNumberOfTaskNode => 0;
+        public string ProjectFileOfTaskNode => "";
+        public bool BuildProjectFile(string projectFileName, string[] targetNames, IDictionary globalProperties, IDictionary targetOutputs) => false;
+        public void LogCustomEvent(CustomBuildEventArgs e) { }
+        public void LogErrorEvent(BuildErrorEventArgs e) => Assert.Fail(e.Message);
+        public void LogMessageEvent(BuildMessageEventArgs e) { }
+        public void LogWarningEvent(BuildWarningEventArgs e) => Warnings.Add(e);
+    }
+
+    /// <summary>A file as the build hands it to a task.</summary>
+    private sealed class TaskFile(string path) : ITaskItem
+    {
+        public string ItemSpec { get; set; } = path;
+        public ICollection MetadataNames => Array.Empty<string>();
+        public int MetadataCount => 0;
+        public string GetMetadata(string metadataName) => metadataName == "FullPath" ? ItemSpec : "";
+        public IDictionary CloneCustomMetadata() => new Hashtable();
+        public void CopyMetadataTo(ITaskItem destinationItem) { }
+        public void RemoveMetadata(string metadataName) { }
+        public void SetMetadata(string metadataName, string metadataValue) { }
     }
 }
