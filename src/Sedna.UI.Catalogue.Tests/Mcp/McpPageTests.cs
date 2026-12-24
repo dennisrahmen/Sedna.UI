@@ -55,6 +55,6 @@ public class McpPageTests(CatalogueAppFixture app)
         Assert.Contains(page.GetProperty("examples").EnumerateArray(), e => e.GetProperty("id").GetString() == id);
 
         var example = (await Mcp.Tool("get_example", new { ids = new[] { id } })).GetProperty("examples")[0];
-        Assert.Equal(route, example.GetProperty("url").GetString());
+        Assert.Equal(route, example.GetProperty("page").GetString()!.Split('#')[0]);
     }
 }

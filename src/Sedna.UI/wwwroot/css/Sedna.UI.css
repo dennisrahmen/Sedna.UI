@@ -4423,8 +4423,7 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
     overflow-wrap: anywhere;
 }
 .empty-state--page {
-    flex: 1;
-    min-height: 0;
+    flex: 1 0 auto;
     justify-content: center;
     gap: var(--space-5);
     padding-block: var(--space-11);
@@ -6753,7 +6752,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     min-width: max(anchor-size(width), 14rem);
     max-width: calc(100vw - 2 * var(--space-7));
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     padding: var(--space-2);
     --surface-here: var(--bg-elevated);
@@ -9910,7 +9908,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     justify-self: end;
     align-self: start;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     min-width: anchor-size(inline, 0px);
     z-index: 550;
@@ -10148,7 +10145,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     justify-self: start;
     align-self: start;
     position-try-fallbacks: flip-block;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     min-inline-size: 13.75rem;
     max-block-size: 16rem;
@@ -18675,6 +18671,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .page-head-actions,
     .form-actions,
     .code-block-copy,
+    .code-block-lip,
     .confirmation-panel [data-copy],
     .chat-launcher,
     .chat-flyover,
@@ -18732,6 +18729,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .diff-body { overflow: visible; }
     .diff-code { white-space: pre-wrap; overflow-wrap: anywhere; }
     .diff-table tr { break-inside: avoid; }
+    .code-block pre { max-height: none; overflow: visible; padding-block-end: var(--space-6); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .code-block { break-inside: auto; }
     .pdf-frame { display: none; }
     .form-signature-actions { display: none; }
     .qr { break-inside: avoid; }

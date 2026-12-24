@@ -15,10 +15,10 @@ namespace Sedna.UI.Catalogue.Mcp;
 /// attaches it deliberately, which is the right party to decide.
 /// </para>
 /// <para>
-/// Nothing is resource-only. MCP clients vary widely in resource support and
-/// several ignore them entirely, so <c>get_tokens</c> and
-/// <c>get_integration_guide</c> duplicate two of these <b>on purpose</b>: the tool
-/// is the guaranteed path, the resource the ergonomic one.
+/// MCP clients vary widely in resource support and several ignore them entirely, so
+/// what an app needs is in a tool as well: <c>get_tokens</c> and
+/// <c>get_integration_guide</c> repeat it <b>on purpose</b>. The documents about the
+/// library itself, such as architecture, are complete only here.
 /// </para>
 /// </remarks>
 [McpServerResourceType]
@@ -38,7 +38,13 @@ internal sealed class CatalogueResources(CatalogueIndex index, VersionEnvelope v
         MimeType = "application/json")]
     [Description("What this catalogue was built from, and the latest released version.")]
     public string Version() =>
-        System.Text.Json.JsonSerializer.Serialize(versions.For(null));
+        System.Text.Json.JsonSerializer.Serialize(new
+        {
+            source = "main",
+            commit = versions.Commit,
+            builtUtc = versions.BuiltUtc,
+            latestRelease = versions.LatestRelease,
+        }, McpJson.Options);
 
     [McpServerResource(UriTemplate = "sednaui://docs/{name}", Name = "docs",
         MimeType = "text/markdown")]
@@ -53,9 +59,10 @@ internal sealed class CatalogueResources(CatalogueIndex index, VersionEnvelope v
         // reaches the caller as a bare "An error occurred". A wrong name here is a
         // caller's typo, not a broken deployment.
         if (!Docs.Names.Contains(file, StringComparer.Ordinal))
-            throw new McpException(
+            throw new McpProtocolException(
                 $"There is no doc \"{name}\". Available: "
-                + string.Join(", ", Docs.Names.Select(n => n[..^3])) + ".");
+                + string.Join(", ", Docs.Names.Select(n => n[..^3])) + ".",
+                McpErrorCode.InvalidParams);
 
         return Docs.Read(file);
     }

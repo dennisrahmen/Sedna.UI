@@ -1801,6 +1801,7 @@
         "--editor-link-remove",
         "--editor-link-save",
         "--picker-invert",
+        "--ring",
         "--scrollbar-hover",
         "--shadow-dropdown",
         "--shadow-flyout",
@@ -1819,7 +1820,7 @@
     "declaration-property-value-disallowed-list": [
       {
         "/./": [
-          "/var\\(\\s*(?:--agent-sphere-halo|--brand-ring|--brand-ring-check|--brand-ring-soft|--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--danger-ring|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--picker-invert|--scrollbar-hover|--shadow-dropdown|--shadow-flyout|--shadow-tile|--tone-ring|--tone-ring-solid|--warn-ring|--warn-ring-solid|--workflow-end-x|--workflow-start-x)(?![\\w-])/"
+          "/var\\(\\s*(?:--agent-sphere-halo|--brand-ring|--brand-ring-check|--brand-ring-soft|--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--danger-ring|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--picker-invert|--ring|--scrollbar-hover|--shadow-dropdown|--shadow-flyout|--shadow-tile|--tone-ring|--tone-ring-solid|--warn-ring|--warn-ring-solid|--workflow-end-x|--workflow-start-x)(?![\\w-])/"
         ]
       },
       {
@@ -1868,7 +1869,7 @@
         "declaration-property-value-disallowed-list": [
           {
             "/./": [
-              "/var\\(\\s*(?:--agent-sphere-halo|--brand-ring|--brand-ring-check|--brand-ring-soft|--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--danger-ring|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--picker-invert|--scrollbar-hover|--shadow-dropdown|--shadow-flyout|--shadow-tile|--tone-ring|--tone-ring-solid|--warn-ring|--warn-ring-solid|--workflow-end-x|--workflow-start-x)(?![\\w-])/"
+              "/var\\(\\s*(?:--agent-sphere-halo|--brand-ring|--brand-ring-check|--brand-ring-soft|--chat-avatars-cut-x|--chat-avatars-item|--chat-avatars-size|--danger-ring|--editor-link-edit|--editor-link-open|--editor-link-remove|--editor-link-save|--picker-invert|--ring|--scrollbar-hover|--shadow-dropdown|--shadow-flyout|--shadow-tile|--tone-ring|--tone-ring-solid|--warn-ring|--warn-ring-solid|--workflow-end-x|--workflow-start-x)(?![\\w-])/"
             ],
             "/^(?!--)/": [
               "/#[0-9a-fA-F]{3,8}\\b/",

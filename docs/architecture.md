@@ -960,14 +960,14 @@ honouring the read-only hint calls these without prompting.
 
 | Tool | Returns |
 | --- | --- |
-| `search` | References only, never markup, across the design guide's goals, examples, classes, tokens and pages. A query that is, or says, what the user should be able to do ranks its goal first. |
+| `search` | References only, never markup, across the design guide's goals, pages, examples, classes and tokens, and the icons when asked for. A query that is, or says, what the user should be able to do ranks its goal first. The words nobody writes in the catalogue — other libraries' names, German, and the subjects the library has no part for — are in `Data/search-words.txt`; `SearchQueryTests` holds the ranking to `Mcp/search-queries.txt`. |
 | `get_example` | The bytes the site renders for an example, valid in a `.razor` page and an `.html` file alike. |
-| `describe_class` | What the shipped stylesheet declares for a class, its layer, its modifiers, its family and variants, the attribute selectors and pseudo-classes written on it (`states`, from `build/class-states.sh`), and the examples using it. A class a release renamed comes back under `renamed`, with the classes that replace it. |
+| `describe_class` | What the shipped stylesheet declares for a class, its page, its layer, its parts, its family and variants, the attribute selectors and pseudo-classes written on it (`states`, from `build/class-states.sh`), and the examples using it. A class a release renamed comes back under `renamed`, with the classes that replace it. |
 | `get_page` | Every example on one catalogue page and its design-guide entry, or the list of pages. |
 | `get_guide` | The design guide in `docs/design-guide/`: a goal's primary page, its parts, how they combine and what to avoid; a page's entry — use it for, combine with, not for, its goals; the list of principles, or one section; or the list of goals. |
-| `get_tokens` | The token export, as an ordered array of blocks. |
-| `get_integration_guide` | This repository's own documentation, verbatim: `host-page`, `branding`, `javascript`, `rules`, `graph`, `editor`, `charts` — and `upgrade`, every class each release renamed, from `docs/renames/`. |
-| `check_markup` | For markup an agent wrote: every class the stylesheet does not declare, with the nearest library class; every class, token, attribute, id or member a release renamed or removed, judged against the installed version; a class completed at run time that may be old; every class newer than the installed version; every icon the font does not have; every state illustration that does not exist. |
+| `get_tokens` | The tokens of `:root` and the names of the other blocks, or with a filter every block that sets a token of that name. The whole export is `sednaui://tokens`. |
+| `get_integration_guide` | This repository's own documentation, verbatim, one section per question and one per surface, and `upgrade`, every class each release renamed, from `docs/renames/`. A document longer than an answer comes in parts by its headings. |
+| `check_markup` | For markup an agent wrote: every class, icon and token the library does not have, with the nearest; every class, token, attribute, id or member a release renamed or removed, judged against the installed version; a class completed at run time that may be old; every class newer than it; and what no example does — a variant without its base, a part outside its block, a class on the wrong element, a control without a name. Those rules are derived from the examples on the first call, never listed, so a new component brings its own; `CheckMarkupTests` holds every example to them. |
 | `get_changes` | What an upgrade asks of an app: the releases between the two, those with a breaking change marked; every name renamed or removed, with what to write now, from `docs/renames/`; how many classes, tokens and C# members were added, and which of them the app already uses. `build/class-history.sh` records the releases and what each added and removed. |
 | `describe_api` | A C# type or member's signatures, XML documentation, release and the examples using it, read by reflection and from the documentation file the library's build writes; a `sednaUi` member's row of the table under **JavaScript** above. |
 
@@ -988,9 +988,9 @@ whole surface vanished with no error anywhere.
 
 ### The version envelope
 
-Every response carries `meta`: the branch, the commit and build time, the latest release, and — when
-the caller passed one — its `installedVersion` and a `warning` naming everything that version does not
-have. Every class, token and example also carries `since`, which is `build/class-history.sh` data and
+Every response carries `meta`: the branch, the latest release, and — when the caller passed one — its
+`installedVersion` and a `warning` naming everything that version does not have. The commit and the
+build time are in `sednaui://version`. Every class, token and example also carries `since`, which is `build/class-history.sh` data and
 never a hand-kept list. `since` is the literal `"unreleased"` rather than a missing key, so
 "in no release yet" cannot be read as "not reported".
 
@@ -1025,7 +1025,7 @@ alone is trustworthy, so `McpApiHistoryTests` holds the two against each other. 
 version history for the *script's* own surface; a JavaScript snippet is dated by its classes and its
 file, and that is the gap.
 
-`meta.commit` is baked at image build time from `-p:SourceRevisionId`, and falls back to `SOURCE_COMMIT`
+The commit is baked at image build time from `-p:SourceRevisionId`, and falls back to `SOURCE_COMMIT`
 or `RAILWAY_GIT_COMMIT_SHA` in the environment. Never a runtime `git` call — `.git` is excluded from the
 Docker context. Both build arguments are declared in the Dockerfile, because a builder only passes a
 variable it already holds to an `ARG` the Dockerfile names. An empty value counts as absent at every
@@ -1037,8 +1037,8 @@ could not be. `"unknown"` is what it says when there is genuinely nothing to rep
 
 **Every rejection is an `McpException`**, whose message the SDK propagates to the caller. Any other
 exception type arrives as the bare `An error occurred invoking 'x'.`, which tells a model nothing and
-leaves it retrying the same call. So a rejection states the limit it broke or lists the values the
-argument accepts: an unknown `kind`, an unknown guide section, an unknown doc name, too many ids, and an
+leaves it retrying the same call. So a rejection states the limit it broke, lists the values the
+argument accepts or names the nearest ones: an unknown `kind`, an unknown guide section, an unknown doc name, too many ids, and an
 `installedVersion` that is not a version are all errors rather than empty results.
 
 An `installedVersion` this cannot parse is rejected rather than ignored, because it would otherwise

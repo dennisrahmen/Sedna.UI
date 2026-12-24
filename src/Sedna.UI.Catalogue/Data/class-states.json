@@ -230,23 +230,44 @@
         "alert--warn"
       ],
       "combinedWith": [
-        "alert--solid"
+        "alert--brand",
+        "alert--danger",
+        "alert--go",
+        "alert--info",
+        "alert--secret",
+        "alert--solid",
+        "alert--warn"
       ]
     },
     "alert--brand": {
-      "family": "alert"
+      "family": "alert",
+      "combinedWith": [
+        "alert"
+      ]
     },
     "alert--danger": {
-      "family": "alert"
+      "family": "alert",
+      "combinedWith": [
+        "alert"
+      ]
     },
     "alert--go": {
-      "family": "alert"
+      "family": "alert",
+      "combinedWith": [
+        "alert"
+      ]
     },
     "alert--info": {
-      "family": "alert"
+      "family": "alert",
+      "combinedWith": [
+        "alert"
+      ]
     },
     "alert--secret": {
-      "family": "alert"
+      "family": "alert",
+      "combinedWith": [
+        "alert"
+      ]
     },
     "alert--solid": {
       "family": "alert",
@@ -255,7 +276,10 @@
       ]
     },
     "alert--warn": {
-      "family": "alert"
+      "family": "alert",
+      "combinedWith": [
+        "alert"
+      ]
     },
     "app-switcher": {
       "family": "app-switcher",
@@ -293,6 +317,9 @@
       "family": "artifact-body",
       "variants": [
         "artifact-body--flush"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "artifact-body--flush": {
@@ -357,10 +384,16 @@
       "family": "avatar"
     },
     "avatar--ring": {
-      "family": "avatar"
+      "family": "avatar",
+      "combinedWith": [
+        "avatar-pair"
+      ]
     },
     "avatar--ring-warn": {
-      "family": "avatar"
+      "family": "avatar",
+      "combinedWith": [
+        "avatar-pair"
+      ]
     },
     "avatar--sm": {
       "family": "avatar"
@@ -392,7 +425,9 @@
     "avatar-pair": {
       "family": "avatar-pair",
       "combinedWith": [
-        "avatar--lg"
+        "avatar--lg",
+        "avatar--ring",
+        "avatar--ring-warn"
       ]
     },
     "avatar-presence": {
@@ -486,24 +521,48 @@
         "badge--warn"
       ],
       "combinedWith": [
+        "badge--brand",
+        "badge--cyan",
+        "badge--danger",
+        "badge--go",
+        "badge--info",
+        "badge--orange",
         "badge--outline",
-        "badge--solid"
+        "badge--secret",
+        "badge--solid",
+        "badge--teal",
+        "badge--warn"
       ]
     },
     "badge--brand": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--cyan": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--danger": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--go": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--info": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--lg": {
       "family": "badge",
@@ -515,7 +574,10 @@
       "family": "badge"
     },
     "badge--orange": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--outline": {
       "family": "badge",
@@ -527,7 +589,10 @@
       "family": "badge"
     },
     "badge--secret": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--sev-1": {
       "family": "badge"
@@ -567,10 +632,16 @@
       "family": "badge"
     },
     "badge--teal": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--warn": {
-      "family": "badge"
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge-ai": {
       "family": "badge-ai",
@@ -719,6 +790,7 @@
         "bottombar-item--start"
       ],
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[aria-current=\"page\"]"
       ],
       "pseudoClasses": [
@@ -790,6 +862,7 @@
       "attributes": [
         ":not([aria-pressed=\"true\"])",
         "[aria-busy=\"true\"]",
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]",
         "[data-tip]"
       ],
@@ -801,22 +874,44 @@
       ],
       "combinedWith": [
         "beam",
+        "btn--brand",
+        "btn--danger",
         "btn--fill",
         "btn--ghost",
+        "btn--go",
         "btn--icon",
+        "btn--info",
         "btn--outline",
         "btn--pill",
+        "btn--secret",
         "btn--solid",
+        "btn--warn",
         "btn--wrap",
         "count-host",
         "file-tile-menu"
       ]
     },
     "btn--brand": {
-      "family": "btn"
+      "family": "btn",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "btn"
+      ]
     },
     "btn--danger": {
-      "family": "btn"
+      "family": "btn",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "btn"
+      ]
     },
     "btn--fill": {
       "family": "btn",
@@ -827,8 +922,12 @@
     },
     "btn--ghost": {
       "family": "btn",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
       "pseudoClasses": [
         ":active",
+        ":disabled",
         ":hover"
       ],
       "combinedWith": [
@@ -836,7 +935,15 @@
       ]
     },
     "btn--go": {
-      "family": "btn"
+      "family": "btn",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "btn"
+      ]
     },
     "btn--icon": {
       "family": "btn",
@@ -848,7 +955,15 @@
       ]
     },
     "btn--info": {
-      "family": "btn"
+      "family": "btn",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "btn"
+      ]
     },
     "btn--lg": {
       "family": "btn",
@@ -876,7 +991,15 @@
       ]
     },
     "btn--secret": {
-      "family": "btn"
+      "family": "btn",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "btn"
+      ]
     },
     "btn--sm": {
       "family": "btn",
@@ -897,7 +1020,15 @@
       ]
     },
     "btn--warn": {
-      "family": "btn"
+      "family": "btn",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "btn"
+      ]
     },
     "btn--wrap": {
       "family": "btn",
@@ -909,6 +1040,10 @@
       "family": "btn-bare",
       "variants": [
         "btn-bare--link"
+      ],
+      "attributes": [
+        "[aria-busy=\"true\"]",
+        "[aria-disabled=\"true\"]"
       ],
       "pseudoClasses": [
         ":disabled",
@@ -992,10 +1127,15 @@
     "cal-block": {
       "family": "cal-block",
       "pseudoClasses": [
-        ":focus-visible"
+        ":focus-visible",
+        ":focus-within",
+        ":hover"
       ],
       "combinedWith": [
-        "cal-event--background"
+        "cal-event--background",
+        "cal-event--filled",
+        "cal-event--outline",
+        "cal-event--tentative"
       ]
     },
     "cal-closed": {
@@ -1016,6 +1156,7 @@
         "[aria-current=\"date\"]",
         "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]",
+        "[aria-selected=\"true\"]",
         "[data-drop-over]",
         "[data-drop-state=\"invalid\"]",
         "[data-drop-state=\"valid\"]",
@@ -1027,7 +1168,9 @@
         ":hover"
       ],
       "combinedWith": [
-        "cal-day--in-range"
+        "cal-day--in-range",
+        "cal-day--range-end",
+        "cal-day--range-start"
       ]
     },
     "cal-day--holiday": {
@@ -1038,6 +1181,10 @@
     },
     "cal-day--in-range": {
       "family": "cal-day",
+      "attributes": [
+        "[aria-pressed=\"true\"]",
+        "[aria-selected=\"true\"]"
+      ],
       "pseudoClasses": [
         ":hover"
       ],
@@ -1053,13 +1200,21 @@
     },
     "cal-day--range-end": {
       "family": "cal-day",
+      "pseudoClasses": [
+        ":hover"
+      ],
       "combinedWith": [
+        "cal-day",
         "cal-day--range-start"
       ]
     },
     "cal-day--range-start": {
       "family": "cal-day",
+      "pseudoClasses": [
+        ":hover"
+      ],
       "combinedWith": [
+        "cal-day",
         "cal-day--range-end"
       ]
     },
@@ -1113,12 +1268,19 @@
       "pseudoClasses": [
         ":focus-visible",
         ":hover"
+      ],
+      "combinedWith": [
+        "cal-event--background",
+        "cal-event--filled",
+        "cal-event--outline",
+        "cal-event--tentative"
       ]
     },
     "cal-event--background": {
       "family": "cal-event",
       "combinedWith": [
-        "cal-block"
+        "cal-block",
+        "cal-event"
       ]
     },
     "cal-event--brand": {
@@ -1137,7 +1299,11 @@
       "family": "cal-event"
     },
     "cal-event--filled": {
-      "family": "cal-event"
+      "family": "cal-event",
+      "combinedWith": [
+        "cal-block",
+        "cal-event"
+      ]
     },
     "cal-event--go": {
       "family": "cal-event"
@@ -1149,7 +1315,11 @@
       "family": "cal-event"
     },
     "cal-event--outline": {
-      "family": "cal-event"
+      "family": "cal-event",
+      "combinedWith": [
+        "cal-block",
+        "cal-event"
+      ]
     },
     "cal-event--secret": {
       "family": "cal-event"
@@ -1158,7 +1328,11 @@
       "family": "cal-event"
     },
     "cal-event--tentative": {
-      "family": "cal-event"
+      "family": "cal-event",
+      "combinedWith": [
+        "cal-block",
+        "cal-event"
+      ]
     },
     "cal-event--warn": {
       "family": "cal-event"
@@ -1259,6 +1433,8 @@
         "cal-pick--outside"
       ],
       "attributes": [
+        ":not([aria-current=\"false\"])",
+        "[aria-current]",
         "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]"
       ],
@@ -1341,6 +1517,9 @@
         "cal-week--by-lanes",
         "cal-week--day-tones",
         "cal-week--flush"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "cal-week--by-lanes": {
@@ -1365,10 +1544,16 @@
       ],
       "attributes": [
         "[aria-current=\"date\"]"
+      ],
+      "combinedWith": [
+        "cal-weekday--date"
       ]
     },
     "cal-weekday--date": {
-      "family": "cal-weekday"
+      "family": "cal-weekday",
+      "combinedWith": [
+        "cal-weekday"
+      ]
     },
     "cal-weekdays": {
       "family": "cal-weekdays"
@@ -1401,25 +1586,51 @@
         "callout--info",
         "callout--secret",
         "callout--warn"
+      ],
+      "combinedWith": [
+        "callout--brand",
+        "callout--danger",
+        "callout--go",
+        "callout--info",
+        "callout--secret",
+        "callout--warn"
       ]
     },
     "callout--brand": {
-      "family": "callout"
+      "family": "callout",
+      "combinedWith": [
+        "callout"
+      ]
     },
     "callout--danger": {
-      "family": "callout"
+      "family": "callout",
+      "combinedWith": [
+        "callout"
+      ]
     },
     "callout--go": {
-      "family": "callout"
+      "family": "callout",
+      "combinedWith": [
+        "callout"
+      ]
     },
     "callout--info": {
-      "family": "callout"
+      "family": "callout",
+      "combinedWith": [
+        "callout"
+      ]
     },
     "callout--secret": {
-      "family": "callout"
+      "family": "callout",
+      "combinedWith": [
+        "callout"
+      ]
     },
     "callout--warn": {
-      "family": "callout"
+      "family": "callout",
+      "combinedWith": [
+        "callout"
+      ]
     },
     "callout-body": {
       "family": "callout-body"
@@ -1469,6 +1680,12 @@
       ],
       "attributes": [
         "[data-table-wide]"
+      ],
+      "pseudoClasses": [
+        ":focus-visible"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "card-body--flush": {
@@ -1580,6 +1797,7 @@
       "attributes": [
         ":not([aria-busy=\"true\"])",
         ":not([data-chart-pointer])",
+        "[aria-busy=\"true\"]",
         "[data-chart-error]",
         "[data-chart-state=\"empty\"]",
         "[data-chart-state=\"error\"]",
@@ -1622,6 +1840,9 @@
       "family": "chart-empty",
       "variants": [
         "chart-empty--failed"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "chart-empty--failed": {
@@ -1709,7 +1930,17 @@
     "chart-swatch--block": {
       "family": "chart-swatch",
       "combinedWith": [
-        "series-secret"
+        "series-2",
+        "series-3",
+        "series-4",
+        "series-5",
+        "series-6",
+        "series-danger",
+        "series-go",
+        "series-info",
+        "series-muted",
+        "series-secret",
+        "series-warn"
       ]
     },
     "chart-swatch--cross": {
@@ -1779,6 +2010,9 @@
       ],
       "pseudoClasses": [
         ":focus-visible"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "chat--flat": {
@@ -2031,32 +2265,62 @@
         "chip--warn"
       ],
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[aria-current=\"page\"]",
+        "[aria-disabled=\"true\"]",
         "[aria-pressed=\"true\"]",
         "[data-armed]"
       ],
       "pseudoClasses": [
+        ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
+      ],
+      "combinedWith": [
+        "chip--brand",
+        "chip--cyan",
+        "chip--danger",
+        "chip--go",
+        "chip--info",
+        "chip--orange",
+        "chip--secret",
+        "chip--teal",
+        "chip--warn"
       ]
     },
     "chip--active": {
       "family": "chip"
     },
     "chip--brand": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--cyan": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--danger": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--go": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--info": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--invalid": {
       "family": "chip"
@@ -2065,19 +2329,31 @@
       "family": "chip"
     },
     "chip--orange": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--secret": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--sm": {
       "family": "chip"
     },
     "chip--teal": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip--warn": {
-      "family": "chip"
+      "family": "chip",
+      "combinedWith": [
+        "chip"
+      ]
     },
     "chip-dismiss": {
       "family": "chip-dismiss",
@@ -2101,16 +2377,32 @@
         "choice-dependent--dim",
         "choice-dependent--hide",
         "choice-dependent--off"
+      ],
+      "combinedWith": [
+        "choice-dependent--dim",
+        "choice-dependent--hide"
       ]
     },
     "choice-dependent--dim": {
-      "family": "choice-dependent"
+      "family": "choice-dependent",
+      "combinedWith": [
+        "choice-dependent",
+        "choice-dependent--off"
+      ]
     },
     "choice-dependent--hide": {
-      "family": "choice-dependent"
+      "family": "choice-dependent",
+      "combinedWith": [
+        "choice-dependent",
+        "choice-dependent--off"
+      ]
     },
     "choice-dependent--off": {
-      "family": "choice-dependent"
+      "family": "choice-dependent",
+      "combinedWith": [
+        "choice-dependent--dim",
+        "choice-dependent--hide"
+      ]
     },
     "choice-hint": {
       "family": "choice-hint"
@@ -2124,6 +2416,9 @@
     "choice-tile": {
       "family": "choice-tile",
       "pseudoClasses": [
+        ":has(input:checked)",
+        ":has(input:disabled)",
+        ":has(input:focus-visible)",
         ":hover"
       ]
     },
@@ -2143,7 +2438,10 @@
       "family": "choice-tile-title"
     },
     "choice-tiles": {
-      "family": "choice-tiles"
+      "family": "choice-tiles",
+      "attributes": [
+        "[aria-readonly=\"true\"]"
+      ]
     },
     "citation": {
       "family": "citation",
@@ -2313,43 +2611,85 @@
       ],
       "pseudoClasses": [
         ":empty"
+      ],
+      "combinedWith": [
+        "count-badge--brand",
+        "count-badge--cyan",
+        "count-badge--danger",
+        "count-badge--go",
+        "count-badge--info",
+        "count-badge--muted",
+        "count-badge--orange",
+        "count-badge--secret",
+        "count-badge--teal",
+        "count-badge--warn"
       ]
     },
     "count-badge--brand": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--cyan": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--danger": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--go": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--info": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--lg": {
       "family": "count-badge"
     },
     "count-badge--muted": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--orange": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--secret": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--sm": {
       "family": "count-badge"
     },
     "count-badge--teal": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-badge--warn": {
-      "family": "count-badge"
+      "family": "count-badge",
+      "combinedWith": [
+        "count-badge"
+      ]
     },
     "count-host": {
       "family": "count-host",
@@ -2391,7 +2731,10 @@
       "family": "deck"
     },
     "deck-body": {
-      "family": "deck-body"
+      "family": "deck-body",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "deck-dot": {
       "family": "deck-dot",
@@ -2436,16 +2779,28 @@
       "family": "diff"
     },
     "diff-add": {
-      "family": "diff-add"
+      "family": "diff-add",
+      "combinedWith": [
+        "diff-code",
+        "diff-num"
+      ]
     },
     "diff-body": {
       "family": "diff-body"
     },
     "diff-code": {
-      "family": "diff-code"
+      "family": "diff-code",
+      "combinedWith": [
+        "diff-add",
+        "diff-del"
+      ]
     },
     "diff-del": {
-      "family": "diff-del"
+      "family": "diff-del",
+      "combinedWith": [
+        "diff-code",
+        "diff-num"
+      ]
     },
     "diff-file": {
       "family": "diff-file"
@@ -2460,7 +2815,11 @@
       "family": "diff-head"
     },
     "diff-num": {
-      "family": "diff-num"
+      "family": "diff-num",
+      "combinedWith": [
+        "diff-add",
+        "diff-del"
+      ]
     },
     "diff-table": {
       "family": "diff-table"
@@ -2478,7 +2837,10 @@
       "family": "divider-labelled"
     },
     "drag-board": {
-      "family": "drag-board"
+      "family": "drag-board",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "drag-empty": {
       "family": "drag-empty"
@@ -2551,6 +2913,9 @@
       "family": "drawer-body",
       "variants": [
         "drawer-body--flush"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "drawer-body--flush": {
@@ -2581,7 +2946,11 @@
       ],
       "pseudoClasses": [
         ":focus-within",
+        ":has(input:disabled)",
         ":hover"
+      ],
+      "combinedWith": [
+        "dropzone--over"
       ]
     },
     "dropzone--lg": {
@@ -2589,7 +2958,11 @@
     },
     "dropzone--over": {
       "family": "dropzone",
+      "pseudoClasses": [
+        ":has(input:disabled)"
+      ],
       "combinedWith": [
+        "dropzone",
         "dropzone--page"
       ]
     },
@@ -2611,7 +2984,9 @@
       ],
       "pseudoClasses": [
         ":focus-within",
-        ":fullscreen"
+        ":fullscreen",
+        ":has([aria-invalid=\"true\"])",
+        ":has([data-state=\"warn\"])"
       ]
     },
     "editor-body": {
@@ -2623,7 +2998,8 @@
         ":focus"
       ],
       "combinedWith": [
-        "ql-container"
+        "ql-container",
+        "sedna-col"
       ]
     },
     "editor-link": {
@@ -2639,7 +3015,10 @@
       ]
     },
     "editor-mention": {
-      "family": "editor-mention"
+      "family": "editor-mention",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "editor-notice": {
       "family": "editor-notice"
@@ -2648,7 +3027,10 @@
       "family": "editor-sep"
     },
     "editor-slash": {
-      "family": "editor-slash"
+      "family": "editor-slash",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "editor-toolbar": {
       "family": "editor-toolbar"
@@ -2712,40 +3094,109 @@
         "fab--warn"
       ],
       "attributes": [
+        "[aria-busy=\"true\"]",
+        "[aria-disabled=\"true\"]",
         "[aria-expanded=\"true\"]"
       ],
       "pseudoClasses": [
         ":active",
+        ":disabled",
         ":focus-visible",
         ":hover"
+      ],
+      "combinedWith": [
+        "fab--brand",
+        "fab--danger",
+        "fab--go",
+        "fab--info",
+        "fab--secret",
+        "fab--warn"
       ]
     },
     "fab--brand": {
-      "family": "fab"
+      "family": "fab",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "fab"
+      ]
     },
     "fab--danger": {
-      "family": "fab"
+      "family": "fab",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "fab"
+      ]
     },
     "fab--go": {
-      "family": "fab"
+      "family": "fab",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "fab"
+      ]
     },
     "fab--icon": {
-      "family": "fab"
+      "family": "fab",
+      "combinedWith": [
+        "fab--lg",
+        "fab--sm"
+      ]
     },
     "fab--info": {
-      "family": "fab"
+      "family": "fab",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "fab"
+      ]
     },
     "fab--lg": {
-      "family": "fab"
+      "family": "fab",
+      "combinedWith": [
+        "fab--icon"
+      ]
     },
     "fab--secret": {
-      "family": "fab"
+      "family": "fab",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "fab"
+      ]
     },
     "fab--sm": {
-      "family": "fab"
+      "family": "fab",
+      "combinedWith": [
+        "fab--icon"
+      ]
     },
     "fab--warn": {
-      "family": "fab"
+      "family": "fab",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "fab"
+      ]
     },
     "fab-dial": {
       "family": "fab-dial",
@@ -2787,6 +3238,9 @@
       "family": "file-grid",
       "variants": [
         "file-grid--wide"
+      ],
+      "pseudoClasses": [
+        ":has(:checked)"
       ]
     },
     "file-grid--wide": {
@@ -2852,7 +3306,10 @@
       "family": "file-item-main"
     },
     "file-item-name": {
-      "family": "file-item-name"
+      "family": "file-item-name",
+      "combinedWith": [
+        "file-name--wrap"
+      ]
     },
     "file-item-size": {
       "family": "file-item-size"
@@ -2873,10 +3330,18 @@
       "family": "file-name",
       "variants": [
         "file-name--wrap"
+      ],
+      "combinedWith": [
+        "file-name--wrap"
       ]
     },
     "file-name--wrap": {
-      "family": "file-name"
+      "family": "file-name",
+      "combinedWith": [
+        "file-item-name",
+        "file-name",
+        "form-file-name"
+      ]
     },
     "file-name-end": {
       "family": "file-name-end"
@@ -2898,6 +3363,8 @@
       "pseudoClasses": [
         ":focus-visible",
         ":focus-within",
+        ":has(:checked)",
+        ":has(:focus-visible)",
         ":hover"
       ]
     },
@@ -2905,7 +3372,10 @@
       "family": "file-tile-badge"
     },
     "file-tile-check": {
-      "family": "file-tile-check"
+      "family": "file-tile-check",
+      "pseudoClasses": [
+        ":has(:checked)"
+      ]
     },
     "file-tile-menu": {
       "family": "file-tile-menu",
@@ -2982,6 +3452,10 @@
     "form-check": {
       "family": "form-check",
       "pseudoClasses": [
+        ":has(input:checked)",
+        ":has(input:disabled)",
+        ":has(input[aria-invalid=\"true\"])",
+        ":has(input[aria-readonly=\"true\"])",
         ":hover"
       ]
     },
@@ -3017,7 +3491,10 @@
       "family": "form-check-list"
     },
     "form-check-list--scroll": {
-      "family": "form-check-list"
+      "family": "form-check-list",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "form-check-list--sm": {
       "family": "form-check-list",
@@ -3045,6 +3522,12 @@
       "variants": [
         "form-code--lg",
         "form-code--sm"
+      ],
+      "pseudoClasses": [
+        ":has(:disabled)",
+        ":has(:focus)",
+        ":has([aria-invalid=\"true\"])",
+        ":has([data-state=\"warn\"])"
       ]
     },
     "form-code--lg": {
@@ -3060,6 +3543,7 @@
       "family": "form-color",
       "attributes": [
         "[aria-invalid=\"true\"]",
+        "[aria-readonly=\"true\"]",
         "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
@@ -3075,7 +3559,8 @@
     "form-color-area": {
       "family": "form-color-area",
       "attributes": [
-        "[aria-disabled=\"true\"]"
+        "[aria-disabled=\"true\"]",
+        "[aria-readonly=\"true\"]"
       ],
       "pseudoClasses": [
         ":focus-visible"
@@ -3094,6 +3579,10 @@
         "form-combo--fit",
         "form-combo--inline",
         "form-combo--wrap"
+      ],
+      "pseudoClasses": [
+        ":has([aria-expanded=\"true\"])",
+        ":has([aria-readonly=\"true\"])"
       ]
     },
     "form-combo--collapse": {
@@ -3119,8 +3608,16 @@
     },
     "form-combo-box": {
       "family": "form-combo-box",
+      "attributes": [
+        "[aria-readonly=\"true\"]"
+      ],
       "pseudoClasses": [
         ":focus-within",
+        ":has(:disabled)",
+        ":has(:not(:placeholder-shown))",
+        ":has([aria-expanded=\"true\"])",
+        ":has([aria-invalid=\"true\"])",
+        ":has([data-state=\"warn\"])",
         ":hover"
       ]
     },
@@ -3179,6 +3676,9 @@
       "family": "form-combo-list",
       "attributes": [
         "[aria-busy=\"true\"]"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "form-combo-more": {
@@ -3241,10 +3741,17 @@
       "family": "form-field"
     },
     "form-file": {
-      "family": "form-file"
+      "family": "form-file",
+      "pseudoClasses": [
+        ":has(input:disabled)",
+        ":has(input:focus-visible)"
+      ]
     },
     "form-file-name": {
-      "family": "form-file-name"
+      "family": "form-file-name",
+      "combinedWith": [
+        "file-name--wrap"
+      ]
     },
     "form-hint": {
       "family": "form-hint"
@@ -3259,8 +3766,15 @@
         "form-input--sm"
       ],
       "attributes": [
+        "[aria-invalid=\"true\"]",
+        "[data-state=\"warn\"]",
         "[readonly]",
-        "[type=\"file\"]"
+        "[type=\"date\"]",
+        "[type=\"datetime-local\"]",
+        "[type=\"file\"]",
+        "[type=\"month\"]",
+        "[type=\"time\"]",
+        "[type=\"week\"]"
       ],
       "pseudoClasses": [
         ":autofill",
@@ -3354,6 +3868,11 @@
       "family": "form-range-box",
       "variants": [
         "form-range-box--vertical"
+      ],
+      "pseudoClasses": [
+        ":has(:disabled)",
+        ":has([aria-invalid=\"true\"])",
+        ":has([data-state=\"warn\"])"
       ]
     },
     "form-range-box--vertical": {
@@ -3423,6 +3942,9 @@
       ],
       "attributes": [
         ":not([size=\"1\"])",
+        "[aria-invalid=\"true\"]",
+        "[aria-readonly=\"true\"]",
+        "[data-state=\"warn\"]",
         "[multiple]",
         "[size]"
       ],
@@ -3442,6 +3964,11 @@
       "family": "form-signature",
       "attributes": [
         "[data-signature-inked]"
+      ],
+      "pseudoClasses": [
+        ":has(:disabled)",
+        ":has([aria-invalid=\"true\"])",
+        ":has([data-state=\"warn\"])"
       ]
     },
     "form-signature-actions": {
@@ -3465,6 +3992,7 @@
         "[aria-expanded=\"true\"]"
       ],
       "pseudoClasses": [
+        ":has(:popover-open)",
         ":hover"
       ]
     },
@@ -3593,6 +4121,9 @@
       "variants": [
         "graph-empty--failed",
         "graph-empty--filtered"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "graph-empty--failed": {
@@ -3864,6 +4395,7 @@
         "inbox-item--unread"
       ],
       "pseudoClasses": [
+        ":has(:focus-visible)",
         ":hover"
       ]
     },
@@ -3896,7 +4428,10 @@
       ]
     },
     "inbox-list": {
-      "family": "inbox-list"
+      "family": "inbox-list",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "inbox-tabs": {
       "family": "inbox-tabs"
@@ -3921,7 +4456,11 @@
         "input-group--sm"
       ],
       "pseudoClasses": [
-        ":focus-within"
+        ":focus-within",
+        ":has(:disabled)",
+        ":has(:placeholder-shown)",
+        ":has([aria-invalid=\"true\"])",
+        ":has([data-state=\"warn\"])"
       ],
       "combinedWith": [
         "toolbar-input"
@@ -4135,6 +4674,13 @@
     "list-item": {
       "family": "list-item",
       "pseudoClasses": [
+        ":has([aria-current=\"true\"])",
+        ":has([aria-selected=\"true\"])",
+        ":has(a[aria-current=\"true\"])",
+        ":has(a[aria-selected=\"true\"])",
+        ":has(button:active)",
+        ":has(button[aria-current=\"true\"])",
+        ":has(button[aria-selected=\"true\"])",
         ":hover"
       ]
     },
@@ -4153,6 +4699,7 @@
         "list-row--flush"
       ],
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[aria-current=\"true\"]",
         "[aria-disabled=\"true\"]",
         "[aria-selected=\"true\"]"
@@ -4186,11 +4733,16 @@
     "listbox": {
       "family": "listbox",
       "attributes": [
-        "[aria-disabled=\"true\"]"
+        "[aria-disabled=\"true\"]",
+        "[aria-invalid=\"true\"]",
+        "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
         ":focus",
         ":focus-visible"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "listbox-heading": {
@@ -4208,6 +4760,10 @@
         "[data-md-fullscreen]",
         "[data-md-view=\"preview\"]",
         "[data-md-view=\"split\"]"
+      ],
+      "pseudoClasses": [
+        ":has([aria-invalid=\"true\"])",
+        ":has([data-state=\"warn\"])"
       ]
     },
     "md-input": {
@@ -4319,6 +4875,12 @@
         "[data-menu-raised]",
         "[data-sub-waiting]",
         "[popover]"
+      ],
+      "pseudoClasses": [
+        ":has([aria-current])"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "menu--start": {
@@ -4326,6 +4888,9 @@
     },
     "menu-anchor": {
       "family": "menu-anchor",
+      "pseudoClasses": [
+        ":has([aria-expanded=\"true\"])"
+      ],
       "combinedWith": [
         "fab-dial"
       ]
@@ -4343,6 +4908,7 @@
       ],
       "attributes": [
         ":not([aria-current=\"false\"])",
+        "[aria-busy=\"true\"]",
         "[aria-current]",
         "[aria-disabled=\"true\"]",
         "[data-active]",
@@ -4378,7 +4944,13 @@
     "menu-sub-anchor": {
       "family": "menu-sub-anchor",
       "attributes": [
-        ":not([data-closed])"
+        ":not([data-closed])",
+        "[data-hover]",
+        "[data-open]"
+      ],
+      "pseudoClasses": [
+        ":focus-within",
+        ":hover"
       ]
     },
     "meter": {
@@ -4516,12 +5088,21 @@
         "[data-sedna-closing=\"modal\"]",
         "[data-sedna-closing]",
         "[open]"
+      ],
+      "pseudoClasses": [
+        ":modal"
+      ],
+      "combinedWith": [
+        "modal--floating"
       ]
     },
     "modal--floating": {
       "family": "modal",
       "attributes": [
         "[data-sedna-closing]"
+      ],
+      "combinedWith": [
+        "modal"
       ]
     },
     "modal--full": {
@@ -4581,7 +5162,10 @@
       "family": "nav-areas"
     },
     "nav-areas-list": {
-      "family": "nav-areas-list"
+      "family": "nav-areas-list",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "nav-count": {
       "family": "nav-count"
@@ -4607,6 +5191,7 @@
     "nav-link": {
       "family": "nav-link",
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[data-nav-miss]"
       ],
       "pseudoClasses": [
@@ -4627,7 +5212,10 @@
       ]
     },
     "nav-scroll": {
-      "family": "nav-scroll"
+      "family": "nav-scroll",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "nav-section": {
       "family": "nav-section"
@@ -4723,6 +5311,9 @@
         "output--dense",
         "output--nowrap",
         "output--terminal"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "output--columns": {
@@ -4744,7 +5335,10 @@
       "family": "output"
     },
     "output-actions": {
-      "family": "output-actions"
+      "family": "output-actions",
+      "pseudoClasses": [
+        ":has([aria-expanded=\"true\"])"
+      ]
     },
     "output-busy": {
       "family": "output-busy"
@@ -4869,6 +5463,12 @@
       "family": "page",
       "variants": [
         "page--fill"
+      ],
+      "pseudoClasses": [
+        ":focus-visible"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "page--fill": {
@@ -4884,28 +5484,54 @@
         "page-banner--phase",
         "page-banner--secret",
         "page-banner--warn"
+      ],
+      "combinedWith": [
+        "page-banner--brand",
+        "page-banner--danger",
+        "page-banner--go",
+        "page-banner--info",
+        "page-banner--secret",
+        "page-banner--warn"
       ]
     },
     "page-banner--brand": {
-      "family": "page-banner"
+      "family": "page-banner",
+      "combinedWith": [
+        "page-banner"
+      ]
     },
     "page-banner--danger": {
-      "family": "page-banner"
+      "family": "page-banner",
+      "combinedWith": [
+        "page-banner"
+      ]
     },
     "page-banner--go": {
-      "family": "page-banner"
+      "family": "page-banner",
+      "combinedWith": [
+        "page-banner"
+      ]
     },
     "page-banner--info": {
-      "family": "page-banner"
+      "family": "page-banner",
+      "combinedWith": [
+        "page-banner"
+      ]
     },
     "page-banner--phase": {
       "family": "page-banner"
     },
     "page-banner--secret": {
-      "family": "page-banner"
+      "family": "page-banner",
+      "combinedWith": [
+        "page-banner"
+      ]
     },
     "page-banner--warn": {
-      "family": "page-banner"
+      "family": "page-banner",
+      "combinedWith": [
+        "page-banner"
+      ]
     },
     "page-banner-actions": {
       "family": "page-banner-actions",
@@ -5012,6 +5638,7 @@
     "page-link": {
       "family": "page-link",
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[aria-current=\"page\"]",
         "[aria-disabled=\"true\"]"
       ],
@@ -5026,13 +5653,23 @@
       "variants": [
         "page-toc--collapse",
         "page-toc--rail"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "page-toc--collapse": {
-      "family": "page-toc"
+      "family": "page-toc",
+      "pseudoClasses": [
+        ":has([aria-current=\"location\"])"
+      ]
     },
     "page-toc--rail": {
-      "family": "page-toc"
+      "family": "page-toc",
+      "pseudoClasses": [
+        ":focus-within",
+        ":hover"
+      ]
     },
     "page-toc-fold": {
       "family": "page-toc-fold",
@@ -5113,7 +5750,10 @@
       "family": "palette-item-title"
     },
     "palette-list": {
-      "family": "palette-list"
+      "family": "palette-list",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "palette-loading": {
       "family": "palette-loading"
@@ -5449,6 +6089,11 @@
       "variants": [
         "rating--lg",
         "rating--sm"
+      ],
+      "pseudoClasses": [
+        ":has(:hover)",
+        ":has(input:disabled)",
+        ":has(input:enabled)"
       ]
     },
     "rating--lg": {
@@ -5458,13 +6103,22 @@
       "family": "rating"
     },
     "rating-half": {
-      "family": "rating-half"
+      "family": "rating-half",
+      "pseudoClasses": [
+        ":has(input:focus-visible)"
+      ]
     },
     "rating-star": {
       "family": "rating-star",
       "variants": [
         "rating-star--half",
         "rating-star--on"
+      ],
+      "pseudoClasses": [
+        ":has(:hover)",
+        ":has(input:checked)",
+        ":has(input:focus-visible)",
+        ":hover"
       ]
     },
     "rating-star--half": {
@@ -5514,22 +6168,49 @@
         "ribbon--tab",
         "ribbon--teal",
         "ribbon--warn"
+      ],
+      "combinedWith": [
+        "ribbon--brand",
+        "ribbon--cyan",
+        "ribbon--danger",
+        "ribbon--go",
+        "ribbon--info",
+        "ribbon--muted",
+        "ribbon--orange",
+        "ribbon--secret",
+        "ribbon--teal",
+        "ribbon--warn"
       ]
     },
     "ribbon--brand": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--cyan": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--danger": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--go": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--info": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--lg": {
       "family": "ribbon",
@@ -5538,13 +6219,22 @@
       ]
     },
     "ribbon--muted": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--orange": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--secret": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--sm": {
       "family": "ribbon",
@@ -5560,10 +6250,16 @@
       ]
     },
     "ribbon--teal": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon--warn": {
-      "family": "ribbon"
+      "family": "ribbon",
+      "combinedWith": [
+        "ribbon"
+      ]
     },
     "ribbon-host": {
       "family": "ribbon-host"
@@ -5627,6 +6323,9 @@
       "family": "search-panel",
       "variants": [
         "search-panel--anchored"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "search-panel--anchored": {
@@ -5702,7 +6401,40 @@
       "family": "sedna-center"
     },
     "sedna-col": {
-      "family": "sedna-col"
+      "family": "sedna-col",
+      "attributes": [
+        "[data-scroll-fit]"
+      ],
+      "combinedWith": [
+        "artifact-body",
+        "cal-week",
+        "card-body",
+        "chart-empty",
+        "chat",
+        "deck-body",
+        "drag-board",
+        "drawer-body",
+        "editor-body",
+        "editor-mention",
+        "editor-slash",
+        "form-check-list--scroll",
+        "form-combo-list",
+        "graph-empty",
+        "inbox-list",
+        "listbox",
+        "menu",
+        "nav-areas-list",
+        "nav-scroll",
+        "output",
+        "page",
+        "page-toc",
+        "palette-list",
+        "search-panel",
+        "sedna-scroll",
+        "sedna-scroll-fit",
+        "tree",
+        "workflow"
+      ]
     },
     "sedna-disabled": {
       "family": "sedna-disabled"
@@ -5720,28 +6452,52 @@
       "family": "sedna-fill"
     },
     "sedna-gap-0": {
-      "family": "sedna-gap-0"
+      "family": "sedna-gap-0",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-gap-12": {
-      "family": "sedna-gap-12"
+      "family": "sedna-gap-12",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-gap-16": {
-      "family": "sedna-gap-16"
+      "family": "sedna-gap-16",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-gap-20": {
-      "family": "sedna-gap-20"
+      "family": "sedna-gap-20",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-gap-24": {
-      "family": "sedna-gap-24"
+      "family": "sedna-gap-24",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-gap-32": {
-      "family": "sedna-gap-32"
+      "family": "sedna-gap-32",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-gap-40": {
-      "family": "sedna-gap-40"
+      "family": "sedna-gap-40",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-gap-8": {
-      "family": "sedna-gap-8"
+      "family": "sedna-gap-8",
+      "combinedWith": [
+        "sedna-grid-24"
+      ]
     },
     "sedna-grid": {
       "family": "sedna-grid",
@@ -5765,6 +6521,16 @@
       "variants": [
         "sedna-grid-24--dense",
         "sedna-grid-24--rows"
+      ],
+      "combinedWith": [
+        "sedna-gap-0",
+        "sedna-gap-12",
+        "sedna-gap-16",
+        "sedna-gap-20",
+        "sedna-gap-24",
+        "sedna-gap-32",
+        "sedna-gap-40",
+        "sedna-gap-8"
       ]
     },
     "sedna-grid-24--dense": {
@@ -6259,6 +7025,12 @@
         "sedna-scroll--lg",
         "sedna-scroll--md",
         "sedna-scroll--sm"
+      ],
+      "pseudoClasses": [
+        ":focus-visible"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "sedna-scroll--lg": {
@@ -6273,13 +7045,25 @@
     "sedna-scroll-fit": {
       "family": "sedna-scroll-fit",
       "attributes": [
-        "[data-scroll-fit]"
+        "[data-scroll-end]",
+        "[data-scroll-fit]",
+        "[data-scroll-start]"
+      ],
+      "pseudoClasses": [
+        ":focus-visible"
+      ],
+      "combinedWith": [
+        "sedna-col"
       ]
     },
     "sedna-scroll-x": {
       "family": "sedna-scroll-x",
       "attributes": [
+        "[data-scroll-end]",
         "[data-scroll-start]"
+      ],
+      "pseudoClasses": [
+        ":focus-visible"
       ]
     },
     "sedna-self-center": {
@@ -6383,6 +7167,11 @@
         "sedna-split--stack-md",
         "sedna-split--stack-sm",
         "sedna-split--sticky"
+      ],
+      "combinedWith": [
+        "sedna-split--stack-lg",
+        "sedna-split--stack-md",
+        "sedna-split--stack-sm"
       ]
     },
     "sedna-split--aside-first": {
@@ -6405,6 +7194,7 @@
     "sedna-split--stack-lg": {
       "family": "sedna-split",
       "combinedWith": [
+        "sedna-split",
         "sedna-split--aside-first",
         "sedna-split--sticky"
       ]
@@ -6412,6 +7202,7 @@
     "sedna-split--stack-md": {
       "family": "sedna-split",
       "combinedWith": [
+        "sedna-split",
         "sedna-split--aside-first",
         "sedna-split--sticky"
       ]
@@ -6419,6 +7210,7 @@
     "sedna-split--stack-sm": {
       "family": "sedna-split",
       "combinedWith": [
+        "sedna-split",
         "sedna-split--aside-first",
         "sedna-split--sticky"
       ]
@@ -6432,7 +7224,11 @@
       ]
     },
     "sedna-split-aside": {
-      "family": "sedna-split-aside"
+      "family": "sedna-split-aside",
+      "pseudoClasses": [
+        ":has(:focus-within)",
+        ":has(:hover)"
+      ]
     },
     "sedna-sprite": {
       "family": "sedna-sprite"
@@ -6486,6 +7282,9 @@
         "segmented--lg",
         "segmented--sm"
       ],
+      "attributes": [
+        "[aria-readonly=\"true\"]"
+      ],
       "combinedWith": [
         "segmented--fill",
         "segmented--fill-narrow"
@@ -6511,7 +7310,13 @@
     },
     "segmented-option": {
       "family": "segmented-option",
+      "attributes": [
+        "[aria-busy=\"true\"]"
+      ],
       "pseudoClasses": [
+        ":has(input:checked)",
+        ":has(input:disabled)",
+        ":has(input:focus-visible)",
         ":hover"
       ]
     },
@@ -6531,19 +7336,34 @@
       ]
     },
     "series-2": {
-      "family": "series-2"
+      "family": "series-2",
+      "combinedWith": [
+        "chart-swatch--block"
+      ]
     },
     "series-3": {
-      "family": "series-3"
+      "family": "series-3",
+      "combinedWith": [
+        "chart-swatch--block"
+      ]
     },
     "series-4": {
-      "family": "series-4"
+      "family": "series-4",
+      "combinedWith": [
+        "chart-swatch--block"
+      ]
     },
     "series-5": {
-      "family": "series-5"
+      "family": "series-5",
+      "combinedWith": [
+        "chart-swatch--block"
+      ]
     },
     "series-6": {
-      "family": "series-6"
+      "family": "series-6",
+      "combinedWith": [
+        "chart-swatch--block"
+      ]
     },
     "series-brand": {
       "family": "series-brand"
@@ -6551,23 +7371,29 @@
     "series-danger": {
       "family": "series-danger",
       "combinedWith": [
+        "chart-swatch--block",
         "workflow-node-icon"
       ]
     },
     "series-go": {
       "family": "series-go",
       "combinedWith": [
+        "chart-swatch--block",
         "workflow-node-icon"
       ]
     },
     "series-info": {
       "family": "series-info",
       "combinedWith": [
+        "chart-swatch--block",
         "workflow-node-icon"
       ]
     },
     "series-muted": {
-      "family": "series-muted"
+      "family": "series-muted",
+      "combinedWith": [
+        "chart-swatch--block"
+      ]
     },
     "series-secret": {
       "family": "series-secret",
@@ -6578,6 +7404,7 @@
     "series-warn": {
       "family": "series-warn",
       "combinedWith": [
+        "chart-swatch--block",
         "workflow-node-icon"
       ]
     },
@@ -6873,25 +7700,63 @@
       "pseudoClasses": [
         ":focus-visible",
         ":hover"
+      ],
+      "combinedWith": [
+        "stat--brand",
+        "stat--danger",
+        "stat--go",
+        "stat--info",
+        "stat--secret",
+        "stat--warn"
       ]
     },
     "stat--brand": {
-      "family": "stat"
+      "family": "stat",
+      "pseudoClasses": [
+        ":hover"
+      ],
+      "combinedWith": [
+        "stat"
+      ]
     },
     "stat--danger": {
-      "family": "stat"
+      "family": "stat",
+      "pseudoClasses": [
+        ":hover"
+      ],
+      "combinedWith": [
+        "stat"
+      ]
     },
     "stat--go": {
-      "family": "stat"
+      "family": "stat",
+      "pseudoClasses": [
+        ":hover"
+      ],
+      "combinedWith": [
+        "stat"
+      ]
     },
     "stat--info": {
-      "family": "stat"
+      "family": "stat",
+      "pseudoClasses": [
+        ":hover"
+      ],
+      "combinedWith": [
+        "stat"
+      ]
     },
     "stat--lg": {
       "family": "stat"
     },
     "stat--secret": {
-      "family": "stat"
+      "family": "stat",
+      "pseudoClasses": [
+        ":hover"
+      ],
+      "combinedWith": [
+        "stat"
+      ]
     },
     "stat--sm": {
       "family": "stat"
@@ -6900,7 +7765,13 @@
       "family": "stat"
     },
     "stat--warn": {
-      "family": "stat"
+      "family": "stat",
+      "pseudoClasses": [
+        ":hover"
+      ],
+      "combinedWith": [
+        "stat"
+      ]
     },
     "stat-delta": {
       "family": "stat-delta",
@@ -7086,7 +7957,12 @@
       "family": "swatch-grid"
     },
     "switch": {
-      "family": "switch"
+      "family": "switch",
+      "pseudoClasses": [
+        ":has(input:checked)",
+        ":has(input:disabled)",
+        ":has(input[aria-readonly=\"true\"])"
+      ]
     },
     "tab": {
       "family": "tab",
@@ -7094,6 +7970,7 @@
         "tab--active"
       ],
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[aria-disabled=\"true\"]",
         "[aria-selected=\"true\"]"
       ],
@@ -7132,6 +8009,7 @@
       ],
       "attributes": [
         "[aria-busy=\"true\"]",
+        "[role=\"grid\"]",
         "[role=\"treegrid\"]"
       ],
       "combinedWith": [
@@ -7257,10 +8135,16 @@
       "family": "text-center"
     },
     "text-clamp-2": {
-      "family": "text-clamp-2"
+      "family": "text-clamp-2",
+      "attributes": [
+        "[data-clamp-open]"
+      ]
     },
     "text-clamp-3": {
-      "family": "text-clamp-3"
+      "family": "text-clamp-3",
+      "attributes": [
+        "[data-clamp-open]"
+      ]
     },
     "text-clamp-less": {
       "family": "text-clamp-less"
@@ -7389,25 +8273,51 @@
       "attributes": [
         "[data-toast-queued]",
         "[data-toast-swiping]"
+      ],
+      "combinedWith": [
+        "toast--brand",
+        "toast--danger",
+        "toast--go",
+        "toast--info",
+        "toast--secret",
+        "toast--warn"
       ]
     },
     "toast--brand": {
-      "family": "toast"
+      "family": "toast",
+      "combinedWith": [
+        "toast"
+      ]
     },
     "toast--danger": {
-      "family": "toast"
+      "family": "toast",
+      "combinedWith": [
+        "toast"
+      ]
     },
     "toast--go": {
-      "family": "toast"
+      "family": "toast",
+      "combinedWith": [
+        "toast"
+      ]
     },
     "toast--info": {
-      "family": "toast"
+      "family": "toast",
+      "combinedWith": [
+        "toast"
+      ]
     },
     "toast--secret": {
-      "family": "toast"
+      "family": "toast",
+      "combinedWith": [
+        "toast"
+      ]
     },
     "toast--warn": {
-      "family": "toast"
+      "family": "toast",
+      "combinedWith": [
+        "toast"
+      ]
     },
     "toast-actions": {
       "family": "toast-actions",
@@ -7435,7 +8345,11 @@
       ]
     },
     "toast-stack--pile": {
-      "family": "toast-stack"
+      "family": "toast-stack",
+      "pseudoClasses": [
+        ":focus-within",
+        ":hover"
+      ]
     },
     "toolbar": {
       "family": "toolbar",
@@ -7513,6 +8427,9 @@
         "topbar-btn--search",
         "topbar-btn--start"
       ],
+      "attributes": [
+        "[aria-busy=\"true\"]"
+      ],
       "pseudoClasses": [
         ":focus-visible",
         ":hover"
@@ -7580,22 +8497,40 @@
       "family": "topbar-wide"
     },
     "tr--brand": {
-      "family": "tr"
+      "family": "tr",
+      "pseudoClasses": [
+        ":hover"
+      ]
     },
     "tr--danger": {
-      "family": "tr"
+      "family": "tr",
+      "pseudoClasses": [
+        ":hover"
+      ]
     },
     "tr--go": {
-      "family": "tr"
+      "family": "tr",
+      "pseudoClasses": [
+        ":hover"
+      ]
     },
     "tr--info": {
-      "family": "tr"
+      "family": "tr",
+      "pseudoClasses": [
+        ":hover"
+      ]
     },
     "tr--secret": {
-      "family": "tr"
+      "family": "tr",
+      "pseudoClasses": [
+        ":hover"
+      ]
     },
     "tr--warn": {
-      "family": "tr"
+      "family": "tr",
+      "pseudoClasses": [
+        ":hover"
+      ]
     },
     "tr-busy": {
       "family": "tr-busy",
@@ -7650,6 +8585,9 @@
       "variants": [
         "tracker--lg",
         "tracker--sm"
+      ],
+      "pseudoClasses": [
+        ":has(:hover)"
       ]
     },
     "tracker--lg": {
@@ -7671,7 +8609,10 @@
       "family": "transfer-actions"
     },
     "tree": {
-      "family": "tree"
+      "family": "tree",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "tree-check": {
       "family": "tree-check"
@@ -7800,6 +8741,7 @@
         ":focus-visible"
       ],
       "combinedWith": [
+        "sedna-col",
         "workflow--fill",
         "workflow--focus"
       ]
@@ -7848,6 +8790,15 @@
         ":not([data-state=\"skipped\"])",
         "[data-state=\"skipped\"]",
         "[data-state=\"taken\"]"
+      ],
+      "pseudoClasses": [
+        ":has([data-state=\"done\"])",
+        ":has([data-state=\"failed\"])",
+        ":has([data-state=\"next\"])",
+        ":has([data-state=\"running\"])",
+        ":has([data-state=\"skipped\"])",
+        ":has([data-state=\"taken\"])",
+        ":has([data-state=\"waiting\"])"
       ]
     },
     "workflow-decision": {
@@ -7872,6 +8823,15 @@
       ],
       "attributes": [
         "[data-state=\"running\"]"
+      ],
+      "pseudoClasses": [
+        ":has([data-state=\"done\"])",
+        ":has([data-state=\"failed\"])",
+        ":has([data-state=\"next\"])",
+        ":has([data-state=\"running\"])",
+        ":has([data-state=\"skipped\"])",
+        ":has([data-state=\"taken\"])",
+        ":has([data-state=\"waiting\"])"
       ]
     },
     "workflow-fork--decision": {
@@ -7887,6 +8847,9 @@
         "[data-state=\"failed\"]",
         "[data-state=\"running\"]",
         "[data-state=\"waiting\"]"
+      ],
+      "pseudoClasses": [
+        ":has([data-state=\"running\"])"
       ]
     },
     "workflow-loop-count": {

@@ -1,4 +1,5 @@
 @page "/mcp-server"
+@using Sedna.UI.Catalogue.Mcp
 @using Sedna.UI.Catalogue.Navigation
 
 @* Documents the endpoint this same application serves. The route is /mcp-server
@@ -51,9 +52,11 @@
                 <td data-label="Tool"><code>search</code></td>
                 <td data-label="What it answers">
                     “What is there for a sortable table with status badges?” Ranks the design
-                    guide's goals, examples, classes, tokens and pages together; a query that says
-                    what the user should be able to do puts its goal first. <strong>Returns
-                    references, never markup</strong>.
+                    guide's goals, pages, examples, classes and tokens together; a query that says
+                    what the user should be able to do puts its goal first. It knows other
+                    libraries' names for a part, reads a misspelt word as the nearest one and says
+                    so, and names what the library does not have. Icons are found by their name with
+                    <code>kind: "icon"</code>. <strong>Returns references, never markup</strong>.
                 </td>
             </tr>
             <tr>
@@ -68,15 +71,15 @@
             <tr>
                 <td data-label="Tool"><code>get_example</code></td>
                 <td data-label="What it answers">
-                    The markup for up to five examples, byte-for-byte what this site renders. Valid
-                    in a <code>.razor</code> page and an <code>.html</code> file alike.
+                    The markup of an example by its id or its place on a page, byte-for-byte what
+                    this site renders, with the classes in it and the release it can be used from.
                 </td>
             </tr>
             <tr>
                 <td data-label="Tool"><code>describe_class</code></td>
                 <td data-label="What it answers">
                     What a class actually does: the declarations from the shipped stylesheet, its
-                    cascade layer, its modifiers, its family's variants, the attributes and
+                    page, its cascade layer, its parts, its family's variants, the attributes and
                     pseudo-classes that put it in a state, and which examples use it. Also the way to check a
                     class your app already styles before upgrading; a class a release renamed comes
                     back with the classes that replace it.
@@ -89,27 +92,33 @@
             <tr>
                 <td data-label="Tool"><code>get_tokens</code></td>
                 <td data-label="What it answers">
-                    The tokens as an ordered array of blocks, media condition included, for writing
-                    <code>brand.css</code>.
+                    The tokens and their values, for writing <code>brand.css</code>: those of
+                    <code>:root</code>, or with a filter every block that sets one, its media
+                    condition included.
                 </td>
             </tr>
             <tr>
                 <td data-label="Tool"><code>get_integration_guide</code></td>
                 <td data-label="What it answers">
                     The host page and its load order, the branding recipe, the JavaScript and C#
-                    surface, the rules a consuming app follows, the graph's or the rich-text
-                    editor's reference, or &mdash; with <code>"upgrade"</code> &mdash; the
-                    steps of an upgrade and every name each release renamed or removed.
+                    surface, the rules a consuming app follows, accessibility, the reference of each
+                    surface the library draws, or &mdash; with <code>"upgrade"</code> &mdash; the
+                    steps of an upgrade and every name each release renamed or removed. A long
+                    document is answered in parts: <code>headings</code> names the others, and
+                    <code>heading</code> asks for one.
                 </td>
             </tr>
             <tr>
                 <td data-label="Tool"><code>check_markup</code></td>
                 <td data-label="What it answers">
-                    For markup the agent wrote: every class the stylesheet does not declare, with the
-                    nearest library class in case it is a typo; every class, token, attribute, id or
-                    member a release renamed or removed, judged against the installed version; every
-                    class newer than it; and every icon or state illustration that does not exist. It
-                    does not judge structure.
+                    For markup the agent wrote, HTML or Razor: every class, icon and token the
+                    library does not have, with the nearest one; every class, token, attribute, id or
+                    member a release renamed or removed, with what to write now; classes newer than
+                    the installed version; and what no example does: a variant without its base class,
+                    a part outside its block, a class on the wrong element, a control without a name,
+                    a rule for a library class. Each with its line. Classes that start with the app's
+                    own prefix, given as <code>appPrefix</code>, are left out. <code>ok</code> is true
+                    only when something was checked and nothing is wrong.
                 </td>
             </tr>
             <tr>
@@ -135,17 +144,26 @@
 
     <CatSnippet Name="Mcp/SearchCall.txt" Title="Writing a page">
         <p>
-            <code>search</code> → <code>get_example</code> → <code>describe_class</code>. Nothing else
-            is needed to write a page; <code>check_markup</code> then checks it.
+            <code>search</code> → <code>get_guide</code> → <code>get_example</code>, and
+            <code>describe_class</code> to choose between variants. The answers here are shortened: a
+            real one has more fields.
         </p>
     </CatSnippet>
 
     <CatSnippet Name="Mcp/DescribeClassCall.txt" Title="Describing a class">
         <p>
-            Up to ten class names per call. The declarations come from the stylesheet the running app
-            serves, and <code>usedByExamples</code> points at the pages that show the class in context.
+            Up to @CatalogueTools.MaxClasses class names per call. <code>usedByExamples</code> holds a few ids for
+            <code>get_example</code>, and <code>usedByExampleCount</code> says how many there are.
             <code>variants</code> and <code>states</code> are derived from the selectors: a state is an
             attribute or a pseudo-class written on the class itself, never one on an ancestor.
+        </p>
+    </CatSnippet>
+
+    <CatSnippet Name="Mcp/CheckMarkupCall.txt" Title="Checking a page">
+        <p>
+            Pass every page before it is handed over. A warning is something the markup alone cannot
+            decide, such as a dialog's part whose dialog is in another file; it does not make
+            <code>ok</code> false.
         </p>
     </CatSnippet>
 </CatGroup>
@@ -161,8 +179,8 @@
 
     <h3 id="agent-rules">Rules for the agent <CatAnchor Id="agent-rules" /></h3>
     <p class="cat-lede">
-        The server answers questions. It does not stop an agent inventing a class name or wrapping a
-        table in a component — so copy
+        The server answers questions, and an agent that does not ask can still invent a class name or wrap
+        a table in a component. So copy
         <CatLink Href="https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/CLAUDE.consuming-app.md">
         <code>docs/CLAUDE.consuming-app.md</code></CatLink> into your app's own
         <code>CLAUDE.md</code>, or fetch it through
@@ -224,7 +242,11 @@
                 <td data-label="Why">The actual control. Not partitioned, so there is nothing to spoof around.</td>
             </tr>
             <tr>
-                <td data-label="Limit">Per caller</td><td class="col-num" data-label="Value">240 burst, 120/min</td>
+                <td data-label="Limit">Concurrent requests per caller</td><td class="col-num" data-label="Value">16, plus 32 queued</td>
+                <td data-label="Why">Calls one caller keeps open leave room for the others.</td>
+            </tr>
+            <tr>
+                <td data-label="Limit">Requests per caller</td><td class="col-num" data-label="Value">240 burst, 120/min</td>
                 <td data-label="Why">
                     Fairness, not security: behind a proxy whose addresses we do not control, per-IP
                     limiting is not a security measure.
@@ -232,16 +254,17 @@
             </tr>
             <tr>
                 <td data-label="Limit">Request body</td><td class="col-num" data-label="Value">256 KB</td>
-                <td data-label="Why">JSON-RPC calls here are a few hundred bytes.</td>
+                <td data-label="Why">The largest call is a page of markup for <code>check_markup</code>.</td>
             </tr>
             <tr>
                 <td data-label="Limit">Per call</td>
-                <td class="col-num" data-label="Value">25 / 5 / 10</td>
+                <td class="col-num" data-label="Value">@CatalogueTools.MaxSearchResults / @CatalogueTools.MaxExamples / @CatalogueTools.MaxClasses</td>
                 <td data-label="Why">
-                    Hits from <code>search</code>, ids per <code>get_example</code>, names per
-                    <code>describe_class</code>. Markup is capped at 8&nbsp;KB per example and cut
-                    at a tag boundary, so a truncated response still parses. <code>describe_api</code>
-                    takes 10 names, and <code>check_markup</code> up to 64&nbsp;KB of markup.
+                    Hits from <code>search</code>, whose <code>nextOffset</code> goes on from there; ids per
+                    <code>get_example</code>; names per <code>describe_class</code> and
+                    <code>describe_api</code>. An example asked for alone is always whole. Together, one that
+                    no longer fits into @(CatalogueTools.MarkupBudget / 1024)&nbsp;KB is cut at a tag boundary and says so.
+                    <code>check_markup</code> takes up to @(McpLimits.Markup / 1024)&nbsp;KB of markup.
                 </td>
             </tr>
         </tbody>

@@ -25,7 +25,7 @@
   {
     "id": "confirm-an-action-done",
     "goal": "Let the user know that what they just did has happened",
-    "phrases": [ "success message", "toast notification", "toast", "snackbar", "growl" ],
+    "phrases": [ "success message", "toast notification", "toast", "snackbar", "growl", "undo a delete", "undo in a toast" ],
     "answer": [
       { "page": "/toast#tones-and-timeout", "role": "primary" },
       { "page": "/toast#several-at-once", "role": "part" }

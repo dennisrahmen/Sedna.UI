@@ -202,7 +202,7 @@
   {
     "id": "write-a-longer-text",
     "goal": "Let the user write a note or a comment of several lines",
-    "phrases": [ "textarea", "multiline input", "comment box", "character counter", "auto growing textarea", "autosize textarea" ],
+    "phrases": [ "textarea", "multiline input", "comment box", "character counter", "auto growing textarea", "autosize textarea", "characters left", "show how many characters are left" ],
     "answer": [
       { "page": "/form-textarea#text-area", "role": "primary" },
       { "page": "/form-textarea#growing-with-the-text", "role": "part" },
@@ -351,7 +351,7 @@
   {
     "id": "turn-a-setting-on-or-off",
     "goal": "Let the user turn a setting on or off at once",
-    "phrases": [ "toggle switch", "on off switch", "on off toggle", "toggle" ],
+    "phrases": [ "toggle switch", "on off switch", "on off toggle", "toggle", "switch" ],
     "answer": [
       { "page": "/form-choice#switches", "role": "primary" },
       { "page": "/form-choice#checkbox-or-switch", "role": "part" }
@@ -474,7 +474,7 @@
   {
     "id": "choose-a-value-on-a-slider",
     "goal": "Let the user set a value by dragging along a range",
-    "phrases": [ "slider", "range slider", "range input", "volume slider", "slider with value" ],
+    "phrases": [ "slider", "range slider", "range input", "volume slider", "slider with value", "slider with marks" ],
     "answer": [
       { "page": "/form-numeric#one-thumb", "role": "primary" },
       { "page": "/form-numeric#value-bubble", "role": "part" },

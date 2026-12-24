@@ -47,7 +47,7 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
     [Fact]
     public async Task The_site_serves_the_documented_policy_with_a_nonce_of_its_own_for_each_response()
     {
-        using var client = app.Client;
+        var client = app.Client;
         var policies = new List<string>();
         foreach (var _ in new[] { 1, 2 })
         {
@@ -71,7 +71,7 @@ public class ContentSecurityPolicyTests(CatalogueAppFixture app)
     [Fact]
     public async Task The_endpoint_for_agents_carries_no_page_policy()
     {
-        using var client = app.Client;
+        var client = app.Client;
         using var response = await client.GetAsync("/mcp");
 
         Assert.False(response.Headers.Contains("Content-Security-Policy"));

@@ -47,7 +47,7 @@ Tailwind.
 
 The layout frame — shell, sidebar, header, bottom bar, user widget, drawer — is CSS classes too. There
 is no `<AppShell>`. Each part is a component of its own: write the parts this app needs and combine
-them as it likes, starting from a combination on the catalogue's Shell and nav page. `ActiveLink` from
+them as it likes, starting from a combination on the catalogue's Shell page. `ActiveLink` from
 the package supplies the one thing that markup cannot, which is knowing which nav link is the current
 page. Keep the library's class names on the parts rather than copying their rules into this app: a
 copied rule stops receiving library fixes, and it will silently miss later additions such as the

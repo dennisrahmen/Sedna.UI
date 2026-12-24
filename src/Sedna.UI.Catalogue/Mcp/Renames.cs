@@ -25,7 +25,8 @@ internal static partial class Renames
     /// <param name="On">The classes beside which the name is the library's, where it is not everywhere.</param>
     /// <param name="Since">The release that changed it, or "unreleased".</param>
     /// <param name="Note">What a rename alone does not say: what to use instead, or what else to change.</param>
-    public sealed record Answer(string Name, IReadOnlyList<string>? Use, IReadOnlyList<string>? On, string Since, string? Note);
+    /// <param name="Line">Where markup uses it first, when it was found in some.</param>
+    public sealed record Answer(string Name, IReadOnlyList<string>? Use, IReadOnlyList<string>? On, string Since, string? Note, int? Line = null);
 
     /// <summary>A place in markup that a person has to look at.</summary>
     public sealed record Place(string Written, int Line, string Note);
@@ -117,7 +118,7 @@ internal static partial class Renames
             if (!said.Add((name.Kind, name.Old))) continue;
             var still = installedVersion is not null
                 && (!Shipped(name, versions) || VersionEnvelope.Compare(installedVersion, name.Release) < 0);
-            (still ? later : renamed).Add(Describe(name, versions));
+            (still ? later : renamed).Add(Describe(name, versions) with { Line = markup.AsSpan(0, finding.Start).Count('\n') + 1 });
         }
         return new InUse(renamed, later, check, classes);
     }
@@ -160,20 +161,28 @@ internal static partial class Renames
             6. Look at every page in the light and the dark variant.
             7. Copy the Stylelint config and the block for `CLAUDE.md`, or the skill, from the package again.
 
-            The tables below are what steps 3 to 5 work with. `describe_class` and `describe_api` answer one old name
+            The tables below, the newest release first, are what steps 3 to 5 work with. Those that do not fit are named under
+            `headings`; ask for each release the app passes. `describe_class` and `describe_api` answer one old name
             with what to write today, through every later release.
 
             """);
-        foreach (var map in Maps)
+        // The newest first: an answer has room for the start of the document, and an app moves to the newest.
+        foreach (var map in Maps.Reverse())
         {
             md.Append($"\n## {map.From} → {map.Release}\n\n{map.About}\n\n| Old | Use |\n|---|---|\n");
+            // Names with the same answer share a row.
+            var rows = new List<(List<string> Old, string Answer)>();
             foreach (var c in map.Changes)
             {
                 var use = string.Join(' ', c.New.Select(n => $"`{Written(c.Kind, n)}`").Concat(c.Attribute is null ? [] : [$"`{Written("attribute", c.Attribute)}`"]));
                 var says = string.Join(' ', new[] { c.Removed ?? c.Changed, c.Note }.OfType<string>().Select(t => t.TrimEnd('.') + "."));
                 var on = c.On.Count == 0 ? "" : " on " + string.Join(", ", c.On.Select(o => $"`.{o}`"));
-                md.Append($"| `{Written(c.Kind, c.Old)}`{on} | {string.Join(" — ", new[] { use, says }.Where(t => t.Length > 0)).Replace("|", "\\|", StringComparison.Ordinal)} |\n");
+                var answer = string.Join(" — ", new[] { use, says }.Where(t => t.Length > 0)).Replace("|", "\\|", StringComparison.Ordinal);
+                var row = rows.FindIndex(r => r.Answer == answer);
+                if (row < 0) rows.Add(([$"`{Written(c.Kind, c.Old)}`{on}"], answer));
+                else rows[row].Old.Add($"`{Written(c.Kind, c.Old)}`{on}");
             }
+            foreach (var (old, answer) in rows) md.Append($"| {string.Join(", ", old)} | {answer} |\n");
         }
         return md.ToString();
     }

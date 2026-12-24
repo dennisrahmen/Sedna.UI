@@ -8665,6 +8665,7 @@ window.sednaUi = window.sednaUi || {};
     function follow(spy, always) {
         var link = spy.links[spy.marked];
         if (!link) return;
+        if (!always && spy.nav.contains(document.activeElement)) return;
         var box = listScroller(spy, link);
         if (!box) return;
         var b = box.getBoundingClientRect(), l = link.getBoundingClientRect();

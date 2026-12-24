@@ -204,7 +204,7 @@
   {
     "id": "see-what-happened-to-a-record",
     "goal": "Let the user read what happened to a record and when",
-    "phrases": [ "timeline", "audit trail", "activity feed", "change history", "event history of a record" ],
+    "phrases": [ "timeline", "audit trail", "activity feed", "change history", "event history of a record", "comments on a record" ],
     "answer": [
       { "page": "/timeline#dot-markers", "role": "primary" },
       { "page": "/timeline#entries-with-a-body", "role": "part" },

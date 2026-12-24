@@ -9,9 +9,8 @@ using ModelContextProtocol.Server;
 namespace Sedna.UI.Catalogue.Mcp;
 
 /// <summary>
-/// The three tools an agent reaches for around the write-a-page loop: checking what it
-/// wrote, finding out what changed between two releases, and reading the C# and script
-/// API member by member.
+/// The two tools an agent reaches for beside the write-a-page loop: finding out what changed
+/// between two releases, and reading the C# and script API member by member.
 /// </summary>
 /// <remarks>
 /// Read-only like the rest, for the same reason: the endpoint is public and
@@ -32,163 +31,9 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
     /// <summary>The kinds the class history knows every name of, and so what was added.</summary>
     private static readonly string[] TrackedKinds = ["classes", "tokens", "csharp"];
 
-    // ── check_markup ────────────────────────────────────────────────────────
-
-    [McpServerTool(Name = "check_markup", ReadOnly = true, Destructive = false, Idempotent = true,
-        OpenWorld = false)]
-    [Description("""
-        Check markup you wrote against the library: every class it uses that the stylesheet does
-        not declare (with the nearest library class, in case it is a typo), every class, token,
-        attribute, id or member a release renamed or removed (with what to write now), every class
-        newer than your installed version, and a state illustration that does not exist. Call
-        before you hand over a page. It does not judge structure.
-        """)]
-    public object CheckMarkup(
-        [Description("The HTML or Razor markup to check, up to 64 KB.")]
-        [MaxLength(McpLimits.Markup)] string markup,
-        [Description("The Sedna.UI version your app has installed, e.g. \"0.30.0\". "
-                     + "Supplying it also reports classes that version does not have.")]
-        [MaxLength(McpLimits.Short)] string? installedVersion = null)
-    {
-        if (string.IsNullOrWhiteSpace(markup))
-            throw new McpException("markup is required: the HTML or Razor markup to check.");
-        if (markup.Length > McpLimits.Markup)
-            throw new McpException(
-                $"markup is {markup.Length / 1024} KB; the limit is {McpLimits.Markup / 1024} KB. Check one page or one component at a time.");
-
-        var used = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        var dynamic = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var token in ClassTokens.In(markup))
-        {
-            // Razor that builds a class at render time cannot be checked from the source.
-            if (token.AsSpan().ContainsAny('@', '{', '('))
-            {
-                dynamic.Add(token);
-                continue;
-            }
-            used[token] = used.GetValueOrDefault(token) + 1;
-            if (used.Count > McpLimits.MarkupClasses)
-                throw new McpException(
-                    $"markup uses more than {McpLimits.MarkupClasses} distinct classes, which is more than one page or component holds. "
-                    + "Check one component at a time.");
-        }
-
-        // Validated before anything is compared against it.
-        versions.For(installedVersion);
-        var old = Renames.In(markup, installedVersion, versions);
-
-        var unknown = new List<object>();
-        var suggested = 0;
-        var icons = new List<string>();
-        var known = new List<(string Name, string? Since)>();
-
-        foreach (var (name, count) in used)
-        {
-            if (name.StartsWith("ri-", StringComparison.Ordinal))
-            {
-                if (!index.Icons.Contains(name)) icons.Add(name);
-                continue;
-            }
-
-            if (index.Declares(name))
-            {
-                known.Add(("." + name, versions.SinceClass(name)));
-                continue;
-            }
-
-            if (old.Classes.Contains(name)) continue;
-
-            unknown.Add(new
-            {
-                name = "." + name,
-                count,
-                // A nearest name costs a comparison against every class, so only the first
-                // few unknown ones get one; the rest are listed as they are.
-                nearest = suggested++ < McpLimits.MarkupSuggestions
-                    ? Nearest(name.TrimStart('.').ToLowerInvariant(), index.Classes.Select(c => c.Name)).Select(n => "." + n)
-                    : Enumerable.Empty<string>(),
-            });
-        }
-
-        List<object> tooNew = installedVersion is null
-            ? []
-            : known.Where(k => k.Since is null || VersionEnvelope.Compare(k.Since, installedVersion) > 0)
-                .Select(k => (object)new { name = k.Name, since = k.Since ?? "unreleased" }).ToList();
-
-        var drawings = Renames.MissingStateArt(markup);
-
-        return new
-        {
-            meta = versions.For(installedVersion, known),
-            checkedClasses = used.Count,
-            libraryClasses = known.Count,
-            unknown,
-            old.Renamed,
-            notInInstalledVersion = tooNew,
-            changesOnUpgrade = old.Later,
-            toCheck = old.Check,
-            unknownStateArt = drawings.Count == 0 ? null : new
-            {
-                ids = drawings.Select(id => new { name = "#" + id, nearest = NearestDrawing(id) }),
-                shipped = SednaStateArt.Ids.Select(id => "#" + id),
-                note = "A <use> of an id that is not on the page draws nothing. One of your app's own drawings is right "
-                       + "when the page holds its <symbol>; it is not in the markup passed here.",
-            },
-            unknownIcons = icons,
-            dynamicClasses = dynamic,
-            ok = unknown.Count == 0 && old.Renamed.Count == 0 && drawings.Count == 0 && tooNew.Count == 0 && icons.Count == 0,
-            note = "An unknown class is either a typo of a library class or your app's own — an app's own "
-                   + "class is prefixed with the app's name, and the library never declares it. Replace a "
-                   + "renamed name with everything under use, never by its prefix; one without use was removed, and "
-                   + "its note says what to write. changesOnUpgrade is right for your installed version and changes "
-                   + "in the release it names. toCheck is for you to look at.",
-        };
-    }
-
-    /// <summary>The shipped drawing an id most likely means: the one it is part of, or else the nearest by letters.</summary>
-    private static string? NearestDrawing(string id)
-    {
-        const string Prefix = "sedna-state-";
-        var word = id.StartsWith(Prefix, StringComparison.Ordinal) ? id[Prefix.Length..] : id;
-        var near = SednaStateArt.Ids.FirstOrDefault(s => s[Prefix.Length..].Split('-').Intersect(word.Split('-')).Any())
-                   ?? Nearest(word, SednaStateArt.Ids.Select(s => s[Prefix.Length..])).Select(n => Prefix + n).FirstOrDefault();
-        return near is null ? null : "#" + near;
-    }
-
-    /// <summary>The three library names closest to an unknown one, or none worth suggesting.</summary>
-    private static IEnumerable<string> Nearest(string name, IEnumerable<string> candidates)
-    {
-        var limit = Math.Max(2, name.Length / 4);
-        return candidates
-            .Select(c => (Name: c, Distance: Distance(name, c)))
-            .Where(c => c.Distance <= limit)
-            .OrderBy(c => c.Distance).ThenBy(c => c.Name, StringComparer.Ordinal)
-            .Take(3)
-            .Select(c => c.Name);
-    }
-
-    private static int Distance(string a, string b)
-    {
-        if (Math.Abs(a.Length - b.Length) > 8) return int.MaxValue;
-        var previous = new int[b.Length + 1];
-        var current = new int[b.Length + 1];
-        for (var j = 0; j <= b.Length; j++) previous[j] = j;
-        for (var i = 1; i <= a.Length; i++)
-        {
-            current[0] = i;
-            for (var j = 1; j <= b.Length; j++)
-            {
-                var cost = a[i - 1] == b[j - 1] ? 0 : 1;
-                current[j] = Math.Min(Math.Min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + cost);
-            }
-            (previous, current) = (current, previous);
-        }
-        return previous[b.Length];
-    }
-
     // ── get_changes ─────────────────────────────────────────────────────────
 
-    [McpServerTool(Name = "get_changes", ReadOnly = true, Destructive = false, Idempotent = true,
+    [McpServerTool(Name = "get_changes", Title = "Changes between versions", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
         What an upgrade from one release to another asks of an app: the releases in between, with
@@ -289,18 +134,17 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
 
     // ── describe_api ────────────────────────────────────────────────────────
 
-    [McpServerTool(Name = "describe_api", ReadOnly = true, Destructive = false, Idempotent = true,
+    [McpServerTool(Name = "describe_api", Title = "Describe the C# and script API", ReadOnly = true, Destructive = false, Idempotent = true,
         OpenWorld = false)]
     [Description("""
-        The C# and JavaScript API, member by member: a type's members, a member's signatures,
-        its documentation, the release it first shipped in and the examples that use it. Takes
-        C# names — ISednaUi, ISednaUi.ShowModalAsync, or a bare ShowModalAsync — and members of
-        the sednaUi script global — sednaUi.toast or toast.show.
+        Signatures, documentation and examples of the C# API (ISednaUi, ISednaOverlays.ShowAsync,
+        SednaPager) and the sednaUi script (sednaUi.toast). Takes a type, a Type.Member or a member
+        name.
         """)]
     public object DescribeApi(
         [Description("API names, at most 10, e.g. [\"ISednaOverlays.ShowAsync\", \"sednaUi.modal\"].")]
         [MaxLength(MaxApiNames)] string[] names,
-        [Description("The Sedna.UI version your app has installed.")]
+        [Description(McpInstructions.InstalledVersion)]
         [MaxLength(McpLimits.Short)] string? installedVersion = null)
     {
         if (names is null || names.Length == 0)
@@ -339,7 +183,7 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
                 missing.Add(new
                 {
                     name,
-                    nearest = gone is null ? Nearest(name, api.AllNames()) : [],
+                    nearest = gone is null ? SearchText.Nearest(name, api.AllNames()) : [],
                     note = gone is not null ? gone.Describe() : isScript
                         ? "No member of the sednaUi global by that name. docs/architecture.md lists them all."
                         : "The library exports no type or member by that name.",

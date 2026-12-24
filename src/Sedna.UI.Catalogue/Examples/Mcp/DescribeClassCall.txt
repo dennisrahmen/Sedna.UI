@@ -1,37 +1,24 @@
-describe_class { "names": ["health-badge", "stat-target"], "installedVersion": "0.4.0" }
+describe_class { "names": [".badge--go"], "installedVersion": "0.27.0" }
 
 {
   "meta": {
-    "branch": "main",
-    "commit": "9ac438c",
-    "builtUtc": "2026-08-03T11:20:44Z",
-    "latestRelease": "0.4.0",
-    "installedVersion": "0.4.0",
-    "warning": "2 of these are not in 0.4.0: .health-badge, .stat-target. Upgrade Sedna.UI, or use something else."
+    "source": "main",
+    "installedVersion": "0.27.0",
+    "warning": "1 of these are not in 0.27.0: .badge--go. Upgrade Sedna.UI, or use something else."
   },
   "classes": [
     {
-      "name": ".health-badge",
+      "name": ".badge--go",
+      "page": "/badge",
       "layer": "sedna.paint",
-      "declarations": ["display: inline-flex", "align-items: center", "gap: var(--space-3)", "…"],
-      "modifiers": [".health-badge--live", ".health-badge--streaming", ".health-badge--down"],
-      "usedByExamples": ["/status#a-connection-s-state"],
-      "since": "unreleased"
-    },
-    {
-      "name": ".stat-target",
-      "layer": "sedna.paint",
-      "declarations": ["font-size: var(--text-2)", "color: var(--muted)"],
-      "modifiers": [],
-      "usedByExamples": ["/stat#target-link-and-unavailable"],
-      "since": "unreleased"
+      "family": ".badge",
+      "combinedWith": [".badge"],
+      "usedByExamples": ["Badge/Semantic"],
+      "since": "0.28.0"
     }
-  ],
-  "notFound": []
+  ]
 }
 
-# `declarations` is read from the stylesheet the running app serves, so it is
-# what ships rather than a transcription. `since` comes from the git tags via
-# build/class-history.sh, and `meta.warning` names everything in the answer
-# that the version you passed does not have — so an agent can tell "copy this"
-# from "upgrade first" without asking. At most ten names per call.
+# `declarations`, left out here, holds the rules as the stylesheet of the running app
+# has them. `since` is the release the class first shipped in, and `meta.warning` names
+# everything in the answer that the version you passed does not have.

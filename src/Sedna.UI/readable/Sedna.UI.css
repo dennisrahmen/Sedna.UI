@@ -8174,8 +8174,9 @@ button.deck-dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus
        sidebar. That is the page for a 404 inside the app, where the nav is still the
        way out and centring the message would push it below the fold on a laptop. */
 .empty-state--page {
-    flex: 1;
-    min-height: 0;
+    /* Grows, and never below its content: in a short window the page scrolls, where a block
+       that gave way had its buttons on the line under it. */
+    flex: 1 0 auto;
     justify-content: center;
     gap: var(--space-5);
     padding-block: var(--space-11);
@@ -12055,7 +12056,6 @@ a.file-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-rin
     min-width: max(anchor-size(width), 14rem);
     max-width: calc(100vw - 2 * var(--space-7));
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     padding: var(--space-2);
     --surface-here: var(--bg-elevated);
@@ -17320,10 +17320,9 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    `anchor-scope` confines each name to its own element's subtree, which is where
    its panel lives.
 
-   `position-visibility: anchors-visible` is the price of being fixed. A fixed
-   panel does not scroll away with its trigger, so without this a menu left open
-   while the reader scrolls a table detaches and floats over unrelated chrome.
-   With it, the panel goes when its trigger goes.
+   A fixed panel does not scroll away with its trigger. `position-visibility` is left
+   at its initial value, which hides the panel when its trigger is out of view, so a
+   menu left open while the reader scrolls a table does not float over other chrome.
 
    `position: relative` stays on the anchor. It is no longer what positions the
    panel, but it is the containing block an app's own absolutely positioned
@@ -17360,7 +17359,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
        the self-alignment with it, so the gap stays on the side facing the trigger
        and the panel stays flush with one of its edges. */
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --sedna-panel-window, --sedna-panel-window flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     /* At least as wide as the trigger. */
     min-width: anchor-size(inline, 0px);
@@ -17756,7 +17754,6 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     justify-self: start;
     align-self: start;
     position-try-fallbacks: flip-block;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     min-inline-size: 13.75rem;
     max-block-size: 16rem;
@@ -31458,6 +31455,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .page-head-actions,
     .form-actions,
     .code-block-copy,
+    .code-block-lip,
     .confirmation-panel [data-copy],
     .chat-launcher,
     .chat-flyover,
@@ -31556,6 +31554,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .diff-body { overflow: visible; }
     .diff-code { white-space: pre-wrap; overflow-wrap: anywhere; }
     .diff-table tr { break-inside: avoid; }
+    /* Code does the same, and a clamped block prints in full, across pages where it is long. */
+    .code-block pre { max-height: none; overflow: visible; padding-block-end: var(--space-6); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .code-block { break-inside: auto; }
     /* A PDF frame has nothing to print — the document prints from its own viewer. */
     .pdf-frame { display: none; }
     /* A signature prints as signed, without the buttons that changed it; a QR code

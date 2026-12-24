@@ -1,16 +1,34 @@
-search { "query": "filter bar above a sortable table", "installedVersion": "0.2.0" }
+search { "query": "let the user sort a table", "installedVersion": "0.40.1", "limit": 3 }
 
-  → hits: [ { kind: "page",    ref: "/toolbar", title: "Toolbar",    score: 78 },
-            { kind: "example", ref: "Toolbar/FilterBar",   classes: ["toolbar", "toolbar-field", …] },
-            { kind: "example", ref: "Table/SortableTable", classes: ["table", "table-sortable", …] },
-            { kind: "class",   ref: ".table-sticky", blurb: "In layer sedna.paint. Used by 2 example(s)." } ]
+{
+  "meta": { "source": "main", "installedVersion": "0.40.1" },
+  "hits": [
+    {
+      "kind": "goal",
+      "ref": "sort-a-list",
+      "title": "Let the user sort a list by one of its columns",
+      "page": "/table#sortable-numeric-and-selected"
+    }
+  ]
+}
 
-get_example { "ids": ["Toolbar/FilterBar", "Table/SortableTable"] }
+# Then the parts that answer the goal, each with the id of its example.
 
-  → the markup, byte-for-byte what this site renders, plus every class it uses
-    and the release each one first shipped in.
+get_guide { "topic": "sort-a-list" }
 
-describe_class { "names": ["table-sortable", "col-num"] }
+{
+  "topic": "sort-a-list",
+  "answer": [
+    { "page": "/table#sortable-numeric-and-selected", "example": "Table/SortableNumericSelected", "role": "primary" }
+  ]
+}
 
-  → the declarations the shipped stylesheet holds for each, its cascade layer,
-    its modifiers, and which examples use it.
+# Then the markup, as this site renders it, and the release it can be used from.
+
+get_example { "ids": ["Table/SortableNumericSelected"], "installedVersion": "0.40.1" }
+
+{
+  "examples": [
+    { "id": "Table/SortableNumericSelected", "page": "/table#sortable-numeric-and-selected", "language": "html" }
+  ]
+}

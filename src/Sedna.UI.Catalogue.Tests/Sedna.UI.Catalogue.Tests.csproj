@@ -32,6 +32,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The queries the search is held to, read by SearchQueryTests. -->
+    <EmbeddedResource Include="Mcp\search-queries.txt" LogicalName="search-queries.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Linked, not duplicated. Assets is the one implementation of "where do the
          shipped files live and how is this stylesheet parsed", and two copies of
          that is exactly the drift its own comments warn about.
