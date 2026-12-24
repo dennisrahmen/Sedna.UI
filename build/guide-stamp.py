@@ -49,6 +49,10 @@ ATTRIBUTE = re.compile(r'(\w+)="([^"]*)"')
 # The same shape CatalogueIndex reads a class named in prose with.
 NAMED_CLASS = re.compile(r"(?<![\w-])\.(-?[a-zA-Z][a-zA-Z0-9-]*)")
 DATA_ATTRIBUTE = re.compile(r"(?<![\w-])data-[a-z][a-z0-9-]*")
+# What a script part names, as whole names: a data-* attribute, and a class written as a
+# selector — a dot that no name, call or index stands before.
+SCRIPT_ATTRIBUTE = re.compile(r"(?<![\w-])data-[\w-]+")
+SCRIPT_CLASS = re.compile(r"(?<![\w$\])])\.([\w-]+)")
 STAMP = re.compile(r'"stamp"\s*:\s*"[^"]*"')
 
 
@@ -106,11 +110,12 @@ class Sources:
                      for name, seen in tally.items()}
 
         strip = load_strip_js(root)
-        self.scripts = {}
+        self.scripts = {}       # path -> the names in it
         for entry in sorted(os.listdir(os.path.join(root, LIBRARY))):
             if entry.endswith("-parts") and entry != "css-parts":
                 for path in files_under(root, f"{LIBRARY}/{entry}", ".js"):
-                    self.scripts[path] = strip(read(root, path))
+                    code = strip(read(root, path))
+                    self.scripts[path] = {*SCRIPT_ATTRIBUTE.findall(code), *("." + c for c in SCRIPT_CLASS.findall(code))}
 
     def of(self, route):
         """The sorted source paths that define one page."""
@@ -135,11 +140,8 @@ class Sources:
         for c in classes:
             found.update(self.home[c])
 
-        alternatives = [r"(?<![\w-])" + re.escape(a) + r"(?![\w-])" for a in sorted(set(DATA_ATTRIBUTE.findall(text)))]
-        alternatives += [r"(?<![\w$\])])\." + re.escape(c) + r"(?![\w-])" for c in sorted(classes)]
-        if alternatives:
-            named = re.compile("|".join(alternatives))
-            found.update(path for path, code in self.scripts.items() if named.search(code))
+        named = {*DATA_ATTRIBUTE.findall(text), *("." + c for c in classes)}
+        found.update(path for path, names in self.scripts.items() if not named.isdisjoint(names))
 
         missing = sorted(p for p in found if not os.path.isfile(os.path.join(self.root, p)))
         if missing:

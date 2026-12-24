@@ -89,12 +89,13 @@ jobs:
     name: test (${{ matrix.label }}, ${{ matrix.engine }})
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0      # the tags: class-history.sh dates every entry from them
+          persist-credentials: false
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
@@ -109,7 +110,7 @@ jobs:
       # disk, so nothing is downloaded: apt fetched the whole package index from a mirror
       # that is sometimes too slow to finish. With a timeout, so a runner without it fails
       # the slice instead of holding it.
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         timeout-minutes: 5
         with:
           python-version: '3.12'
@@ -176,7 +177,7 @@ jobs:
 
       - name: Upload the results
         if: failure() || cancelled()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-${{ matrix.slug }}
           path: TestResults
@@ -186,7 +187,7 @@ jobs:
       # coverage job decides whether to read it.
       - name: Upload the coverage
         if: always() && inputs.coverage && matrix.engine == 'chromium'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.slug }}
           path: coverage
