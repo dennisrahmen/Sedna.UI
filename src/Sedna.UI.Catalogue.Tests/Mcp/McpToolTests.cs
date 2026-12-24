@@ -742,6 +742,71 @@ public class McpToolTests(CatalogueAppFixture app)
         Assert.Contains("Sedna.UI 0.28.0 renamed the class", result.GetProperty("notes")[0].GetProperty("note").GetString(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("tab--active", null)]
+    [InlineData(".btn-primary", ".btn--brand")]
+    [InlineData("--shadow-flyout", null)]
+    [InlineData("ISednaUi.RevealAsync", "ISednaUi.ScrollToAsync")]
+    [InlineData("sednaUi.reveal", "sednaUi.scrollTo")]
+    public async Task A_search_for_an_old_name_is_answered_with_what_replaced_it(string query, string? use)
+    {
+        var result = await Tool("search", new { query });
+
+        var renamed = Assert.Single(result.GetProperty("renamed").EnumerateArray());
+        Assert.Contains(query.TrimStart('.'), renamed.GetProperty("name").GetString(), StringComparison.Ordinal);
+        if (use is not null) Assert.Contains(use, renamed.GetProperty("use").EnumerateArray().Select(u => u.GetString()));
+        Assert.Contains(query.TrimStart('.'), result.GetProperty("note").GetString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("tab")]
+    [InlineData("reveal")]
+    [InlineData("card")]
+    [InlineData("confirm a destructive action")]
+    [InlineData("btn--brand")]
+    public async Task A_search_for_a_word_is_not_taken_for_an_old_name(string query)
+    {
+        var result = await Tool("search", new { query });
+
+        Assert.False(result.TryGetProperty("renamed", out var renamed) && renamed.ValueKind != JsonValueKind.Null, renamed.ToString());
+    }
+
+    [Fact]
+    public async Task A_class_whose_meaning_changed_says_so_to_an_older_version()
+    {
+        var older = await Tool("describe_class", new { names = new[] { "kv" }, installedVersion = "0.40.0" });
+        Assert.Contains(".kv--mono", older.GetProperty("classes")[0].GetProperty("changed").GetString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("btn", "/button")]
+    [InlineData("btn--sm", "/button")]
+    [InlineData("btn--solid", "/button")]
+    [InlineData("btn-group", "/button-group")]
+    [InlineData("card-head", "/card")]
+    [InlineData("kv", "/card")]
+    [InlineData("spinner", "/progress")]
+    [InlineData("badge--outline", "/badge")]
+    [InlineData("empty-state-title", "/empty-state")]
+    [InlineData("nav-link", "/nav")]
+    [InlineData("page-head", "/structure")]
+    [InlineData("sedna-grid", "/grid")]
+    [InlineData("sedna-gap-12", "/utility-spacing")]
+    public async Task A_class_is_filed_under_the_page_that_is_about_it(string name, string page)
+    {
+        var result = await Tool("describe_class", new { names = new[] { name } });
+
+        Assert.Equal(page, result.GetProperty("classes")[0].GetProperty("page").GetString());
+    }
+
+    [Fact]
+    public async Task An_unknown_example_is_answered_with_near_ones()
+    {
+        var result = await Tool("get_example", new { ids = new[] { "upload-a-file-with-its-progress" } });
+
+        Assert.NotEmpty(result.GetProperty("notFound")[0].GetProperty("nearest").EnumerateArray());
+    }
+
     [Fact]
     public async Task The_upgrade_guide_lists_every_rename_of_every_map_in_the_repository()
     {

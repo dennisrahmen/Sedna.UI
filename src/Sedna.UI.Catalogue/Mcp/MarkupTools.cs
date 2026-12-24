@@ -35,6 +35,9 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
     private static readonly Regex VariableDeclaration = new(@"(--[a-zA-Z][\w-]*)\s*:", RegexOptions.NonBacktracking);
     private static readonly Regex StyleClass = new(@"\.(-?[a-zA-Z][\w-]*)", RegexOptions.Compiled);
     private static readonly Regex LiteralColor = new(@"(?:^|;)\s*[a-z][a-z-]*\s*:[^;]*?(#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch)a?\()", RegexOptions.Compiled);
+    private static readonly Regex NamedColor = new(
+        @"(?:^|;)\s*(?:color|background|background-color|border(?:-[a-z]+)*|outline|outline-color|fill|stroke)\s*:(?:[^;(]*\s)?(?<name>white|black|red|green|blue|yellow|orange|purple|pink|brown|gray|grey|silver|navy|teal|maroon|olive|lime|aqua|cyan|magenta|gold|crimson|tomato)\s*(?:;|$|\s)",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     // Component libraries' tags, and the names an agent invents for a class-only library.
     private static readonly Regex OtherLibrary = new(@"^(?:Mud|Radzen|Sf|Fluent|Telerik|Matx?|Bit|Blazorise|Ant)[A-Z]\w*$", RegexOptions.Compiled);
@@ -457,6 +460,9 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
 
             if (!isSheet && LiteralColor.Match(css) is { Success: true } color)
                 findings.Warning("literal-color", line, element, $"{color.Groups[1].Value.TrimEnd('(')} stays the same in the dark theme and in another brand. Use a token: get_tokens lists them.");
+
+            else if (!isSheet && NamedColor.Match(css) is { Success: true } named)
+                findings.Warning("literal-color", line, element, $"{named.Groups["name"].Value} stays the same in the dark theme and in another brand. Use a token: get_tokens lists them.");
 
             if (!isSheet) continue;
             foreach (var selector in Selectors(css))

@@ -26,6 +26,10 @@ multi step form | /form-flow
 wizard with steps | /form-flow, /page-recipes
 warn about unsaved changes | /form-saving
 empty list with a call to action | /empty-state | 2
+empty table because of the filter | /empty-state, /table, /filtering
+show progress of a long running import | /progress | 2
+undo a deletion | /toast, Interop/ToastUndo
+wo bin ich in der Anwendung | /breadcrumbs, /nav | 3
 dashboard with KPI cards | /stat, /grid, /page-recipes
 login page | /common-pages, /page-recipes, /form, /frame
 sign in page | /common-pages, /page-recipes, /form, /frame

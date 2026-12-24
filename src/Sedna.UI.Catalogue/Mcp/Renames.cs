@@ -77,6 +77,35 @@ internal static class Renames
     private static readonly Lazy<Dictionary<(string Kind, string Old), RenamedName>> ByName = new(() =>
         Every.Value.All.GroupBy(n => (n.Kind, n.Old)).ToDictionary(g => g.Key, g => g.First()));
 
+    /// <summary>What became of a member no longer there, by its full name or by its own, or null.</summary>
+    public static RenamedName? Member(string name) =>
+        name.StartsWith("sednaUi.", StringComparison.Ordinal) || (name.Length > 0 && char.IsLower(name[0]))
+            ? Gone(Of("script", name.StartsWith("sednaUi.", StringComparison.Ordinal) ? name : "sednaUi." + name))
+            : Gone(Of("csharp", name)) ?? Every.Value.Members.GetValueOrDefault(name)?.Select(m => m.Name).FirstOrDefault(n => !n.Changed);
+
+    private static RenamedName? Gone(RenamedName? name) => name is { Changed: false } ? name : null;
+
+    /// <summary>
+    /// The old name a search asks for, or null: a class, a token, an attribute, an id or a member. A plain word is
+    /// none, whatever it once was a class of, unless it has its dot.
+    /// </summary>
+    public static RenamedName? Searched(string query)
+    {
+        var name = query.Trim().Trim('`', '"', '\'');
+        if (name.Length == 0 || name.Any(char.IsWhiteSpace)) return null;
+        return Gone(name.AsSpan().ContainsAny('-', '#') || name[0] == '.' ? Of(name) : null) ?? (name[0] != '.' && (name.Contains('.', StringComparison.Ordinal) || name.Any(char.IsUpper)) ? Member(name) : null);
+    }
+
+    /// <summary>What a release after the installed one changed about a name that stays, in a sentence, or null.</summary>
+    public static string? ChangedSince(string kind, string name, string? installedVersion, VersionEnvelope versions) =>
+        Of(kind, name) is { Changed: true } changed && Still(changed, installedVersion, versions)
+            ? $"From {(Shipped(changed, versions) ? changed.Release : "the next release")} on: {changed.Describe()}"
+            : null;
+
+    /// <summary>Whether a name is still right in a version: only for a version that is given.</summary>
+    private static bool Still(RenamedName name, string? installedVersion, VersionEnvelope versions) => installedVersion is not null
+        && (!Shipped(name, versions) || VersionEnvelope.Compare(installedVersion, name.Release) < 0);
+
     /// <summary>One old name as a tool answers it.</summary>
     public static Answer Describe(RenamedName name, VersionEnvelope versions)
     {
@@ -128,8 +157,8 @@ internal static class Renames
             if (name.Changed)
             {
                 // It stays and does something else, so only an app of before has to look.
-                if (finding.State == NameState.Use && Still(name) && said.Add((name.Kind, name.Old)))
-                    check.Add(new Place(Written(name.Kind, name.Old), line, $"From {(Shipped(name, versions) ? name.Release : "the next release")} on: {name.Describe()}"));
+                if (finding.State == NameState.Use && ChangedSince(name.Kind, name.Old, installedVersion, versions) is { } note && said.Add((name.Kind, name.Old)))
+                    check.Add(new Place(Written(name.Kind, name.Old), line, note));
                 continue;
             }
 
@@ -144,13 +173,9 @@ internal static class Renames
         }
 
         Answer Used((RenamedName Name, int Line, int Count) use) => Describe(use.Name, versions) with { Line = use.Line, Count = use.Count };
-        // Whether the name is still right in the version asked for.
-        bool Still(RenamedName name) => installedVersion is not null
-            && (!Shipped(name, versions) || VersionEnvelope.Compare(installedVersion, name.Release) < 0);
-
         return new InUse(
-            [.. uses.Values.Where(u => !Still(u.Name)).Select(Used)],
-            [.. uses.Values.Where(u => Still(u.Name)).Select(Used)],
+            [.. uses.Values.Where(u => !Still(u.Name, installedVersion, versions)).Select(Used)],
+            [.. uses.Values.Where(u => Still(u.Name, installedVersion, versions)).Select(Used)],
             check,
             uses.Keys.Where(k => k.Kind == "class").Select(k => k.Old).ToHashSet(StringComparer.Ordinal));
     }

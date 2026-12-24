@@ -27,13 +27,13 @@
 /list: list group, bild liste
 /card: panel, tile, group box
 /badge: tag, pill, label
-/progress: spinner, loader, loading, loading indicator, progress bar, busy indicator
+/progress: spinner, loader, loading, loading indicator, progress bar, busy indicator, long running import, long running task, progress of an import
 /skeleton: placeholder, shimmer, loading placeholder
 /toast: snackbar, notification, growl
 /alert: message bar, info bar, callout, error message
 /notifications: notification, notification center, bell
 /banner: cookie banner, announcement bar, privacy
-/empty-state: empty, no data, no results, empty search, blank slate, empty list
+/empty-state: empty, no data, no results, empty search, blank slate, empty list, empty table, empty because of the filter, filtered out
 /form: edit form, editform, form group, field set
 /form-text: textbox, text box, input, text input, text field, form control, password, numeric text box, masked input
 /form-textarea: textarea, multiline input, memo, character count
@@ -86,7 +86,7 @@
 /editor: wysiwyg, rich text, html editor, text editor
 /code-blocks: syntax highlighting, code block, snippet, copy
 /panel-grid: dashboard tiles, widget grid, resizable panels
-/breadcrumbs: breadcrumb trail, you are here
+/breadcrumbs: breadcrumb trail, you are here, wo bin ich, wo bin ich in der anwendung
 /bottombar: tab bar, mobile navigation
 /bars: gauge, meter
 /stat: kpi, metric card, stat card, statistic
@@ -109,7 +109,7 @@ FormText/AskPhone: phone number, phone number with country code, telephone
 FormText/AskBankDetails: iban, bank details, credit card
 FormText/PasswordReveal: show password
 Interop/ToastCards: toast with a button
-Interop/ToastUndo: undo in a toast, revert button in a toast, undo a delete
+Interop/ToastUndo: undo in a toast, revert button in a toast, undo a delete, undo a deletion
 Interop/ConfirmByName: type to confirm, type the name to delete, delete workspace
 Interop/ModalFormErrors: validation in a dialog, form in a modal
 Interop/SelectionFromCsharp: row selection, bulk edit, select all rows, checkbox column

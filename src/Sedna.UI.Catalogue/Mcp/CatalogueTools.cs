@@ -85,7 +85,8 @@ internal sealed class CatalogueTools(
         Query with what the user should be able to do ("let the user upload a file"), a component
         ("accordion") or a class. Returns references, no markup: pass a goal's ref to get_guide, an
         example's to get_example, a page's to get_page, a class's to describe_class. A hit of kind
-        "absent" says that the library has no such part, and what comes closest.
+        "absent" says that the library has no such part, and what comes closest. A name an older
+        release had is answered under renamed with what to write now.
         """)]
     public object Search(
         [Description("A few words: \"let the user sort a table\", \"date picker\", \"badge--go\", \"ri-delete\".")]
@@ -115,6 +116,10 @@ internal sealed class CatalogueTools(
                 $"query has {words} distinct words; the limit is {McpLimits.QueryTerms}. "
                 + "Search for what the user should be able to do in a sentence, or one class name.");
 
+        // A name a release renamed is on no page any more: what replaced it, and the hits for that.
+        var renamed = Renames.Searched(query) is { } gone && !index.Declares(query.Trim().TrimStart('.')) ? gone : null;
+        if (renamed is { New.Count: > 0 }) query = string.Join(' ', renamed.New);
+
         var icons = kind == "icon" || (kind is null && query.TrimStart().StartsWith("ri-", StringComparison.OrdinalIgnoreCase));
         var result = icons
             ? ranker.Find(IconNames.InFontWords(query), e => e.Kind == "icon")
@@ -129,9 +134,12 @@ internal sealed class CatalogueTools(
         {
             meta = versions.For(installedVersion,
                 page.Where(h => h.Kind is "class" or "example").Select(h => (h.Ref, Since(h)))),
+            renamed = renamed is null ? null : new[] { Renames.Describe(renamed, versions) },
             correctedTo = result.CorrectedTo,
             unmatched = result.Hits.Count > 0 && result.Unmatched.Count > 0 ? result.Unmatched : null,
-            note = result.Hits.Count == 0
+            note = renamed is not null
+                ? renamed.Describe() + (renamed.New.Count > 0 ? " The hits are for the new name." : "")
+                : result.Hits.Count == 0
                 ? "Nothing matches. Search in English for what the user should be able to do, or call get_page without an id for every page."
                 : result.Close || offset > 0 ? null
                 : "No close match: these only share a word with the query. The library may not have this; do not invent a class.",
@@ -212,6 +220,7 @@ internal sealed class CatalogueTools(
             .Where(e => string.Equals(e.Id[(e.Id.IndexOf('/', StringComparison.Ordinal) + 1)..], name, StringComparison.OrdinalIgnoreCase))
             .Select(e => e.Id)
             .Concat(SearchText.Nearest(id, index.Examples.Select(e => e.Id)))
+            .Concat(ranker.Find(string.Join(' ', SearchText.Words(id).Take(McpLimits.QueryTerms)), e => e.Kind == "example").Hits.Take(3).Select(h => h.Entry.Ref))
             .Distinct(StringComparer.Ordinal).Take(3).ToList();
         return new { id, note = "No example has this id. Ids come from search and get_page.", nearest = near };
     }
@@ -278,6 +287,7 @@ internal sealed class CatalogueTools(
                 combinedWith = Dotted(c.States.CombinedWith.Except(c.States.Variants, StringComparer.Ordinal)),
                 usedByExamples = c.UsedByExamples.OrderByDescending(id => index.Example(id)?.Route == c.Page).Take(ShownExamples),
                 usedByExampleCount = c.UsedByExamples.Count,
+                changed = Renames.ChangedSince("class", c.Name, installedVersion, versions),
                 since = Since(versions.SinceClass(c.Name)),
             }),
             otherSelectors = others.Count == 0 ? null : others.Select(c => new

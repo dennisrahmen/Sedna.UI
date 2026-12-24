@@ -218,6 +218,18 @@ public class AgentTextTests(CatalogueAppFixture app)
         Assert.NotNull(await text.PageAsync(Context(), CataloguePages.All[0], CancellationToken.None));
     }
 
+    [Fact]
+    public async Task The_whole_text_names_a_page_that_could_not_be_read()
+    {
+        var lost = CataloguePages.All[1].Route;
+        var pages = new StubPages((request, _) => Task.FromResult(
+            request.RequestUri!.AbsolutePath == lost ? new HttpResponseMessage(HttpStatusCode.InternalServerError) : Page()));
+
+        var text = await new AgentText(pages, NullLogger<AgentText>.Instance).FullAsync(Context(), CancellationToken.None);
+
+        Assert.Contains($"Not in this file, because the page could not be read just now: {AgentText.MarkdownUrl(lost)}.", text, StringComparison.Ordinal);
+    }
+
     private static HttpResponseMessage Page() =>
         new(HttpStatusCode.OK) { Content = new StringContent("<main><h1>A page</h1></main>") };
 
