@@ -15,7 +15,7 @@ namespace Sedna.UI.Catalogue.Tests;
 /// <para>
 /// <b>There is no allowlist here and there should never be one.</b> The static
 /// catalogue carried three Blazor-owned reconnect classes on an exception list; the
-/// Shell &amp; nav page shows all three now, so it is gone.
+/// Shell page shows all three now, so it is gone.
 /// </para>
 /// <para>
 /// A mention in a page's prose counts as documentation. That is how

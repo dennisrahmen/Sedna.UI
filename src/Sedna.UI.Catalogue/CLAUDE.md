@@ -73,9 +73,13 @@ the same reason.
 ## The app's own JavaScript reads, and never writes to the DOM
 
 Blazor owns the document under global interactivity. Anything `catalogue.js` mutated would be reverted
-the next time that subtree re-rendered — silently, and only sometimes. So every function there returns
-data, C# renders it, and the two handlers are the exceptions: one moves focus, and one cancels the
-click on a demo's `href="#"` placeholder. Neither is DOM state.
+the next time that subtree re-rendered — silently, and only sometimes. So a function there returns data
+and C# renders it. A handler may move focus, cancel an event, open or close a `<dialog>` and call
+`sednaUi`; `takeOver()` alone fills a field, with what the reader typed before the circuit drew it again.
+
+**What a reader needs before the circuit connects works without it:** the navigation drawer, the search,
+the palette and the Display menu. `SiteShellTests` runs them with the circuit's address blocked. The
+search index is a file (`Navigation/SearchIndexFile.cs`), fetched when the search is first used.
 
 The library's own script is exempt and always was: it delegates every handler from `document`, so it
 survives re-renders by construction.
@@ -124,7 +128,13 @@ survives re-renders by construction.
   each nested under its topic, from `PrincipleTopics` and `TokenGroups.Sections`. `PageContentsTests` fails when a page's contents and its anchored headings disagree.
 - **An unknown address renders `Components/Pages/NotFound.razor`** with a 404, through the router's
   `NotFoundPage` and `UseStatusCodePagesWithReExecute`. Its route is `CataloguePages.NotFoundRoute` and
-  it is not in `All`; `NotFoundTests` covers it.
+  it is not in `All`; `NotFoundTests` covers it. A page that throws is answered by
+  `Components/Pages/Error.razor` with the 500 kept, static so that no circuit repeats the failure;
+  `ServerErrorTests` covers it.
+- **What a release changed comes from the class history and `docs/renames/`** (`Navigation/ReleaseChanges.cs`):
+  the What changed page, and the mark on an example that uses something no release has. Neither is written by hand.
+- **A reference table in a page's text is a `<CatTable>`**, each cell with its column's `data-label`, so it
+  reads on a phone.
 - **The legal notice and the privacy notice name whoever runs the deployment.** `Navigation/SiteOperator.cs`
   reads name, address and email from the `Operator` settings; **never write them in the repository**. Without
   them both pages answer 404 and the footer has no link. `Privacy.razor` states what the site processes, in

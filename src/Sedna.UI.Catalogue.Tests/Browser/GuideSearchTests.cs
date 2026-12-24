@@ -23,6 +23,8 @@ public class GuideSearchTests(CatalogueAppFixture app)
     {
         if (app.NoBrowser) return;
         var page = await app.OpenInteractiveAsync("/");
+        // The index is fetched when a reader first goes to the search.
+        await page.Locator("#cat-search").FocusAsync();
         await page.WaitForFunctionAsync("() => sednaUi.search.rank('data grid').length > 0");
 
         var problems = new List<string>();

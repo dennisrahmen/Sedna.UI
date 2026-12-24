@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Components;
 using Sedna.UI.Catalogue.Components.Docs;
 using Sedna.UI.Catalogue.Guide;
 
@@ -46,10 +47,12 @@ internal sealed class PageContents
     private static readonly Regex Tag = new("<[^>]+>", RegexOptions.Compiled);
 
     private readonly Dictionary<string, IReadOnlyList<PageSection>> byRoute = new(StringComparer.Ordinal);
+    private readonly DesignGuide guide;
 
     public PageContents(DesignGuide guide)
     {
         ArgumentNullException.ThrowIfNull(guide);
+        this.guide = guide;
 
         var assembly = typeof(PageContents).Assembly;
         foreach (var resource in assembly.GetManifestResourceNames()
@@ -116,4 +119,25 @@ internal sealed class PageContents
     /// <summary>The sections of the page at a route, or none for an unknown route.</summary>
     public IReadOnlyList<PageSection> For(string route) =>
         byRoute.TryGetValue(route, out var sections) ? sections : [];
+
+    /// <summary>
+    /// The sections of the page a reader is on, with the heading of its design-guide entry last
+    /// when it has one, which the layout renders under the page.
+    /// </summary>
+    public IReadOnlyList<PageSection> For(NavigationManager navigation)
+    {
+        var route = RouteOf(navigation);
+        return guide.EntryFor(route) is null
+            ? For(route)
+            : [.. For(route), new PageSection(CatGuide.HeadingId, "Goes well with")];
+    }
+
+    /// <summary>The route a reader is on, without query or fragment.</summary>
+    public static string RouteOf(NavigationManager navigation)
+    {
+        ArgumentNullException.ThrowIfNull(navigation);
+        var path = "/" + navigation.ToBaseRelativePath(navigation.Uri);
+        var end = path.IndexOfAny(['?', '#']);
+        return end < 0 ? path : path[..end];
+    }
 }

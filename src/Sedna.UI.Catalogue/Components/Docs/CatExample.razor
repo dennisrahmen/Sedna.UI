@@ -16,6 +16,7 @@
     {
         <h2 id="@Anchor">@Title<CatAnchor Id="@Anchor" /></h2>
     }
+    <CatUnreleased Id="@ExampleId" />
     @ChildContent
     @if (Shell is null && !AuthShell)
     {
@@ -107,6 +108,10 @@
     [CascadingParameter(Name = CatGroup.InGroupName)] private bool InGroup { get; set; }
 
     private string Anchor => Slug.From(Title);
+
+    // "Folder/Name", as the catalogue's index names an example.
+    private static string ExampleId =>
+        $"{typeof(TExample).Namespace![(typeof(TExample).Namespace!.LastIndexOf('.') + 1)..]}/{typeof(TExample).Name}";
 
     private string Source => ExampleSource.For(typeof(TExample));
 

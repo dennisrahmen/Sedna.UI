@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Threading.RateLimiting;
 using Sedna.UI;
 using Sedna.UI.Catalogue.Components;
@@ -9,21 +10,26 @@ using Sedna.UI.Catalogue.Navigation;
 using Sedna.UI.Catalogue.Theming;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 // The pages are server-rendered HTML of 100KB and more, and nothing in front of the app
-// compresses them. Only HTML: the static assets are served precompressed by MapStaticAssets,
-// and the MCP endpoint answers a few hundred bytes. Over HTTPS as well, since that is the only
-// way the site is reached.
+// compresses them. Only text the app renders: MapStaticAssets serves the static assets
+// precompressed, and the search index is compressed once. The MCP endpoint's answers are not
+// compressed: its transport marks each one `Content-Encoding: identity`, which this leaves alone.
+// Over HTTPS as well, since that is the only way the site is reached.
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
     // HTML, and the text an agent reads: llms-full.txt is every page.
     options.MimeTypes = ["text/html", "text/plain", AgentText.MarkdownType];
 });
+// The default level is the fastest one, which leaves a page more than a third larger.
+builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
+builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
 
 // The antiforgery cookie is never sent over plain HTTP.
 builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
@@ -53,10 +59,14 @@ builder.Services.AddSingleton<VersionEnvelope>();
 builder.Services.AddSingleton<ReleasedHistory>();
 builder.Services.AddHostedService<ReleasedHistoryFetcher>();
 
-// The topbar search's index, derived from the same two sources. A singleton
-// because it is the same list for everyone: the circuit only pushes it.
+// The topbar search's index, derived from the same two sources, and the file the browser
+// fetches it as.
 builder.Services.AddSingleton<CatalogueSearch>();
+builder.Services.AddSingleton<SearchIndexFile>();
 builder.Services.AddSingleton<PageContents>();
+
+// What each release changed, for the What changed page.
+builder.Services.AddSingleton<ReleaseChanges>();
 
 // Who runs this copy of the site, for the legal notice and the privacy notice: from the
 // deployment's settings, never from the public source.
@@ -198,7 +208,7 @@ app.UseResponseCompression();
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/error", createScopeForErrors: true);
+    app.UseExceptionHandler(CataloguePages.ErrorRoute, createScopeForErrors: true);
 }
 
 // An address with no endpoint renders the catalogue's own page, in the layout, and
@@ -281,6 +291,9 @@ app.MapMcp("/mcp")
 app.MapGet("/sitemap.xml", () => Results.Text(SiteMeta.SitemapXml(), "application/xml"));
 app.MapGet("/robots.txt", () => Results.Text(SiteMeta.RobotsTxt(), "text/plain"));
 
+// What the topbar search finds, fetched by the first search on a page.
+app.MapGet(SearchIndexFile.Path, (HttpContext context, SearchIndexFile index) => index.Answer(context));
+
 // For agents, from the same registry: the overview, every page in one file, and each page as
 // Markdown. The Link header names the HTML page as canonical, so a search engine indexes that
 // and not its copy.
@@ -342,7 +355,13 @@ foreach (var (from, to) in CataloguePages.Moved)
 // rather than middleware, which is why it sits here and not where UseStaticFiles used to.
 app.MapStaticAssets();
 
-app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+// The render mode writes a policy of its own for frame-ancestors, as a second header, unless told
+// not to; ContentSecurityPolicy already says who may frame a page.
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode(options => options.ContentSecurityFrameAncestorsPolicy = null);
+
+// Built before the first request rather than by it. The search reads the index, so both are.
+app.Services.GetRequiredService<SearchIndexFile>();
+app.Services.GetRequiredService<PageContents>();
 
 app.Run();
 

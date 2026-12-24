@@ -426,7 +426,7 @@ that you may not redistribute them as a standalone icon pack, or use one as a lo
 
 The shell, sidebar, header and user widget are CSS classes, like everything else. There is no
 `<AppShell>` and there will not be one — copy the markup from the catalogue's
-[Shell and nav](https://www.sedna-ui.com/frame) page.
+[Shell](https://www.sedna-ui.com/frame) page.
 
 One thing markup cannot express is which navigation link is the current page. The package supplies it:
 
@@ -577,7 +577,7 @@ Then copy the block in [`CLAUDE.consuming-app.md`](CLAUDE.consuming-app.md) into
 
 The package carries the tooling an app runs against its own files, matched to the installed version. In a
 restored package they sit under `~/.nuget/packages/sedna.ui/<version>/`; the catalogue's
-[Upgrading and tooling](https://www.sedna-ui.com/tooling) page has every snippet.
+[Upgrade tools](https://www.sedna-ui.com/tooling) page has every snippet.
 
 - **The class check** runs in the app's build with no setup. After each build it reads the app's
   `.razor`, `.cshtml`, `.html` and `.css` files and warns once per use of a class a release renamed

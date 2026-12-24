@@ -39,7 +39,7 @@
     <SednaBrandStyle Nonce="@Nonce" />
     @* Interactive, like the router: a static outlet keeps the first page's title,
        description and canonical through every navigation the router makes. *@
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <HeadOutlet @rendermode="Mode" />
 </head>
 <body>
     @* The state illustrations, written into the page once so a .state-art's <use>
@@ -52,7 +52,7 @@
     @* Blazor's reconnect UI, in the library's own status-bar classes. Supply it or the
        framework injects its default one — a white box with inline styles, in an app
        that has a theme. This block is Examples/StatusBar/HostPage.html verbatim,
-       and HostPageTests compares the two, so the markup on the Shell & nav page is the
+       and HostPageTests compares the two, so the markup on the Shell page is the
        markup this site actually runs. *@
     <div id="components-reconnect-modal">
         <div class="status-bar status-bar--reconnecting">
@@ -113,14 +113,17 @@
 
     @* Global interactivity. The invariant: every example demo and every code block
        renders identically before the circuit connects — interactivity adds
-       behaviour, it is never required to see an example. *@
-    <Routes @rendermode="InteractiveServer" />
+       behaviour, it is never required to see an example. The error page alone is
+       static. *@
+    <Routes @rendermode="Mode" />
 
     @* Sedna.UI.js before blazor.web.js, so window.sednaUi exists before an
-       interactive component can call into it. *@
-    <script src="@Assets["_content/Sedna.UI/js/Sedna.UI.js"]"></script>
-    <script src="@Assets["catalogue.js"]"></script>
-    <script src="@Assets["_framework/blazor.web.js"]"></script>
+       interactive component can call into it. defer keeps that order and lets the page
+       paint first; the documented block has none, because an app may call
+       sednaUi.configure() or Blazor.start() in a script of its own right after. *@
+    <script defer src="@Assets["_content/Sedna.UI/js/Sedna.UI.js"]"></script>
+    <script defer src="@Assets["catalogue.js"]"></script>
+    <script defer src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 </html>
 
@@ -128,6 +131,9 @@
     // The host page is rendered on the server for every request, where the response's nonce is
     // known; the one inline element, SednaBrandStyle's <style>, takes it.
     [CascadingParameter] private HttpContext? Http { get; set; }
+
+    private IComponentRenderMode? Mode =>
+        Http is null || Http.AcceptsInteractiveRouting() ? InteractiveServer : null;
 
     private string? Nonce => Sedna.UI.Catalogue.Http.ContentSecurityPolicy.NonceOf(Http);
 }

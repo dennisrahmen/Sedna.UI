@@ -1,27 +1,26 @@
 @* The library's own .topbar markup, written by hand.
 
-   The three toggles are the flagship ISednaUi demo: each writes through
-   sednaUi.settings.save, which stores the choice under the sedna. prefix and
-   stamps <html>. The static catalogue set the data-* attributes directly and
-   never touched the library's settings path at all, so nothing exercised it.
+   Everything here works before the circuit is up, and without it: the navigation button
+   opens its dialog through command, the search loads its own index, and each control that
+   changes the appearance names its setting in data-cat-setting, which catalogue.js writes
+   through sednaUi.settings.save. ISednaSettings tells this component what is applied.
 
-   Each carries a data-tip, which also puts the hover-hint engine on every page.
+   Each button carries a data-tip, which also puts the hover-hint engine on every page.
 
    .topbar--responsive is the library's narrow-header opt-in, and this header needs it
-   without a .layout--responsive around it: the sidebar here becomes the .cat-drawer
-   rather than the library's rail. Without it the version tag stayed at every width, and
-   the trailing buttons were clipped off the edge under ~490px with nothing to scroll. *@
+   without a .layout--responsive around it: on a phone the sidebar here is a drawer
+   rather than the library's rail. *@
 @using Sedna.UI.Catalogue.Mcp
 @inject VersionEnvelope Versions
+@inject SearchIndexFile Index
 
 <header class="topbar topbar--responsive">
     <button class="topbar-btn topbar-btn--start cat-burger" type="button"
-            aria-label="Open navigation" aria-expanded="@NavOpen.ToString().ToLowerInvariant()"
-            @onclick="() => NavOpenChanged.InvokeAsync(true)">
+            aria-label="Open navigation" command="show-modal" commandfor="@CatalogueLayout.NavId">
         <i class="ri-menu-line"></i>
     </button>
 
-    @* The library's own .sidebar.collapsed rail, documented on the Shell & nav page. *@
+    @* The library's own .sidebar.collapsed rail, documented on the Shell page. *@
     <button class="topbar-btn topbar-btn--start cat-collapse" type="button"
             aria-label="Collapse navigation" aria-pressed="@Collapsed.ToString().ToLowerInvariant()"
             data-tip="Collapse the sidebar to an icon rail."
@@ -29,8 +28,8 @@
         <i class="ri-side-bar-line"></i>
     </button>
 
-    <a class="cat-topbrand" href="/">
-        <span class="cat-mark cat-mark--topbar"></span><span>Sedna.UI</span>
+    <a class="cat-topbrand" href="/" aria-label="Sedna.UI">
+        <span class="cat-mark cat-mark--topbar"></span><span class="cat-wordmark">Sedna.UI</span>
     </a>
 
     @* The library's .search box, in the place the frame puts it: first thing
@@ -38,12 +37,13 @@
 
        sednaUi.search supplies the ranking and the keyboard; the results panel is
        markup in CatalogueLayout, outside the topbar, and data-search names it. The
-       index is registered from CatalogueLayout once the circuit is up. The clear
-       button is shown by CSS on :placeholder-shown, so it needs no state here. *@
+       index is a file, named here and fetched by catalogue.js when the box is first
+       used. The clear button is shown by CSS on :placeholder-shown, so it needs no
+       state here. *@
     <search class="search">
         <i class="ri-search-line search-icon" aria-hidden="true"></i>
         <input enterkeyhint="search" class="search-input" id="cat-search" type="search" data-search="cat-search-results"
-               autocomplete="off" spellcheck="false"
+               data-cat-index="@Index.Address" autocomplete="off" spellcheck="false"
                placeholder="Search pages and examples…" aria-label="Search the catalogue" />
         <button class="search-clear" type="button" aria-label="Clear the search" tabindex="-1">
             <i class="ri-close-line"></i>
@@ -53,50 +53,62 @@
     <div class="topbar-spacer"></div>
 
     @* The library's .topbar-version, in the place the frame puts it: the head of the
-       trailing cluster, before the controls and the user widget.
+       trailing cluster, before the controls.
 
        --pre because it is true here. This site is built from main and can be ahead of
        the release it names, which is exactly the case the modifier is for — and the
        release number is read out of class-history.json rather than typed. *@
-    <CatLink Class="topbar-version topbar-version--pre" Href="@CatalogueLinks.Releases"
-             Label="@($"v{Versions.LatestRelease} · main, releases on GitHub")"
-             data-tip="Built from main, which can be ahead of the released version.">
+    <a class="topbar-version topbar-version--pre cat-wide" href="/changes"
+       aria-label="@($"v{Versions.LatestRelease} · main, what changed")"
+       data-tip="Built from main, which can be ahead of the released version. Opens what changed.">
         v@(Versions.LatestRelease) · main
-    </CatLink>
+    </a>
 
-    <button class="topbar-btn cat-toggle" type="button"
+    @* Below 45rem the library puts this button where the box was; it opens the palette. *@
+    <button class="topbar-btn topbar-btn--search" type="button" aria-label="Search" data-cat-search>
+        <i class="ri-search-line"></i>
+    </button>
+
+    <button class="topbar-btn cat-toggle" type="button" data-cat-setting="variant"
             aria-label="Light theme" aria-pressed="@Pressed(Light)"
-            data-tip="Switch between the light and dark theme."
-            @onclick="ToggleTheme">
+            data-tip="Switch between the light and dark theme.">
         <i class="@(Light ? "ri-moon-line" : "ri-sun-line")"></i>
     </button>
 
-    <button class="topbar-btn cat-toggle" type="button"
-            aria-label="Colour-blind palette" aria-pressed="@Pressed(ColourBlind)"
-            data-tip="Deuteranopia-safe palette: the go family turns blue."
-            @onclick="ToggleColourBlind">
-        <i class="ri-contrast-2-line"></i>
-    </button>
+    @* Rows of the menu that stay open on a click, because a reader tries several. The
+       names of the checkboxes are the settings. *@
+    <div class="menu-anchor cat-display">
+        <button class="topbar-btn" type="button" data-menu-toggle aria-expanded="false" aria-label="Display"
+                data-tip="Palette, density and direction.">
+            <i class="ri-equalizer-line"></i>
+        </button>
+        <div class="menu" hidden>
+            <span class="menu-label">Display</span>
+            <label class="form-check">
+                <input type="checkbox" data-cat-setting="cvd" checked="@ColourBlind" />
+                <span>Colour-blind palette</span>
+            </label>
+            <label class="form-check">
+                <input type="checkbox" data-cat-setting="density" checked="@Compact" />
+                <span>Compact density</span>
+            </label>
+            @* Every directional property in the library is a logical one, so this writes
+               one attribute and the whole document mirrors. *@
+            <label class="form-check">
+                <input type="checkbox" data-cat-setting="dir" checked="@Rtl" />
+                <span>Right-to-left</span>
+            </label>
+            <hr class="menu-sep cat-narrow" />
+            <a class="menu-item cat-narrow" href="/changes">
+                <i class="ri-price-tag-3-line"></i> <span>v@(Versions.LatestRelease) · main</span>
+            </a>
+            <CatLink Class="menu-item cat-narrow" Href="@CatalogueLinks.Repo">
+                <i class="ri-github-fill"></i> <span>Repository on GitHub</span>
+            </CatLink>
+        </div>
+    </div>
 
-    <button class="topbar-btn cat-toggle" type="button"
-            aria-label="Compact density" aria-pressed="@Pressed(Compact)"
-            data-tip="Tighten table rows."
-            @onclick="ToggleDensity">
-        <i class="ri-list-check-2"></i>
-    </button>
-
-    @* Every directional property in the library is a logical one, so this writes
-       one attribute and the whole document mirrors. It is here rather than on a
-       page about RTL because the interesting question is whether the frame and the
-       example you are looking at survive it. *@
-    <button class="topbar-btn cat-toggle" type="button"
-            aria-label="Right-to-left" aria-pressed="@Pressed(Rtl)"
-            data-tip="Mirror the document, as an RTL language would."
-            @onclick="ToggleDirection">
-        <i class="@(Rtl ? "ri-text-direction-l" : "ri-text-direction-r")"></i>
-    </button>
-
-    <CatLink Class="topbar-btn cat-ext" Href="@CatalogueLinks.Repo"
+    <CatLink Class="topbar-btn cat-ext cat-wide" Href="@CatalogueLinks.Repo"
              Label="Repository on GitHub" data-tip="Source, issues and releases on GitHub.">
         <i class="ri-github-fill"></i>
     </CatLink>

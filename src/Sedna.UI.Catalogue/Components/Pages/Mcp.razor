@@ -44,94 +44,92 @@
         what it wrote, and upgrading the app later.
     </p>
 
-    <div class="card sedna-mb-20">
-        <table class="table">
-            <thead><tr><th>Tool</th><th>What it answers</th></tr></thead>
-            <tbody>
-                <tr>
-                    <td><code>search</code></td>
-                    <td>
-                        “What is there for a sortable table with status badges?” Ranks the design
-                        guide's goals, examples, classes, tokens and pages together; a query that says
-                        what the user should be able to do puts its goal first. <strong>Returns
-                        references, never markup</strong>.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>get_guide</code></td>
-                    <td>
-                        The <a href="/design-guide">design guide</a>: a goal's page to start from, the
-                        parts around it and the usual mistake; a page's use it for, combine with and not
-                        for; and the principles of composition, spacing, colour, actions, feedback,
-                        density, motion and words.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>get_example</code></td>
-                    <td>
-                        The markup for up to five examples, byte-for-byte what this site renders. Valid
-                        in a <code>.razor</code> page and an <code>.html</code> file alike.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>describe_class</code></td>
-                    <td>
-                        What a class actually does: the declarations from the shipped stylesheet, its
-                        cascade layer, its modifiers, its family's variants, the attributes and
-                        pseudo-classes that put it in a state, and which examples use it. Also the way to check a
-                        class your app already styles before upgrading; a class a release renamed comes
-                        back with the classes that replace it.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>get_page</code></td>
-                    <td>Every example on one page — one call instead of five — and the page's design-guide entry. With no id, the page list.</td>
-                </tr>
-                <tr>
-                    <td><code>get_tokens</code></td>
-                    <td>
-                        The tokens as an ordered array of blocks, media condition included, for writing
-                        <code>brand.css</code>.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>get_integration_guide</code></td>
-                    <td>
-                        The host page and its load order, the branding recipe, the JavaScript and C#
-                        surface, the rules a consuming app follows, the graph's or the rich-text
-                        editor's reference, or &mdash; with <code>"upgrade"</code> &mdash; every class
-                        each release renamed, old name to the classes that look the same.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>check_markup</code></td>
-                    <td>
-                        For markup the agent wrote: every class the stylesheet does not declare, with the
-                        nearest library class in case it is a typo; every class a release renamed or
-                        removed, judged against the installed version; every class newer than it; and
-                        every icon the font does not have. Classes only &mdash; it does not judge structure.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>get_changes</code></td>
-                    <td>
-                        What two releases differ by: every class, token and public C# member added and
-                        removed, every rename, and each release in between with a link to its notes,
-                        where the breaking changes are listed first. <code>to: "main"</code> includes
-                        what is merged and in no release yet.
-                    </td>
-                </tr>
-                <tr>
-                    <td><code>describe_api</code></td>
-                    <td>
-                        The C# and script API, member by member: a type's members, a member's signatures,
-                        its documentation, the release it first shipped in and the examples that use it
-                        &mdash; <code>ISednaUi.ShowModalAsync</code>, or <code>sednaUi.toast</code>.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <CatTable>
+        <thead><tr><th>Tool</th><th>What it answers</th></tr></thead>
+        <tbody>
+            <tr>
+                <td data-label="Tool"><code>search</code></td>
+                <td data-label="What it answers">
+                    “What is there for a sortable table with status badges?” Ranks the design
+                    guide's goals, examples, classes, tokens and pages together; a query that says
+                    what the user should be able to do puts its goal first. <strong>Returns
+                    references, never markup</strong>.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>get_guide</code></td>
+                <td data-label="What it answers">
+                    The <a href="/design-guide">design guide</a>: a goal's page to start from, the
+                    parts around it and the usual mistake; a page's use it for, combine with and not
+                    for; and the principles of composition, spacing, colour, actions, feedback,
+                    density, motion and words.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>get_example</code></td>
+                <td data-label="What it answers">
+                    The markup for up to five examples, byte-for-byte what this site renders. Valid
+                    in a <code>.razor</code> page and an <code>.html</code> file alike.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>describe_class</code></td>
+                <td data-label="What it answers">
+                    What a class actually does: the declarations from the shipped stylesheet, its
+                    cascade layer, its modifiers, its family's variants, the attributes and
+                    pseudo-classes that put it in a state, and which examples use it. Also the way to check a
+                    class your app already styles before upgrading; a class a release renamed comes
+                    back with the classes that replace it.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>get_page</code></td>
+                <td data-label="What it answers">Every example on one page — one call instead of five — and the page's design-guide entry. With no id, the page list.</td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>get_tokens</code></td>
+                <td data-label="What it answers">
+                    The tokens as an ordered array of blocks, media condition included, for writing
+                    <code>brand.css</code>.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>get_integration_guide</code></td>
+                <td data-label="What it answers">
+                    The host page and its load order, the branding recipe, the JavaScript and C#
+                    surface, the rules a consuming app follows, the graph's or the rich-text
+                    editor's reference, or &mdash; with <code>"upgrade"</code> &mdash; every class
+                    each release renamed, old name to the classes that look the same.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>check_markup</code></td>
+                <td data-label="What it answers">
+                    For markup the agent wrote: every class the stylesheet does not declare, with the
+                    nearest library class in case it is a typo; every class a release renamed or
+                    removed, judged against the installed version; every class newer than it; and
+                    every icon the font does not have. Classes only &mdash; it does not judge structure.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>get_changes</code></td>
+                <td data-label="What it answers">
+                    What two releases differ by: every class, token and public C# member added and
+                    removed, every rename, and each release in between with a link to its notes,
+                    where the breaking changes are listed first. <code>to: "main"</code> includes
+                    what is merged and in no release yet.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Tool"><code>describe_api</code></td>
+                <td data-label="What it answers">
+                    The C# and script API, member by member: a type's members, a member's signatures,
+                    its documentation, the release it first shipped in and the examples that use it
+                    &mdash; <code>ISednaUi.ShowModalAsync</code>, or <code>sednaUi.toast</code>.
+                </td>
+            </tr>
+        </tbody>
+    </CatTable>
 
     <CatSnippet Name="Mcp/SearchCall.txt" Title="Writing a page">
         <p>
@@ -179,37 +177,35 @@
         resource support.
     </p>
 
-    <div class="card sedna-mb-20">
-        <table class="table">
-            <thead><tr><th>URI</th><th>Type</th><th>What it is</th></tr></thead>
-            <tbody>
-                <tr>
-                    <td><code>sednaui://stylesheet</code></td>
-                    <td class="col-muted"><code>text/css</code></td>
-                    <td>The whole shipped stylesheet, exactly as the package delivers it.</td>
-                </tr>
-                <tr>
-                    <td><code>sednaui://tokens</code></td>
-                    <td class="col-muted"><code>application/json</code></td>
-                    <td>The token export, as an ordered array of blocks.</td>
-                </tr>
-                <tr>
-                    <td><code>sednaui://version</code></td>
-                    <td class="col-muted"><code>application/json</code></td>
-                    <td>What this catalogue was built from, and the latest released version.</td>
-                </tr>
-                <tr>
-                    <td><code>sednaui://docs/{name}</code></td>
-                    <td class="col-muted"><code>text/markdown</code></td>
-                    <td>
-                        Any file in the repository's <code>docs/</code>, by name without
-                        <code>.md</code> &mdash; <code>getting-started</code>, <code>architecture</code>,
-                        <code>CLAUDE.consuming-app</code> and the rest. A wrong name is answered with the list.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <CatTable>
+        <thead><tr><th>URI</th><th>Type</th><th>What it is</th></tr></thead>
+        <tbody>
+            <tr>
+                <td data-label="URI"><code>sednaui://stylesheet</code></td>
+                <td class="col-muted" data-label="Type"><code>text/css</code></td>
+                <td data-label="What it is">The whole shipped stylesheet, exactly as the package delivers it.</td>
+            </tr>
+            <tr>
+                <td data-label="URI"><code>sednaui://tokens</code></td>
+                <td class="col-muted" data-label="Type"><code>application/json</code></td>
+                <td data-label="What it is">The token export, as an ordered array of blocks.</td>
+            </tr>
+            <tr>
+                <td data-label="URI"><code>sednaui://version</code></td>
+                <td class="col-muted" data-label="Type"><code>application/json</code></td>
+                <td data-label="What it is">What this catalogue was built from, and the latest released version.</td>
+            </tr>
+            <tr>
+                <td data-label="URI"><code>sednaui://docs/{name}</code></td>
+                <td class="col-muted" data-label="Type"><code>text/markdown</code></td>
+                <td data-label="What it is">
+                    Any file in the repository's <code>docs/</code>, by name without
+                    <code>.md</code> &mdash; <code>getting-started</code>, <code>architecture</code>,
+                    <code>CLAUDE.consuming-app</code> and the rest. A wrong name is answered with the list.
+                </td>
+            </tr>
+        </tbody>
+    </CatTable>
 
     <h3 id="limits">Limits <CatAnchor Id="limits" /></h3>
     <p class="cat-lede">
@@ -218,36 +214,34 @@
         <code>Retry-After: 60</code>.
     </p>
 
-    <div class="card sedna-mb-20">
-        <table class="table">
-            <thead><tr><th>Limit</th><th>Value</th><th>Why</th></tr></thead>
-            <tbody>
-                <tr>
-                    <td>Concurrent requests</td><td class="col-num">64, plus 32 queued</td>
-                    <td>The actual control. Not partitioned, so there is nothing to spoof around.</td>
-                </tr>
-                <tr>
-                    <td>Per caller</td><td class="col-num">240 burst, 120/min</td>
-                    <td>
-                        Fairness, not security: behind a proxy whose addresses we do not control, per-IP
-                        limiting is not a security measure.
-                    </td>
-                </tr>
-                <tr>
-                    <td>Request body</td><td class="col-num">256 KB</td>
-                    <td>JSON-RPC calls here are a few hundred bytes.</td>
-                </tr>
-                <tr>
-                    <td>Per call</td>
-                    <td class="col-num">25 / 5 / 10</td>
-                    <td>
-                        Hits from <code>search</code>, ids per <code>get_example</code>, names per
-                        <code>describe_class</code>. Markup is capped at 8&nbsp;KB per example and cut
-                        at a tag boundary, so a truncated response still parses. <code>describe_api</code>
-                        takes 10 names, and <code>check_markup</code> up to 64&nbsp;KB of markup.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    <CatTable>
+        <thead><tr><th>Limit</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+            <tr>
+                <td data-label="Limit">Concurrent requests</td><td class="col-num" data-label="Value">64, plus 32 queued</td>
+                <td data-label="Why">The actual control. Not partitioned, so there is nothing to spoof around.</td>
+            </tr>
+            <tr>
+                <td data-label="Limit">Per caller</td><td class="col-num" data-label="Value">240 burst, 120/min</td>
+                <td data-label="Why">
+                    Fairness, not security: behind a proxy whose addresses we do not control, per-IP
+                    limiting is not a security measure.
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Limit">Request body</td><td class="col-num" data-label="Value">256 KB</td>
+                <td data-label="Why">JSON-RPC calls here are a few hundred bytes.</td>
+            </tr>
+            <tr>
+                <td data-label="Limit">Per call</td>
+                <td class="col-num" data-label="Value">25 / 5 / 10</td>
+                <td data-label="Why">
+                    Hits from <code>search</code>, ids per <code>get_example</code>, names per
+                    <code>describe_class</code>. Markup is capped at 8&nbsp;KB per example and cut
+                    at a tag boundary, so a truncated response still parses. <code>describe_api</code>
+                    takes 10 names, and <code>check_markup</code> up to 64&nbsp;KB of markup.
+                </td>
+            </tr>
+        </tbody>
+    </CatTable>
 </CatGroup>

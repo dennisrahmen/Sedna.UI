@@ -31,7 +31,7 @@ public class StartSectionTests(CatalogueAppFixture app)
             .Where(p => p.Section is not null).Select(p => p.Section!).Distinct().ToList();
 
         Assert.Equal(
-            [CataloguePages.Foundations, CataloguePages.Theming, CataloguePages.Brand, CataloguePages.Reference],
+            [CataloguePages.Foundations, CataloguePages.Theming, CataloguePages.Reference],
             sections);
         Assert.All(CataloguePages.InGroup(CataloguePages.Start).Skip(OpeningPages.Length), p => Assert.NotNull(p.Section));
     }

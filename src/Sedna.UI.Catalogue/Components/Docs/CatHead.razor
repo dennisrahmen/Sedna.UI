@@ -2,19 +2,35 @@
    made visible: tier 1 is the frame, tier 2 is everything a page puts inside it,
    both CSS classes, and tier 3 is a surface the library draws — docs/surfaces.md
    lists them, and SurfacePageTests holds the badge to that list. *@
+@inject PageContents Contents
+@inject NavigationManager Nav
+
 <PageTitle>@CatTitle.Plain(Title)@SiteMeta.TitleSuffix</PageTitle>
 
 <div class="cat-head">
     <h1>@Title</h1>
-    <span class="cat-tier">@Tier</span>
+    <a class="cat-tier" href="/concepts#tiers">@Tier</a>
 </div>
 <p class="cat-lede">@ChildContent</p>
 
+@* The contents beside the page have no room on a phone: the same list, folded, before the
+   first section. catalogue.css shows one of the two. *@
+@if (Contents.For(Nav) is { Count: > 1 } sections)
+{
+    <div class="cat-toc-folded"><CatContents Sections="sections" Folded /></div>
+}
 
 @code {
     public const string Tier1 = "tier 1 — the frame";
     public const string Tier2 = "tier 2 — classes";
     public const string Tier3 = "tier 3 — a surface";
+
+    /// For a page about using the package rather than one of its parts: getting started, the
+    /// principles, how the CSS works.
+    public const string Guide = "guide";
+
+    /// For the page that lists the token contract.
+    public const string Tokens = "the token contract";
 
     /// For a page about this site rather than about the package — the MCP server
     /// runs here and is not in the .nupkg, and the badge is where that is said.
