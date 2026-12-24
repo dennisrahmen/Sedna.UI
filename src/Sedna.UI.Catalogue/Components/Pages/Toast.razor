@@ -136,6 +136,17 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Interop.ToastUndo" Title="Undo after archiving" Demo="ex-demo--block" Width="card">
+        <p>
+            <strong>Live &mdash; archive an order, then take it back.</strong> The order leaves the list at once
+            and nothing is asked first: <code>ResultAsync</code> answers <code>"undo"</code> when the reader
+            presses the button, and the row goes back where it was. The toast stands longer than a plain
+            receipt, and its timer is held while the pointer or the focus is on it. It is never the only way
+            back: what was archived is still in the archive. What cannot be taken back is
+            <a href="/modal#destructive-confirm">asked first</a> instead.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Interop.NotificationsFromCsharp" Title="Cards from C#, with +N more" Demo="ex-demo--block">
         <p>
             <strong>Live &mdash; press it five times.</strong> <code>PresentToastAsync</code> returns a

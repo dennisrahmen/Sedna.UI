@@ -15,6 +15,7 @@
         <div class="modal-body"><p>The dock is still busy. You can go on working while you decide.</p></div>
         <div class="modal-footer">
             <button class="btn btn--ghost" type="button" @onclick="@(() => Ui.MoveDialogAsync("late-start", 0, 160))">Move down</button>
+            <button class="btn btn--ghost" type="button" @onclick="@(() => Ui.ResetDialogPositionAsync("late-start"))">Move back</button>
             <button autofocus class="btn" value="wait">Wait</button>
             <button class="btn btn--brand btn--solid" value="start">Start late</button>
         </div>

@@ -92,18 +92,6 @@
     "avoid": "A third child in the toolbar, which space-between floats into the middle: everything belongs to the filters or the actions. A whole page around the list is the list page recipe."
   },
   {
-    "id": "act-on-a-selection",
-    "goal": "Let the user act on all the rows they selected at once",
-    "phrases": [ "bulk actions", "batch actions", "act on selected rows", "bulk action bar", "select all across pages", "select all rows", "row selection" ],
-    "answer": [
-      { "page": "/toolbar#with-a-selection", "role": "primary" },
-      { "page": "/menu#anchored-under-a-trigger", "role": "part" },
-      { "page": "/table#sortable-numeric-and-selected", "role": "part" }
-    ],
-    "how": "While rows are selected the toolbar says how many in words, with Select all and Clear on the leading side and the actions on the selection at the trailing end. Anything destructive goes in the overflow menu, naming the count it acts on.",
-    "avoid": "Treating the rows on one page as the whole result set: selecting all of the results is a separate, explicit choice."
-  },
-  {
     "id": "fold-actions-into-a-menu",
     "goal": "Let the user reach every action when a row of them runs out of room",
     "phrases": [ "overflow menu", "collapse buttons into a menu", "responsive toolbar", "priority plus" ],

@@ -16,7 +16,7 @@
         <tbody>
             @foreach (var row in Rows())
             {
-                <tr><td>@row.Order</td><td class="col-muted">@row.Age min</td><td class="col-num">@row.Items</td></tr>
+                <tr><td class="text-nowrap">@row.Order</td><td class="col-muted">@row.Age min</td><td class="col-num">@row.Items</td></tr>
             }
         </tbody>
     </table>
@@ -34,7 +34,8 @@
 
     // The sort is the app's state. SednaSort only answers aria-sort for each header,
     // which is what the arrow follows and what a screen reader announces.
-    private SednaSort _sort = SednaSort.By("age", descending: true);
+    // It starts as an address would carry it: /orders?sort=-age, and ToQuery() writes it back.
+    private SednaSort _sort = SednaSort.FromQuery("-age");
 
     private void Sort(string column) => _sort = _sort.Toggle(column);
 

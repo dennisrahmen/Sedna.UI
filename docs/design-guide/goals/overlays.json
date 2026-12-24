@@ -6,9 +6,11 @@
     "answer": [
       { "page": "/modal#destructive-confirm", "role": "primary" },
       { "page": "/modal#confirmation-from-c", "role": "part" },
+      { "page": "/modal#typing-the-name-to-confirm", "role": "part" },
+      { "page": "/popover#asking-before-a-small-action", "role": "part" },
       { "page": "/alert", "role": "part" }
     ],
-    "how": "A .modal--sm the page writes, its heading the question, its body naming what will be lost, and its footer Cancel, which takes the first focus with autofocus, then the action repeated on a filled danger button. ShowModalAsync returns the value of the button pressed, and Escape comes back as null.",
+    "how": "A .modal--sm the page writes, its heading the question, its body naming what will be lost, and its footer Cancel, which takes the first focus with autofocus, then the action repeated on a filled danger button. ShowModalAsync returns the value of the button pressed, and Escape comes back as null. Only what takes a great deal with it asks for the name; something small asks in a popover beside its button.",
     "avoid": "Yes and No on the buttons: the confirming button repeats the action, so the reader knows what they agreed to without reading the question again."
   },
   {

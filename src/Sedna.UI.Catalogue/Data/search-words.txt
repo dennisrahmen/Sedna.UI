@@ -12,14 +12,14 @@
 /structure: jumbotron, hero, page header, divider, separator
 /frame: app shell, layout, footer, master page
 /drawer: offcanvas, off canvas, side sheet, bottom sheet, slide over, side panel, flyout
-/modal: popup, dialog, dialog box, message box, lightbox dialog, confirm delete, alert dialog, type to confirm
-/popover: popup, popconfirm, confirm in a popover, rich tooltip
+/modal: popup, dialog, dialog box, message box, lightbox dialog, confirm delete, alert dialog
+/popover: popup, rich tooltip
 /hover-hints: tooltip, tool tip
 /menu: dropdown, drop down, context menu, right click, action menu, kebab menu
-/table: data grid, datagrid, grid view, data table, list view, striped table, striped rows, responsive table, row selection
+/table: data grid, datagrid, grid view, data table, list view, striped table, striped rows, responsive table
 /table-large: virtual scroll, virtualize, infinite scroll, load more rows, lazy loading
 /table-editing: inline editing, spreadsheet, excel like editing
-/pager: paging, paginator, page size selector, rows per page
+/pager: paging, paginator
 /collections: expander, collapse, accordion, expansion panel, collapsible, disclosure, details
 /tree: treeview, tree view, tree list
 /tabs: tab strip, vertical tabs, tab panel, tabs on the side
@@ -42,7 +42,7 @@
 /form-select: select, select box, dropdown list, dropdown, drop down, listbox, transfer list
 /form-combo: combobox, combo box, autocomplete, auto complete, multiselect, multi select, typeahead, tag input, tags input
 /form-choice: checkbox, switch, toggle switch, radio button, radio group, radio
-/form-check-list: checkbox list, permission matrix, matrix of checkboxes
+/form-check-list: checkbox list
 /form-file: file upload, upload, uploader, file uploader, file input, dropzone
 /form-rating: rating, stars, star rating
 /form-color: color picker, colorpicker, colors
@@ -108,7 +108,16 @@ FormText/AffixKinds: money input, currency input, amount of money with currency,
 FormText/AskPhone: phone number, phone number with country code, telephone
 FormText/AskBankDetails: iban, bank details, credit card
 FormText/PasswordReveal: show password
-Interop/ToastCards: undo in a toast, revert button in a toast, toast with a button
+Interop/ToastCards: toast with a button
+Interop/ToastUndo: undo in a toast, revert button in a toast, undo a delete
+Interop/ConfirmByName: type to confirm, type the name to delete, delete workspace
+Interop/ModalFormErrors: validation in a dialog, form in a modal
+Interop/SelectionFromCsharp: row selection, bulk edit, select all rows, checkbox column
+Popover/Confirm: popconfirm, confirm in a popover, inline confirmation
+Pager/PageSize: page size selector, rows per page, items per page
+Table/PermissionMatrix: permission matrix, matrix of checkboxes, access rights, roles and rights
+Table/HeaderLevels: grouped columns, column groups, multi-level header, spanning header
+Table/LoadFailed: table error, failed to load rows
 Timeline/Thread: comment thread, comments, discussion, replies
 Toolbar/BulkSelection: export table to csv, export, csv export
 Interop/TimeZoneFromCsharp: timezone select, time zone, timezone

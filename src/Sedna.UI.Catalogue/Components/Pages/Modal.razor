@@ -188,6 +188,25 @@
             submit's default action.
         </p>
     </CatExample>
+
+    <CatExample TExample="Examples.Interop.ConfirmByName" Title="Typing the name to confirm" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; open it and type the name.</strong> For the rare action that takes a great deal
+            with it: a workspace, a warehouse, an account. The danger button is enabled once the field holds the
+            name, which the hint shows, and the app compares it again before it deletes. For one record among
+            many the question alone is enough: a reader who types a name every day stops reading it.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.ModalFormErrors" Title="Form with an error" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; press Add carrier with the fields empty.</strong> The form is the app's to
+            check, so it has no <code>method="dialog"</code>: a wrong answer leaves the dialog open with
+            everything that was typed, each message stands under its field as on
+            <a href="/form-validation">a page</a>, and the focus goes to the first field that is wrong.
+            <code>CloseModalAsync</code> closes it once the work is done.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <CatGroup Title="Closing">

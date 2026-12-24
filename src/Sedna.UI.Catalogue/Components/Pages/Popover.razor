@@ -60,6 +60,16 @@
             inset, and the last row gives up its rule to the panel's border.
         </p>
     </CatExample>
+
+    <CatExample TExample="Examples.Popover.Confirm" Title="Asking before a small action" Demo="ex-demo--pad" Room="8">
+        <p>
+            A question in place, for something small that is quickly put right: the title asks, Cancel has the
+            focus, and the button that does it repeats the action. Both close the panel with
+            <code>popovertargetaction="hide"</code>, and the app acts on the second one's click. A click outside
+            closes it too, so whatever cannot be undone is asked in a
+            <a href="/modal#destructive-confirm">dialog</a>.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <CatGroup Title="Hover cards">

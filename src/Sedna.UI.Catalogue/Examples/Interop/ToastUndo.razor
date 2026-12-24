@@ -1,0 +1,74 @@
+@inject ISednaUi Ui
+
+<template id="toast-undo">
+    <div class="toast toast--go">
+        <i class="ri-check-line"></i>
+        <div class="toast-body">
+            <strong data-title></strong><span data-text></span>
+            <div class="toast-actions">
+                <button class="btn btn--sm" type="button" data-toast-value="undo"><i class="ri-arrow-go-back-line"></i> <span>Undo</span></button>
+            </div>
+        </div>
+        <button class="toast-close" type="button" aria-label="Dismiss"><i class="ri-close-line"></i></button>
+    </div>
+</template>
+
+<div class="card">
+    <div class="card-head">
+        <h3 id="undo-orders-title" tabindex="-1" @ref="_title">Delivered orders</h3>
+        <span class="text-muted text-sm">@_archived in the archive</span>
+    </div>
+    <ul role="list" class="list" aria-labelledby="undo-orders-title">
+        @foreach (var order in _orders)
+        {
+            <li class="list-row" @key="order.Id">
+                <span class="list-main">
+                    <span class="list-title">@order.Id</span>
+                    <span class="list-sub">@order.Customer</span>
+                </span>
+                <span class="list-meta">
+                    <button class="btn btn--sm" type="button" aria-label="@($"Archive {order.Id}")" @onclick="@(() => Archive(order))">
+                        <i class="ri-archive-line"></i> <span>Archive</span>
+                    </button>
+                </span>
+            </li>
+        }
+        @if (_orders.Count == 0)
+        {
+            <li class="list-empty">Every delivered order is in the archive.</li>
+        }
+    </ul>
+</div>
+
+@code {
+    private sealed record Order(string Id, string Customer);
+
+    private readonly List<Order> _orders =
+    [
+        new("ORD-4182", "Northwind Retail"), new("ORD-4183", "Alex Fischer"), new("ORD-4184", "Priya Nair"),
+    ];
+
+    private int _archived = 12;
+    private ElementReference _title;
+
+    // The change is made at once; the toast offers the way back for as long as it stands.
+    private async Task Archive(Order order)
+    {
+        var place = _orders.IndexOf(order);
+        _orders.RemoveAt(place);
+        _archived++;
+        await _title.FocusAsync();   // the button that had the focus is gone
+
+        var toast = await Ui.PresentToastAsync("toast-undo", new Dictionary<string, string?>
+        {
+            ["title"] = $"{order.Id} archived",
+            ["text"] = "It is out of this list and stays in the archive.",
+        }, timeoutMs: 10000);
+
+        StateHasChanged();
+        if (toast is null || await toast.ResultAsync() != "undo") return;
+
+        _orders.Insert(Math.Min(place, _orders.Count), order);
+        _archived--;
+    }
+}

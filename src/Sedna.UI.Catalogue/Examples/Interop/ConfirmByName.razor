@@ -1,0 +1,50 @@
+@inject ISednaUi Ui
+
+<div class="sedna-row-wrap sedna-gap-20">
+    <button class="btn btn--danger" type="button" @onclick="Delete">
+        <i class="ri-delete-bin-line"></i> <span>Delete warehouse</span>
+    </button>
+    <span class="badge">@_outcome</span>
+</div>
+
+@* Cancel is no submit button and there is no close button: Enter in the field presses the
+   form's first submit button, which is Delete, and does nothing while that is disabled. *@
+<dialog id="delete-by-name" class="modal modal--sm" aria-labelledby="delete-by-name-title">
+    <form method="dialog">
+        <div class="modal-header">
+            <h3 id="delete-by-name-title">Delete the warehouse?</h3>
+        </div>
+        <div class="modal-body">
+            <p>Its stock, its bins and its history go with it. This cannot be undone.</p>
+            <div class="form-field">
+                <label class="form-label" for="delete-by-name-input">Type the warehouse's name</label>
+                <input class="form-input" id="delete-by-name-input" type="text" autocomplete="off" spellcheck="false" autofocus
+                       aria-describedby="delete-by-name-hint" @bind="_typed" @bind:event="oninput" />
+                <p class="form-hint" id="delete-by-name-hint">The name is <strong>@Name</strong>.</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" type="button" command="close" commandfor="delete-by-name">Cancel</button>
+            <button class="btn btn--danger btn--solid" value="delete" disabled="@(!Matches)">
+                <i class="ri-delete-bin-line"></i> <span>Delete warehouse</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+@code {
+    private const string Name = "EU-West";
+
+    private string _typed = "";
+    private string _outcome = "nothing yet";
+
+    private bool Matches => string.Equals(_typed.Trim(), Name, StringComparison.Ordinal);
+
+    private async Task Delete()
+    {
+        _typed = "";
+        var answer = await Ui.ShowModalAsync("delete-by-name");
+        // The browser held the button; the app checks the name again before it deletes.
+        _outcome = answer == "delete" && Matches ? "deleted" : "kept";
+    }
+}

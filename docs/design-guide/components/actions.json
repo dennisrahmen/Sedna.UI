@@ -92,10 +92,10 @@
     "notFor": [
       { "text": "A list of actions", "instead": "/menu#anchored-under-a-trigger" },
       { "text": "One line of help on a control", "instead": "/hover-hints#on-any-control" },
-      { "text": "A question the reader must answer before going on", "instead": "/modal#native-dialog" },
+      { "text": "Asking before something that cannot be undone", "instead": "/modal#destructive-confirm" },
       { "text": "A record's whole detail beside the list", "instead": "/drawer#record-detail" }
     ],
-    "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "open-a-panel-upward" ],
+    "goals": [ "filter-table-columns", "mark-ai-generated-values", "explain-on-demand", "preview-on-hover", "catch-up-on-notifications", "set-a-time-range-for-a-dashboard", "switch-between-apps", "show-context-usage", "cite-sources", "choose-a-model", "react-to-a-message", "confirm-before-it-happens", "open-a-panel-upward" ],
     "stamp": "e21f868c3915e38f"
   },
   {

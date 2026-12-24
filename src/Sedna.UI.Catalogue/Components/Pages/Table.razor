@@ -28,6 +28,15 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Table.LoadFailed" Title="Rows that failed to load" Demo="ex-demo--block">
+        <p>
+            The toolbar and the headings stay, so the reader keeps the search and the filters they set, and one
+            <code>.tr-empty</code> row holds an <code>.empty-state--failed</code>: what did not load, what is
+            still there, and Try again. A failed refresh of rows already shown leaves the rows and says so in an
+            <a href="/alert">alert</a> above them.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Table.StackedNarrowScreen" Title="Stacked on a narrow screen" Demo="ex-demo--block">
         <p>
             <code>.table--stack</code> turns each row into a card below 640px, taking each cell's label
@@ -79,6 +88,15 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Table.HeaderLevels" Title="Two header rows" Demo="ex-demo--block">
+        <p>
+            A heading over several columns is a <code>&lt;th scope="colgroup" colspan&gt;</code> in a row above
+            theirs, with a <code>&lt;colgroup span&gt;</code> for the same columns at the start of the table: a
+            screen reader then says &ldquo;October, Returns&rdquo; in each cell. A column with no heading above
+            it spans both rows with <code>rowspan="2"</code>.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Interop.TableStagger" Title="Arriving rows and hover strip" Demo="ex-demo--block">
         <p>
             <code>.table--stagger</code> — and <code>.list--stagger</code> on a list — lets the first
@@ -113,6 +131,26 @@
             <code>thenNone: true</code> returns a descending column to unsorted. The ordering is still
             your query, and <code>ToQuery()</code> / <code>FromQuery()</code> carry the sort in an
             address as <code>age</code> or <code>-age</code>.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.SelectionFromCsharp" Title="Selecting rows to act on" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; select some rows.</strong> The selection is a set of ids in the component, so it
+            holds across pages and searches. The checkbox in the heading selects the rows on this page and is
+            half ticked when only some of them are; selecting every result is a button of its own in the
+            toolbar, which stands in place of the filters while something is selected. Deleting asks first and
+            says how many, and the selection is cleared once the action is done.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Table.PermissionMatrix" Title="Rights by role" Demo="ex-demo--block">
+        <p>
+            One checkbox in every cell, a role in each column and a right in each row. Every box has a name of
+            its own, &ldquo;Manager may edit customers&rdquo;, because a row and a column read out alone do not say
+            which box this is. <code>.text-center</code> on the headings and the cells puts the boxes under their
+            role, <code>.table--pin-start</code> keeps the right in view on a phone, and a role whose rights are
+            fixed shows them ticked and disabled. The changes are saved together from the card's foot.
         </p>
     </CatExample>
 </CatGroup>

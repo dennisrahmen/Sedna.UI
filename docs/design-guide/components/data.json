@@ -18,7 +18,7 @@
       { "text": "More rows than one page should hold", "instead": "/table-large" },
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
-    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
+    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
     "stamp": "6861901d3ccab953"
   },
   {

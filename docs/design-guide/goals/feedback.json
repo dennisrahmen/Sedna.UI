@@ -285,10 +285,10 @@
     "goal": "Let the user take back something they just did",
     "phrases": [ "undo a delete", "undo in a toast", "undo toast", "toast with an undo button", "undo an action", "snackbar with an action" ],
     "answer": [
-      { "page": "/toast#notification-card", "role": "primary" },
-      { "page": "/modal#native-dialog", "role": "part" }
+      { "page": "/toast#undo-after-archiving", "role": "primary" },
+      { "page": "/modal#destructive-confirm", "role": "part" }
     ],
-    "how": "A toast the app writes, with an Undo button, for what can be taken back; a confirmation before what cannot.",
+    "how": "The action happens at once and a toast the app writes offers Undo; ResultAsync answers which way it ended, and the row goes back where it was. What cannot be taken back is asked first in a dialog.",
     "avoid": "An undo that is only in the toast for something the reader may miss."
   }
 ]
