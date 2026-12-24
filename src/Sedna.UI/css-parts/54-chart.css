@@ -121,10 +121,11 @@
 
 /* Every mark paints the colour of its `.series-*` class. */
 /* The script names a pattern in `--chart-fill` where a mark has one. */
-.chart-mark { fill: var(--chart-fill, currentColor); stroke: none; }
+.chart-svg { --chart-fill: var(--series-ink); }
+.chart-mark { fill: var(--chart-fill); stroke: none; }
 .chart-line {
     fill: none;
-    stroke: currentColor;
+    stroke: var(--series-ink);
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -134,11 +135,11 @@
 .chart-line--dotted { stroke-dasharray: 0.1 5; }
 .chart-area { fill-opacity: 0.18; }
 /* The hatch cut out of a filled mark, in the colour of what is behind it. */
-.chart-pattern { fill: none; stroke: var(--surface-here, var(--bg)); stroke-width: 1.75; stroke-linecap: round; }
-.chart-marker { stroke: var(--surface-here, var(--bg)); stroke-width: 1.5; }
+.chart-pattern { fill: none; stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 1.75; stroke-linecap: round; }
+.chart-marker { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 1.5; }
 .chart-marker--active { stroke-width: 2; }
 /* Slices are parted by the ground they sit on, so neighbours never touch. */
-.chart-slice { stroke: var(--surface-here, var(--bg)); stroke-width: 2; stroke-linejoin: round; }
+.chart-slice { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 2; stroke-linejoin: round; }
 
 /* The point the reader is on: a ring, and its category marked under the marks. */
 .chart-ring {
@@ -200,7 +201,7 @@
     width: 8px;
     height: 8px;
     color: var(--chart-tip-tone);
-    background: currentColor;
+    background: var(--series-ink);
     border-radius: 2px;
 }
 .chart-tip-value {
@@ -315,7 +316,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     flex-shrink: 0;
     width: 10px;
     height: 10px;
-    background: currentColor;
+    background: var(--series-ink);
     border-radius: 50%;
 }
 .chart-swatch--square { border-radius: 1px; }
@@ -341,7 +342,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 /* A drawing with patterns: its filled keys wear the same hatch, by the same tones as the
    script's (30-svg.js), on a key large enough to show one. */
 [data-chart-patterned] .chart-swatch--block {
-    --chart-cut: var(--surface-here, var(--bg));
+    --chart-cut: var(--series-gap, var(--surface-here, var(--bg)));
     width: 14px;
     height: 14px;
 }

@@ -229,6 +229,9 @@
        the pair holds in the colour-blind palette and in greyscale. At least 3:1 against
        the track and the card, the floor for a graphical object that carries a value. */
     --viz-previous: var(--slate-400);
+    /* What a mark or a key in a series' colour is painted with: that colour itself. Forced
+       colours mix it with the reader's ink. */
+    --series-ink: currentColor;
     /* The intensity steps of a `.heatmap`: how much happened in a cell, from nothing to
        the most. One hue on one ramp, so the order is carried by lightness, which no
        colour vision changes; each step moves away from the card, so "more" is always

@@ -98,8 +98,8 @@
             a line or a scatter start near its lowest value; everywhere else the value axis takes in zero, because a
             bar that does not start at zero misstates its value. <code>data-chart-min</code> and
             <code>data-chart-max</code> fix either end. <code>data-chart-x-label</code> and
-            <code>data-chart-y-label</code> name the axes with their units: with a number on both, nothing else on
-            the page says which is which.
+            <code>data-chart-y-label</code> name the axes with their units, as
+            <code>.chart-axis-name</code>: with a number on both, nothing else on the page says which is which.
         </p>
     </CatExample>
 </CatGroup>
@@ -135,9 +135,19 @@
         <p>
             From the seventh series the colours start again, with the next marker and a dashed line, and its key is
             <code>.chart-swatch--line .chart-swatch--dashed</code>; from the thirteenth the line is dotted.
-            <code>data-line</code> on a header cell picks one. Few readers follow more than four or five lines: show
+            <code>data-line</code> on a header cell picks one; the drawing's line is <code>.chart-line--dashed</code>
+            or <code>.chart-line--dotted</code>. Few readers follow more than four or five lines: show
             the ones that matter and add the rest up as &ldquo;Other&rdquo; in <code>data-tone="muted"</code>. A key
             written with <code>aria-pressed="false"</code>, as here, starts its series hidden.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Chart.Meaning" Title="A line for the plan, a tone for what is secret" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <code>data-tone="brand"</code> is the app's own colour, <code>secret</code> what is confidential and
+            <code>muted</code> what the others are read against; <code>data-line="dotted"</code> says that a series is
+            planned or estimated. The keys wear <code>.series-brand</code>, <code>.series-secret</code> and
+            <code>.series-muted</code>.
         </p>
     </CatExample>
 

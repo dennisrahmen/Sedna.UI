@@ -122,7 +122,7 @@ public class SeriesSeparationTests
 
         // Marks paint the series class they wear; there is no chart colour token.
         var css = Assets.StripComments(File.ReadAllText(Path.Combine(Assets.ProjectDir, "css-parts", "54-chart.css")));
-        Assert.Matches(@"\.chart-mark\s*\{[^}]*fill:\s*var\(--chart-fill, currentColor\)", css);
+        Assert.Matches(@"\.chart-mark\s*\{[^}]*fill:\s*var\(--chart-fill\)", css);
         Assert.DoesNotMatch(@"--chart-\d", Assets.Css);
         foreach (var token in Series)
             Assert.Contains($"var({token})", css, StringComparison.Ordinal);

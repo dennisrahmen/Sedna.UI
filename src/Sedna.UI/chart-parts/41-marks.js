@@ -138,7 +138,7 @@ function drawCartesian(c, g) {
             for (const p of pts) { if (p) run.push(p); else flush(); }
             flush();
             if (area) fillIn(c, node('path', { d: area, class: 'chart-mark chart-area ' + toneClass(s.tone) }, areas), s.tone);
-            if (d) node('path', { d, class: 'chart-mark chart-line ' + (s.line === 'solid' ? '' : `chart-line--${s.line} `) + toneClass(s.tone) }, lines);
+            if (d) node('path', { d, class: 'chart-mark chart-line ' + (s.line === 'dashed' ? 'chart-line--dashed ' : s.line === 'dotted' ? 'chart-line--dotted ' : '') + toneClass(s.tone) }, lines);
         }
         const count = pts.filter(Boolean).length;
         const markers = c.type === 'scatter' || (c.type === 'line' && count <= MARKERS_UP_TO) || (c.type === 'area' && count <= 24 && !stacked);

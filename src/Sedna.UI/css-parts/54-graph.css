@@ -306,7 +306,7 @@
     flex-shrink: 0;
     width: 10px;
     height: 10px;
-    background: currentColor;
+    background: var(--series-ink);
     border-radius: 50%;
 }
 .graph-swatch--square { border-radius: 1px; }
