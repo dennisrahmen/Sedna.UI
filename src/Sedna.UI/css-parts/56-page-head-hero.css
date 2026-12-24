@@ -105,7 +105,9 @@
         var(--hero-scrim-strong) var(--hero-hold-at),
         var(--hero-scrim-soft) var(--hero-end-at));
 }
-.page-head--hero > :is(.page-head-text, .page-head-actions, .page-head-foot) { position: relative; z-index: 2; }
+.page-head--hero > .page-head-text,
+.page-head--hero > .page-head-actions,
+.page-head--hero > .page-head-foot { position: relative; z-index: 2; }
 .page-head--hero .page-head-text {
     flex: 0 1 auto;
     inline-size: 100%;
@@ -117,15 +119,20 @@
     margin: var(--space-4) 0 0;
     color: var(--fg-soft);
     font-size: var(--text-7);
+    text-wrap: balance;
 }
-.page-head--hero :is(h1, h2, h3) {
+.page-head--hero h1,
+.page-head--hero h2,
+.page-head--hero h3 {
     color: var(--fg);
     font-size: var(--text-10);
     line-height: 1.15;
     overflow-wrap: anywhere;
 }
 @media (min-width: 48rem) {
-    .page-head--hero :is(h1, h2, h3) { font-size: var(--text-11); }
+    .page-head--hero h1,
+    .page-head--hero h2,
+    .page-head--hero h3 { font-size: var(--text-11); }
 }
 @media (max-width: 35rem) {
     .page-head--hero { padding: var(--space-8) var(--space-6); }
@@ -196,7 +203,8 @@
     color: var(--fg);
     font-size: 2.25rem;
 }
-.page-head-icon > :is(img, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.page-head-icon > img,
+.page-head-icon > svg { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
 .page-head-foot {
     inline-size: 100%;
     max-inline-size: var(--hero-measure);

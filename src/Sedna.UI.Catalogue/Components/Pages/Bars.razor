@@ -83,9 +83,10 @@
             bare bar has no room for. A target is the meter's own <code>.meter-mark</code> at
             <code>--at</code>, with its <code>.meter-mark-label</code> over the bar and a
             <code>data-tip</code> that says the whole target on hover. The
-            <code>.stack-bar-labels</code> line under the bar puts a <code>.stack-bar-label</code> on each
+            <code>.stack-bar-labels</code> line under the bar puts a <code>.stack-bar-label</code> on a
             boundary, at the running total's <code>--at</code>, and a <code>.stack-bar-total</code> at the
-            end. The bar's label says every number, so the line of labels is <code>aria-hidden</code>.
+            end; a boundary close to the end &mdash; past about 88% &mdash; goes without one, because on a
+            phone the two would touch. The bar's label says every number, so the line of labels is <code>aria-hidden</code>.
         </p>
     </CatExample>
 </CatGroup>

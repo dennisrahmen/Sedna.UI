@@ -37,7 +37,8 @@
 .ghost-text[data-ghost-rest] { display: block; }
 .ghost-text::before { content: attr(data-ghost-typed); color: transparent; }
 .ghost-text::after { content: attr(data-ghost-rest); }
-.ghost-field:has(> .ghost-text[data-ghost-rest]) > textarea::placeholder { color: transparent; }
+.ghost-field:has(> .ghost-text[data-ghost-rest]) { --ghost-placeholder: transparent; }
+.ghost-field > textarea::placeholder { color: var(--ghost-placeholder, var(--placeholder)); }
 
 .chat-composer-row > .ghost-field { flex: 1; }
 .chat-composer-row > .ghost-field > .form-input {

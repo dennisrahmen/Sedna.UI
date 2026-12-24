@@ -53,7 +53,7 @@
 </section>
 
 <div class="sedna-grid-24">
-    <section class="card sedna-span-16" data-chart-frame>
+    <section class="card card--fill sedna-span-16" data-chart-frame>
         <div class="card-head"><h2>Orders per day</h2></div>
         <div class="card-body">
             <div class="chart-legend">
@@ -83,11 +83,18 @@
             <p class="visually-hidden" data-chart-live aria-live="polite"
                data-chart-announce="{category}, {series}: {value} orders."></p>
         </div>
+        <div class="card-foot card-foot--start"><a href="#">Orders, day by day</a></div>
     </section>
 
-    <section class="card sedna-span-8" data-chart-frame>
+    <section class="card card--fill sedna-span-8" data-chart-frame>
         <div class="card-head"><h2>Open orders, by state</h2></div>
         <div class="card-body">
+            <div class="chart-legend">
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-1"></span><span>Picking</span></span>
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-2"></span><span>Packed</span></span>
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-4"></span><span>With the carrier</span></span>
+                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-warn"></span><span>On hold</span></span>
+            </div>
             <div class="chart" data-chart="donut" id="ov-states-chart"
                  aria-label="Open orders by state, 412 in all" aria-roledescription="chart">
                 <table class="chart-data" data-chart-data>
@@ -110,17 +117,10 @@
             <p class="visually-hidden" data-chart-live aria-live="polite"
                data-chart-announce="{category}: {value} orders, {percent}."></p>
         </div>
-        <div class="card-foot card-foot--start">
-            <div class="chart-legend">
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-1"></span><span>Picking</span></span>
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-2"></span><span>Packed</span></span>
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-4"></span><span>With the carrier</span></span>
-                <span class="chart-key"><span class="chart-swatch chart-swatch--block series-warn"></span><span>On hold</span></span>
-            </div>
-        </div>
+        <div class="card-foot card-foot--start"><a href="#">All open orders, by state</a></div>
     </section>
 
-    <section class="card sedna-span-14">
+    <section class="card card--fill sedna-span-14">
         <div class="card-head"><h2>Needs attention</h2></div>
         <ul role="list" class="list" style="--list-lines: 2">
             <li>
@@ -154,7 +154,7 @@
         <div class="card-foot card-foot--start"><a href="#">All open orders</a></div>
     </section>
 
-    <section class="card sedna-span-10">
+    <section class="card card--fill sedna-span-10">
         <div class="card-head"><h2>Recent activity</h2></div>
         <div class="card-body">
             <ul role="list" class="timeline">
@@ -176,5 +176,6 @@
                 </li>
             </ul>
         </div>
+        <div class="card-foot card-foot--start"><a href="#">The whole activity log</a></div>
     </section>
 </div>

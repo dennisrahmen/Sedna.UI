@@ -32,7 +32,7 @@
        <div class="bar-list-row">
          <span class="bar-list-label">EU-Central</span>
          <span class="bar-list-track"><span class="bar-list-fill" style="--value: 62%"></span></span>
-         <span class="bar-list-value">1 240</span>
+         <span class="bar-list-value">1,240</span>
        </div>
      </div>
 
@@ -332,7 +332,9 @@
     background: currentColor;
 }
 /* Positioned, so it paints over the hatch before it rather than under it. */
-.bar-previous ~ :is(.bar-list-fill, .meter-fill, .progress-bar) { position: relative; }
+.bar-previous ~ .bar-list-fill,
+.bar-previous ~ .meter-fill,
+.bar-previous ~ .progress-bar { position: relative; }
 
 .bar-list-value:has(> .bar-list-previous, > .stat-delta) { color: var(--fg-soft); }
 .bar-list-previous {

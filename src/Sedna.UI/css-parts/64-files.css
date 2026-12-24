@@ -59,7 +59,9 @@
    and then only the start is cut: the end, a few characters and the extension, never
    shrinks. Read aloud, the two spans are the whole name. A name that fits shows whole
    and the split is invisible. */
-:is(.file-name, .file-item-name, .form-file-name) {
+.file-name,
+.file-item-name,
+.form-file-name {
     display: block;
     min-width: 0;
     max-width: 100%;
@@ -67,12 +69,15 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-:is(.file-name, .file-item-name, .form-file-name):has(> .file-name-start) {
+.file-name:has(> .file-name-start),
+.file-item-name:has(> .file-name-start),
+.form-file-name:has(> .file-name-start) {
     display: flex;
     overflow: visible;
 }
-.file-name-start { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
-.file-name-end { flex-shrink: 0; }
+.file-name-start { min-width: 2.5ch; overflow-x: clip; text-overflow: ellipsis; }
+/* Gives way only when the start has: what is left then is a letter or two and the extension's end. */
+.file-name-end { flex-shrink: 0; min-width: 0; max-width: calc(100% - 2.5ch); overflow-x: clip; }
 /* The whole name over as many lines as it takes, for a reader who has to see every
    character of a name they did not choose — an upload straight off a phone. A token
    with no break in it breaks anywhere rather than running out of the tile, and does
@@ -154,7 +159,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
    needs no class and no script. */
 .file-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
     gap: var(--space-6);
     margin: 0;
     padding: 0;
@@ -245,8 +250,10 @@ a.file-cell:hover .file-name { text-decoration: underline; }
 .file-tile-check { inset-inline-start: var(--space-5); }
 .file-tile-menu { inset-inline-end: var(--space-5); }
 .file-tile-menu.btn { background: var(--bg-elevated); }
-.file-tile:hover :is(.file-tile-check, .file-tile-menu),
-.file-tile:focus-within :is(.file-tile-check, .file-tile-menu),
+.file-tile:hover .file-tile-check,
+.file-tile:hover .file-tile-menu,
+.file-tile:focus-within .file-tile-check,
+.file-tile:focus-within .file-tile-menu,
 .file-tile-check:has(:checked),
 .file-grid:has(.file-tile-check :checked) .file-tile-check { opacity: 1; }
 @media (hover: none) {

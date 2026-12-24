@@ -25,7 +25,8 @@
        right edge in LTR; 70-rtl.css mirrors it, because a radial-gradient position is
        physical and margin-inline-start is not. */
     --avatar-size: 1.75rem;
-    --avatar-overlap: 8px;
+    /* A share of the size that leaves two initials whole beside the next circle. */
+    --avatar-overlap: calc(var(--avatar-size) * 0.1);
     --avatar-gap: 2px;
     --avatar-cut-x: calc(100% + var(--avatar-size) / 2 - var(--avatar-overlap));
     --avatar-cut-y: 50%;
@@ -45,11 +46,11 @@
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar i { font-size: var(--text-6); }
 
-.avatar--sm { --avatar-size: 1.375rem; --avatar-overlap: 6px; font-size: var(--text-1); }
+.avatar--sm { --avatar-size: 1.375rem; font-size: var(--text-1); }
 /* An even size in the 22px circle: an odd one sits on a half pixel and the glyph
    rounds off-centre. */
 .avatar--sm i { font-size: var(--text-5); }
-.avatar--lg { --avatar-size: 2.5rem; --avatar-overlap: 11px; font-size: var(--text-6); }
+.avatar--lg { --avatar-size: 2.5rem; font-size: var(--text-6); }
 .avatar--lg i { font-size: var(--text-9); }
 
 /* Neutral, for an actor with no brand meaning — a system account, an unknown
@@ -254,7 +255,7 @@
    painting and breaks the reading order. */
 /* The default is declared on the group as well as on .avatar, so the counter — which
    is not an .avatar and inherits from here — resolves it too. */
-.avatar-group { display: inline-flex; align-items: center; --avatar-overlap: 8px; --avatar-gap: 2px; }
+.avatar-group { display: inline-flex; align-items: center; --avatar-size: 1.75rem; --avatar-overlap: calc(var(--avatar-size) * 0.1); --avatar-gap: 2px; }
 .avatar-group > * + * { margin-inline-start: calc(var(--avatar-overlap) * -1); }
 
 /* :has(+ .avatar), not :not(:last-child) — the last thing in a group is usually the

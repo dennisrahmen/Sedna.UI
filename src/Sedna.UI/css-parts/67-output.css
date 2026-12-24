@@ -80,6 +80,8 @@
    reader is scanning a wall of text and a coloured word is easy to miss in it. */
 .output-line--warn   { background: var(--warn-bg);   color: var(--warn-fg); }
 .output-line--error  { background: var(--danger-bg); color: var(--danger-fg); }
+/* A link on the tint takes the line's ink, which is measured on it, and keeps its underline. */
+.output-line--error .output-frame-loc { color: inherit; text-decoration: underline; }
 .output-line--go     { color: var(--go-fg); }
 /* Something the app emitted about itself — "reconnected", "stream closed" — rather
    than a line from the thing being watched. */
@@ -153,7 +155,9 @@
 .output-num { color: var(--badge-orange-fg); }
 .output-str { color: var(--badge-teal-fg); }
 .output-key { color: var(--muted); }
-:is(.output-line--warn, .output-line--error) :is(.output-id, .output-num, .output-str) {
+:is(.output-line--warn, .output-line--error) .output-id,
+:is(.output-line--warn, .output-line--error) .output-num,
+:is(.output-line--warn, .output-line--error) .output-str {
     color: inherit;
     font-weight: 600;
 }
@@ -217,7 +221,7 @@
     gap: var(--space-1);
     background: var(--bg-elevated);
     border-radius: var(--radius-small);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
     font-family: var(--font-sans);
     white-space: normal;
     opacity: 0;
@@ -284,7 +288,7 @@
     inset-inline: 0;
     width: max-content;
     margin-inline: auto;
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
 }
 .output-panel:not(:has(> .output[data-follow-paused])) > .output-jump { display: none; }
 

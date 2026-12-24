@@ -93,8 +93,26 @@
 }
 .artifact-body--flush { padding: 0; }
 /* The block that starts or ends the body adds no margin to its padding, as in a card. */
-:where(.artifact-body) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:first-child) { margin-block-start: 0; }
-:where(.artifact-body) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:last-child) { margin-block-end: 0; }
+:where(.artifact-body) > p:where(:first-child),
+:where(.artifact-body) > ul:where(:first-child),
+:where(.artifact-body) > ol:where(:first-child),
+:where(.artifact-body) > dl:where(:first-child),
+:where(.artifact-body) > h1:where(:first-child),
+:where(.artifact-body) > h2:where(:first-child),
+:where(.artifact-body) > h3:where(:first-child),
+:where(.artifact-body) > h4:where(:first-child),
+:where(.artifact-body) > h5:where(:first-child),
+:where(.artifact-body) > h6:where(:first-child) { margin-block-start: 0; }
+:where(.artifact-body) > p:where(:last-child),
+:where(.artifact-body) > ul:where(:last-child),
+:where(.artifact-body) > ol:where(:last-child),
+:where(.artifact-body) > dl:where(:last-child),
+:where(.artifact-body) > h1:where(:last-child),
+:where(.artifact-body) > h2:where(:last-child),
+:where(.artifact-body) > h3:where(:last-child),
+:where(.artifact-body) > h4:where(:last-child),
+:where(.artifact-body) > h5:where(:last-child),
+:where(.artifact-body) > h6:where(:last-child) { margin-block-end: 0; }
 
 /* In a drawer the drawer is the frame: the artifact fills it, on its surface. */
 .drawer > .artifact {

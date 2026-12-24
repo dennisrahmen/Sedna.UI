@@ -298,6 +298,8 @@ public class UnitsTests
         ".heatmap-cell|inline-size",
         ".heatmap-legend|--heatmap-cell",
         ".heatmap|--heatmap-cell",
+        ".heatmap-plot|--heatmap-cell",
+        ".heatmap-plot:has(> .heatmap--lg)|--heatmap-cell",
         ".link-preview > img|width",
         ".listbox [role=\"option\"][aria-selected=\"true\"]::after|height",
         ".listbox [role=\"option\"][aria-selected=\"true\"]::after|width",

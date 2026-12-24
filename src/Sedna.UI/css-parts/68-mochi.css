@@ -251,7 +251,8 @@
 /* A divider's margin moves to its host, so the host is the rule itself and its edges are
    the line — in a flex column too, where a child's margin does not collapse through. */
 .mochi-host:has(> :is(.divider, .divider-labelled)) { margin-block: var(--space-8); }
-.mochi-host > :is(.divider, .divider-labelled) { margin-block: 0; }
+.mochi-host > .divider,
+.mochi-host > .divider-labelled { margin-block: 0; }
 /* A labelled divider's line runs through the middle of its label, not along an edge, so
    sitting, standing and hanging meet the middle. A hairline has nothing to hide behind:
    peek, look and side are for a box. */
