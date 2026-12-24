@@ -95,7 +95,7 @@ The guards, and what each is for:
 | Every class a component emits exists in the stylesheet | A misspelt class name renders unstyled with no error |
 | The catalogue does not ship in the package | `verify-package.sh` fails on any `staticwebassets/catalogue/` entry |
 | Every MCP tool response carries the version envelope | An agent has to be able to see what its installed version lacks |
-| The MCP host-page block matches `getting-started.md` | The server serves the documentation, never a retyped copy |
+| Every block the MCP host-page guide answers with is in `getting-started.md` | The server serves the documentation, never a retyped copy |
 | Every class an example writes is declared by a shipped stylesheet | A class no stylesheet declares does nothing, silently, in every app that copies it (`ExampleClassTests`) |
 | The package takes no third-party dependency | `Microsoft.AspNetCore.Components.Web` is the one allowed reference; a stray `ProjectReference` would become a NuGet dependency in every app |
 | Spacing, type and motion ride their scales | A literal is invisible to the token layer, so one hard-coded `14px` means "make this app denser" cannot reach that rule |
@@ -396,7 +396,7 @@ with the **repository root** as the build context. The deploy settings live on t
 
 `/mcp` on the same app, Streamable HTTP. Point a client at `http://localhost:5199/mcp` — add it to this
 repository's own `.mcp.json` — and the loop an agent runs is `search` → `get_example` →
-`describe_class`.
+`describe_class` → `check_markup`.
 
 Every tool is read-only. **There must never be one that writes**, because the endpoint is public
 and unauthenticated and a client honouring the read-only hint calls these without prompting.
@@ -408,7 +408,7 @@ Abuse controls, all on `/mcp` alone:
 | Concurrency limiter (the actual control — not partitioned, so not spoofable) | 64 permits, 32 queued |
 | Calls one caller has running (fairness only) | 16 permits, 32 queued |
 | Per-caller token bucket (fairness only) | 240 tokens, 120/minute, no queue |
-| `search` results | clamped to 25 |
+| `search` results | 25 an answer; `offset` goes on from there |
 | `get_example` ids / `describe_class` names / `describe_api` names | 5 / 10 / 10 per call |
 | `check_markup` markup | 64 KB |
 | `get_example` markup | 64 K characters an answer; one that no longer fits is cut at 8 K, on a tag boundary |
