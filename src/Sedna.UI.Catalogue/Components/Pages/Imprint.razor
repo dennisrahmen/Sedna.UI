@@ -1,0 +1,29 @@
+@attribute [Route(SiteOperator.ImprintRoute)]
+@inject SiteOperator Operator
+@inject NavigationManager Nav
+
+@* German: the law that asks for this page is German. The details come from the deployment (SiteOperator). *@
+<PageTitle>Impressum — Sedna.UI</PageTitle>
+
+@if (Operator.IsKnown)
+{
+    <article class="prose" lang="de">
+        <h1>Impressum</h1>
+        <p>Angaben gemäß § 5 DDG</p>
+        <OperatorAddress />
+        <h2>Kontakt</h2>
+        <p>E-Mail: <a href="@($"mailto:{Operator.Email}")">@Operator.Email</a></p>
+        @if (!string.IsNullOrWhiteSpace(Operator.TaxNote))
+        {
+            <h2>Umsatzsteuer</h2>
+            <p>@Operator.TaxNote</p>
+        }
+    </article>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Operator.IsKnown) Nav.NotFound();
+    }
+}

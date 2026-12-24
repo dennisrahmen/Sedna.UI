@@ -24,6 +24,8 @@ internal static class RoutedPages
             // The not-found page is routed so the status-code middleware can reach it,
             // and is no catalogue page — NotFoundTests is what covers it.
             .Where(t => t != CataloguePages.NotFoundRoute)
+            // Nor are the legal pages, which exist only where the deployment names its operator — LegalPagesTests.
+            .Where(t => !SiteOperator.Routes.Contains(t))
             .OrderBy(t => t, StringComparer.Ordinal)
             .ToList();
 
