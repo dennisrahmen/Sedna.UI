@@ -45,15 +45,21 @@
        "series": [{ "name": "2026", "tone": "1", "values": [1240, 1310] }] }'
 
    Every shape lands here as { categories: [{ label, x, tone }], series: [{ name, tone,
-   shape, values: [{ v, text }] }] }.
+   shape, line, values: [{ v, text }] }] }.
    ─────────────────────────────────────────────────────────────────────────── */
 const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter'];
-const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted']);
+const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted', 'brand', 'secret']);
 
 /* A marker shape per series, so a series is told apart by its shape as well as its
    colour — the second channel the closest series colours need. In this order, so a
    legend swatch can name the same shape: `.chart-swatch--square` is series two's. */
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross'];
+
+/* Past six the tones start again, so the shape moves on by one and the line is broken: series
+   seven is series one's colour with series two's marker on a dashed line. Every combination of
+   the three is one series only, up to eighteen — and nobody reads a chart that far. */
+const LINES = ['solid', 'dashed', 'dotted'];
+const MANY = 12;
 
 const warned = new Set();
 function warnOnce(key, message) {
@@ -71,7 +77,7 @@ function toneOf(value, fallback) {
     const s = text(value);
     if (!s) return fallback;
     if (TONES.has(s)) return s;
-    warnOnce('tone:' + s, `"${s}" is not a series tone. Use 1–6, go, warn, danger, info or muted.`);
+    warnOnce('tone:' + s, `"${s}" is not a series tone. Use 1–6, go, warn, danger, info, muted, brand or secret.`);
     return fallback;
 }
 
@@ -79,8 +85,18 @@ function shapeOf(value, index) {
     const s = text(value);
     if (s && SHAPES.includes(s)) return s;
     if (s) warnOnce('shape:' + s, `"${s}" is not a marker shape. Use ${SHAPES.join(', ')}.`);
-    return SHAPES[index % SHAPES.length];
+    return SHAPES[(index + Math.floor(index / SHAPES.length)) % SHAPES.length];
 }
+
+function lineOf(value, index) {
+    const s = text(value);
+    if (LINES.includes(s)) return s;
+    if (s) warnOnce('line:' + s, `"${s}" is not a line. Use ${LINES.join(', ')}.`);
+    return LINES[Math.floor(index / SHAPES.length) % LINES.length];
+}
+
+/* A series that names no tone takes the run, 1 to 6, over and over. */
+const toneAt = index => String((index % 6) + 1);
 
 /* A plain number from a cell or an attribute: digits, one point, a sign. Spaces of any
    width are dropped, so `1 240` reads; a comma is not guessed at, because it is a
@@ -102,8 +118,9 @@ function fromTable(table) {
     if (!head) return { categories: [], series: [] };
     const series = Array.from(head.cells).slice(1).map((th, i) => ({
         name: text(th.textContent),
-        tone: toneOf(th.getAttribute('data-tone'), String((i % 6) + 1)),
+        tone: toneOf(th.getAttribute('data-tone'), toneAt(i)),
         shape: shapeOf(th.getAttribute('data-shape'), i),
+        line: lineOf(th.getAttribute('data-line'), i),
         values: [],
     }));
     const rows = [];
@@ -135,8 +152,9 @@ function fromObject(data, format) {
             : { label: text(c), x: plainNumber(c), tone: null });
     const series = (Array.isArray(data.series) ? data.series : []).map((s, i) => ({
         name: text(s && s.name),
-        tone: toneOf(s && s.tone, String((i % 6) + 1)),
+        tone: toneOf(s && s.tone, toneAt(i)),
         shape: shapeOf(s && s.shape, i),
+        line: lineOf(s && s.line, i),
         values: categories.map((_, j) => {
             const raw = s && Array.isArray(s.values) ? s.values[j] : null;
             const v = raw !== null && typeof raw === 'object' ? plainNumber(raw.value) : plainNumber(raw);
@@ -158,6 +176,14 @@ function readJson(raw) {
 
 /* Where a chart's data is: an app's call, else its JSON, else its table. */
 function readData(c) {
+    const data = dataOf(c);
+    if (data.series.length > MANY) {
+        warnOnce('many', `${data.series.length} series are more than a reader can tell apart. Show the few that matter and add the rest up as one.`);
+    }
+    return data;
+}
+
+function dataOf(c) {
     if (c.given) return fromObject(c.given, c.format);
     if (c.el.hasAttribute('data-chart-json')) return fromObject(readJson(c.el.getAttribute('data-chart-json')), c.format);
     const table = c.el.querySelector('table[data-chart-data]');
@@ -226,19 +252,23 @@ function formatter(el) {
         ticksOf(axis) {
             let out = [];
             for (let extra = 0; extra <= 3; extra++) {
-                out = axis.ticks.map(t => this.tick(t, axis.step, extra));
+                out = axis.ticks.map(t => this.tick(t, axis, extra));
                 if (new Set(out).size === out.length) break;
             }
             return out;
         },
-        tick(v, step, extra = 0) {
-            const decimals = (String(clean(Math.abs(step))).split('.')[1] || '').length;
+        tick(v, axis, extra = 0) {
             // A percentage is a hundred times the number, so it needs two digits fewer.
-            const digits = Math.max(0, Math.min(6, decimals + extra - (options.style === 'percent' ? 2 : 0)));
-            const key = digits;
+            const wanted = Math.max(0, decimalsOf(axis.step) - (options.style === 'percent' ? 2 : 0));
+            // Numbers that are small all the way are written as powers of ten; the others keep
+            // every digit that sets two of them apart.
+            const powers = wanted > 6 && Math.max(Math.abs(axis.lo), Math.abs(axis.hi)) < 1e-3;
+            const digits = powers ? 1 + extra : Math.min(12, wanted + extra);
+            const key = digits + (powers ? 'e' : '');
             if (!ticks.has(key)) {
                 const o = Object.assign({}, options, { maximumFractionDigits: digits });
                 o.minimumFractionDigits = Math.min(o.minimumFractionDigits ?? 0, digits);
+                if (powers) o.notation = 'scientific';
                 delete o.maximumSignificantDigits;
                 delete o.minimumSignificantDigits;
                 let f;
@@ -250,7 +280,17 @@ function formatter(el) {
     };
 }
 
-const clean = v => +v.toFixed(10);
+// The last digits of a sum of fractions are the machine's, not the axis's.
+const clean = v => +v.toPrecision(14);
+
+/* How many digits behind the point a step has: 0.25 has two, 1e-7 seven. */
+function decimalsOf(step) {
+    const [mantissa, power] = clean(Math.abs(step)).toExponential().split('e');
+    return Math.max(0, (mantissa.split('.')[1] || '').length - Number(power));
+}
+
+// Far more than there is ever room for: an axis always ends.
+const MOST_TICKS = 200;
 
 function niceStep(span, count) {
     const raw = span / Math.max(1, count);
@@ -262,19 +302,26 @@ function niceStep(span, count) {
 /* Ticks from lo to hi, about `count` of them, widened to whole steps. */
 function niceAxis(lo, hi, count, fixed) {
     if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+    // Far enough from the largest number there is for the distance between the ends to be one.
+    lo = Math.max(lo, -8e307);
+    hi = Math.min(hi, 8e307);
     if (lo === hi) {
         if (lo === 0) hi = 1;
         else if (lo > 0) lo = fixed.min ?? 0;
         else hi = fixed.max ?? 0;
         if (lo === hi) { lo -= 1; hi += 1; }
     }
-    const step = niceStep(hi - lo, count);
+    // Closer together than the numbers around them can say: a step the ends can be told apart by.
+    const step = Math.max(niceStep(Math.abs(hi - lo), count), Math.max(Math.abs(lo), Math.abs(hi)) * 1e-14, 1e-300);
     const a = fixed.min ?? clean(Math.floor(lo / step + 1e-9) * step);
-    const b = fixed.max ?? clean(Math.ceil(hi / step - 1e-9) * step);
+    const top = fixed.max ?? clean(Math.ceil(hi / step - 1e-9) * step);
+    const b = top > a ? top : a + step;
+    // Counted, not added up: a step lost in the rounding would never reach the end.
+    const first = Math.ceil(a / step - 1e-9);
+    const last = Math.min(first + MOST_TICKS, Math.floor(b / step + 1e-6));
     const ticks = [];
-    const first = clean(Math.ceil(a / step - 1e-9) * step);
-    for (let t = first; t <= b + step * 1e-6; t = clean(t + step)) ticks.push(t);
-    return { lo: a, hi: b > a ? b : a + step, step, ticks };
+    for (let k = first; k <= last; k++) ticks.push(clean(k * step));
+    return { lo: a, hi: b, step, ticks };
 }
 
 function attrNumber(el, name) {
@@ -323,6 +370,47 @@ function toneClass(tone) {
     return 'series-' + (tone || '1');
 }
 
+/* ── Patterns ──
+   A filled mark says its series by colour alone. With patterns it says it by a hatch as well:
+   one for each tone, cut out of the mark in the colour of the ground, so the mark keeps its
+   colour and its edge. On with `data-chart-patterns`, and by itself for a reader who asked for
+   more contrast or whose browser paints in the system's colours; `data-chart-patterns="none"`
+   keeps it off. The legend's swatches follow through `data-chart-patterned` on the frame, by
+   the same tones (54-chart.css). */
+const PATTERNS = {
+    1: null, brand: null, go: 'M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6', muted: 'M4 0 V8',
+    2: 'M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6', 3: 'M2 2 h0.01 M6 6 h0.01', 4: 'M0 4 H8',
+    5: 'M0 8 L8 0 M0 0 L8 8', 6: 'M4 0 V8',
+    warn: 'M2 2 h0.01 M6 6 h0.01', danger: 'M0 8 L8 0 M0 0 L8 8', info: 'M0 4 H8', secret: 'M0 0 L8 8 M-2 6 L2 10 M6 -2 L10 2',
+};
+let patternIds = 0;
+
+function patterned(c) {
+    const asked = c.el.getAttribute('data-chart-patterns');
+    if (asked !== null) return asked !== 'none';
+    const contrast = document.documentElement.getAttribute('data-contrast');
+    return matchMedia('(forced-colors: active)').matches || contrast === 'more'
+        || (contrast === null && matchMedia('(prefers-contrast: more)').matches);
+}
+
+/* Paints a filled mark in its tone's pattern, declared the first time the drawing needs it. */
+function fillIn(c, mark, tone) {
+    const d = c.patterns && PATTERNS[tone || '1'];
+    if (!d) return mark;
+    let id = c.patterns.get(tone);
+    if (!id) {
+        id = 'sedna-chart-pattern-' + (++patternIds);
+        c.patterns.set(tone, id);
+        const defs = c.svg.querySelector('defs') || node('defs', null, c.svg);
+        const p = node('pattern', { id, width: 8, height: 8, patternUnits: 'userSpaceOnUse' }, defs);
+        node('rect', { width: 8, height: 8, class: 'chart-mark ' + toneClass(tone) }, p);
+        node('path', { d, class: 'chart-pattern' }, p);
+    }
+    // Which drawing to fill with; the stylesheet does the painting (54-chart.css).
+    mark.style.setProperty('--chart-fill', `url(#${id})`);
+    return mark;
+}
+
 /* A series' marker, centred on (x, y), about `r` across its middle. */
 function markerPath(shape, x, y, r) {
     const p = (...pts) => 'M' + pts.map(([px, py]) => `${round(px)} ${round(py)}`).join(' L') + ' Z';
@@ -358,7 +446,8 @@ function measure(svg) {
     const style = getComputedStyle(svg);
     measurer.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const size = parseFloat(style.fontSize) || 12;
-    return { size, width: words => measurer.measureText(words).width };
+    // Digits are drawn at one width (54-chart.css); the measure is taken with the widest of them.
+    return { size, width: words => measurer.measureText(String(words).replace(/\d/g, '0')).width };
 }
 
 /* A label longer than `room` is cut, and ends in an ellipsis; the whole of it is in
@@ -384,6 +473,9 @@ function fit(words, room, width) {
    the right — the first category is where a reader of that language starts. A bar
    grows from the right. The value axis itself still rises upwards: up is more in every
    script.
+
+   Each axis may carry a name, `data-chart-y-label` and `data-chart-x-label`: the upright one's
+   above its numbers, the other's under its labels at the far end. Neither is turned on its side.
 
    Labels are thinned to every second, third… when they would collide, and cut with an
    ellipsis when a single one has no room; every one is whole in the table.
@@ -441,13 +533,15 @@ function layoutCartesian(c, shown, stacked) {
     if (fixed.max !== null) hi = Math.max(fixed.max, lo);
 
     const pad = 8;
-    const top = Math.ceil(fs * 0.6) + 2;
+    const names = { x: text(c.el.getAttribute('data-chart-x-label')), y: text(c.el.getAttribute('data-chart-y-label')) };
+    const named = { x: names.x ? fs + 6 : 0, y: names.y ? fs + 10 : 0 };
+    const top = Math.ceil(fs * 0.6) + 2 + named.y;
     const catWidths = cats.map(cat => m.width(cat.label));
     const widest = catWidths.length ? Math.max(...catWidths) : 0;
 
     let plot, values, catAt, band, xAxis = null;
     if (across) {
-        const bottom = fs + 12;
+        const bottom = fs + 12 + named.x;
         const plotH = Math.max(10, h - top - bottom);
         const axis = niceAxis(lo, hi, Math.max(2, Math.floor(plotH / (fs * 3.2))), fixed);
         const tickText = c.format.ticksOf(axis);
@@ -481,7 +575,7 @@ function layoutCartesian(c, shown, stacked) {
             catAt = j => (c.rtl ? x1 - inset - j * step : x0 + inset + j * step);
         }
     } else {
-        const bottom = fs + 12;
+        const bottom = fs + 12 + named.x;
         const labelRoom = Math.min(Math.ceil(widest), Math.floor(w * 0.35)) + 10;
         const x0 = c.rtl ? pad : labelRoom;
         const x1 = w - (c.rtl ? labelRoom : pad);
@@ -489,7 +583,7 @@ function layoutCartesian(c, shown, stacked) {
         const axisGuess = niceAxis(lo, hi, Math.max(2, Math.floor((x1 - x0) / 80)), fixed);
         const tickText = c.format.ticksOf(axisGuess);
         const half = Math.ceil(Math.max(0, ...tickText.map(m.width)) / 2);
-        plot = { x0: c.rtl ? x0 + half : x0, x1: c.rtl ? x1 : x1 - half, y0: pad, y1: h - bottom };
+        plot = { x0: c.rtl ? x0 + half : x0, x1: c.rtl ? x1 : x1 - half, y0: pad + named.y, y1: h - bottom };
         values = c.rtl ? linear(axisGuess.lo, axisGuess.hi, plot.x1, plot.x0) : linear(axisGuess.lo, axisGuess.hi, plot.x0, plot.x1);
         values.axis = axisGuess;
         values.text = tickText;
@@ -497,7 +591,7 @@ function layoutCartesian(c, shown, stacked) {
         band = (plot.y1 - plot.y0) / Math.max(1, n);
         catAt = j => plot.y0 + (j + 0.5) * band;
     }
-    return { plot, values, catAt, band, across, xAxis, catWidths };
+    return { plot, values, catAt, band, across, xAxis, catWidths, names };
 }
 
 function drawAxes(c, g, L) {
@@ -525,6 +619,10 @@ function drawAxes(c, g, L) {
     if (across) axisLine(plot.x0, z, plot.x1, z);
     else axisLine(z, plot.y0, z, plot.y1);
 
+    const edge = c.rtl ? { start: c.size.w, end: plot.x0, anchor: 'end', far: 'start' } : { start: 0, end: plot.x1, anchor: 'start', far: 'end' };
+    if (L.names.y) label(ticks, edge.start, fs, fit(L.names.y, c.size.w, m.width), 'chart-axis-name', edge.anchor);
+    if (L.names.x) label(ticks, edge.end, plot.y1 + 2 * fs + 10, fit(L.names.x, plot.x1 - plot.x0, m.width), 'chart-axis-name', edge.far);
+
     if (xAxis) {
         xAxis.axis.ticks.forEach((t, k) => {
             const p = round(xAxis.scale(t));
@@ -540,7 +638,7 @@ function drawAxes(c, g, L) {
     if (across) {
         const spacing = n > 1 ? Math.abs(L.catAt(1) - L.catAt(0)) : plot.x1 - plot.x0;
         const widest = Math.max(...L.catWidths);
-        const every = Math.max(1, Math.ceil((widest + 12) / Math.max(1, spacing)));
+        const every = Math.max(1, Math.ceil((widest + 12) / Math.max(0.01, spacing)));
         const room = Math.max(24, every * spacing - 8);
         for (let j = 0; j < n; j += every) {
             let anchor = 'middle';
@@ -555,7 +653,7 @@ function drawAxes(c, g, L) {
                 fit(cats[j].label, room, m.width), 'chart-tick chart-category', anchor);
         }
     } else {
-        const every = Math.max(1, Math.ceil((fs + 4) / Math.max(1, L.band)));
+        const every = Math.max(1, Math.ceil((fs + 4) / Math.max(0.01, L.band)));
         const room = values.labelRoom - 10;
         for (let j = 0; j < n; j += every) {
             label(ticks, c.rtl ? plot.x1 + 8 : plot.x0 - 8, L.catAt(j), fit(cats[j].label, room, m.width),
@@ -585,6 +683,10 @@ function drawAxes(c, g, L) {
    only the point the reader is on is marked. */
 const MARKERS_UP_TO = 60;
 
+/* With a few categories a bar stops here and the room goes between them: a slab half the plot
+   wide says no more than a bar, and reads as an area. */
+const WIDEST_BAR = 48;
+
 /* A box with its two corners on one side rounded and the other two square — the outer end of
    a stack: `side` is the edge that carries the radius. */
 function roundedEnd(box, side, r) {
@@ -611,8 +713,9 @@ function drawCartesian(c, g) {
 
     if (c.type === 'column' || c.type === 'bar') {
         const across = L.across;
-        const width = L.band * (stacked || shown.length < 2 ? 0.62 : 0.78);
-        const each = stacked ? width : width / Math.max(1, shown.length);
+        const abreast = stacked ? 1 : Math.max(1, shown.length);
+        const width = Math.min(L.band * (abreast < 2 ? 0.62 : 0.78), WIDEST_BAR * abreast);
+        const each = width / abreast;
         for (let j = 0; j < n; j++) {
             let up = 0, down = 0;
             // The last series above the baseline and the last below it: the ends of the stack.
@@ -651,12 +754,12 @@ function drawCartesian(c, g) {
                     : across ? (b < a ? 'top' : 'bottom') : (b > a ? 'right' : 'left');
                 const cls = 'chart-mark chart-bar ' + toneClass(tone);
                 if (end === 'both' || !end || radius <= 0) {
-                    node('rect', {
+                    fillIn(c, node('rect', {
                         x: round(box.x), y: round(box.y), width: round(box.w), height: round(box.h),
                         rx: end === 'both' && radius > 0 ? round(radius) : null,
                         class: cls,
-                    }, marks);
-                } else node('path', { d: roundedEnd(box, end, radius), class: cls }, marks);
+                    }, marks), tone);
+                } else fillIn(c, node('path', { d: roundedEnd(box, end, radius), class: cls }, marks), tone);
                 const tip = across ? { x: mid, y: value >= 0 ? box.y : box.y + box.h } : { x: (value >= 0) === !c.rtl ? box.x + box.w : box.x, y: mid };
                 c.points.push({ s: i, i: j, x: tip.x, y: tip.y, box, tone, shape: s.shape });
             });
@@ -699,8 +802,8 @@ function drawCartesian(c, g) {
             };
             for (const p of pts) { if (p) run.push(p); else flush(); }
             flush();
-            if (area) node('path', { d: area, class: 'chart-mark chart-area ' + toneClass(s.tone) }, areas);
-            if (d) node('path', { d, class: 'chart-mark chart-line ' + toneClass(s.tone) }, lines);
+            if (area) fillIn(c, node('path', { d: area, class: 'chart-mark chart-area ' + toneClass(s.tone) }, areas), s.tone);
+            if (d) node('path', { d, class: 'chart-mark chart-line ' + (s.line === 'dashed' ? 'chart-line--dashed ' : s.line === 'dotted' ? 'chart-line--dotted ' : '') + toneClass(s.tone) }, lines);
         }
         const count = pts.filter(Boolean).length;
         const markers = c.type === 'scatter' || (c.type === 'line' && count <= MARKERS_UP_TO) || (c.type === 'area' && count <= 24 && !stacked);
@@ -729,7 +832,7 @@ function drawPie(c, g) {
         if (c.hidden.has(cat.label)) return;
         const value = series.s.values[j] && series.s.values[j].v;
         if (value === null || value === undefined || value <= 0) return;
-        slices.push({ j, value, tone: cat.tone || String((j % 6) + 1) });
+        slices.push({ j, value, tone: cat.tone || toneAt(j) });
         total += value;
     });
     c.pie = { cx, cy, r, r0, total };
@@ -739,7 +842,7 @@ function drawPie(c, g) {
         const sweep = (slice.value / total) * Math.PI * 2;
         const a0 = angle, a1 = angle + sweep;
         angle = a1;
-        node('path', { d: slicePath(cx, cy, r0, r, a0, a1), class: 'chart-mark chart-slice ' + toneClass(slice.tone) }, marks);
+        fillIn(c, node('path', { d: slicePath(cx, cy, r0, r, a0, a1), class: 'chart-mark chart-slice ' + toneClass(slice.tone) }, marks), slice.tone);
         const mid = (a0 + a1) / 2;
         const at = r0 ? (r0 + r) / 2 : r * 0.62;
         c.points.push({
@@ -960,7 +1063,7 @@ function showTip(c, p) {
         const r = { left: host.left + b.x * z, top: host.top + b.y * z, width: b.w * z, height: b.h * z };
         r.right = r.left + r.width;
         r.bottom = r.top + r.height;
-        if (words) window.sednaUi.tips.at(r, words, 'top');
+        if (words) window.sednaUi.tips.at(r, words, 'top', c.el);
         return;
     }
     const f = fields(c, p);
@@ -1192,13 +1295,15 @@ function choose(c, p) {
      * its data — the table inside it, or its `data-chart-json`, changed by a render:
        read again and drawn again, the point the reader was on kept where it still exists;
      * its options — `data-chart`, `data-chart-stack`, `data-chart-min`,
-       `data-chart-max`, `data-chart-format` — and its direction and language;
+       `data-chart-max`, `data-chart-format`, `data-chart-x-label`, `data-chart-y-label`,
+       `data-chart-patterns` — and its direction and language;
      * its size — a ResizeObserver on the plot, so the chart follows its container;
      * a series switched off or on by a legend button (`data-chart-toggle`, in the
        front door) — redrawn without it, the axis fitted to what is left.
 
    A change of theme needs nothing: the marks are coloured by their `.series-*`
-   classes, and the browser repaints them itself.
+   classes, and the browser repaints them itself. Only the patterns a reader's contrast
+   setting turns on (30-svg.js) are drawn again for it.
 
    The first drawing fades in, once, unless the reader asked for less motion — the
    stylesheet decides, from `data-chart-enter` on the svg. Nothing after it moves.
@@ -1206,7 +1311,8 @@ function choose(c, p) {
    `sweep` lets go of every chart whose element has left the document.
    ─────────────────────────────────────────────────────────────────────────── */
 const charts = new Set();
-const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format', 'dir', 'lang'];
+const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format',
+    'data-chart-x-label', 'data-chart-y-label', 'data-chart-patterns', 'dir', 'lang'];
 
 function plotOf(el) {
     const plot = el.querySelector('.chart-plot');
@@ -1219,13 +1325,33 @@ function hasValues(data) {
     return data.categories.length > 0 && data.series.some(s => s.values.some(v => v.v !== null));
 }
 
+/* Whether anything has a place on the axes: a scatter's points stand at their category's number,
+   and a value outside both fixed ends stands nowhere. */
+function hasPlace(c) {
+    if (c.type === 'pie' || c.type === 'donut' || c.el.hasAttribute('data-chart-stack')) return true;
+    const scatter = c.type === 'scatter';
+    const min = attrNumber(c.el, 'data-chart-min') ?? -Infinity, max = attrNumber(c.el, 'data-chart-max') ?? Infinity;
+    if (scatter && c.data.categories.every(cat => cat.x === null)) {
+        warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
+        return false;
+    }
+    const placed = c.data.series.some(s => s.values.some((p, j) => p.v !== null && p.v >= min && p.v <= max
+        && (!scatter || c.data.categories[j].x !== null)));
+    if (!placed) warnOnce('range', 'no value lies between data-chart-min and data-chart-max, so there is nothing to draw.');
+    return placed;
+}
+
 function render(c) {
     c.queued = false;
     c.type = typeOf(c.el);
     c.format = formatter(c.el);
     c.data = readData(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
-    c.el.setAttribute('data-chart-state', hasValues(c.data) ? 'ready' : 'empty');
+    const drawable = hasValues(c.data) && hasPlace(c);
+    c.el.setAttribute('data-chart-state', drawable ? 'ready' : 'empty');
+    // The drawing's patterns by tone, or null when it has none.
+    c.patterns = patterned(c) ? new Map() : null;
+    c.frame.toggleAttribute('data-chart-patterned', !!c.patterns);
 
     // In the chart's own pixels, so a CSS zoom — a wall screen's — enlarges the words with the marks.
     const box = c.plot.getBoundingClientRect(), z = window.sednaUi._.zoomOf(c.plot);
@@ -1237,7 +1363,7 @@ function render(c) {
     c.pie = null;
     c.layout = null;
     svg.setAttribute('viewBox', `0 0 ${Math.max(1, c.size.w)} ${Math.max(1, c.size.h)}`);
-    if (c.size.w < 16 || c.size.h < 16 || !hasValues(c.data)) {
+    if (c.size.w < 16 || c.size.h < 16 || !drawable) {
         c.focusLayer = c.underLayer = null;
         setActive(c, null);
         return;
@@ -1301,6 +1427,9 @@ function watchTheRoot() {
     // The page's direction and language change the axes; nothing else on the root does.
     new MutationObserver(() => { for (const c of charts) schedule(c); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
+    window.sednaUi._.onTheme(now => {
+        for (const c of charts) if (patterned(c) !== !!c.patterns) { if (now) render(c); else schedule(c); }
+    });
 }
 
 /** Starts the chart on an element the app wrote. Resolves its handle. */
@@ -1314,8 +1443,14 @@ function attach(el) {
         el, plot, svg,
         type: 'line', data: { categories: [], series: [] }, given: null,
         hidden: new Set(), points: [], active: null, keyed: false,
-        size: null, drawn: false, queued: false, saying: 0,
+        size: null, drawn: false, queued: false, saying: 0, patterns: null,
+        // Where the legend is as well: its swatches wear the drawing's patterns.
+        frame: el.closest('[data-chart-frame]') || el,
     };
+    // A key the app wrote as switched off: its series starts hidden.
+    for (const key of document.querySelectorAll('[data-chart-toggle][aria-pressed="false"]')) {
+        if (window.sednaUi._.chartOf(key) === el) c.hidden.add(key.getAttribute('data-chart-toggle'));
+    }
     el.__sednaChart = c;
     plot.__sednaChartOf = c;
     charts.add(c);
@@ -1417,6 +1552,7 @@ function sweep() {
         c.el.removeEventListener('focus', c.listeners.focus);
         c.el.removeEventListener('blur', c.listeners.blur);
         c.svg.remove();
+        c.frame.removeAttribute('data-chart-patterned');
         delete c.plot.__sednaChartOf;
         delete c.el.__sednaChart;
     }

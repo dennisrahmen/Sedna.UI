@@ -427,6 +427,9 @@ function watchRequired(e) {
     if (!form) return;
     const onSubmit = event => {
         if (e.disposed || !e.required || htmlOf(e.quill) !== '') return;
+        // What the browser itself does not check: a form or a button that says not to, and a
+        // field that is disabled or read-only.
+        if (form.noValidate || event.submitter?.formNoValidate || ta.matches(':disabled') || ta.readOnly) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         e.el.setAttribute('aria-invalid', 'true');

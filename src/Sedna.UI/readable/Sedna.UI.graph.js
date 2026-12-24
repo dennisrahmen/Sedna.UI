@@ -87,7 +87,7 @@ import cytoscape from '../lib/cytoscape/cytoscape.js';
 const TONE_TOKENS = {
     '1': '--viz-1', '2': '--viz-2', '3': '--viz-3', '4': '--viz-4', '5': '--viz-5', '6': '--viz-6',
     go: '--go-mark', warn: '--warn-mark', danger: '--danger-mark', info: '--info-mark',
-    muted: '--muted', brand: '--brand-soft', accent: '--accent-text',
+    muted: '--muted', brand: '--brand-soft', secret: '--secret-mark', accent: '--accent-text',
 };
 
 /* Friendly names first, then cytoscape's own, which are accepted as they are. The
@@ -137,7 +137,7 @@ function toneOf(value) {
     if (own(TONE_TOKENS, t)) return t;
     if (/^series-/.test(t) && own(TONE_TOKENS, t.slice(7))) return t.slice(7);
     if (/^--[a-z0-9-]+$/i.test(t)) return t;
-    warnOnce('tone:' + t, `"${t}" is not a tone. Use 1–6, go, warn, danger, info, muted, brand, accent, or a token name.`);
+    warnOnce('tone:' + t, `"${t}" is not a tone. Use 1–6, go, warn, danger, info, muted, brand, secret, accent, or a token name.`);
     return null;
 }
 
@@ -377,14 +377,23 @@ function valueOf(item, field) {
    ─────────────────────────────────────────────────────────────────────────── */
 
 function colourReader(host) {
+    // Outside forced colours, which would answer every token with the page's own text colour.
     const probe = document.createElement('span');
     probe.setAttribute('aria-hidden', 'true');
-    probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none';
+    probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;forced-color-adjust:none';
     host.appendChild(probe);
     const pixel = document.createElement('canvas');
     pixel.width = pixel.height = 1;
     const ctx = pixel.getContext('2d', { willReadFrequently: true });
     const cache = new Map();
+    const forced = matchMedia('(forced-colors: active)');
+
+    /* A series keeps its hue in forced colours and takes the reader's own ink with it, so it is
+       seen on their ground whichever way round that is — as a chart's marks and the legend's
+       swatches do (71-forced-colors.css). Every other token is a system colour there already. */
+    const inkOf = name => forced.matches && /^--viz-\d$/.test(name)
+        ? `color-mix(in oklab, var(${name}) 55%, CanvasText)`
+        : `var(${name})`;
 
     // Whatever the browser serialised, as rgba() — by painting it and reading it back.
     function rgba(value, fallback) {
@@ -405,7 +414,7 @@ function colourReader(host) {
             if (!name) return fallback;
             if (!cache.has(name)) {
                 probe.style.color = '';
-                probe.style.color = `var(${name})`;
+                probe.style.color = inkOf(name);
                 cache.set(name, rgba(getComputedStyle(probe).color, null));
             }
             return cache.get(name) ?? fallback;
@@ -460,6 +469,8 @@ function palette(colours) {
         soft: c('--fg-soft', fg),
         muted: c('--muted', fg),
         line: c('--border-strong', fg),
+        // A link, which has to be seen against the ground by itself.
+        link: c('--graph-line', c('--border-strong', fg)),
         border: c('--border', fg),
         brand: c('--brand-soft', fg),
         // The mark on the one chosen — the selected record and link, the root and the record in focus.
@@ -620,7 +631,18 @@ const held = ele => (zoomOf(ele) <= 1 ? 1 : 1 / Math.pow(zoomOf(ele), 0.8));
 const rootScale = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
 const labelMaxPx = k => 180 * k;
 // A dot's name smaller than this on screen is not drawn at all.
-const minNamePx = k => 6 * k;
+const minNamePx = k => 9 * k;
+/* A hub's name is what a map seen from far out is read by, so it never shrinks below that size:
+   the zoom handed to a hub follows the view where its name would. */
+const hubStep = (n, k, zoom) => labelPx(n, k) * zoom / (minNamePx(k) * 1.05);
+/* A link is never thinner on screen than this. Around dots a line's width is in the drawing, so
+   seen from far out it falls under a pixel and the browser fades it away: `thin` is the zoom, in
+   coarse steps, that such a link is widened for (40-view.js). */
+const MIN_LINE = 0.75;
+const lineWidth = (e, width) => Math.max(width, MIN_LINE / (e.data('thin') || 1));
+/* How strong an ordinary link is drawn. A few hundred lines are each read; thousands are read
+   as a texture, and at full strength they are a solid patch over the records. */
+const linkStrength = count => (count <= 600 ? 1 : Math.max(0.35, Math.sqrt(600 / count)));
 const labelPx = (n, k) => (10.5 + Math.min(n.data('degree') || 0, 14) * 0.2 + (n.data('hub') ? 1.5 : 0)) * k;
 const labelSize = (n, k) => labelPx(n, k) / zoomOf(n);
 
@@ -645,6 +667,9 @@ function textWidth(text, weight, px, family) {
     }
     return w * px / at;
 }
+/* A box's icon beside its name: its size, how far in it stands, and how far the name moves over
+   for it. Shared with the exported picture (60-export.js). */
+const boxIcon = k => ({ size: 16 * k, at: 12 * k, shift: 10 * k });
 const sizeOf = weight => Math.min(14 + 5 * Math.sqrt(Math.max(weight, 0)), 46);
 
 /* Where a dot's name goes. Beneath it, except in a hierarchy that runs sideways: there a
@@ -684,8 +709,11 @@ function styleFor(colours, icons, options, extra) {
     const toneColour = n => c(nodeTone(n, options), p.line);
     const box = n => (n.data('display') || options.nodes) === 'box';
     const nameOf = n => (box(n) ? n.data('boxLabel') : n.data('label')) || '';
-    const edgeTone = e => c(tokenOfTone(e.data('tone')), p.line);
-    const edgeWidth = e => (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1);
+    const edgeTone = e => c(tokenOfTone(e.data('tone')), p.link);
+    const edgeWidth = e => lineWidth(e, (e.data('weight') || 1) * held(e) * (options.nodes === 'box' ? 1.25 : 1));
+    const strength = linkStrength(options.links || 0);
+    // The icon of a box, in the size of its text.
+    const icon = boxIcon(k);
     // A run's colours (43-run.js): the agent's for what is running now, the semantic ones for the rest.
     const run = { agent: c('--agent-to', p.brand), go: c('--go-mark', p.line), warn: c('--warn-mark', p.line), danger: c('--danger-mark', p.line) };
     const lineIn = colour => ({ 'line-color': colour, 'target-arrow-color': colour, 'source-arrow-color': colour });
@@ -783,9 +811,9 @@ function styleFor(colours, icons, options, extra) {
                 'height': n => n.data('boxH') || 36 * k,
                 'background-color': p.raised,
                 'background-opacity': 1,
-                'background-width': 16,
-                'background-height': 16,
-                'background-position-x': 12,
+                'background-width': icon.size,
+                'background-height': icon.size,
+                'background-position-x': icon.at,
                 'background-position-y': '50%',
                 'border-width': 1.5,
                 'border-color': toneColour,
@@ -795,7 +823,7 @@ function styleFor(colours, icons, options, extra) {
                 'text-valign': 'center',
                 'text-halign': 'center',
                 'text-margin-y': 0,
-                'text-margin-x': n => (n.data('icon') ? 10 : 0),
+                'text-margin-x': n => (n.data('icon') ? icon.shift : 0),
                 'text-wrap': 'wrap',
                 'text-max-width': n => (n.data('boxW') || 120 * k) - (n.data('icon') ? 44 : 20) * k,
                 'line-height': 1.35,
@@ -931,15 +959,15 @@ function styleFor(colours, icons, options, extra) {
                 'curve-style': options.curve,
                 'taxi-direction': options.direction === 'LR' || options.direction === 'RL' ? 'horizontal' : 'vertical',
                 'taxi-turn': '50%',
-                'line-color': p.line,
+                'line-color': p.link,
                 'line-style': 'solid',
                 'line-dash-pattern': [6, 4],
-                'target-arrow-color': p.line,
-                'source-arrow-color': p.line,
+                'target-arrow-color': p.link,
+                'source-arrow-color': p.link,
                 ...arrows(options.arrows),
                 'arrow-scale': options.nodes === 'box' ? 0.9 : 0.7,
                 // The line fades, not the label on it — arrowheads fade with the line.
-                'line-opacity': options.nodes === 'box' ? 0.8 : 0.4,
+                'line-opacity': strength,
                 'label': '',
                 'font-size': (dots ? 10 : 11) * k,
                 'font-family': p.font,
@@ -962,14 +990,14 @@ function styleFor(colours, icons, options, extra) {
         // The links of a folded group, redrawn to it: straight, so every link between the same
         // two ends is one line rather than a fan of parallel curves.
         { selector: 'edge.cy-expand-collapse-meta-edge', style: { 'curve-style': 'straight' } },
-        { selector: 'edge[?muted]', style: { 'line-opacity': 0.2 } },
-        // A bridge between two islands is the quietest line on the map until its record is pointed at.
-        { selector: 'edge[?across]', style: { 'line-opacity': options.nodes === 'box' ? 0.5 : 0.16 } },
+        { selector: 'edge[?muted]', style: { 'line-opacity': 0.6 * strength } },
+        // A bridge between two islands is quieter than the links inside them until its record is pointed at.
+        { selector: 'edge[?across]', style: { 'line-opacity': 0.85 * strength } },
         // A run's links: each in its target's state unless it has its own (43-run.js).
         { selector: 'edge[run = "next"]', style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.brand), 'line-opacity': 0.5 } },
         {
             selector: 'edge[run = "skipped"]',
-            style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.line), 'line-opacity': options.nodes === 'box' ? 0.35 : 0.2 },
+            style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4], ...lineIn(p.link), 'line-opacity': 0.6 },
         },
         // The way the run went: data arrived where it waits as much as where it was done with.
         { selector: 'edge[run = "waiting"], edge[run = "done"]', style: { 'line-style': 'solid', ...lineIn(run.go), 'line-opacity': 1 } },
@@ -994,7 +1022,7 @@ function styleFor(colours, icons, options, extra) {
         { selector: 'node.lit', style: { 'color': p.fg, 'label': nameOf, ...raise(10) } },
         {
             selector: 'edge.lit',
-            style: { 'line-opacity': 1, 'width': e => Math.max(2, (e.data('weight') || 1) * 1.6) * held(e), ...raise(10) },
+            style: { 'line-opacity': 1, 'width': e => lineWidth(e, Math.max(2, (e.data('weight') || 1) * 1.6) * held(e)), ...raise(10) },
         },
         ...(options.edgeLabels === 'none' ? [] : [{ selector: 'edge.lit[?label]', style: { 'label': 'data(label)', ...edgeName } }]),
         {
@@ -1295,13 +1323,22 @@ async function arrangeWith(cy, name, options, frame) {
         case 'dagre':
             await plugin('dagre');
             if (cy.destroyed()) return;
+            // A link whose name is showing is as long as the name: beside it where the ranks run
+            // sideways, two lines of it where they run down.
+            const ts = options.textScale || 1;
+            const named = options.edgeLabels === 'always' ? visible.edges('[?label]') : cy.collection();
+            const sideways = direction === 'LR' || direction === 'RL';
+            const font = getComputedStyle(frame || document.body).fontFamily;
+            const nameRoom = named.empty() ? 0
+                : sideways ? most(named, e => textWidth(e.data('label'), 400, (box ? 11 : 10) * ts, font), 0) + 32 * ts
+                    : 2 * 15 * ts + 32 * ts;
             await settled(visible.layout({
                 name: 'dagre',
                 fit: false,
                 animate: false,
                 rankDir: direction,
                 nodeSep: (box ? 28 : 36) * spacing,
-                rankSep: (box ? 56 : 72) * spacing,
+                rankSep: Math.max((box ? 56 : 72) * spacing, nameRoom),
                 edgeSep: 12 * spacing,
                 ranker: 'network-simplex',
                 // How hard a link holds its ends in line: a light one — a dotted-line report,
@@ -1890,14 +1927,15 @@ const inBox = (p, b) => p.x >= b.x1 && p.x <= b.x2 && p.y >= b.y1 && p.y <= b.y2
    off screen too. What is hidden takes it when it is shown, as a filter lays it out. */
 function rezoom(g, all) {
     const cy = g.cy;
+    const box = all ? null : nearView(cy);
+    widen(g, box);
     if (g.options.nodes === 'box') return;
     const step = g.step;
-    const box = all ? null : nearView(cy);
     const labelled = g.options.edgeLabels === 'always';
     const stale = [];
     cy.nodes().forEach(n => {
         const z = n.data('zoom');
-        if (z === step || n.hasClass('hidden') || (box && !inBox(n.position(), box))) return;
+        if (z === stepFor(g, n) || n.hasClass('hidden') || (box && !inBox(n.position(), box))) return;
         if (step <= 1 && (z ?? 1) <= 1 && n.hasClass('unlabelled') && !n.hasClass('lit')) return;
         // A box is drawn at the zoom like a diagram: nothing in it is held.
         if (!n.isParent() && n.data('display') === 'box') return;
@@ -1908,14 +1946,35 @@ function rezoom(g, all) {
         if (z === step || e.hasClass('hidden') || !(step > 1 || z > 1 || labelled || e.hasClass('lit'))) return;
         if (!box || inBox(e.source().position(), box) || inBox(e.target().position(), box)) stale.push(e);
     });
-    if (stale.length) cy.batch(() => cy.collection(stale).data('zoom', step));
+    if (stale.length) cy.batch(() => stale.forEach(ele => ele.data('zoom', stepFor(g, ele))));
+}
+
+/* The zoom one element is styled at: the step, except for a hub seen from so far out that its
+   name would fall under the size a name is drawn at. Not where names are measured into the
+   layout, which would make room for a larger name by seeing the drawing from further out. */
+function stepFor(g, ele) {
+    if (!ele.isNode() || !ele.data('hub') || ele.isParent() || measuresNames(g)) return g.step;
+    return Math.max(MIN_ZOOM, Math.min(g.step, stepOf(hubStep(ele, g.options.textScale, ownZoom(g)))));
+}
+
+/* Links whose line would be under MIN_LINE on screen, widened for the zoom: in steps of a
+   third, so a view that zooms restyles them a few times and not at every step. */
+function widen(g, box) {
+    const cy = g.cy;
+    const zoom = ownZoom(g);
+    const thin = zoom >= MIN_LINE ? 1 : Math.pow(0.75, Math.ceil(Math.log(zoom) / Math.log(0.75)));
+    const stale = cy.edges().filter(e => (e.data('thin') ?? 1) !== thin && !e.hasClass('hidden')
+        && (!box || inBox(e.source().position(), box) || inBox(e.target().position(), box)));
+    if (stale.nonempty()) cy.batch(() => stale.data('thin', thin));
 }
 
 /* Names shown again, with the zoom they were let off while hidden — in the batch that
    shows them, so each is restyled once. */
 function named(g, nodes) {
-    const stale = nodes.filter(n => n.data('zoom') !== g.step);
-    if (stale.nonempty()) stale.data('zoom', g.step);
+    nodes.forEach(n => {
+        const step = stepFor(g, n);
+        if (n.data('zoom') !== step) n.data('zoom', step);
+    });
     nodes.removeClass('unlabelled');
 }
 
@@ -2000,14 +2059,19 @@ function placeNames(g, all) {
        the floor, where a name shrinks with the drawing. Its room is measured at the size it
        is drawn: measured at the scale alone, a name drawn up to 3.6% larger than its room
        wrote its outline over the next one whenever the view rested just above a step. */
-    const drawn = zoom / (g.step || 1);
     const ranked = nodes.toArray().map(n => ({ n, rank: labelPriority(n) })).sort((a, b) => b.rank - a.rank);
     for (const { n, rank } of ranked) {
         const at = n.position();
         const x = at.x * zoom + pan.x;
         const y = at.y * zoom + pan.y;
         const r = ((n.data('size') || 20) * held(n) * zoom) / 2;
+        const drawn = zoom / (stepFor(g, n) || 1);
         const px = labelPx(n, g.options.textScale) * drawn;
+        // Too small to be drawn: it takes no room from one that is.
+        if (px < minNamePx(g.options.textScale) * s) {
+            place({ x1: x - r, x2: x + r, y1: y - r, y2: y + r });
+            continue;
+        }
         const bold = n.data('hub') || n.data('root') || n.hasClass('focus');
         const w = Math.min(textWidth(n.data('label') || '', bold ? 600 : 400, px, font), labelMaxPx(g.options.textScale) * drawn) + 8 * s;
         const box = side === 'right' ? { x1: x + r + 3 * s, x2: x + r + 3 * s + w, y1: y - px * 0.85, y2: y + px * 0.85 }
@@ -2084,7 +2148,7 @@ function light(g, node) {
         }
         // What is lit shows its name, which is sized on the screen: it takes the zoom a
         // name that is showing has — a link's, and a record's the declutter had hidden.
-        if (g.options.nodes !== 'box') near.filter(e => e.data('zoom') !== g.step).data('zoom', g.step);
+        if (g.options.nodes !== 'box') near.forEach(e => { const step = stepFor(g, e); if (e.data('zoom') !== step) e.data('zoom', step); });
     });
     g.lit = near;
     g.kept = near.empty() ? cy.collection() : keep;
@@ -2544,8 +2608,8 @@ function minimap(g, canvas) {
 
         const edges = cy.edges().not('.hidden');
         if (edges.length < 6000) {
-            ctx.strokeStyle = p.line;
-            ctx.globalAlpha = 0.35;
+            ctx.strokeStyle = p.link;
+            ctx.globalAlpha = 0.6 * linkStrength(edges.length);
             ctx.lineWidth = Math.max(0.5, dpr * 0.6);
             ctx.beginPath();
             edges.forEach(e => {
@@ -2782,7 +2846,7 @@ function tips(g) {
         up.at = whereOf(r);
         if (up.tip) place(up.tip, r);
         // Above the record: its name is written beneath it, and a bubble below would cover it.
-        else window.sednaUi.tips.at(r, up.words, 'top');
+        else window.sednaUi.tips.at(r, up.words, 'top', g.el);
     }
 
     // The page has one bubble: Escape, a scroll or another hint takes it, and it is not taken back.
@@ -4056,6 +4120,7 @@ function svgOf(g, ground) {
     const pad = 24;
     const x0 = bb.x1 - pad, y0 = bb.y1 - pad, w = bb.w + pad * 2, h = bb.h + pad * 2;
     const font = palette(g.colours).font;
+    const boxed = boxIcon(g.options.textScale || 1);
     const out = [];
     const title = g.el.getAttribute('aria-label');
     out.push(`<svg xmlns="${SVG_NS}" viewBox="${num(x0)} ${num(y0)} ${num(w)} ${num(h)}" width="${Math.round(w)}" height="${Math.round(h)}" role="img"${title ? ` aria-label="${esc(title)}"` : ''} font-family="${esc(font)}">`);
@@ -4123,9 +4188,9 @@ function svgOf(g, ground) {
         }
         const icon = n.data('icon') ? g.icons.image(n.data('icon'), box ? stroke : ground, 32) : null;
         if (icon) {
-            // A box's icon sits 12px in from its left edge (background-position-x); a dot's is centred.
-            const size = box ? 16 : Math.min(nw, nh) * 0.56;
-            const ix = box ? p.x - nw / 2 + 12 : p.x - size / 2;
+            // A box's icon sits in from its left edge, as on the canvas; a dot's is centred.
+            const size = box ? boxed.size : Math.min(nw, nh) * 0.56;
+            const ix = box ? p.x - nw / 2 + boxed.at : p.x - size / 2;
             parts.push(`<image href="${icon}" x="${num(ix)}" y="${num(p.y - size / 2)}" width="${num(size)}" height="${num(size)}"/>`);
         }
         const label = n.style('label');
@@ -4138,7 +4203,7 @@ function svgOf(g, ground) {
                 const lines = wrapLines(label, maxW, `${weight} ${size}px ${font}`);
                 const lh = size * 1.35;
                 const top = p.y - ((lines.length - 1) * lh) / 2;
-                const tx = p.x + (n.data('icon') ? 10 : 0);
+                const tx = p.x + (n.data('icon') ? boxed.shift : 0);
                 parts.push(`<text x="${num(tx)}" y="${num(top)}" text-anchor="middle" dominant-baseline="middle" font-size="${num(size)}" font-weight="${weight}" fill="${colour}">`
                     + lines.map((l, i) => `<tspan x="${num(tx)}" y="${num(top + i * lh)}">${esc(l)}</tspan>`).join('') + '</text>');
             } else {
@@ -4644,10 +4709,13 @@ function nodeDetail(ele, extra) {
    it is built from has changed: one of the options it reads, the app's own rules, or a
    colour (`force`, from a repaint). Laying the drawing out again, or changing an option the
    stylesheet does not read, restyles nothing. */
-const STYLE_OPTIONS = ['nodes', 'layout', 'direction', 'curve', 'curveChosen', 'edgeLabels', 'arrows', 'colourBy', 'veil'];
+const STYLE_OPTIONS = ['nodes', 'layout', 'direction', 'curve', 'curveChosen', 'edgeLabels', 'arrows', 'colourBy', 'veil', 'links'];
+/* How many links, as far as the stylesheet cares: every count it draws at full strength is one. */
+const linksOf = g => (linkStrength(g.model.edges.length) === 1 ? 0 : Math.round(g.model.edges.length / 200) * 200);
 const styleKeyOf = o => STYLE_OPTIONS.map(k => String(o[k])).join('|');
 
 function restyle(g, force) {
+    if (g.model) g.options.links = linksOf(g);
     const key = styleKeyOf(g.options);
     if (force || key !== g.styleKey) {
         g.styleKey = key;
@@ -4665,6 +4733,7 @@ function colouring(g) {
 function changed(g) {
     // Taken down while what changed it was still under way: there is no one to tell.
     if (g.disposed) return null;
+    restyle(g);
     const s = stats(g);
     const empty = g.model.nodes.length === 0;
     // Still waiting for the records a call will bring: the wait stays up, not "empty".
@@ -5065,6 +5134,15 @@ function repaint(g) {
     g.minimap?.now();
 }
 
+/* The canvas painted at once rather than at the engine's next frame, which does not come
+   before the browser takes the page for paper. */
+function paintNow(g) {
+    const r = g.cy.container() ? g.cy.renderer() : null;
+    if (!r?.data?.canvasNeedsRedraw) return;
+    r.data.canvasNeedsRedraw.fill(true);
+    r.render({});
+}
+
 function wire(g) {
     const cy = g.cy;
     const el = g.el;
@@ -5248,14 +5326,8 @@ function wire(g) {
     // contrast — and the canvas is the one surface CSS cannot reach.
     let paint = 0;
     const soon = () => { clearTimeout(paint); paint = setTimeout(() => repaint(g), 16); };
-    const theme = new MutationObserver(soon);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-variant', 'data-cvd', 'data-density', 'class', 'style'] });
-    g.observers.push(theme);
-    for (const q of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
-        const mq = window.matchMedia(q);
-        mq.addEventListener('change', soon);
-        g.listeners.push(() => mq.removeEventListener('change', soon));
-    }
+    // `now` before the page is printed: the paper is drawn from what is on the canvas then.
+    g.listeners.push(window.sednaUi._.onTheme(now => { if (now) { repaint(g); paintNow(g); } else soon(); }));
     g.listeners.push(() => clearTimeout(paint));
 
     // A run's motion (43-run.js) stops in a tab nobody is looking at and for a reader who
@@ -5356,6 +5428,7 @@ async function start(g) {
     if (g.disposed) return;
 
     const count = g.model.nodes.length + g.model.edges.length;
+    g.options.links = linksOf(g);
     declareEngineStyle();
     g.cy = cytoscape({
         headless: true,

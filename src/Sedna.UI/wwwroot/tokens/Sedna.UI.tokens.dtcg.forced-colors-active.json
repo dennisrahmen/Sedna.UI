@@ -155,6 +155,8 @@
         "secret-fg": "CanvasText",
         "secret-hover": "color-mix(in srgb, var(--secret-fg), var(--secret-bg) 15%)",
         "secret-mark": "CanvasText",
+        "series-gap": "Canvas",
+        "series-ink": "color-mix(in oklab, currentColor 55%, CanvasText)",
         "sev-1-bg": "CanvasText",
         "sev-1-border": "CanvasText",
         "sev-1-fg": "Canvas",

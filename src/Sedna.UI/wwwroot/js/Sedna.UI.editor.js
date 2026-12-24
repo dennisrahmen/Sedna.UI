@@ -232,6 +232,7 @@ function watchRequired(e) {
     if (!form) return;
     const onSubmit = event => {
         if (e.disposed || !e.required || htmlOf(e.quill) !== '') return;
+        if (form.noValidate || event.submitter?.formNoValidate || ta.matches(':disabled') || ta.readOnly) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         e.el.setAttribute('aria-invalid', 'true');

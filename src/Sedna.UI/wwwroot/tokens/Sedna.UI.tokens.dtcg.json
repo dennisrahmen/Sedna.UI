@@ -130,6 +130,7 @@
         "safe-inline-end": "env(safe-area-inset-right, 0px)",
         "safe-inline-start": "env(safe-area-inset-left, 0px)",
         "scrollbar-width": "auto",
+        "series-ink": "currentColor",
         "sink-600": "min(1, 0.1783 / var(--lum))",
         "sink-700": "min(1, 0.135 / var(--lum))",
         "sink-800": "min(1, 0.105 / var(--lum))",

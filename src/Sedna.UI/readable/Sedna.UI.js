@@ -1126,6 +1126,7 @@ window.sednaUi = window.sednaUi || {};
 
     ui.tips = (function () {
         var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
+        var owner = null;       // the element a hint placed with `at` belongs to
         var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
@@ -1185,6 +1186,7 @@ window.sednaUi = window.sednaUi || {};
             var vis = (el.innerText || '').trim();
             if (vis && vis.indexOf(tip) !== -1 && !clipped(el)) return hide();
 
+            owner = null;
             put(tip, el.getBoundingClientRect(), side(el));
             link(el, tip);
             if (unwatch) unwatch();
@@ -1268,6 +1270,7 @@ window.sednaUi = window.sednaUi || {};
 
         function hide() {
             current = null;
+            owner = null;
             clearTimeout(showTimer);
             clearTimeout(leaveTimer);
             if (unwatch) { unwatch(); unwatch = null; }
@@ -1321,9 +1324,15 @@ window.sednaUi = window.sednaUi || {};
             // the hint the press is about to dismiss.
             if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
         });
-        document.addEventListener('focusout', hide);
+        // A hint placed with `at` stays while the focus or the press is its owner's: a tap on a
+        // chart shows the hint first, and the browser sends its mousedown and moves the focus after.
+        function owned(node) { return !!owner && node instanceof Node && owner.contains(node); }
+        document.addEventListener('focusout', function (e) {
+            if (!owned(e.relatedTarget)) hide();
+        });
         document.addEventListener('mousedown', function (e) {
             if (tipEl && e.target instanceof Node && tipEl.contains(e.target)) return;   // selecting the hint's text
+            if (owned(e.target)) return;
             if (!held) hide();   // a click dismisses its own hint; a long press is showing it
         });
 
@@ -1385,12 +1394,15 @@ window.sednaUi = window.sednaUi || {};
                bottom, width, height }, as getBoundingClientRect returns); `pos` is
                top, bottom, left or right, and flips like data-tip-pos. Shows at once:
                the caller has already decided the pointer is resting. `hide()` takes it
-               down, and so does the next hint anywhere on the page. */
-            at: function (rect, text, pos) {
+               down, and so does the next hint anywhere on the page. `of` is the element the
+               hint belongs to: a press or the focus inside it leaves the hint standing. */
+            at: function (rect, text, pos, of) {
                 if (!text || !rect || api.enabled === false) return hide();
                 current = null;
+                owner = of || null;
                 unlink();
                 clearTimeout(showTimer);
+                clearTimeout(leaveTimer);
                 put(String(text), rect, pos);
             },
             // A boolean, where the gate is a function: what an app holds in C#.
@@ -13912,6 +13924,8 @@ window.sednaUi = window.sednaUi || {};
      .table--sticky-foot tfoot              the table          --table-foot-measured
      .sticky-group-head                     its parent         --group-head-measured
      .cal-agenda-head                       its parent         --cal-agenda-head-measured
+     .cal-week-head                         its parent         --cal-week-head-measured
+     .table--pin-start, --pin-end's cell    the table          --table-pin-start-measured, --table-pin-end-measured
      .chat-day                              its parent         --chat-day-measured
 
    The head's height is the `<thead>` less its filter row, which is written apart; the
@@ -13924,6 +13938,10 @@ window.sednaUi = window.sednaUi || {};
    back is answered once and the observer below does not loop. When a part leaves, its
    value goes from its host with it. Without the script the stylesheet assumes one line of
    each. Nothing here is a public member: the properties are the whole contract.
+
+   It also writes `data-table-wide` on a card, or a card's body, whose table is wider than it, and
+   30-cards.css lets that one scroll: a table's head sticks to the page while the table fits, and
+   the columns stay in reach when it does not.
 
    It also writes `data-stuck` on a `.toolbar--sticky` while it stands at its edge, which
    35-toolbar.css reads for a compact toolbar: the toolbar's top is where its `top` puts
@@ -13946,7 +13964,9 @@ window.sednaUi = window.sednaUi || {};
 (function (ui) {
 
     var SELECTOR = '.toolbar--sticky, .form-actions--sticky, .form-actions--save-bar, .table--sticky, '
-        + '.sticky-group-head, .cal-agenda-head, .chat-day';
+        + '.sticky-group-head, .cal-agenda-head, .cal-week-head, .chat-day, .table--pin-start, .table--pin-end';
+    // The tables a card holds with nothing round them.
+    var IN_CARD = '.card > .table, .card > .tab-panel > .table, .card-body > .table';
 
     // host -> { property: value } as last written, so what has gone can be taken off.
     var written = new Map();
@@ -13964,6 +13984,10 @@ window.sednaUi = window.sednaUi || {};
     // kiosk frame — the box is drawn larger than that.
     function height(el) {
         return el.getBoundingClientRect().height / ui._.zoomOf(el);
+    }
+
+    function width(el) {
+        return el.getBoundingClientRect().width / ui._.zoomOf(el);
     }
 
     function note(want, host, prop, value) {
@@ -13997,11 +14021,15 @@ window.sednaUi = window.sednaUi || {};
             } else if (part.matches('.cal-agenda-head')) {
                 watched.push(part);
                 note(want, host, '--cal-agenda-head-measured', height(part));
+            } else if (part.matches('.cal-week-head')) {
+                watched.push(part);
+                note(want, host, '--cal-week-head-measured', height(part));
             } else if (part.matches('.chat-day')) {
                 watched.push(part);
                 note(want, host, '--chat-day-measured', height(part));
-            } else if (part.matches('.table--sticky')) {
-                collectTable(part, want, watched);
+            } else {
+                if (part.matches('.table--sticky')) collectTable(part, want, watched);
+                collectPins(part, want, watched);
             }
         }
     }
@@ -14027,6 +14055,32 @@ window.sednaUi = window.sednaUi || {};
         }
     }
 
+    // A pinned column is as wide as its cell in any row that has one, and a cell that spans is not pinned.
+    function collectPins(table, want, watched) {
+        ['start', 'end'].forEach(function (edge) {
+            if (!table.classList.contains('table--pin-' + edge)) return;
+            var cell = table.querySelector(':scope > * > tr > :' + (edge === 'start' ? 'first' : 'last') + '-child:not([colspan])');
+            if (!cell) return;
+            watched.push(cell);
+            note(want, table, '--table-pin-' + edge + '-measured', width(cell));
+        });
+    }
+
+    // A pixel of play, as a table's width is a fraction and a box's is not.
+    var wide = new Set();
+    function markWide(watched) {
+        var now = new Set(), tables = document.querySelectorAll(IN_CARD);
+        for (var i = 0; i < tables.length; i++) {
+            var box = tables[i].parentElement;
+            if (box.matches('.tab-panel')) box = box.parentElement;
+            watched.push(tables[i], box);
+            if (tables[i].offsetWidth > box.clientWidth + 1) now.add(box);
+        }
+        wide.forEach(function (box) { if (!now.has(box)) box.removeAttribute('data-table-wide'); });
+        now.forEach(function (box) { if (!box.hasAttribute('data-table-wide')) box.setAttribute('data-table-wide', ''); });
+        wide = now;
+    }
+
     // The parts whose size is observed and the hosts whose style is, so a pass observes only
     // what is new: observing a part again would report its size again, and every report is a pass.
     var observed = new Set(), styled = new Set();
@@ -14034,6 +14088,7 @@ window.sednaUi = window.sednaUi || {};
     function refresh() {
         var want = new Map(), watched = [];
         collect(document.querySelectorAll(SELECTOR), want, watched);
+        markWide(watched);
 
         // What has gone: a host that lost a part, or a part that lost its host.
         written.forEach(function (props, host) {
@@ -14120,8 +14175,11 @@ window.sednaUi = window.sednaUi || {};
     // The scrollers round an element, nearest first, ending with the document (null).
     function scrollersOf(el) {
         var list = [];
-        for (var s = ui._.scrollerOf(el); s; s = ui._.scrollerOf(s)) list.push(s);
-        list.push(null);
+        for (var p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+            var style = getComputedStyle(p), down = /auto|scroll/.test(style.overflowY), across = /auto|scroll/.test(style.overflowX);
+            if (down || across) list.push({ el: p, down: down, across: across });
+        }
+        list.push({ el: null, down: true, across: true });
         return list;
     }
 
@@ -14142,7 +14200,9 @@ window.sednaUi = window.sednaUi || {};
         if (!el.isConnected || !el.matches(':focus-visible')) return;
         var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
         var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
-        if (!top && !bottom) return;
+        // Sideways a browser does not scroll at all for an element of which a small part shows.
+        var left = (parseFloat(style.scrollMarginLeft) || 0) * zoom, right = (parseFloat(style.scrollMarginRight) || 0) * zoom;
+        if (!top && !bottom && !left && !right) return;
         var scrollers = scrollersOf(el);
         // A pass moves the element in each scroller that has a part over it, nearest first. What is over it is
         // found by what is painted, and nothing is painted outside the viewport: a part of an inner scroller that
@@ -14150,27 +14210,37 @@ window.sednaUi = window.sednaUi || {};
         for (var pass = 0; pass < scrollers.length; pass++) {
             var moved = false;
             for (var i = 0; i < scrollers.length; i++) {
-                var scroller = scrollers[i], rect = el.getBoundingClientRect(), edge, z = 1;
+                var scroller = scrollers[i].el, rect = el.getBoundingClientRect(), edge, z = 1;
                 if (scroller) {
                     var box = scroller.getBoundingClientRect();
                     z = ui._.zoomOf(scroller);
-                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z };
+                    edge = { top: box.top + scroller.clientTop * z, bottom: box.top + (scroller.clientTop + scroller.clientHeight) * z,
+                             left: box.left + scroller.clientLeft * z, right: box.left + (scroller.clientLeft + scroller.clientWidth) * z };
                 } else {
-                    edge = { top: 0, bottom: document.documentElement.clientHeight };
+                    edge = { top: 0, bottom: document.documentElement.clientHeight, left: 0, right: document.documentElement.clientWidth };
                 }
-                if (rect.height > edge.bottom - edge.top - top - bottom) continue;
-                var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
-                var by = 0;
+                var by = 0, across = 0;
                 // A pixel of play: a sub-pixel overlap of a fractional layout is not worth a scroll.
-                if (rect.top < edge.top + top - 1) {
-                    if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
-                } else if (rect.bottom > edge.bottom - bottom + 1) {
-                    if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                if (scrollers[i].down && (top || bottom) && rect.height <= edge.bottom - edge.top - top - bottom) {
+                    var x = Math.min(Math.max(rect.left, 0) + Math.min(rect.width / 2, 8), document.documentElement.clientWidth - 1);
+                    if (rect.top < edge.top + top - 1) {
+                        if (coveredAt(el, x, Math.min(Math.max(rect.top, edge.top) + 1, rect.bottom - 1))) by = rect.top - (edge.top + top);
+                    } else if (rect.bottom > edge.bottom - bottom + 1) {
+                        if (coveredAt(el, x, Math.max(Math.min(rect.bottom, edge.bottom) - 1, rect.top + 1))) by = rect.bottom - (edge.bottom - bottom);
+                    }
                 }
-                if (!by) continue;
+                if (scrollers[i].across && (left || right) && rect.width <= edge.right - edge.left - left - right) {
+                    var y = Math.min(Math.max(rect.top, 0) + Math.min(rect.height / 2, 8), document.documentElement.clientHeight - 1);
+                    if (rect.left < edge.left + left - 1) {
+                        if (coveredAt(el, Math.min(Math.max(rect.left, edge.left) + 1, rect.right - 1), y)) across = rect.left - (edge.left + left);
+                    } else if (rect.right > edge.right - right + 1) {
+                        if (coveredAt(el, Math.max(Math.min(rect.right, edge.right) - 1, rect.left + 1), y)) across = rect.right - (edge.right - right);
+                    }
+                }
+                if (!by && !across) continue;
                 moved = true;
-                if (scroller) scroller.scrollBy({ top: by / z, behavior: 'instant' });
-                else window.scrollBy({ top: by, behavior: 'instant' });
+                if (scroller) scroller.scrollBy({ top: by / z, left: across / z, behavior: 'instant' });
+                else window.scrollBy({ top: by, left: across, behavior: 'instant' });
             }
             if (!moved) break;
         }
@@ -17573,6 +17643,7 @@ window.sednaUi = window.sednaUi || {};
    the engine, and nothing is added to the host page.
 
      var graphs = ui._.surface({
+         name: 'graph',                     names its attributes: data-graph-state, data-graph-frame
          selector: '[data-graph]',          what the app writes
          module: 'Sedna.UI.graph.js',       the ES module beside this file; it exports attach and sweep
          eager: 'data-graph-eager',         start at once rather than when scrolled near
@@ -17585,11 +17656,23 @@ window.sednaUi = window.sednaUi || {};
        starts when it comes within a screen of the viewport, unless it is eager;
      * disposing one whose element has left the document (the module's `sweep`), so a
        Blazor navigation does not leave an engine running for a page that is gone;
+     * starting one again when its element comes back: the sweep forgets what it disposed;
+     * a module that did not arrive. Loading is tried a few times; after that the element
+       carries `data-<name>-state="error"`, and it is tried again when the browser is back
+       online, when the tab is shown again and when the reader scrolls back to it. An
+       `attach` that fails sets the same state and is not tried again: the markup is what is
+       wrong. An element without a `failed` message of the app's also carries
+       `data-surface-fallback`, and the stylesheet shows its text alternative instead;
+     * the theme, for what is painted rather than styled: `ui._.onTheme(fn)` runs `fn` when
+       anything on the root or in the browser's settings may have changed a colour;
+     * paper. A surface prints with the light variant's tokens, set on it — or on the
+       frame around it, `data-<name>-frame` or `.<name>-frame`, so that a legend matches — from `beforeprint` to
+       `afterprint`, and what is painted is painted again for both;
      * waiting on a prerendered Blazor page. Interactive rendering replaces the markup
        the server prerendered, element for element, once the circuit or the WebAssembly
        runtime has started — so a surface started before that would start twice, in
        markup about to go. When the page carries Blazor's interactive markers, surfaces
-       start only once Sedna.UI.lib.module.js calls `release`, and the replaced markup
+       start only once Sedna.UI.lib.module.js calls `sednaUi.surfaces.release`, and the replaced markup
        has settled, or after a few seconds regardless.
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
@@ -17604,6 +17687,66 @@ window.sednaUi = window.sednaUi || {};
     var held = false;
     var holdTimer = 0;
     var booted = false;
+
+    /* ── The theme ──
+       Every attribute the library writes on the root that can change a colour or a font
+       (10-settings.js), and where an app puts its own. */
+    var THEME_ATTRIBUTES = ['class', 'style', 'data-theme', 'data-variant', 'data-cvd', 'data-contrast', 'data-density'];
+    var THEME_QUERIES = ['(prefers-color-scheme: dark)', '(forced-colors: active)', '(prefers-contrast: more)'];
+    var themed = [];
+
+    // `now` is true when the caller cannot wait: the page is about to be printed.
+    function recolour(now) {
+        themed.slice().forEach(function (fn) { fn(now === true); });
+    }
+
+    ui._.onTheme = function (fn) {
+        if (!themed.length) {
+            new MutationObserver(function () { recolour(false); })
+                .observe(document.documentElement, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
+            THEME_QUERIES.forEach(function (q) {
+                matchMedia(q).addEventListener('change', function () { recolour(false); });
+            });
+        }
+        themed.push(fn);
+        return function () { themed = themed.filter(function (f) { return f !== fn; }); };
+    };
+
+    /* ── Paper ── */
+    var onPaper = [];
+    window.addEventListener('beforeprint', function () {
+        if (onPaper.length) return;
+        surfaces.forEach(function (s) {
+            s.begun().forEach(function (el) {
+                var host = el.closest('[data-' + s.name + '-frame], .' + s.name + '-frame') || el;
+                if (host.hasAttribute('data-variant') || getComputedStyle(host).colorScheme === 'light') return;
+                host.setAttribute('data-variant', 'light');
+                onPaper.push(host);
+            });
+        });
+        if (!onPaper.length) return;
+        surfaces.forEach(function (s) {
+            s.begun().forEach(function (el) { if (el.closest('[data-variant="light"]')) el.setAttribute('data-surface-paper', ''); });
+        });
+        recolour(true);
+        document.querySelectorAll('[data-surface-paper] canvas').forEach(asPixels);
+    });
+    /* What a canvas is painted with while the page is being printed is replayed as drawing
+       commands, and Chromium replays an absolute transform from the page's corner: the drawing
+       is lost and the corner erased. Pixels put back into it are printed as they are. */
+    function asPixels(canvas) {
+        var ctx = canvas.width && canvas.height ? canvas.getContext('2d') : null;
+        if (!ctx) return;
+        try { ctx.putImageData(ctx.getImageData(0, 0, canvas.width, canvas.height), 0, 0); }
+        catch { /* A picture from another origin was drawn into it, and it cannot be read. */ }
+    }
+
+    window.addEventListener('afterprint', function () {
+        if (!onPaper.length) return;
+        document.querySelectorAll('[data-surface-paper]').forEach(function (el) { el.removeAttribute('data-surface-paper'); });
+        onPaper.splice(0).forEach(function (host) { host.removeAttribute('data-variant'); });
+        recolour(true);
+    });
 
     function interactiveMarkers() {
         var walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT);
@@ -17661,16 +17804,34 @@ window.sednaUi = window.sednaUi || {};
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
+    // How long to wait before each further try at a module that did not arrive.
+    var AGAIN = [400, 1600];
+
     function surface(spec) {
+        var name = spec.name;
+        var state = 'data-' + name + '-state';
         var loading = null;
+        var tries = 0;
         var seen = '__sednaSeen:' + spec.module;
         var started = '__sednaStarted:' + spec.module;
         var queued = false;
+        var begun = new Set();    // elements started and not yet let go
+        var missed = new Map();   // elements whose module did not arrive, and whether they have been out of view since
+
+        function fetchModule(again) {
+            var url = new URL(spec.module, here || document.baseURI);
+            // Safari answers a second import of an address that failed from memory.
+            if (tries++) url.searchParams.set('retry', String(tries - 1));
+            return import(url.href).catch(function (e) {
+                if (again >= AGAIN.length) throw e;
+                return new Promise(function (next) { setTimeout(next, AGAIN[again]); })
+                    .then(function () { return fetchModule(again + 1); });
+            });
+        }
 
         function load() {
             if (!loading) {
-                var url = new URL(spec.module, here || document.baseURI).href;
-                loading = import(url).catch(function (e) {
+                loading = fetchModule(0).catch(function (e) {
                     loading = null;
                     throw e;
                 });
@@ -17678,22 +17839,50 @@ window.sednaUi = window.sednaUi || {};
             return loading;
         }
 
+        function failed(el) {
+            el.setAttribute(state, 'error');
+            if (!el.querySelector('.' + name + '-empty--failed')) el.setAttribute('data-surface-fallback', '');
+        }
+
         var watching = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
+                    var el = entry.target;
+                    // One that failed in view is tried again once it has been out of view.
+                    if (missed.has(el) && !(entry.isIntersecting && missed.get(el))) {
+                        if (!entry.isIntersecting) missed.set(el, true);
+                        return;
+                    }
                     if (entry.isIntersecting) {
-                        watching.unobserve(entry.target);
-                        start(entry.target).catch(report);
+                        watching.unobserve(el);
+                        start(el).catch(report);
                     }
                 });
             }, { rootMargin: '100% 0px' });
 
         function start(el) {
             el[started] = true;
-            return load().then(function (m) { return m.attach(el); });
+            begun.add(el);
+            return load().then(function (m) {
+                if (missed.delete(el) || el.hasAttribute('data-surface-fallback')) {
+                    watching.unobserve(el);
+                    el.removeAttribute('data-surface-fallback');
+                    el.removeAttribute(state);
+                }
+                return Promise.resolve(m.attach(el)).catch(function (e) { failed(el); throw e; });
+            }, function (e) {
+                el[started] = false;
+                begun.delete(el);
+                failed(el);
+                if (el.isConnected) {
+                    missed.set(el, false);
+                    watching.observe(el);
+                }
+                throw e;
+            });
         }
 
         function report(e) {
-            console.error('Sedna.UI ' + (spec.name || spec.module) + ':', e);
+            console.error('Sedna.UI ' + name + ':', e);
         }
 
         function within(root) {
@@ -17707,6 +17896,16 @@ window.sednaUi = window.sednaUi || {};
         }
 
         var self = {
+            name: name,
+            begun: function () { return Array.from(begun); },
+            /* Tries again what is still waiting for a module that did not arrive. */
+            retry: function () {
+                Array.from(missed.keys()).forEach(function (el) {
+                    if (!el.isConnected) { missed.delete(el); return; }
+                    if (el[started]) return;
+                    start(el).catch(report);
+                });
+            },
             load: load,
             report: report,
             scan: function (root) {
@@ -17726,6 +17925,8 @@ window.sednaUi = window.sednaUi || {};
                 within(root).forEach(function (el) {
                     if (el[started]) return;
                     watching.unobserve(el);
+                    missed.delete(el);
+                    el.removeAttribute('data-surface-fallback');
                     el[seen] = false;
                 });
             },
@@ -17734,7 +17935,17 @@ window.sednaUi = window.sednaUi || {};
                 queued = true;
                 setTimeout(function () {
                     queued = false;
-                    loading.then(function (m) { m.sweep(); }).catch(function () { /* nothing to sweep */ });
+                    if (!loading) return;
+                    loading.then(function (m) {
+                        m.sweep();
+                        // Disposed: one that comes back is started afresh by the insert that brings it.
+                        begun.forEach(function (el) {
+                            if (el.isConnected) return;
+                            begun.delete(el);
+                            el[started] = el[seen] = false;
+                            el.removeAttribute(state);
+                        });
+                    }).catch(function () { /* nothing to sweep */ });
                 }, 0);
             },
             /* A promise of the handle for an element or an id, starting it if need be. */
@@ -17752,8 +17963,7 @@ window.sednaUi = window.sednaUi || {};
             init: function (root) {
                 var list = within(root || document);
                 return Promise.all(list.map(self.get)).then(function (all) { return all.length; });
-            },
-            release: release
+            }
         };
         surfaces.push(self);
         if (booted) self.scan(document);
@@ -17761,6 +17971,17 @@ window.sednaUi = window.sednaUi || {};
     }
 
     ui._.surface = surface;
+
+    function retry() { surfaces.forEach(function (s) { s.retry(); }); }
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') retry();
+    });
+
+    ui.surfaces = {
+        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
+        release: release
+    };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else setTimeout(boot, 0);
@@ -17786,7 +18007,8 @@ window.sednaUi = window.sednaUi || {};
    owns:
      * a chart's role and tab stop, the moment it is found;
      * the legend's buttons — `data-chart-toggle="<series>"` with `aria-pressed` —
-       delegated from document, so a legend rendered after load needs no wiring. Which
+       delegated from document, so a legend rendered after load needs no wiring; one
+       written `aria-pressed="false"` starts its chart without that series. Which
        chart a button drives: the one named by `data-chart-for` on it or on a container
        around it, else the one it sits inside, else the one in the nearest
        `[data-chart-frame]` around it.
@@ -17821,6 +18043,9 @@ window.sednaUi = window.sednaUi || {};
         var frame = el.closest('[data-chart-frame]');
         return frame ? frame.querySelector(SELECTOR) : null;
     }
+
+    // The module reads the legend's keys by the same rule when a chart starts.
+    ui._.chartOf = chartOf;
 
     ui.chart = {
         /* The chart's handle — an element, or its id — starting it if it has not
@@ -17916,9 +18141,6 @@ window.sednaUi = window.sednaUi || {};
     }
 
     ui.graph = {
-        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
-        release: graphs.release,
-
         /* Starts every graph in `root` (the document by default) that has not been
            started — at once, rather than when it scrolls near. Returns a promise of
            how many it started. */
@@ -17998,9 +18220,6 @@ window.sednaUi = window.sednaUi || {};
     });
 
     ui.editor = {
-        /* Called by Sedna.UI.lib.module.js once Blazor has started. Nothing else needs to. */
-        release: editors.release,
-
         /* Starts every editor in `root` (the document by default) at once. A promise of
            how many. */
         init: editors.init,

@@ -47,7 +47,10 @@
       "family": "agent-approval"
     },
     "agent-approval-actions": {
-      "family": "agent-approval-actions"
+      "family": "agent-approval-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "agent-approval-change": {
       "family": "agent-approval-change"
@@ -119,7 +122,10 @@
       "family": "agent-plan"
     },
     "agent-plan-actions": {
-      "family": "agent-plan-actions"
+      "family": "agent-plan-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "agent-plan-label": {
       "family": "agent-plan-label"
@@ -167,7 +173,10 @@
       "family": "agent-step-label"
     },
     "agent-step-meta": {
-      "family": "agent-step-meta"
+      "family": "agent-step-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "agent-steps": {
       "family": "agent-steps"
@@ -198,7 +207,10 @@
       "family": "agent-tool-icon"
     },
     "agent-tool-meta": {
-      "family": "agent-tool-meta"
+      "family": "agent-tool-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "agent-tool-name": {
       "family": "agent-tool-name"
@@ -272,7 +284,10 @@
       "family": "artifact"
     },
     "artifact-actions": {
-      "family": "artifact-actions"
+      "family": "artifact-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "artifact-body": {
       "family": "artifact-body",
@@ -450,12 +465,12 @@
         "badge--brand",
         "badge--cyan",
         "badge--danger",
-        "badge--ghost",
         "badge--go",
         "badge--info",
         "badge--lg",
         "badge--mono",
         "badge--orange",
+        "badge--outline",
         "badge--scoped",
         "badge--secret",
         "badge--sev-1",
@@ -471,7 +486,7 @@
         "badge--warn"
       ],
       "combinedWith": [
-        "badge--ghost",
+        "badge--outline",
         "badge--solid"
       ]
     },
@@ -483,12 +498,6 @@
     },
     "badge--danger": {
       "family": "badge"
-    },
-    "badge--ghost": {
-      "family": "badge",
-      "combinedWith": [
-        "badge"
-      ]
     },
     "badge--go": {
       "family": "badge"
@@ -507,6 +516,12 @@
     },
     "badge--orange": {
       "family": "badge"
+    },
+    "badge--outline": {
+      "family": "badge",
+      "combinedWith": [
+        "badge"
+      ]
     },
     "badge--scoped": {
       "family": "badge"
@@ -956,7 +971,10 @@
       "family": "cal-agenda-head"
     },
     "cal-agenda-meta": {
-      "family": "cal-agenda-meta"
+      "family": "cal-agenda-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "cal-agenda-time": {
       "family": "cal-agenda-time"
@@ -997,7 +1015,11 @@
       "attributes": [
         "[aria-current=\"date\"]",
         "[aria-disabled=\"true\"]",
-        "[aria-pressed=\"true\"]"
+        "[aria-pressed=\"true\"]",
+        "[data-drop-over]",
+        "[data-drop-state=\"invalid\"]",
+        "[data-drop-state=\"valid\"]",
+        "[data-drop-state]"
       ],
       "pseudoClasses": [
         ":disabled",
@@ -1053,7 +1075,8 @@
         "cal-day-col--closed"
       ],
       "attributes": [
-        "[aria-current=\"date\"]"
+        "[aria-current=\"date\"]",
+        "[data-drop-state]"
       ],
       "combinedWith": [
         "cal-day-col--closed"
@@ -1072,6 +1095,7 @@
       "family": "cal-event",
       "variants": [
         "cal-event--background",
+        "cal-event--brand",
         "cal-event--continues-end",
         "cal-event--continues-start",
         "cal-event--cyan",
@@ -1081,6 +1105,7 @@
         "cal-event--info",
         "cal-event--orange",
         "cal-event--outline",
+        "cal-event--secret",
         "cal-event--teal",
         "cal-event--tentative",
         "cal-event--warn"
@@ -1095,6 +1120,9 @@
       "combinedWith": [
         "cal-block"
       ]
+    },
+    "cal-event--brand": {
+      "family": "cal-event"
     },
     "cal-event--continues-end": {
       "family": "cal-event"
@@ -1121,6 +1149,9 @@
       "family": "cal-event"
     },
     "cal-event--outline": {
+      "family": "cal-event"
+    },
+    "cal-event--secret": {
       "family": "cal-event"
     },
     "cal-event--teal": {
@@ -1253,10 +1284,19 @@
       "family": "cal-row"
     },
     "cal-row-events": {
-      "family": "cal-row-events"
+      "family": "cal-row-events",
+      "attributes": [
+        "[data-drop-state]"
+      ]
     },
     "cal-slot": {
-      "family": "cal-slot"
+      "family": "cal-slot",
+      "attributes": [
+        "[data-drop-over]",
+        "[data-drop-state=\"invalid\"]",
+        "[data-drop-state=\"valid\"]",
+        "[data-drop-state]"
+      ]
     },
     "cal-slots": {
       "family": "cal-slots"
@@ -1394,6 +1434,10 @@
         "card--folded",
         "card--resizable"
       ],
+      "attributes": [
+        "[aria-busy=\"true\"]",
+        "[data-table-wide]"
+      ],
       "pseudoClasses": [
         ":focus-visible",
         ":hover"
@@ -1422,6 +1466,9 @@
       "family": "card-body",
       "variants": [
         "card-body--flush"
+      ],
+      "attributes": [
+        "[data-table-wide]"
       ]
     },
     "card-body--flush": {
@@ -1450,10 +1497,16 @@
       "family": "card-head"
     },
     "card-head-lead": {
-      "family": "card-head-lead"
+      "family": "card-head-lead",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "card-head-right": {
-      "family": "card-head-right"
+      "family": "card-head-right",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "card-resize": {
       "family": "card-resize",
@@ -1529,7 +1582,9 @@
         ":not([data-chart-pointer])",
         "[data-chart-error]",
         "[data-chart-state=\"empty\"]",
-        "[data-chart-state]"
+        "[data-chart-state=\"error\"]",
+        "[data-chart-state]",
+        "[data-surface-fallback]"
       ],
       "pseudoClasses": [
         ":focus",
@@ -1551,6 +1606,9 @@
     "chart-axis": {
       "family": "chart-axis"
     },
+    "chart-axis-name": {
+      "family": "chart-axis-name"
+    },
     "chart-band": {
       "family": "chart-band"
     },
@@ -1563,10 +1621,10 @@
     "chart-empty": {
       "family": "chart-empty",
       "variants": [
-        "chart-empty--error"
+        "chart-empty--failed"
       ]
     },
-    "chart-empty--error": {
+    "chart-empty--failed": {
       "family": "chart-empty"
     },
     "chart-grid": {
@@ -1589,6 +1647,16 @@
       "family": "chart-legend"
     },
     "chart-line": {
+      "family": "chart-line",
+      "variants": [
+        "chart-line--dashed",
+        "chart-line--dotted"
+      ]
+    },
+    "chart-line--dashed": {
+      "family": "chart-line"
+    },
+    "chart-line--dotted": {
       "family": "chart-line"
     },
     "chart-mark": {
@@ -1605,6 +1673,9 @@
     },
     "chart-marks": {
       "family": "chart-marks"
+    },
+    "chart-pattern": {
+      "family": "chart-pattern"
     },
     "chart-plot": {
       "family": "chart-plot"
@@ -1626,7 +1697,9 @@
       "variants": [
         "chart-swatch--block",
         "chart-swatch--cross",
+        "chart-swatch--dashed",
         "chart-swatch--diamond",
+        "chart-swatch--dotted",
         "chart-swatch--line",
         "chart-swatch--square",
         "chart-swatch--triangle",
@@ -1634,12 +1707,21 @@
       ]
     },
     "chart-swatch--block": {
-      "family": "chart-swatch"
+      "family": "chart-swatch",
+      "combinedWith": [
+        "series-secret"
+      ]
     },
     "chart-swatch--cross": {
       "family": "chart-swatch"
     },
+    "chart-swatch--dashed": {
+      "family": "chart-swatch"
+    },
     "chart-swatch--diamond": {
+      "family": "chart-swatch"
+    },
+    "chart-swatch--dotted": {
       "family": "chart-swatch"
     },
     "chart-swatch--line": {
@@ -1692,6 +1774,9 @@
       "variants": [
         "chat--flat"
       ],
+      "attributes": [
+        "[aria-busy=\"true\"]"
+      ],
       "pseudoClasses": [
         ":focus-visible"
       ]
@@ -1700,7 +1785,10 @@
       "family": "chat"
     },
     "chat-actions": {
-      "family": "chat-actions"
+      "family": "chat-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "chat-author": {
       "family": "chat-author"
@@ -2185,22 +2273,14 @@
     "context-ring": {
       "family": "context-ring",
       "variants": [
-        "context-ring--danger",
         "context-ring--lg",
-        "context-ring--sm",
-        "context-ring--warn"
+        "context-ring--sm"
       ]
-    },
-    "context-ring--danger": {
-      "family": "context-ring"
     },
     "context-ring--lg": {
       "family": "context-ring"
     },
     "context-ring--sm": {
-      "family": "context-ring"
-    },
-    "context-ring--warn": {
       "family": "context-ring"
     },
     "context-usage": {
@@ -2289,7 +2369,10 @@
       "family": "datepicker"
     },
     "datepicker-actions": {
-      "family": "datepicker-actions"
+      "family": "datepicker-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "datepicker-head": {
       "family": "datepicker-head"
@@ -2437,6 +2520,7 @@
       ],
       "attributes": [
         ":not([open])",
+        "[aria-busy=\"true\"]",
         "[data-sedna-closing=\"modal\"]",
         "[open]"
       ],
@@ -2522,6 +2606,7 @@
       "family": "editor",
       "attributes": [
         "[aria-invalid=\"true\"]",
+        "[data-editor-state=\"error\"]",
         "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
@@ -2596,7 +2681,10 @@
       ]
     },
     "empty-state-actions": {
-      "family": "empty-state-actions"
+      "family": "empty-state-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "empty-state-code": {
       "family": "empty-state-code"
@@ -2667,27 +2755,18 @@
     },
     "file-batch": {
       "family": "file-batch",
-      "variants": [
-        "file-batch--done",
-        "file-batch--error",
-        "file-batch--paused",
-        "file-batch--warn"
+      "attributes": [
+        "[data-state=\"done\"]",
+        "[data-state=\"failed\"]",
+        "[data-state=\"paused\"]",
+        "[data-state=\"warn\"]"
       ]
     },
-    "file-batch--done": {
-      "family": "file-batch"
-    },
-    "file-batch--error": {
-      "family": "file-batch"
-    },
-    "file-batch--paused": {
-      "family": "file-batch"
-    },
-    "file-batch--warn": {
-      "family": "file-batch"
-    },
     "file-batch-actions": {
-      "family": "file-batch-actions"
+      "family": "file-batch-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "file-batch-main": {
       "family": "file-batch-main"
@@ -2752,31 +2831,22 @@
     },
     "file-item": {
       "family": "file-item",
-      "variants": [
-        "file-item--done",
-        "file-item--error",
-        "file-item--paused",
-        "file-item--warn"
+      "attributes": [
+        "[data-state=\"done\"]",
+        "[data-state=\"failed\"]",
+        "[data-state=\"paused\"]",
+        "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
         ":focus-visible",
         ":hover"
       ]
     },
-    "file-item--done": {
-      "family": "file-item"
-    },
-    "file-item--error": {
-      "family": "file-item"
-    },
-    "file-item--paused": {
-      "family": "file-item"
-    },
-    "file-item--warn": {
-      "family": "file-item"
-    },
     "file-item-actions": {
-      "family": "file-item-actions"
+      "family": "file-item-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "file-item-main": {
       "family": "file-item-main"
@@ -2794,7 +2864,10 @@
       "family": "file-list"
     },
     "file-meta": {
-      "family": "file-meta"
+      "family": "file-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "file-name": {
       "family": "file-name",
@@ -2886,6 +2959,9 @@
         "form-actions--split",
         "form-actions--start",
         "form-actions--sticky"
+      ],
+      "pseudoClasses": [
+        ":empty"
       ]
     },
     "form-actions--save-bar": {
@@ -3036,7 +3112,10 @@
       "family": "form-combo"
     },
     "form-combo-actions": {
-      "family": "form-combo-actions"
+      "family": "form-combo-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "form-combo-box": {
       "family": "form-combo-box",
@@ -3120,7 +3199,10 @@
       ]
     },
     "form-combo-option-meta": {
-      "family": "form-combo-option-meta"
+      "family": "form-combo-option-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "form-combo-option-note": {
       "family": "form-combo-option-note"
@@ -3292,6 +3374,9 @@
         "form-section--box",
         "form-section--filled",
         "form-section--question"
+      ],
+      "attributes": [
+        "[aria-busy=\"true\"]"
       ]
     },
     "form-section--box": {
@@ -3310,7 +3395,10 @@
       "family": "form-section"
     },
     "form-section-action": {
-      "family": "form-section-action"
+      "family": "form-section-action",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "form-section-body": {
       "family": "form-section-body"
@@ -3357,7 +3445,10 @@
       ]
     },
     "form-signature-actions": {
-      "family": "form-signature-actions"
+      "family": "form-signature-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "form-signature-hint": {
       "family": "form-signature-hint"
@@ -3451,7 +3542,9 @@
         "[data-graph-state=\"empty\"]",
         "[data-graph-state=\"error\"]",
         "[data-graph-state=\"filtered\"]",
-        "[data-graph-state]"
+        "[data-graph-state]",
+        "[data-surface-fallback]",
+        "[data-surface-paper]"
       ],
       "pseudoClasses": [
         ":focus",
@@ -3498,11 +3591,11 @@
     "graph-empty": {
       "family": "graph-empty",
       "variants": [
-        "graph-empty--error",
+        "graph-empty--failed",
         "graph-empty--filtered"
       ]
     },
-    "graph-empty--error": {
+    "graph-empty--failed": {
       "family": "graph-empty"
     },
     "graph-empty--filtered": {
@@ -3510,6 +3603,9 @@
     },
     "graph-frame": {
       "family": "graph-frame",
+      "attributes": [
+        "[aria-busy=\"true\"]"
+      ],
       "pseudoClasses": [
         ":fullscreen"
       ]
@@ -3738,8 +3834,17 @@
     "heatmap-cell--4": {
       "family": "heatmap-cell"
     },
+    "heatmap-cols": {
+      "family": "heatmap-cols"
+    },
     "heatmap-legend": {
       "family": "heatmap-legend"
+    },
+    "heatmap-plot": {
+      "family": "heatmap-plot"
+    },
+    "heatmap-rows": {
+      "family": "heatmap-rows"
     },
     "inbox": {
       "family": "inbox",
@@ -3766,7 +3871,10 @@
       "family": "inbox-item"
     },
     "inbox-item-actions": {
-      "family": "inbox-item-actions"
+      "family": "inbox-item-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "inbox-item-main": {
       "family": "inbox-item-main"
@@ -3873,10 +3981,10 @@
     "kv": {
       "family": "kv",
       "variants": [
-        "kv--text"
+        "kv--mono"
       ]
     },
-    "kv--text": {
+    "kv--mono": {
       "family": "kv"
     },
     "kv-action": {
@@ -3942,7 +4050,10 @@
       "family": "lightbox"
     },
     "lightbox-actions": {
-      "family": "lightbox-actions"
+      "family": "lightbox-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "lightbox-caption": {
       "family": "lightbox-caption"
@@ -3998,11 +4109,18 @@
       "family": "list",
       "variants": [
         "list--cards",
+        "list--long",
         "list--stagger",
         "list--tasks"
+      ],
+      "attributes": [
+        "[aria-busy=\"true\"]"
       ]
     },
     "list--cards": {
+      "family": "list"
+    },
+    "list--long": {
       "family": "list"
     },
     "list--stagger": {
@@ -4024,7 +4142,10 @@
       "family": "list-main"
     },
     "list-meta": {
-      "family": "list-meta"
+      "family": "list-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "list-row": {
       "family": "list-row",
@@ -4153,7 +4274,10 @@
       "family": "media-player"
     },
     "media-player-actions": {
-      "family": "media-player-actions"
+      "family": "media-player-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "media-player-body": {
       "family": "media-player-body"
@@ -4387,6 +4511,7 @@
       ],
       "attributes": [
         ":not([open])",
+        "[aria-busy=\"true\"]",
         "[data-movable]",
         "[data-sedna-closing=\"modal\"]",
         "[data-sedna-closing]",
@@ -4512,23 +4637,14 @@
     },
     "nav-status-card": {
       "family": "nav-status-card",
-      "variants": [
-        "nav-status-card--fail",
-        "nav-status-card--ok",
-        "nav-status-card--warn"
+      "attributes": [
+        "[data-state=\"done\"]",
+        "[data-state=\"failed\"]",
+        "[data-state=\"warn\"]"
       ],
       "pseudoClasses": [
         ":hover"
       ]
-    },
-    "nav-status-card--fail": {
-      "family": "nav-status-card"
-    },
-    "nav-status-card--ok": {
-      "family": "nav-status-card"
-    },
-    "nav-status-card--warn": {
-      "family": "nav-status-card"
     },
     "nav-status-dot": {
       "family": "nav-status-dot"
@@ -4729,7 +4845,10 @@
       "family": "output-num"
     },
     "output-panel": {
-      "family": "output-panel"
+      "family": "output-panel",
+      "attributes": [
+        "[aria-busy=\"true\"]"
+      ]
     },
     "output-prompt": {
       "family": "output-prompt"
@@ -4789,7 +4908,10 @@
       "family": "page-banner"
     },
     "page-banner-actions": {
-      "family": "page-banner-actions"
+      "family": "page-banner-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "page-banner-body": {
       "family": "page-banner-body"
@@ -4867,6 +4989,9 @@
       "family": "page-head-actions",
       "variants": [
         "page-head-actions--fold"
+      ],
+      "pseudoClasses": [
+        ":empty"
       ]
     },
     "page-head-actions--fold": {
@@ -4973,7 +5098,10 @@
       ]
     },
     "palette-item-meta": {
-      "family": "palette-item-meta"
+      "family": "palette-item-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "palette-item-note": {
       "family": "palette-item-note"
@@ -5045,7 +5173,10 @@
       "family": "popover"
     },
     "popover-actions": {
-      "family": "popover-actions"
+      "family": "popover-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "popover-title": {
       "family": "popover-title"
@@ -5066,25 +5197,12 @@
     "progress-bar": {
       "family": "progress-bar",
       "variants": [
-        "progress-bar--danger",
-        "progress-bar--go",
-        "progress-bar--muted",
         "progress-bar--sev-1",
         "progress-bar--sev-2",
         "progress-bar--sev-3",
         "progress-bar--sev-4",
-        "progress-bar--sev-5",
-        "progress-bar--warn"
+        "progress-bar--sev-5"
       ]
-    },
-    "progress-bar--danger": {
-      "family": "progress-bar"
-    },
-    "progress-bar--go": {
-      "family": "progress-bar"
-    },
-    "progress-bar--muted": {
-      "family": "progress-bar"
     },
     "progress-bar--sev-1": {
       "family": "progress-bar"
@@ -5099,9 +5217,6 @@
       "family": "progress-bar"
     },
     "progress-bar--sev-5": {
-      "family": "progress-bar"
-    },
-    "progress-bar--warn": {
       "family": "progress-bar"
     },
     "progress-ring": {
@@ -5457,7 +5572,10 @@
       "family": "rule-group"
     },
     "rule-group-actions": {
-      "family": "rule-group-actions"
+      "family": "rule-group-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "rule-group-body": {
       "family": "rule-group-body"
@@ -5497,7 +5615,10 @@
       ]
     },
     "search-item-meta": {
-      "family": "search-item-meta"
+      "family": "search-item-meta",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "search-item-title": {
       "family": "search-item-title"
@@ -6424,6 +6545,9 @@
     "series-6": {
       "family": "series-6"
     },
+    "series-brand": {
+      "family": "series-brand"
+    },
     "series-danger": {
       "family": "series-danger",
       "combinedWith": [
@@ -6445,6 +6569,12 @@
     "series-muted": {
       "family": "series-muted"
     },
+    "series-secret": {
+      "family": "series-secret",
+      "combinedWith": [
+        "chart-swatch--block"
+      ]
+    },
     "series-warn": {
       "family": "series-warn",
       "combinedWith": [
@@ -6457,6 +6587,7 @@
         "sheet--dragging"
       ],
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[data-sheet-snap]",
         "[data-sheet]",
         "[open]"
@@ -6798,6 +6929,9 @@
       "family": "stat-row",
       "variants": [
         "stat-row--divided"
+      ],
+      "attributes": [
+        "[aria-busy=\"true\"]"
       ]
     },
     "stat-row--divided": {
@@ -6997,6 +7131,7 @@
         "table--zebra"
       ],
       "attributes": [
+        "[aria-busy=\"true\"]",
         "[role=\"treegrid\"]"
       ],
       "combinedWith": [
@@ -7007,7 +7142,6 @@
     "table--fixed": {
       "family": "table",
       "combinedWith": [
-        "table--stack",
         "table--sticky"
       ]
     },
@@ -7026,8 +7160,7 @@
     "table--stack": {
       "family": "table",
       "combinedWith": [
-        "table",
-        "table--fixed"
+        "table"
       ]
     },
     "table--stagger": {
@@ -7049,6 +7182,9 @@
     },
     "table--zebra": {
       "family": "table"
+    },
+    "table-stack-only": {
+      "family": "table-stack-only"
     },
     "tabs": {
       "family": "tabs",
@@ -7078,24 +7214,12 @@
     },
     "test-case": {
       "family": "test-case",
-      "variants": [
-        "test-case--fail",
-        "test-case--pass",
-        "test-case--skip",
-        "test-case--warn"
+      "attributes": [
+        "[data-state=\"done\"]",
+        "[data-state=\"failed\"]",
+        "[data-state=\"skipped\"]",
+        "[data-state=\"warn\"]"
       ]
-    },
-    "test-case--fail": {
-      "family": "test-case"
-    },
-    "test-case--pass": {
-      "family": "test-case"
-    },
-    "test-case--skip": {
-      "family": "test-case"
-    },
-    "test-case--warn": {
-      "family": "test-case"
     },
     "test-case-name": {
       "family": "test-case-name"
@@ -7105,28 +7229,14 @@
     },
     "test-suite": {
       "family": "test-suite",
-      "variants": [
-        "test-suite--fail",
-        "test-suite--pass",
-        "test-suite--skip",
-        "test-suite--warn"
-      ],
       "attributes": [
         ":not([open])",
+        "[data-state=\"done\"]",
+        "[data-state=\"failed\"]",
+        "[data-state=\"skipped\"]",
+        "[data-state=\"warn\"]",
         "[open]"
       ]
-    },
-    "test-suite--fail": {
-      "family": "test-suite"
-    },
-    "test-suite--pass": {
-      "family": "test-suite"
-    },
-    "test-suite--skip": {
-      "family": "test-suite"
-    },
-    "test-suite--warn": {
-      "family": "test-suite"
     },
     "test-suite-count": {
       "family": "test-suite-count"
@@ -7218,16 +7328,9 @@
     },
     "th-filter": {
       "family": "th-filter",
-      "variants": [
-        "th-filter--active"
+      "attributes": [
+        "[data-filtered]"
       ],
-      "pseudoClasses": [
-        ":focus-visible",
-        ":hover"
-      ]
-    },
-    "th-filter--active": {
-      "family": "th-filter",
       "pseudoClasses": [
         ":focus-visible",
         ":hover"
@@ -7307,7 +7410,10 @@
       "family": "toast"
     },
     "toast-actions": {
-      "family": "toast-actions"
+      "family": "toast-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "toast-body": {
       "family": "toast-body",
@@ -7351,6 +7457,9 @@
       "family": "toolbar-actions",
       "variants": [
         "toolbar-actions--fold"
+      ],
+      "pseudoClasses": [
+        ":empty"
       ]
     },
     "toolbar-actions--fold": {
@@ -7360,7 +7469,10 @@
       "family": "toolbar-count"
     },
     "toolbar-filters": {
-      "family": "toolbar-filters"
+      "family": "toolbar-filters",
+      "pseudoClasses": [
+        ":empty"
+      ]
     },
     "toolbar-input": {
       "family": "toolbar-input",
@@ -7757,6 +7869,9 @@
       "family": "workflow-fork",
       "variants": [
         "workflow-fork--decision"
+      ],
+      "attributes": [
+        "[data-state=\"running\"]"
       ]
     },
     "workflow-fork--decision": {
