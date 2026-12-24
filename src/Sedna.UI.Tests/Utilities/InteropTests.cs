@@ -507,9 +507,10 @@ public class InteropTests : BunitContext
             if (identifier == "sednaUi.settings.load") return new((TValue)settings);
             if (identifier != "sednaUi.watchSettings") return new(default(TValue)!);
             References.Add((DotNetObjectReference<SednaSettings>)args![0]!);
+            object watch = new SednaSettings.SettingsWatch(1, null);
             return References.Count == 1
                 ? ValueTask.FromException<TValue>(new JSException("watch"))
-                : new((TValue)(object)new SednaSettings.SettingsWatch(1, null));
+                : new((TValue)watch);
         }
     }
 

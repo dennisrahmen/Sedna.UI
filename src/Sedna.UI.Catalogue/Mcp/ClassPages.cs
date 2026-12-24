@@ -84,7 +84,7 @@ internal sealed class ClassPages
             .OrderByDescending(p => p.Words.IsSubsetOf(own))
             // How much of the page is about it: a long page names and uses more of everything.
             .ThenByDescending(p => (Named(name, p.Page) / Math.Sqrt(_prose.GetValueOrDefault(p.Page.Route) + 20))
-                + (2 * Used(name, p.Page) / Math.Sqrt(_markup.GetValueOrDefault(p.Page.Route) + 50)))
+                + (2.0 * Used(name, p.Page) / Math.Sqrt(_markup.GetValueOrDefault(p.Page.Route) + 50)))
             .ThenBy(p => p.Page.Route, StringComparer.Ordinal)
             .Select(p => p.Page.Route).FirstOrDefault();
     }

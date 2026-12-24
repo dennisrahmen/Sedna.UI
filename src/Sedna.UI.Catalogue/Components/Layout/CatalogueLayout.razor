@@ -143,9 +143,7 @@
         {
             await Js.InvokeVoidAsync("sednaUiCatalogue.takeOver");
         }
-        catch (JSDisconnectedException)
-        {
-        }
+        catch (JSDisconnectedException) { /* the circuit is gone, and the page with it */ }
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)

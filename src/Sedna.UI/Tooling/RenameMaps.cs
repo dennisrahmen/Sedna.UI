@@ -196,6 +196,7 @@ internal sealed class RenamedNames
     private readonly HashSet<string> _words;
     private readonly List<string[]> _paths;
 
+    /// <summary>Reads the maps against what the installed version has.</summary>
     /// <param name="maps">Every map there is, in any order.</param>
     /// <param name="history">The history of the version the app has or moves to.</param>
     /// <param name="inside">Whether a release is in the range, "" for what no release has yet; every one is when left out.</param>

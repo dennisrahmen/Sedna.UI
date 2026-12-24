@@ -222,8 +222,8 @@ public class AgentTextTests(CatalogueAppFixture app)
     public async Task The_whole_text_names_a_page_that_could_not_be_read()
     {
         var lost = CataloguePages.All[1].Route;
-        var pages = new StubPages((request, _) => Task.FromResult(
-            request.RequestUri!.AbsolutePath == lost ? new HttpResponseMessage(HttpStatusCode.InternalServerError) : Page()));
+        using var failed = new HttpResponseMessage(HttpStatusCode.InternalServerError);
+        var pages = new StubPages((request, _) => Task.FromResult(request.RequestUri!.AbsolutePath == lost ? failed : Page()));
 
         var text = await new AgentText(pages, NullLogger<AgentText>.Instance).FullAsync(Context(), CancellationToken.None);
 

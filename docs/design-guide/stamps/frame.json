@@ -126,7 +126,7 @@
   },
   "/nav": {
     "src/Sedna.UI.Catalogue/Components/Pages/Nav.razor": "d7f6c481358f8c36",
-    "src/Sedna.UI.Catalogue/Examples/Interop/ActiveNavLink.razor": "79af3da670fc6a71",
+    "src/Sedna.UI.Catalogue/Examples/Interop/ActiveNavLink.razor": "effdc8b9688283a1",
     "src/Sedna.UI.Catalogue/Examples/Interop/NavGroupOpen.razor": "7c28cbeb9acb7142",
     "src/Sedna.UI.Catalogue/Examples/Nav/BrandLogoImage.razor": "2253743485039c60",
     "src/Sedna.UI.Catalogue/Examples/Nav/CollapsedRail.razor": "810b9274d886739f",

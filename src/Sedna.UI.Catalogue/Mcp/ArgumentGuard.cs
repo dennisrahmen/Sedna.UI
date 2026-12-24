@@ -133,10 +133,11 @@ internal static class ArgumentGuard
             throw new McpException(
                 $"{tool}: \"{name}\" is {Size(value.GetString()!.Length, characters)}; the limit is {Size(characters, characters)}.");
 
+        double Bound(string bound, double open) => property.TryGetProperty(bound, out var at) ? at.GetDouble() : open;
+
         // The values themselves are the tool's to check: it takes them in any case and says what each is.
         if (value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number)
-            && ((property.TryGetProperty("minimum", out var minimum) && number < minimum.GetDouble())
-                || (property.TryGetProperty("maximum", out var maximum) && number > maximum.GetDouble())))
+            && (number < Bound("minimum", double.MinValue) || number > Bound("maximum", double.MaxValue)))
             throw new McpException(
                 $"{tool}: \"{name}\" is from {property.GetProperty("minimum").GetRawText()} to {property.GetProperty("maximum").GetRawText()}, and was given {value.GetRawText()}.");
 

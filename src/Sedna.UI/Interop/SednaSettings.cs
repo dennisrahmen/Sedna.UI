@@ -107,7 +107,7 @@ internal sealed class SednaSettings : ISednaSettings, IAsyncDisposable, IDisposa
                 handler(Current);
             }
 #pragma warning disable CA1031 // The app's own handler: whatever it throws, the others are told.
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
 #pragma warning restore CA1031
             {
                 if (_log is not null) HandlerFailed(_log, ex);

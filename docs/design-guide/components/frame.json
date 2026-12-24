@@ -35,7 +35,7 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "7d1943afc4a246f6"
+    "stamp": "40fb8b23cd2448ed"
   },
   {
     "page": "/nav-layouts",

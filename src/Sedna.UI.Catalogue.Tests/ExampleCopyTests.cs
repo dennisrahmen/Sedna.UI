@@ -35,9 +35,8 @@ public class ExampleCopyTests
             from declaration in style.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             let property = declaration.Split(':')[0].Trim()
             where !property.StartsWith("--", StringComparison.Ordinal) && !property.StartsWith('@')
-                && !(property is "grid-column" or "grid-row" or "grid-area")
-                && !(property is "anchor-name" or "position-anchor")
-                && !(property == "width" && Has(item.Element, "progress-bar"))
+            where property is not ("grid-column" or "grid-row" or "grid-area" or "anchor-name" or "position-anchor")
+            where !(property == "width" && Has(item.Element, "progress-bar"))
                 && !(property is "top" or "left" or "inset-inline-end" or "width" or "height" or "border-radius"
                     && Has(item.Element, "spotlight-hole"))
                 && !(property is "top" or "left" or "inset-inline-end" && Has(item.Element, "spotlight-tip"))

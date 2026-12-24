@@ -71,8 +71,7 @@ internal sealed class ReleaseChanges
         var target = to == Main ? Latest : to;
         var versions = Releases
             .Where(v => VersionEnvelope.Compare(v, from) > 0 && VersionEnvelope.Compare(v, target) <= 0)
-            .Select(v => (string?)v)
-            .ToList();
+            .ToList<string?>();
         if (to == Main) versions.Insert(0, null);
 
         var added = Kinds.SelectMany(k => _versions.Current(k).Select(n => (n.Since, Change: new NamedChange(k, n.Name))))

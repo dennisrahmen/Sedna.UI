@@ -73,7 +73,7 @@ internal static class CssSelector
         {
             if (part[i] is ')' or ']') depth++;
             else if (part[i] is '(' or '[') depth--;
-            else if (depth == 0 && part[i] is ' ' or '>' or '+' or '~' && depth == 0) return i + 1;
+            else if (depth == 0 && part[i] is ' ' or '>' or '+' or '~') return i + 1;
         }
 
         return 0;

@@ -116,7 +116,7 @@ internal static class MarkupReader
             if (lineBegins && !char.IsWhiteSpace(c))
             {
                 lineBegins = false;
-                asText = i + 1 < text.Length && ((c == '@' && text[i + 1] == ':') || (c == '/' && text[i + 1] == '/'));
+                asText = text.AsSpan(i) is ['@', ':', ..] or ['/', '/', ..];
             }
 
             if (c == '@')

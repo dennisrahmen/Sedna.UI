@@ -836,15 +836,21 @@ public class McpToolTests(CatalogueAppFixture app)
         Assert.NotEmpty(result.GetProperty("notFound")[0].GetProperty("nearest").EnumerateArray());
     }
 
+    /// <summary>A section of the guide with every part its first answer had no room for, each asked for by its heading.</summary>
+    private async Task<string> WholeSection(string section, JsonElement first)
+    {
+        var parts = new List<string> { first.GetProperty("markdown").GetString()! };
+        if (first.TryGetProperty("headings", out var headings))
+            foreach (var heading in headings.EnumerateArray().Select(h => h.GetString()!))
+                parts.Add((await Tool("get_integration_guide", new { section, heading })).GetProperty("markdown").GetString()!);
+        return string.Join('\n', parts);
+    }
+
     [Fact]
     public async Task The_upgrade_guide_lists_every_rename_of_every_map_in_the_repository()
     {
         var first = await Tool("get_integration_guide", new { section = "upgrade" });
-        var markdown = first.GetProperty("markdown").GetString()!;
-        // What does not fit into the first answer is asked for by its heading.
-        if (first.TryGetProperty("headings", out var headings))
-            foreach (var heading in headings.EnumerateArray().Select(h => h.GetString()!))
-                markdown += "\n" + (await Tool("get_integration_guide", new { section = "upgrade", heading })).GetProperty("markdown").GetString();
+        var markdown = await WholeSection("upgrade", first);
 
         var maps = Directory.GetFiles(Path.Combine(Assets.RepoRoot, "docs", "renames"), "*.json");
         Assert.NotEmpty(maps);
@@ -867,10 +873,7 @@ public class McpToolTests(CatalogueAppFixture app)
     public async Task A_surface_s_reference_is_its_own_guide_section(string section, string file)
     {
         var first = await Tool("get_integration_guide", new { section });
-        var text = first.GetProperty("markdown").GetString()!;
-        if (first.TryGetProperty("headings", out var headings))
-            foreach (var heading in headings.EnumerateArray().Select(h => h.GetString()!))
-                text += "\n" + (await Tool("get_integration_guide", new { section, heading })).GetProperty("markdown").GetString();
+        var text = await WholeSection(section, first);
 
         // Nothing of the document is out of reach, whatever part an answer has room for.
         foreach (var line in File.ReadLines(Path.Combine(Assets.RepoRoot, "docs", file)).Where(l => l.Length > 0))

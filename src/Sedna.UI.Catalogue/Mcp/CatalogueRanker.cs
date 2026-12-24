@@ -301,7 +301,7 @@ internal sealed class CatalogueRanker
             {
                 foreach (var posting in _postings[word])
                 {
-                    if (place[posting.Entry] == 0) touched.Add(posting.Entry);
+                    if (place[posting.Entry] <= 0) touched.Add(posting.Entry);
                     place[posting.Entry] = Math.Max(place[posting.Entry], posting.Place * factor);
                 }
             }
@@ -322,7 +322,7 @@ internal sealed class CatalogueRanker
         var found = new List<(int Entry, int Score)>();
         for (var e = 0; e < _entries.Length; e++)
         {
-            if (carried[e] == 0) continue;
+            if (carried[e] <= 0) continue;
             var entry = _entries[e];
             if (includes is not null && !includes(entry)) continue;
 
@@ -379,7 +379,7 @@ internal sealed class CatalogueRanker
                 var factor = 0f;
                 foreach (var word in name.Words)
                     if (term.Matches.TryGetValue(word, out var f) && f > factor) factor = f;
-                if (factor == 0) continue;
+                if (factor <= 0) continue;
                 both += term.Weight * factor;
                 if (factor >= threshold) whole++;
                 if (factor < 1) continue;
@@ -388,7 +388,7 @@ internal sealed class CatalogueRanker
                 last = t;
             }
 
-            if (both == 0) continue;
+            if (both <= 0) continue;
             // Another form of a word may weigh differently on the two sides.
             var likeness = Math.Min(1, 2 * both / (sum + name.Weight));
             var letter = same == terms.Count && name.Words.Length == terms.Count;
