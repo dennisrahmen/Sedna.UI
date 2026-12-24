@@ -1,3 +1,5 @@
+using Sedna.UI.Tests.TestSupport;
+
 namespace Sedna.UI.Catalogue.Tests.TestSupport;
 
 /// <summary>
@@ -18,10 +20,10 @@ public static class ScanKind
 /// </summary>
 /// <remarks>
 /// <para>
-/// The routes are dealt out by how long their scans take (<see cref="ScanSeconds"/>), the longest
+/// The routes are dealt out by how long their scans take in this run's engine (<see cref="ScanSeconds"/>), the longest
 /// first, each to the shard with the least so far: a run is as slow as its slowest shard, and a few
 /// pages take many times what most do. The result depends on the list of routes and those seconds
-/// alone, so every job of a run works out the same shares.
+/// alone, so every job of an engine works out the same shares.
 /// </para>
 /// <para>
 /// Unset means every route. A malformed value, a <c>k</c> outside <c>1..n</c> or an <c>n</c>
@@ -58,15 +60,18 @@ internal readonly record struct Shard(int K, int N)
     }
 
     /// <summary>The routes of this shard, in the order they were given.</summary>
-    public IReadOnlyList<string> Select(IEnumerable<string> routes)
+    public IReadOnlyList<string> Select(IEnumerable<string> routes) => Select(routes, BrowserEngine.Name);
+
+    /// <summary>The routes of this shard as a run in <paramref name="engine"/> deals them.</summary>
+    public IReadOnlyList<string> Select(IEnumerable<string> routes, string engine)
     {
         var all = routes.ToList();
         var seconds = new int[N];
         var mine = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var route in all.OrderByDescending(ScanSeconds.Of).ThenBy(r => r, StringComparer.Ordinal))
+        foreach (var route in all.OrderByDescending(r => ScanSeconds.Of(r, engine)).ThenBy(r => r, StringComparer.Ordinal))
         {
             var least = Array.IndexOf(seconds, seconds.Min());
-            seconds[least] += ScanSeconds.Of(route);
+            seconds[least] += ScanSeconds.Of(route, engine);
             if (least == K - 1) mine.Add(route);
         }
         return all.Where(mine.Contains).ToList();
