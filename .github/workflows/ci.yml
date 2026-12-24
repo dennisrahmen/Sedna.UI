@@ -33,9 +33,10 @@ jobs:
     steps:
       # On a pull request the checkout is the merge of the branch into its base, so the
       # first parent is the base and one more commit of history is all the diff needs.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
+          persist-credentials: false
 
       - name: Classify the changed files
         id: diff
@@ -61,21 +62,23 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Tags, not just history: class-history.sh derives which release first
           # shipped each class from `git tag`, and the default shallow checkout
           # fetches none — so the check has nothing to compare against.
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
       # The generated artefacts, checked before the build so a stale one is reported as
       # itself rather than as a confusing test failure. Each --check regenerates nothing
-      # and fails if the committed file disagrees with the source it comes from.
+      # and fails if the committed file disagrees with the source it comes from. The design
+      # guide's stamps are checked by GuideStampTests, below.
       - name: Check the generated files are up to date
         run: |
           bash build/bundle-css.sh --check
@@ -83,7 +86,6 @@ jobs:
           bash build/export-tokens.sh --check
           bash build/class-states.sh --check
           bash build/app-tooling.sh --check
-          bash build/guide-stamp.sh --check
 
       # Not committed: it is dated by the tags, so it is generated wherever it is built.
       - name: Generate the class history
@@ -98,8 +100,8 @@ jobs:
       # The source scans (no hard-coded colours outside the :root blocks, every
       # catalogue page linked and reachable), the bUnit component tests (the markup
       # tier 1 emits is a version contract) and the catalogue's server-side tests, fast.
-      # SEDNA_UI_BROWSER_TESTS=0 is the documented opt-out: the browser tests return
-      # without asserting here, and `tests` runs them in every engine.
+      # SEDNA_UI_BROWSER_TESTS=0 is the documented opt-out: the browser tests are reported
+      # as skipped here, and `tests` runs them in every engine.
       - name: Test (no browser)
         env:
           SEDNA_UI_BROWSER_TESTS: '0'
@@ -124,7 +126,7 @@ jobs:
         run: docker build -f src/Sedna.UI.Catalogue/Dockerfile -t sedna-ui-catalogue:ci .
 
       - name: Upload package
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nupkg
           path: |
@@ -155,12 +157,13 @@ jobs:
     steps:
       # On a pull request the checkout is the merge of the branch into its base, so the
       # gate's `base...HEAD` diff is exactly the lines the pull request changes.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Download the coverage
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: coverage-*
           merge-multiple: true

@@ -48,6 +48,10 @@
 # off a capability its pinned version already had.
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "" "$@"
+
 if (( BASH_VERSINFO[0] < 4 )); then
     echo "::error::$(basename "$0") needs bash 4 or later, and this is $BASH_VERSION. macOS ships 3.2: brew install bash, and put it first in PATH." >&2
     exit 1
@@ -67,12 +71,6 @@ examples="src/Sedna.UI.Catalogue/Examples"
 # Inside the library, embedded in its assembly: SednaContract answers from it, and the
 # catalogue embeds the same file for its MCP server. Never committed (see .gitignore).
 out="$root/src/Sedna.UI/Contract/class-history.json"
-
-if [[ $# -gt 0 ]]; then
-    echo "::error::class-history.sh takes no arguments. The file is generated, never committed," >&2
-    echo "        so there is nothing to --check against." >&2
-    exit 1
-fi
 
 # Version order, not tag order: v0.10.0 sorts after v0.9.0 only under -V.
 mapfile -t tags < <(git -C "$root" tag -l 'v*' | sort -V)

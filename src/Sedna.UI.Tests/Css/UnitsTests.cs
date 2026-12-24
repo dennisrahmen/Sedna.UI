@@ -360,15 +360,16 @@ public class UnitsTests
     [Fact]
     public void A_size_in_pixels_through_any_property_is_a_drawn_graphic_and_nothing_that_holds_text()
     {
-        var allowed = DrawnSizes.ToHashSet(StringComparer.Ordinal);
         var excluded = new Regex(@"radius|shadow|border|outline|space|padding|margin|gap|inset|translate|transform|background|clip|mask|stroke|filter|scroll-|^(top|left|right|bottom)$|letter|text-indent|rotate|perspective|offset|blur|glow|ring|-pad|-gap|leader|dot|swatch|thumb|track|wire|curve|comet|slot|^--(drag|look|py|px|br-|fr-|bl-|fl-|m-|e-|a-|finger|clip|pivot|lean|prot|safe|spectrum|sticky|page-sticky|page-reach|toolbar-sticky|table-sticky|strip|toast-swipe|resize|cal-edge|cal-day-min|workflow-lead|workflow-stream|carousel-peek)", RegexOptions.Compiled);
         var floor = new Regex(@"^max\(\d+px, [\d.]+rem\)$", RegexOptions.Compiled);
 
-        var offenders = Declarations()
+        var found = Declarations()
             .Where(d => !excluded.IsMatch(d.Property))
             .Where(d => !floor.IsMatch(d.Value))
             .Where(d => Px.Matches(Regex.Replace(d.Value, @"100(?:vw|dvh)[^)]*\)?", "")).Any(m => double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) >= 12))
-            .Where(d => !allowed.Contains(d.Selector + "|" + d.Property))
+            .ToList();
+        var open = Exemptions.Apply(nameof(DrawnSizes), found.Select(d => d.Selector + "|" + d.Property), DrawnSizes);
+        var offenders = found.Where(d => open.Contains(d.Selector + "|" + d.Property))
             .Select(d => $"{d.Selector} {{ {d.Property}: {d.Value} }}")
             .Distinct()
             .ToList();

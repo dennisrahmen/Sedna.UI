@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Sedna.UI version
-      placeholder: "0.28.0"
+      placeholder: "1.2.3"
     validations:
       required: true
   - type: checkboxes

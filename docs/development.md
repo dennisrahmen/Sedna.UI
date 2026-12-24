@@ -59,19 +59,28 @@ area rather than to a general one:
 src/Sedna.UI.Tests/
   TestSupport/       Assets (paths + the CSS parsing), and the browser/script base classes
   Css/               the token, layer, scale, RTL and override contracts — source scans
-  Catalogue/         pages vs navigation, one source of CSS, class coverage, the figures
   Utilities/         ActiveLink, the interop wrappers and the DI registration
-  Packaging/         shipped paths, csproj, the generated artefacts, brand assets, icons
-  Browser/           what a CSS engine computes, and axe over every page
+  State/             the C# state helpers behind tabs and panels
+  Branding/          the brand options, the ramps and themes made from them, and their contrast
+  Packaging/         shipped paths, csproj, the generated artefacts, the workflows, brand assets, icons
+  Browser/           what a CSS engine computes
   Script/            the sednaUi behaviour, one file per feature
+src/Sedna.UI.Catalogue.Tests/
+  Guide/             the design guide's entries, goals and stamps
+  Mcp/               the MCP server's tools and answers
+  Browser/           axe and the page scans, over every page of the running site
+  *.cs               pages vs navigation, one source of CSS, class coverage, the examples
 ```
+
+A test class of the library is in the namespace of its folder. CI cuts the library's tests into slices
+by that namespace, and a test checks that each one is in exactly one slice.
 
 Four layers, and they catch different things:
 
 | Layer | Catches |
 |---|---|
-| Source scans (`Css/`, `Catalogue/`, `Packaging/`) | A convention broken in the text of a file |
-| bUnit (`Utilities/`) | The C# surface: address matching and the interop call shapes |
+| Source scans (`Css/`, `Packaging/`, the catalogue's own) | A convention broken in the text of a file |
+| bUnit and plain C# (`Utilities/`, `State/`, `Branding/`) | The C# surface: address matching, the state helpers and the interop call shapes |
 | Browser (`Browser/`) | A rule that parses fine and silently loses to a more specific one |
 | Browser (`Script/`) | Behaviour only the platform decides — focus, promises, the tab order |
 
@@ -97,7 +106,7 @@ The guards, and what each is for:
 | Every MCP tool response carries the version envelope | An agent has to be able to see what its installed version lacks |
 | The MCP host-page block matches `getting-started.md` | The server serves the documentation, never a retyped copy |
 | Every class an example writes is declared by a shipped stylesheet | A class no stylesheet declares does nothing, silently, in every app that copies it (`ExampleClassTests`) |
-| The package takes no third-party dependency | `Microsoft.AspNetCore.Components.Web` is the one allowed reference; a stray `ProjectReference` would become a NuGet dependency in every app |
+| The package takes no third-party dependency | `Microsoft.AspNetCore.Components.Web` is the one allowed reference; a stray `ProjectReference` would become a NuGet dependency in every app (`PackageConfigTests`) |
 | Spacing, type and motion ride their scales | A literal is invisible to the token layer, so one hard-coded `14px` means "make this app denser" cannot reach that rule |
 | No physical direction properties without a justification | The layout mirrors from `dir="rtl"` on its own; exceptions carry an `/* rtl-ok: why */` marker |
 | Every rule is inside a cascade layer | An unlayered library rule outranks the whole library *and* is unreachable from an app |
@@ -117,10 +126,17 @@ The guards, and what each is for:
 | Shipped asset paths are pinned | Apps hard-code these paths |
 | No changelog file | Release notes live on the Releases page |
 | Brand assets exist; hero URL is absolute | The nuget.org listing renders |
-| No pre-rebrand brand markers in the shipped assets, the library's `.cs` sources or `build/*.sh` | `src/Sedna.UI.Tests/Packaging/BrandNamingTests.cs`; `build/css-path.sh` is permanently exempt — it has to keep the old path resolving against old git tags |
+| No pre-rebrand brand markers in the shipped files, the library's `.cs` sources or the scripts in `build/` | `src/Sedna.UI.Tests/Packaging/BrandNamingTests.cs` |
 | No pre-rebrand brand markers in the catalogue's content files, `Mcp/`, `Program.cs` or `catalogue.js` | `src/Sedna.UI.Catalogue.Tests/BrandNamingTests.cs` |
 
+| Every action in a workflow is pinned to a commit, and no checkout keeps its token | A tag can be moved to other code; Dependabot proposes the next commit (`WorkflowPinTests`) |
+| A script in `build/` refuses an option it does not know | A mistyped `--check` would write the files it was asked to compare (`BuildScriptTests`) |
+
 New guards should be made to fail once before being relied on.
+
+A guard that allows exceptions keeps them in a list beside it, each with its reason, and applies the list
+through `TestSupport/Exemptions.cs`. That fails on an entry that exempts nothing, so a list cannot hide the
+next defect of the same name.
 
 ## Browser tests
 
@@ -133,14 +149,22 @@ pwsh src/Sedna.UI.Tests/bin/Debug/net10.0/playwright.ps1 install chromium
 ```
 
 The browser binaries are not restored with the package, and a test that passes without asserting anything
-is worse than one that fails — so **a missing browser is a failure**. `A_browser_is_available` is the one
-test that reports it; the rest return early, so a browserless machine gives one clear reason instead of
-dozens. `SEDNA_UI_BROWSER_TESTS=0` is the deliberate opt-out, for a machine that genuinely cannot host a
-browser:
+is worse than one that fails — so **a missing browser fails every browser test**, with the command above in
+the message. `SEDNA_UI_BROWSER_TESTS=0` is the deliberate opt-out, for a machine that genuinely cannot host
+a browser; the browser tests are then reported as skipped:
 
 ```bash
 SEDNA_UI_BROWSER_TESTS=0 dotnet test Sedna.UI.slnx   # source scans only
 ```
+
+A test that opens a page is marked `[BrowserFact]` or `[BrowserTheory]` (`TestSupport/BrowserFact.cs`) in
+place of `[Fact]` and `[Theory]`. Where an engine cannot do what the test is about, the mark names it:
+`[BrowserFact(Needs = Capability.RawTouch)]` is skipped in WebKit, with that as the reason. No test returns
+early (`BrowserMarkTests`); a theory of which only some rows apply is given only those rows. The mark also
+carries the trait `Needs=Browser`, so `--filter "Needs!=Browser"` is every test that opens no page.
+
+In CI each slice's results are read after the run, and `build/test-results.py check` fails the slice when a
+test was skipped for any reason but what its engine cannot do, or when nothing ran.
 
 The opt-out is for a local run and for `build` in `ci.yml`. The full suite runs on Linux, in both
 engines, from `.github/workflows/tests.yml` on every pull request that changes more than prose, so a
@@ -154,6 +178,16 @@ Coverage is collected by the Chromium slices of a pull request and of `main`, an
 
 `Kind!=Scan` is the rest of the catalogue's tests; `Scope=Site` marks the website's own tests, which
 the release leaves out and `main.yml` runs.
+
+The page scans are dealt out to the shards by how long each page takes in that engine, from
+`src/Sedna.UI.Catalogue.Tests/TestSupport/scan-seconds.json`. The times only balance the shards: a page
+without one counts as a page of middling length and is scanned all the same. When the shards drift apart,
+write them again from the log of a run:
+
+```bash
+gh run view <run> --log > run.log
+python3 build/test-results.py seconds --write run.log
+```
 
 They assert computed values, never screenshots — see the decision note in
 [`architecture.md`](architecture.md#decisions-with-a-measurement-behind-them).
@@ -216,7 +250,7 @@ build/app-tooling.sh         # tooling/stylelint/…stylelintrc.json from the sh
 `bundle-css.sh` runs `class-states.sh` and `app-tooling.sh` after it writes the stylesheet. After editing
 `docs/CLAUDE.consuming-app.md`, run `app-tooling.sh` yourself: the agent skill is that file.
 
-CI also runs `build/guide-stamp.sh --check`, which is not a generator but a review gate: each
+`GuideStampTests` runs `build/guide-stamp.sh --check`, which is not a generator but a review gate: each
 design-guide entry is stamped against its page's sources, and a change to a page, an example or a part
 behind it fails until the entry has been read again and restamped with `build/guide-stamp.sh <route>`.
 `docs/design-guide/README.md` has the workflow.
@@ -253,6 +287,11 @@ catalogue's examples are the library's own markup, so a violation there is one e
 copying — which makes it the cheapest place in the project to catch one, and the reason it catches
 library defects rather than only catalogue ones.
 
+`ContrastScanTests` asks axe for the contrast of every text on every page, dark and light, each with the
+colour-blind palette and with high contrast, in a viewport as tall as the page, because axe passes over what
+is scrolled out of view. A failure names the selector, both colours, the ratio and the themes it fails in. The
+scan also fails when axe could judge too little of a page, or stopped on an error of its own.
+
 **One trap.** Nearly everything interactive here has a `transition`, and
 `getComputedStyle` read immediately after a class or checkedness change returns the value at t=0 — the
 one being transitioned *away* from. That reads exactly like a broken selector.
@@ -271,7 +310,7 @@ not the CSS.
   `tooling/` every rename map, the class history, `rename-classes.py`, the Stylelint config and the agent skill
 
 Static web assets can be dropped from a package without failing the build, and the result is a runtime
-404. CI runs this on every push.
+404. CI runs this on every pull request, and the release on the package it publishes.
 
 ## Editing the CSS and the JS
 

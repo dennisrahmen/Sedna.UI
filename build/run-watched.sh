@@ -15,6 +15,10 @@
 # A `dotnet test` without a `--logger` is given the console logger, because it prints nothing until the end otherwise.
 set -uo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "--idle= --limit= --out=" "$@"
+
 IDLE=420; LIMIT=0; OUT=TestResults/stall
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -22,7 +26,6 @@ while [ $# -gt 0 ]; do
         --limit) LIMIT="$2"; shift 2 ;;
         --out) OUT="$2"; shift 2 ;;
         --) shift; break ;;
-        *) echo "run-watched.sh: unknown argument $1" >&2; exit 2 ;;
     esac
 done
 [ $# -gt 0 ] || { echo "run-watched.sh: no command" >&2; exit 2; }

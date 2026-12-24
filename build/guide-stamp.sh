@@ -16,11 +16,14 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 999 "--check --all --sources" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [[ $# -eq 0 ]]; then
-    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
-    exit 2
+    refuse "$0" "say what to do"
 fi
 
 exec python3 -I "$ROOT/build/guide-stamp.py" "$ROOT" "$@"

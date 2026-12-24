@@ -9,11 +9,8 @@ namespace Sedna.UI.Tests;
 /// </summary>
 public class ScriptPatternScanTests
 {
-    private static readonly string[] Directories =
-        ["js-parts", "graph-parts", "chart-parts", "editor-parts", "orb-parts", "signature-parts", "qr-parts"];
-
     private static IEnumerable<(string File, string Text)> Parts() =>
-        Directories.SelectMany(d => Directory.EnumerateFiles(Path.Combine(Assets.ProjectDir, d), "*.js"))
+        Bundles.Scripts.SelectMany(b => Directory.EnumerateFiles(Path.Combine(Assets.ProjectDir, b.Parts), "*.js"))
             .OrderBy(f => f, StringComparer.Ordinal)
             .Select(f => (Path.GetRelativePath(Assets.ProjectDir, f).Replace('\\', '/'),
                 Regex.Replace(File.ReadAllText(f), @"/\*.*?\*/|(?<![:'""\\])//[^\n]*", m => new string('\n', m.Value.Count(c => c == '\n')), RegexOptions.Singleline)));
@@ -39,11 +36,11 @@ public class ScriptPatternScanTests
     [Fact]
     public void A_part_that_measures_on_screen_and_writes_a_length_reckons_with_the_zoom()
     {
-        var offenders = Parts()
+        var offenders = Exemptions.Apply(nameof(NoZoom), Parts()
             .Where(p => Regex.IsMatch(p.Text, @"getBoundingClientRect|\bclient[XY]\b")
                 && Regex.IsMatch(p.Text, @"\+ 'px|\}px|\bscroll(?:By|To)\(|\.scroll(?:Left|Top) ?[-+]?= ")
-                && !p.Text.Contains("oomOf(", StringComparison.Ordinal) && !NoZoom.ContainsKey(p.File))
-            .Select(p => p.File).ToList();
+                && !p.Text.Contains("oomOf(", StringComparison.Ordinal))
+            .Select(p => p.File), NoZoom.Keys);
         Assert.True(offenders.Count == 0,
             "These parts read the viewport's pixels and write an element's own without zoomOf; under a CSS zoom, as in a kiosk frame, "
             + "the two differ. Divide by ui._.zoomOf(el), or name the part in NoZoom with the reason:\n  " + string.Join("\n  ", offenders));
@@ -61,9 +58,10 @@ public class ScriptPatternScanTests
     [Fact]
     public void A_template_is_read_where_a_renderer_puts_its_children_as_well()
     {
-        var offenders = Parts().Where(p => !Content.ContainsKey(p.File))
+        var offenders = Exemptions.Apply(nameof(Content), Parts()
             .SelectMany(p => Regex.Matches(p.Text, @"\.content\.(?:cloneNode|firstElementChild|children|querySelector|childNodes)")
-                .Select(m => $"{p.File}:{Line(p.Text, m.Index)}")).ToList();
+                .Select(m => $"{p.File}:{Line(p.Text, m.Index)}")),
+            Content.Keys, (found, file) => found.StartsWith(file + ":", StringComparison.Ordinal));
         Assert.True(offenders.Count == 0,
             "These read a template's content only. Blazor's renderer appends to the template element, whose content is then empty. "
             + "Use ui._.fill, or read both and name the part in Content:\n  " + string.Join("\n  ", offenders));

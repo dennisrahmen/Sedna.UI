@@ -24,7 +24,7 @@ public class LinkFamilyTests
     /// </summary>
     private static readonly string[] TextLinks =
     [
-        "breadcrumb-item", "file-cell", "topbar-version", "topbar-version--pre", "cal-agenda-title",
+        "file-cell", "topbar-version", "topbar-version--pre", "cal-agenda-title",
         "inbox-item-title", "toast-body",
     ];
 
@@ -67,11 +67,10 @@ public class LinkFamilyTests
         // is neither listed above as a container, which then has the two states, nor as a text link,
         // is a new linked family nobody has decided about.
         var css = Assets.StripComments(Assets.Css);
-        var linked = Regex.Matches(css, @"(?<![\w-])a\.(?<n>[a-z][\w-]*)")
+        var linked = Exemptions.Apply(nameof(TextLinks), Regex.Matches(css, @"(?<![\w-])a\.(?<n>[a-z][\w-]*)")
             .Concat(Regex.Matches(css, @":is\(a(?:, button)?\)\.(?<n>[a-z][\w-]*)"))
             .Select(m => m.Groups["n"].Value)
-            .Distinct()
-            .Where(n => !Containers.Contains(n) && !TextLinks.Contains(n))
+            .Where(n => !Containers.Contains(n)), TextLinks)
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
 

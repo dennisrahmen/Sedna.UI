@@ -3,14 +3,8 @@
 # Lists what a stylesheet declares — the class names in its selectors, or the custom
 # properties it declares. One name per line, sorted, no duplicates.
 #
-# This exists because every count in this repo was hand-typed at some point and every
-# one of them went wrong: the landing page advertised 317 CSS classes against an actual
-# 311, and two structure listings claimed ~30 and ~35 CSS parts against an actual 57.
-# Anything that needs a number now derives it from here.
-#
-# Two callers: build/class-history.sh derives which release first shipped each name, and
-# build/release-inventory.sh diffs two revisions for the release notes. Both use this
-# one implementation, because the extraction is where the mistakes live:
+# The one implementation of "what does this stylesheet declare", for every script that needs
+# a name or a number out of it, because the extraction is where the mistakes live:
 #
 #   * A CLASS is not simply a dot followed by a name. `@layer sedna.tokens, sedna.paint, …`
 #     uses DOTTED names, so a naive scan reports six phantom classes — .tokens, .base,
@@ -20,9 +14,7 @@
 #     identifier right before the dot. Strip the prelude, not the dot.
 #
 #   * A TOKEN is a DECLARATION, so `--name:` has to open one. Without that anchor,
-#     `.chip--active:hover` reads as a token called `--active`, and so do --required,
-#     --start and --focusable from the other modifier classes. That inflated the token
-#     count by four.
+#     `.chip--active:hover` reads as a token called `--active`.
 #
 # Comments are stripped first, so prose mentioning a class or a token is never counted.
 #
@@ -36,6 +28,10 @@
 # a class is written in most, and a file that names no class prints nothing.
 #
 set -euo pipefail
+
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 2 "--count --tally" "$@"
 
 COUNT_ONLY=0
 TALLY=0
@@ -51,8 +47,7 @@ FILE="${1:-}"
 WHAT="${2:-}"
 
 if [[ -z "$FILE" || -z "$WHAT" ]]; then
-    echo "usage: $(basename "$0") [--count] <file.css> classes|tokens" >&2
-    exit 2
+    refuse "$0" "name a stylesheet, and classes or tokens"
 fi
 if [[ ! -f "$FILE" ]]; then
     echo "::error::No such stylesheet: $FILE" >&2

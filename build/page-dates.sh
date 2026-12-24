@@ -22,6 +22,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 1 "--out=" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PAGES="src/Sedna.UI.Catalogue/Components/Pages"
 EXAMPLES="src/Sedna.UI.Catalogue/Examples"

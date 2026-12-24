@@ -18,6 +18,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "--dry-run --site=" "$@"
+
 SITE="https://www.sedna-ui.com"
 DRY_RUN=0
 while [[ $# -gt 0 ]]; do

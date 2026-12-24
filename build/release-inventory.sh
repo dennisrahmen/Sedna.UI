@@ -19,6 +19,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 1 "--notes" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Two paths, deliberately: the working tree's, and the one this ref used.
 # build/css-path.sh owns the history.

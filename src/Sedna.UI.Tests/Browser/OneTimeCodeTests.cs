@@ -213,18 +213,24 @@ public class OneTimeCodeEdgeTests : ScriptTestBase
         }
     }
 
-    [Theory]
-    [InlineData(ColorScheme.Light, false, false)]
-    [InlineData(ColorScheme.Dark, false, false)]
-    [InlineData(ColorScheme.Light, true, false)]
-    [InlineData(ColorScheme.Dark, true, false)]
-    [InlineData(ColorScheme.Dark, false, true)]
-    [InlineData(ColorScheme.Light, false, true)]
-    public async Task The_dividers_show_in_light_dark_high_contrast_and_forced_colours(ColorScheme scheme, bool contrast, bool forced)
+    [BrowserTheory]
+    [InlineData(ColorScheme.Light, false)]
+    [InlineData(ColorScheme.Dark, false)]
+    [InlineData(ColorScheme.Light, true)]
+    [InlineData(ColorScheme.Dark, true)]
+    public async Task The_dividers_show_in_light_dark_and_high_contrast(ColorScheme scheme, bool contrast)
     {
-        if (NoBrowser || (forced && !BrowserEngine.EmulatesForcedColors)) return;
-        var page = await Open(Field, head: StylesheetTag, colorScheme: scheme, forcedColors: forced ? ForcedColors.Active : null);
+        var page = await Open(Field, head: StylesheetTag, colorScheme: scheme);
         if (contrast) await page.EvaluateAsync<bool>("() => { document.documentElement.setAttribute('data-contrast', 'more'); return true; }");
+        await AssertDividersShow(page, "f");
+    }
+
+    [BrowserTheory(Needs = Capability.ForcedColors)]
+    [InlineData(ColorScheme.Dark)]
+    [InlineData(ColorScheme.Light)]
+    public async Task The_dividers_show_in_forced_colours(ColorScheme scheme)
+    {
+        var page = await Open(Field, head: StylesheetTag, colorScheme: scheme, forcedColors: ForcedColors.Active);
         await AssertDividersShow(page, "f");
     }
 

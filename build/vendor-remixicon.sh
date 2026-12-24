@@ -33,6 +33,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 1 "--check" "$@"
+
 CHECK=0
 if [[ "${1:-}" == "--check" ]]; then
     CHECK=1

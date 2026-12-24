@@ -8,16 +8,23 @@ namespace Sedna.UI.Catalogue.Tests;
 /// </summary>
 public class ShardTests
 {
-    public static TheoryData<int> Counts() => new() { 1, 2, 3, 4, 5, 7, 8, 16, 500 };
+    public static TheoryData<int, string> Counts()
+    {
+        var data = new TheoryData<int, string>();
+        foreach (var engine in BrowserEngine.All)
+            foreach (var n in new[] { 1, 2, 3, 4, 5, 7, 8, 16, 500 })
+                data.Add(n, engine);
+        return data;
+    }
 
     [Theory]
     [MemberData(nameof(Counts))]
-    public void The_shards_are_disjoint_and_together_every_routed_page(int n)
+    public void The_shards_are_disjoint_and_together_every_routed_page(int n, string engine)
     {
         var all = RoutedPages.All;
         Assert.NotEmpty(all);
 
-        var shards = Enumerable.Range(1, n).Select(k => new Shard(k, n).Select(all)).ToList();
+        var shards = Enumerable.Range(1, n).Select(k => new Shard(k, n).Select(all, engine)).ToList();
 
         Assert.Equal(all.Count, shards.Sum(s => s.Count));
         Assert.Equal(all.Count, shards.SelectMany(s => s).Distinct(StringComparer.Ordinal).Count());
@@ -33,11 +40,14 @@ public class ShardTests
     }
 
     [Theory]
-    [InlineData(4)]
-    [InlineData(12)]
-    public void No_shard_takes_much_longer_than_the_average(int n)
+    [InlineData(4, "chromium")]
+    [InlineData(12, "chromium")]
+    [InlineData(4, "webkit")]
+    [InlineData(10, "webkit")]
+    public void No_shard_takes_much_longer_than_the_average(int n, string engine)
     {
-        var seconds = Enumerable.Range(1, n).Select(k => new Shard(k, n).Select(RoutedPages.All).Sum(ScanSeconds.Of)).ToList();
+        var seconds = Enumerable.Range(1, n)
+            .Select(k => new Shard(k, n).Select(RoutedPages.All, engine).Sum(r => ScanSeconds.Of(r, engine))).ToList();
         Assert.InRange(seconds.Max(), 0, seconds.Average() * 1.15);
     }
 

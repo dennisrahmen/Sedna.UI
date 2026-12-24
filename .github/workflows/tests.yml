@@ -4,9 +4,10 @@ name: Tests
 # (every push to main) and release.yml (a tag whose commit main has not already verified),
 # so one definition decides what "the full suite is green" means.
 #
-# Every engine runs the same slices: the library's tests, the catalogue's tests that are
-# not page scans, and the page scans split into shards. A slice that fails never stops
-# another, so one red run names every failure.
+# Every engine runs the same tests in slices: the library's by folder, the catalogue's that
+# are not page scans, and the page scans split into shards. The tests that need no browser run
+# in Chromium's slices alone. A slice that fails never stops another, so one red run names
+# every failure.
 on:
   workflow_call:
     inputs:
@@ -23,7 +24,7 @@ permissions:
   contents: read
 
 jobs:
-  # The matrix is computed so the shard count is written once.
+  # The matrix is computed, so the number of shards is written once.
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -33,34 +34,36 @@ jobs:
     steps:
       - name: Build the matrix
         id: matrix
-        env:
-          # The number of shards the catalogue's page scans are split into.
-          SHARDS: '12'
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
+          import json
 
-          shards = int(os.environ["SHARDS"])
+          # The number of shards the catalogue's page scans are split into, per engine: each
+          # deals the pages by how long they take in that engine (scan-seconds.json).
+          shards = {"chromium": 12, "webkit": 10}
           # Minutes each slice may take: its expected time with headroom, so a stall fails
           # here instead of holding the run. A single hung test fails sooner, by --blame-hang.
-          # The pages are dealt into shards by how long they take (ScanSeconds.cs), which is an
-          # average of past runs: a slow runner still needs the headroom the scans get.
+          # The shards are even on the average of past runs: a slow runner still needs the headroom.
           timeout = {"unit": 30, "catalogue": 30, "scan": 40}
 
-          slices = [
-              {"kind": "unit", "label": "unit", "project": "src/Sedna.UI.Tests", "cov": "ui", "filter": "", "shard": ""},
-              {"kind": "catalogue", "label": "catalogue", "project": "src/Sedna.UI.Catalogue.Tests", "cov": "catalogue", "filter": "Kind!=Scan", "shard": ""},
-          ] + [
-              {"kind": "scan", "label": f"scan {k}/{shards}", "project": "src/Sedna.UI.Catalogue.Tests", "cov": "catalogue",
-               "filter": "Kind=Scan", "shard": f"{k}/{shards}"}
-              for k in range(1, shards + 1)
-          ]
-
+          # The library's tests, by the namespace of their folder.
+          ui, site = "src/Sedna.UI.Tests", "src/Sedna.UI.Catalogue.Tests"
+          browser, script = "Sedna.UI.Tests.Browser.", "Sedna.UI.Tests.Script."
           include = []
-          for engine in ("chromium", "webkit"):
-              for s in slices:
-                  slug = f'{engine}-{s["label"].replace(" ", "-").replace("/", "of")}'
-                  include.append({**s, "engine": engine, "slug": slug, "timeout": timeout[s["kind"]]})
+          for engine, n in shards.items():
+              slices = [
+                  ("unit", "browser", ui, "ui", f"FullyQualifiedName~{browser}", ""),
+                  ("unit", "script", ui, "ui", f"FullyQualifiedName~{script}", ""),
+                  ("unit", "rest", ui, "ui", f"FullyQualifiedName!~{browser}&FullyQualifiedName!~{script}", ""),
+                  ("catalogue", "catalogue", site, "catalogue", "Kind!=Scan", ""),
+              ] + [("scan", f"scan {k}/{n}", site, "catalogue", "Kind=Scan", f"{k}/{n}") for k in range(1, n + 1)]
+              for kind, label, project, cov, where, shard in slices:
+                  # A test that opens no page is the same test in both engines, so only Chromium runs it.
+                  if engine != "chromium":
+                      where += "&Needs=Browser"
+                  slug = f'{engine}-{label.replace(" ", "-").replace("/", "of")}'
+                  include.append({"engine": engine, "label": label, "project": project, "cov": cov, "filter": where,
+                                  "shard": shard, "slug": slug, "timeout": timeout[kind]})
 
           print("matrix=" + json.dumps({"include": include}))
           PY
@@ -86,12 +89,13 @@ jobs:
     name: test (${{ matrix.label }}, ${{ matrix.engine }})
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0      # the tags: class-history.sh dates every entry from them
+          persist-credentials: false
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
@@ -106,7 +110,7 @@ jobs:
       # disk, so nothing is downloaded: apt fetched the whole package index from a mirror
       # that is sometimes too slow to finish. With a timeout, so a runner without it fails
       # the slice instead of holding it.
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         timeout-minutes: 5
         with:
           python-version: '3.12'
@@ -154,6 +158,13 @@ jobs:
           bash build/run-watched.sh --idle 420 --limit $(( (LIMIT_MINUTES - 6) * 60 )) \
             --out TestResults/stall -- "${CMD[@]}"
 
+      # A test reported as skipped is a failure here, except for what this engine cannot do.
+      - name: Every test ran
+        env:
+          ENGINE: ${{ matrix.engine }}
+          SLUG: ${{ matrix.slug }}
+        run: python3 build/test-results.py check --engine "$ENGINE" "TestResults/$SLUG.trx"
+
       # The failed tests and their messages, on the run's summary page, so a red slice is
       # read without opening its log.
       - name: Summarise the failures
@@ -161,31 +172,12 @@ jobs:
         env:
           SLICE: ${{ matrix.label }}, ${{ matrix.engine }}
         run: |
-          python3 - <<'PY'
-          import glob, os, xml.etree.ElementTree as ET
-
-          ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
-          failed = []
-          for path in sorted(glob.glob("TestResults/*.trx")):
-              for r in ET.parse(path).getroot().iterfind(".//t:UnitTestResult", ns):
-                  if r.get("outcome") == "Failed":
-                      m = r.find("t:Output/t:ErrorInfo/t:Message", ns)
-                      failed.append((r.get("testName"), ((m.text or "") if m is not None else "").strip()))
-
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              out.write(f"### Failed tests — {os.environ['SLICE']}\n\n")
-              if not failed:
-                  out.write("No failed test in the results: the slice stopped before it reported "
-                            "(a build error, a hang or the timeout). See the log and the uploaded results.\n\n")
-              for name, msg in failed:
-                  out.write(f"**`{name}`**\n\n")
-                  if msg:
-                      out.write("```\n" + msg[:1500].replace("```", "'''") + "\n```\n\n")
-          PY
+          shopt -s nullglob
+          python3 build/test-results.py failures --title "$SLICE" TestResults/*.trx >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the results
         if: failure() || cancelled()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: results-${{ matrix.slug }}
           path: TestResults
@@ -195,7 +187,7 @@ jobs:
       # coverage job decides whether to read it.
       - name: Upload the coverage
         if: always() && inputs.coverage && matrix.engine == 'chromium'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.slug }}
           path: coverage

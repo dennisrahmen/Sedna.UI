@@ -1,4 +1,4 @@
-namespace Sedna.UI.Tests;
+namespace Sedna.UI.Tests.TestSupport;
 
 /// <summary>
 /// The system clipboard is one per machine and Chromium reads and writes it for real, so two classes that copy and read
