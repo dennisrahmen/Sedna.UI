@@ -4,6 +4,17 @@
 
 <div class="card">
     <div class="card-body sedna-col sedna-gap-20">
+        <div class="segmented" role="radiogroup" aria-label="Dark, light or as the system is">
+            @foreach (var variant in Variants)
+            {
+                <label class="segmented-option">
+                    <input type="radio" name="ex-panel-variant" checked="@(Settings.Current.Variant == variant.Value)"
+                           @onchange="@(() => Settings.SetVariantAsync(variant.Value))" />
+                    <i class="@variant.Icon"></i> <span>@variant.Label</span>
+                </label>
+            }
+        </div>
+
         <div class="form-field">
             <label class="form-label" for="ex-theme">Theme</label>
             <select class="form-select" id="ex-theme" value="@Settings.Current.Theme"
@@ -76,6 +87,9 @@
 </div>
 
 @code {
+    private static readonly (string Value, string Label, string Icon)[] Variants =
+        [("dark", "Dark", "ri-moon-line"), ("light", "Light", "ri-sun-line"), ("system", "System", "ri-computer-line")];
+
     private static readonly (string Value, string Label)[] Densities =
         [("comfortable", "Comfortable"), ("compact", "Compact"), ("touch", "Touch")];
 

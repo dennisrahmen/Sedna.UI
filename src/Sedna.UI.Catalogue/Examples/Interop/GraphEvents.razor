@@ -34,7 +34,7 @@
                 <div class="graph-wait skeleton skeleton-block"></div>
             </div>
         </div>
-        <aside class="card card--fill sedna-split-aside graph-detail" aria-label="Selected service" aria-live="polite">
+        <aside class="card card--fill sedna-split-aside graph-detail" tabindex="-1" @ref="_panel" aria-label="Selected service" aria-live="polite">
             @if (_selected is { } service)
             {
                 <div class="card-head">
@@ -66,6 +66,7 @@
 </div>
 
 @code {
+    private ElementReference _panel;
     private SednaGraphNodeEventArgs? _selected;
 
     // Id is null when the selection is cleared: Escape, a click on the background, or Clear.
@@ -73,7 +74,12 @@
 
     // The graph clears its own selection and says so through @onsedna-graph-select, so the
     // panel follows the graph rather than being cleared here as well.
-    private Task Clear() => Graphs.SelectAsync("owned-services", null);
+    // The button goes with the details, so the focus moves to the panel first.
+    private async Task Clear()
+    {
+        await _panel.FocusAsync();
+        await Graphs.SelectAsync("owned-services", null);
+    }
 
     // Cancelled by :preventDefault above, so the record's data-href is not followed and the
     // app decides what opening means — its own page, a drawer, or here, a toast.

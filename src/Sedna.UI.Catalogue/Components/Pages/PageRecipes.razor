@@ -200,6 +200,28 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Interop.SettingsPanelFromCsharp" Title="Settings panel" Demo="ex-demo--block" Width="card">
+        <p>
+            <strong>Live &mdash; these are this site's settings.</strong> Dark or light, the theme, the density and the
+            language, as a section of the settings page, driven by
+            <a href="/script#appearance-settings"><code>ISednaSettings</code></a>. <code>SetVariantAsync</code> takes <code>dark</code>,
+            <code>light</code> or <code>system</code>; <code>SetThemeAsync</code> takes a theme
+            registered with <code>AddSednaUi</code>; <code>SetDensityAsync</code> takes <code>comfortable</code>,
+            <code>compact</code> or <code>touch</code>; <code>SetColourBlindAsync</code> switches the colour-vision
+            palette; <code>SetContrastAsync</code> takes <code>system</code>, <code>more</code> or <code>off</code>; <code>SetLanguageAsync</code> sets the document's <code>lang</code>, for the app to render its own
+            words in; and <code>SetDirectionAsync</code> takes <code>ltr</code> or <code>rtl</code>. Each stores the
+            choice and lets <code>Changed</code> come back, so the controls are drawn from <code>Current</code> and
+            nothing else.
+        </p>
+        <p>
+            <code>ISednaUi</code> reaches the same settings without listening. <code>LoadSettingsAsync</code> is right
+            for a value taken once, such as what a problem report attaches. <code>SaveSettingAsync</code> stores one
+            key &mdash; <code>theme</code>, <code>variant</code>, <code>cvd</code>, <code>contrast</code>, <code>density</code>,
+            <code>lang</code>, or an app's own name listed in the boot script's <code>data-app-attrs</code> &mdash; and
+            the panel follows it all the same.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.PageRecipes.AccountPage" Title="Account page" Shell="Account">
         <p>
             What the app knows about the reader, as <code>.kv</code> rows with a change link each, and a

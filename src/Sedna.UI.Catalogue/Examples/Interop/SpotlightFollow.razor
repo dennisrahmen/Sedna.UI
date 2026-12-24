@@ -50,9 +50,9 @@
             <div class="spotlight-tip-actions">
                 <span class="spotlight-step">@(_step + 1) of @Steps.Length — @_side</span>
                 <span class="sedna-row sedna-gap-8">
-                    <button class="btn btn--sm" type="button" disabled="@(_step == 0)"
+                    <button class="btn btn--sm" type="button" aria-disabled="@(_step == 0 ? "true" : null)"
                             @onclick="() => Go(-1)">Back</button>
-                    <button class="btn btn--brand btn--solid btn--sm" type="button" disabled="@(_step == Steps.Length - 1)"
+                    <button class="btn btn--brand btn--solid btn--sm" type="button" aria-disabled="@(_step == Steps.Length - 1 ? "true" : null)"
                             @onclick="() => Go(1)">Next</button>
                 </span>
             </div>
@@ -101,6 +101,8 @@
         await Update();
     }
 
+    // Back on the first step and Next on the last are aria-disabled and stay where they are, so the
+    // pressed button keeps the focus.
     private async Task Go(int by)
     {
         _step = Math.Clamp(_step + by, 0, Steps.Length - 1);

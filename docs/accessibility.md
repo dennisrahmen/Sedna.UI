@@ -16,6 +16,9 @@ something, it is listed below and repeated in the class's own comment.
 - **No colour-only signals.** Every state that matters carries a second channel — a leading rule, a
   filled-versus-outlined marker, an arrow, an icon. Deltas are the clearest case: `--good` / `--bad`
   set the colour, and the arrow you put inside carries the direction.
+- **The focus never falls off the page.** A dialog, a menu and a drawer give it back to what opened them.
+  Around your own actions it is yours to keep: see
+  [when an action takes its own button away](#when-an-action-takes-its-own-button-away).
 - **F6 moves between the frame's regions.** F6 and Shift+F6 cycle focus through the landmarks, the
   topbar, sidebar and bottom bar and an open modeless drawer, skipping hidden ones; inside a modal
   dialog the key is left to the browser. The rules are in
@@ -81,6 +84,24 @@ something, it is listed below and repeated in the class's own comment.
   key a text field can send (Enter, Escape, Tab, an arrow) returns while `ui._.composing(event)` is
   true: `isComposing`, or `keyCode` 229 where Safari reports the confirming Enter with `isComposing`
   already false. An app's own keydown handler on a field does the same.
+
+## When an action takes its own button away
+
+Delete removes the row with its button, Save hides the save bar, Next switches itself off on the last page.
+The browser then has nothing focused: the next Tab starts at the top of the page, and a screen reader is
+told nothing. The library cannot know where the reader should go on, so the app does one of these:
+
+- **Move the focus before the button goes**, with `ElementReference.FocusAsync()`, to what shows the result:
+  the heading of the form that was saved, the list the row was in. A heading or a panel needs `tabindex="-1"`
+  for that. Prefer a heading to a text field, which opens the keyboard of a phone.
+- **Switch the button off with `aria-disabled="true"`** and return early in its handler. It looks the same as
+  `disabled`, stays focused, and is still announced. `disabled` drops the focus of the button that was pressed.
+- **Keep one button for two states**, such as Send and Stop, and change its words. Two buttons in an `@if` are two
+  elements, and the pressed one is removed.
+
+An `EditForm` renders its whole content anew when its `EditContext` changes, so the element that takes the focus
+after a save stands outside it. [Validation with EditForm](https://www.sedna-ui.com/form-validation#validation-with-editform)
+and [Selecting rows to act on](https://www.sedna-ui.com/table#selecting-rows-to-act-on) show both.
 
 ## What your markup has to supply
 

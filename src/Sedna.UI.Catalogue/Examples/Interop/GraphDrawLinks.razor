@@ -3,7 +3,7 @@
 <div class="card">
     <div class="card-head">
         <h3>Which service calls which</h3>
-        <label class="switch"><input role="switch" type="checkbox" @bind="_drawing" @bind:after="Draw" /> <span>Draw links</span></label>
+        <label class="switch"><input role="switch" type="checkbox" @ref="_switch" @bind="_drawing" @bind:after="Draw" /> <span>Draw links</span></label>
     </div>
     <div class="graph graph--sm" data-graph data-graph-deferred id="drawn-calls" data-graph-arrows="target"
          aria-label="Services, and the calls drawn between them" @onsedna-graph-connect="Connected">
@@ -32,6 +32,7 @@
 
 @code {
     private const string Id = "drawn-calls";
+    private ElementReference _switch;
     private bool _drawing;
     private readonly List<SednaGraphEdge> _drawn = [];
 
@@ -63,10 +64,11 @@
         await Send();
     }
 
-    private Task Remove(SednaGraphEdge link)
+    private async Task Remove(SednaGraphEdge link)
     {
+        await _switch.FocusAsync();   // the chip goes, and the pressed button with it
         _drawn.Remove(link);
-        return Send();
+        await Send();
     }
 
     private Task Send() => Graphs.SetDataAsync(Id, new SednaGraphData(Services, [.. Known, .. _drawn]));

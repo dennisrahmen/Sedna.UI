@@ -1,5 +1,5 @@
 <nav class="pagination" aria-label="Pagination">
-    <button class="page-link" type="button" disabled="@(_page == 1)" @onclick="@(() => _page--)">
+    <button class="page-link" type="button" aria-disabled="@(_page == 1 ? "true" : null)" @onclick="@(() => Go(_page - 1))">
         <i class="ri-arrow-left-s-line"></i> <span>Previous</span>
     </button>
 
@@ -12,10 +12,10 @@
         }
         var number = slot.Number;
         <button class="page-link" type="button" aria-current="@(slot.IsCurrent ? "page" : null)"
-                @onclick="@(() => _page = number)">@number</button>
+                @onclick="@(() => Go(number))">@number</button>
     }
 
-    <button class="page-link" type="button" disabled="@(_page == Pages)" @onclick="@(() => _page++)">
+    <button class="page-link" type="button" aria-disabled="@(_page == Pages ? "true" : null)" @onclick="@(() => Go(_page + 1))">
         <span>Next</span> <i class="ri-arrow-right-s-line"></i>
     </button>
     <span class="page-count">Page @_page of @Pages</span>
@@ -26,4 +26,8 @@
 
     // The current page is the app's state; SednaPager only decides which numbers to show.
     private int _page = 1;
+
+    // Previous on page 1 and Next on the last say aria-disabled and do nothing. `disabled` would
+    // take the focus from the button that was just pressed to get there.
+    private void Go(int page) => _page = Math.Clamp(page, 1, Pages);
 }

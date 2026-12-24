@@ -14,11 +14,11 @@
             <span>@step.Title</span>
             <span class="btn-group">
                 <button class="btn btn--icon btn--sm" type="button" aria-label="Move @step.Title up"
-                        disabled="@(at == 0)" @onclick="() => Ui.MoveDragItemAsync(step.Id, Zone, at - 1)">
+                        aria-disabled="@(at == 0 ? "true" : null)" @onclick="() => Move(step, -1)">
                     <i class="ri-arrow-up-s-line"></i>
                 </button>
                 <button class="btn btn--icon btn--sm" type="button" aria-label="Move @step.Title down"
-                        disabled="@(at == _steps.Count - 1)" @onclick="() => Ui.MoveDragItemAsync(step.Id, Zone, at + 1)">
+                        aria-disabled="@(at == _steps.Count - 1 ? "true" : null)" @onclick="() => Move(step, 1)">
                     <i class="ri-arrow-down-s-line"></i>
                 </button>
             </span>
@@ -51,6 +51,13 @@
     private const string Zone = "release-moves";
 
     private ElementReference _grip;
+
+    // A step at the end of the list keeps the focus on its button, which `disabled` would drop.
+    private async Task Move(Step step, int by)
+    {
+        var to = _steps.IndexOf(step) + by;
+        if (to >= 0 && to < _steps.Count) await Ui.MoveDragItemAsync(step.Id, Zone, to);
+    }
 
     // The buttons call the same members a drag does: the script sends the events a drop
     // sends, and this handler, the one a drag uses, moves the step. A reader who cannot drag

@@ -139,8 +139,16 @@
             <strong>Live &mdash; select some rows.</strong> The selection is a set of ids in the component, so it
             holds across pages and searches. The checkbox in the heading selects the rows on this page and is
             half ticked when only some of them are; selecting every result is a button of its own in the
-            toolbar, which stands in place of the filters while something is selected. Deleting asks first and
-            says how many, and the selection is cleared once the action is done.
+            toolbar. Deleting asks first and says how many, and the selection is cleared once the action is done.
+        </p>
+        <p>
+            The toolbar of the selection is there before anything is selected. One that appears with the first
+            tick pushes the rows down under the pointer that is about to tick the next. Its buttons say
+            <code>aria-disabled</code> while there is nothing to act on, so the one just pressed keeps the focus.
+        </p>
+        <p>
+            On a phone the rows are stacked and the heading is not seen, and the checkbox in it goes with it: a
+            &ldquo;Select this page&rdquo; checkbox in the toolbar, a <code>.table-stack-only</code>, stands in for it.
         </p>
     </CatExample>
 

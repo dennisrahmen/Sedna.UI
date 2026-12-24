@@ -47,9 +47,9 @@
             <button class="btn btn--sm" type="button" @onclick="Toggle">
                 <i class="@(_playing ? "ri-pause-fill" : "ri-play-fill")"></i><span>@PlayLabel</span>
             </button>
-            <button class="btn btn--ghost btn--icon btn--sm" type="button" @onclick="Step" disabled="@(_playing || Finished)"
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" @onclick="Step" aria-disabled="@(_playing || Finished ? "true" : null)"
                     aria-label="Next event" data-tip="Next event"><i class="ri-skip-forward-line"></i></button>
-            <button class="btn btn--ghost btn--icon btn--sm" type="button" @onclick="Reset" disabled="@(_next == 0)"
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" @onclick="Reset" aria-disabled="@(_next == 0 ? "true" : null)"
                     aria-label="Start again" data-tip="Start again"><i class="ri-restart-line"></i></button>
         </div>
     </div>
@@ -371,7 +371,7 @@
 
     private void Step()
     {
-        if (!Finished) Advance();
+        if (!_playing && !Finished) Advance();   // aria-disabled keeps the focus, and stops nothing itself
     }
 
     private void Advance()

@@ -31,14 +31,11 @@
             </div>
             <div class="chat-composer-tools">
                 <span class="chat-composer-send">
-                    @if (_answering is null)
-                    {
-                        <button class="btn btn--brand btn--solid btn--icon" type="submit" aria-label="Send" disabled="@string.IsNullOrWhiteSpace(_draft)"><i class="ri-arrow-up-line"></i></button>
-                    }
-                    else
-                    {
-                        <button class="btn btn--icon" type="button" aria-label="Stop" @onclick="Stop"><i class="ri-stop-fill"></i></button>
-                    }
+                    @* One button, Send and Stop in turn, so the focus stays on it. *@
+                    <button class="btn btn--icon @(Answering ? null : "btn--brand btn--solid")" type="@(Answering ? "button" : "submit")" aria-label="@(Answering ? "Stop" : "Send")"
+                            aria-disabled="@(!Answering && string.IsNullOrWhiteSpace(_draft) ? "true" : null)" @onclick="Stop">
+                        <i class="@(Answering ? "ri-stop-fill" : "ri-arrow-up-line")"></i>
+                    </button>
                 </span>
             </div>
         </form>
@@ -67,6 +64,7 @@
     ];
     private string _draft = "Why did the order sync fail last night?";
     private CancellationTokenSource? _answering;
+    private bool Answering => _answering is not null;
     private bool _following = true;
     private int _missed;
 

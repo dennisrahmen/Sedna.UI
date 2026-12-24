@@ -3,17 +3,23 @@
 
 @* novalidate leaves the checking to Blazor. Without it the browser stops the submit with a bubble
    of its own, and neither the messages nor the summary appear. *@
-<EditForm EditContext="_form" OnValidSubmit="Save" OnInvalidSubmit="ShowSummary" novalidate
+<h3 id="ef-title" tabindex="-1" @ref="_title">Depot</h3>
+<EditForm aria-labelledby="ef-title" EditContext="_form" OnValidSubmit="Save" OnInvalidSubmit="ShowSummary" novalidate
           data-close-guard data-dirty="@_form.IsModified()">
     <DataAnnotationsValidator />
     <div class="form-section-body">
-        @if (_rejected && _form.GetValidationMessages().Any())
+        @if (_rejected && Problems.Any())
         {
             <div class="alert alert--danger" tabindex="-1" @ref="_summary">
                 <i class="ri-error-warning-line"></i>
                 <div>
                     <strong>Nothing was saved.</strong>
-                    <ValidationSummary />
+                    <ul>
+                        @foreach (var (field, message) in Problems)
+                        {
+                            <li><a href="#@field">@message</a></li>
+                        }
+                    </ul>
                 </div>
             </div>
         }
@@ -50,7 +56,7 @@
     </div>
     <div class="form-actions form-actions--save-bar">
         <p class="form-actions-status" role="status"><i class="ri-error-warning-line"></i><span>Unsaved changes</span></p>
-        <button class="btn" type="button" @onclick="Discard">Discard</button>
+        <button class="btn" type="button" @onclick="DiscardChanges">Discard</button>
         <button class="btn btn--brand btn--solid" type="submit">Save</button>
     </div>
 </EditForm>
@@ -77,24 +83,40 @@
     private Depot _saved = new() { Name = "North depot", Email = "alex.fischer@example.com", Region = "EU-West", Docks = 4 };
     private Depot _depot = default!;
     private EditContext _form = default!;
+    private ElementReference _title;
     private ElementReference _summary;
     private bool _rejected;
     private bool _focusSummary;
 
-    protected override void OnInitialized() => Discard();
+    // Each field and the id of its control, in the order of the form: the summary links to them.
+    private static readonly (string Property, string Id)[] Fields =
+        [(nameof(Depot.Name), "ef-name"), (nameof(Depot.Email), "ef-email"), (nameof(Depot.Region), "ef-region"), (nameof(Depot.Docks), "ef-docks")];
+
+    private IEnumerable<(string Field, string Message)> Problems =>
+        Fields.SelectMany(f => _form.GetValidationMessages(_form.Field(f.Property)).Select(m => (f.Id, m)));
+
+    protected override void OnInitialized() => Renew();
 
     // A new context is a form nobody has touched: the messages go, and data-dirty with them.
-    private void Discard()
+    private void Renew()
     {
         _depot = _saved with { };
         _form = new EditContext(_depot);
         _rejected = false;
     }
 
+    // Nothing is unsaved any more: the bar goes, and the pressed button with it. The focus moves to
+    // the form's heading, or it is lost and a keyboard starts again at the top of the page.
+    private async Task DiscardChanges()
+    {
+        Renew();
+        await _title.FocusAsync();
+    }
+
     private async Task Save()
     {
         _saved = _depot with { };
-        Discard();
+        await DiscardChanges();
         await Ui.ToastAsync("The depot is saved.", ToastKind.Go);
     }
 

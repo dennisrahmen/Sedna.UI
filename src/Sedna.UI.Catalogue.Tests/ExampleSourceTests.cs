@@ -305,7 +305,8 @@ public class ExampleSourceTests
             // in every app, because SednaStateArt and SednaMochi put those ids on the page.
             ids.UnionWith(shipped);
 
-            var dangling = Regex.Matches(source, """href\s*=\s*"#([^"]+)""")
+            // `#@field` takes its id from C#, which the source cannot answer; a browser test follows it.
+            var dangling = Regex.Matches(source, """href\s*=\s*"#([^"@]+)""")
                 .Select(m => m.Groups[1].Value)
                 .Where(id => !ids.Contains(id))
                 .Distinct(StringComparer.Ordinal)

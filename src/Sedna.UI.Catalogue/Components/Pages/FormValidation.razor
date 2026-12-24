@@ -65,11 +65,18 @@
         stops the submit with its own bubble and no message appears. <code>class="form-error"</code> and an
         <code>id</code> on each <code>ValidationMessage</code>, with <code>aria-describedby</code> on the
         control naming it. And a summary above the fields that takes the focus after a refused submit, or a
-        reader who cannot see the form is told nothing. With <code>novalidate</code> a control says
+        reader who cannot see the form is told nothing. It links to each field, which Blazor's own
+        <code>&lt;ValidationSummary&gt;</code> does not: that lists the messages alone. With <code>novalidate</code> a control says
         <code>aria-required</code> instead of <code>required</code>.
     </p>
     <p>
         <code>EditContext.IsModified()</code> drives <code>data-dirty</code>, which shows the
-        <a href="/form-saving#save-bar">save bar</a>.
+        <a href="/form-saving#save-bar">save bar</a>. The bar goes once the form is saved or discarded, and
+        its button with it, so the focus moves to the form's heading.
+    </p>
+    <p>
+        <code>data-close-guard</code> asks when the page is closed or left for another site. <strong>A link
+        inside the app leaves without asking</strong>: add a <code>&lt;NavigationLock&gt;</code>, as in
+        <a href="/form-saving#leaving-from-blazor">Leaving from Blazor</a>.
     </p>
 </CatExample>

@@ -4,6 +4,7 @@
    saved takes the bar away again. data-close-guard with data-dirty asks the browser to
    confirm a reload, a closed tab or a link out of the app; NavigationLock asks before a
    link inside it, which never unloads the page. *@
+<h3 tabindex="-1" @ref="_title">North depot</h3>
 <form data-close-guard data-dirty="@Dirty" @onsubmit="Save">
     <div class="form-section-body">
         <div class="form-field">
@@ -46,14 +47,25 @@
     private sealed record Depot(string Name, string Dock);
 
     private Depot _saved = new("North depot", "Dock 3, rear entrance");
+    private ElementReference _title;
     private string _name = "North depot";
     private string _dock = "Dock 3, rear entrance";
 
     private bool Dirty => _name != _saved.Name || _dock != _saved.Dock;
 
-    private void Save() => _saved = new(_name, _dock);
+    // Once nothing is unsaved the bar goes, and the pressed button with it: the focus moves to the
+    // form's heading, or it is lost and a keyboard starts again at the top of the page.
+    private async Task Save()
+    {
+        await _title.FocusAsync();
+        _saved = new(_name, _dock);
+    }
 
-    private void Discard() => (_name, _dock) = (_saved.Name, _saved.Dock);
+    private async Task Discard()
+    {
+        await _title.FocusAsync();
+        (_name, _dock) = (_saved.Name, _saved.Dock);
+    }
 
     // Blazor waits for this before it navigates. The context's token is cancelled when the
     // reader starts another navigation meanwhile, and the wait on the dialog with it.

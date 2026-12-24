@@ -8,10 +8,10 @@
         <p class="visually-hidden" data-graph-live aria-live="polite" data-graph-announce-arrive="{label} opened."></p>
     </div>
     <div class="card-foot card-foot--start">
-        <button class="btn btn--sm" type="button" @onclick="OpenWarehouse" disabled="@(_opened.Count == Sites.Length)">
+        <button class="btn btn--sm" type="button" @onclick="OpenWarehouse" aria-disabled="@(_opened.Count == Sites.Length ? "true" : null)">
             <i class="ri-add-line"></i> <span>Open a warehouse</span>
         </button>
-        <button class="btn btn--sm" type="button" @onclick="CloseNewest" disabled="@(_opened.Count == 0)">
+        <button class="btn btn--sm" type="button" @onclick="CloseNewest" aria-disabled="@(_opened.Count == 0 ? "true" : null)">
             Close the newest
         </button>
         <label class="switch"><input role="switch" type="checkbox" @bind="_fault" @bind:after="MarkFault" /> <span>Stock fault</span></label>
@@ -50,8 +50,10 @@
         StateHasChanged();
     }
 
+    // The buttons say aria-disabled, which keeps the focus on the one pressed last; `disabled` drops it.
     private Task OpenWarehouse()
     {
+        if (_opened.Count == Sites.Length) return Task.CompletedTask;
         var site = Sites[_opened.Count];
         _opened.Push(site);
         _nodes.Add(Warehouse(site));
@@ -61,6 +63,7 @@
 
     private Task CloseNewest()
     {
+        if (_opened.Count == 0) return Task.CompletedTask;
         var id = IdOf(_opened.Pop());
         _nodes.RemoveAll(n => n.Id == id);
         _edges.RemoveAll(e => e.Source == id || e.Target == id);

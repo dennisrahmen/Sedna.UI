@@ -9,13 +9,13 @@
         <div class="graph-wait skeleton skeleton-block"></div>
     </div>
     <div class="card-foot card-foot--start">
-        <button class="btn btn--brand btn--solid btn--sm" type="button" @onclick="Run" disabled="@(_run is not null || Finished)">
+        <button class="btn btn--brand btn--solid btn--sm" type="button" @onclick="Run" aria-disabled="@(CanStep ? null : "true")">
             <i class="ri-play-line"></i> <span>Run</span>
         </button>
-        <button class="btn btn--sm" type="button" @onclick="Step" disabled="@(_run is not null || Finished)">
+        <button class="btn btn--sm" type="button" @onclick="Step" aria-disabled="@(CanStep ? null : "true")">
             <i class="ri-skip-forward-line"></i> <span>Step</span>
         </button>
-        <button class="btn btn--sm" type="button" @onclick="Reset" disabled="@(_step == 0 && _run is null)">
+        <button class="btn btn--sm" type="button" @onclick="Reset" aria-disabled="@(_step == 0 && _run is null ? "true" : null)">
             <i class="ri-restart-line"></i> <span>Reset</span>
         </button>
         <span class="form-hint sedna-push" role="status">@_status</span>
@@ -81,11 +81,16 @@
         StateHasChanged();
     }
 
-    private Task Step() => Show(_step + 1);
+    // A button that cannot act now says aria-disabled and does nothing: `disabled` would take the
+    // focus from the one just pressed.
+    private bool CanStep => _run is null && !Finished;
+
+    private Task Step() => CanStep ? Show(_step + 1) : Task.CompletedTask;
 
     // Steps on its own until the run is finished, or Reset stops it.
     private async Task Run()
     {
+        if (!CanStep) return;
         using var run = new CancellationTokenSource();
         _run = run;
         try
