@@ -43,7 +43,7 @@
     "answer": [
       { "page": "/form-flow#one-question-to-a-page", "role": "primary" },
       { "page": "/form-flow#one-field-to-a-page", "role": "part" },
-      { "page": "/collections#steps", "role": "part" },
+      { "page": "/collections#step-indicator", "role": "part" },
       { "page": "/page-recipes#step-in-a-longer-task", "role": "part" }
     ],
     "how": "Each page is one .form-section--question whose legend holds the page's h1, with a .back-link to the previous page above it and Continue as the only button. Show where the reader is with .steps when the pages are few and fixed, and with an eyebrow's Step 3 of 5 when they branch.",
@@ -112,7 +112,7 @@
     "phrases": [ "text input", "text field", "type text into a field", "textbox", "single line input" ],
     "answer": [
       { "page": "/form-text#text-input", "role": "primary" },
-      { "page": "/form#fields", "role": "part" },
+      { "page": "/form#label-field-and-hint", "role": "part" },
       { "page": "/form-text#narrower-fields", "role": "part" }
     ],
     "how": ".form-input on the input, inside a .form-field with its label and hint. Pick the type for the keyboard and the checks a phone gives for free, and a .sedna-w width where the answer has a known short length.",
@@ -123,8 +123,8 @@
     "goal": "Let the user give their name, address, email or phone number",
     "phrases": [ "name field", "address form", "email field", "phone number input", "contact details form" ],
     "answer": [
-      { "page": "/form-text#names", "role": "primary" },
-      { "page": "/form-text#addresses", "role": "part" },
+      { "page": "/form-text#asking-for-a-name", "role": "primary" },
+      { "page": "/form-text#asking-for-an-address", "role": "part" },
       { "page": "/form-text#email-addresses", "role": "part" },
       { "page": "/form-text#phone-numbers", "role": "part" }
     ],
@@ -478,7 +478,7 @@
     "answer": [
       { "page": "/form-numeric#one-thumb", "role": "primary" },
       { "page": "/form-numeric#value-bubble", "role": "part" },
-      { "page": "/form-numeric#ticks", "role": "part" }
+      { "page": "/form-numeric#slider-with-ticks", "role": "part" }
     ],
     "how": ".form-range on a native range with its value in text beside it in .form-range-value, or a .form-range-bubble over the thumb; ticks come from a datalist the range lists.",
     "avoid": "A slider with no readout, whose thumb position is not a number to anyone, least of all a screen reader."
@@ -532,8 +532,8 @@
     "phrases": [ "signature pad", "e-signature", "draw a signature", "sign on screen", "signature capture" ],
     "answer": [
       { "page": "/form-signature#signature-pad", "role": "primary" },
-      { "page": "/form-signature#read-only-disabled-and-rejected", "role": "part" },
-      { "page": "/form-text#names", "role": "part" }
+      { "page": "/form-signature#signature-states", "role": "part" },
+      { "page": "/form-text#asking-for-a-name", "role": "part" }
     ],
     "how": "A .form-signature frame with data-signature: the pad, the app's hint, undo and clear buttons, and an input[data-signature-value] the form posts as SVG path data. A typed full name beside it signs as well, for every reader who cannot draw.",
     "avoid": "A pad as the only way to sign, which nobody using a keyboard, a screen reader or voice control can use."

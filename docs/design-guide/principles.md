@@ -173,8 +173,8 @@ holds them to it.
 | Retry | `ri-refresh-line` | |
 | Print | `ri-printer-line` | |
 
-A message carries the icon of its severity: `ri-alert-line` for a warning, `ri-error-warning-line` for an error,
-`ri-information-line` for a notice, `ri-checkbox-circle-line` for what is done.
+A message carries the icon of its severity: `ri-alert-line` for a warning, `ri-error-warning-line` for an error
+and `ri-information-line` for a notice.
 
 ## Feedback
 

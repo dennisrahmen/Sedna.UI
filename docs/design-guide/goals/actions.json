@@ -4,7 +4,7 @@
     "goal": "Let the user take the one main action of a page, card or dialog",
     "phrases": [ "primary button", "call to action button", "submit button", "main action", "filled button" ],
     "answer": [
-      { "page": "/button#tone-and-emphasis", "role": "primary" },
+      { "page": "/button#button-tones-and-emphasis", "role": "primary" },
       { "page": "/button#in-a-footer-row", "role": "part" },
       { "page": "/form#action-placement", "role": "part" }
     ],
@@ -16,7 +16,7 @@
     "goal": "Let the user act with a button that shows only an icon",
     "phrases": [ "icon button", "icon-only button", "button with just an icon", "square icon button" ],
     "answer": [
-      { "page": "/button#icon-only", "role": "primary" },
+      { "page": "/button#icon-only-buttons", "role": "primary" },
       { "page": "/button#ghost-in-a-dense-row", "role": "part" },
       { "page": "/hover-hints#on-any-control", "role": "part" }
     ],
@@ -61,7 +61,7 @@
     "phrases": [ "button group", "joined buttons", "grouped buttons", "zoom in and out buttons" ],
     "answer": [
       { "page": "/button-group#joined-buttons", "role": "primary" },
-      { "page": "/button-group#three-sizes", "role": "part" }
+      { "page": "/button-group#button-group-sizes", "role": "part" }
     ],
     "how": ".btn-group shares one border between neighbours so the buttons read as one control, and role=\"group\" with an aria-label says what they act on. Every button in it takes the same size class.",
     "avoid": "Using a button group to pick one of several options, which is a segmented control and is announced as a choice."
@@ -186,7 +186,7 @@
     "phrases": [ "drag to reorder", "drag and drop list", "drag handle", "reorder items" ],
     "answer": [
       { "page": "/drag-drop#reorder-a-list", "role": "primary" },
-      { "page": "/drag-drop#states", "role": "part" }
+      { "page": "/drag-drop#drag-and-drop-states", "role": "part" }
     ],
     "how": "data-drag-zone on the list, data-drag-item on each row and data-drag-handle on its grip; Space picks a row up and the arrow keys move it. The script reports the move as sedna-drop and the app moves the row in its own list.",
     "avoid": "Leaving out the live region and its sentences, so a keyboard drag happens in silence."

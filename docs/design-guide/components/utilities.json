@@ -5,7 +5,7 @@
     "combineWith": [
       { "page": "/utility-spacing#gaps", "how": "A gap step on the row or column replaces its 8px default." },
       { "page": "/utility-text#overflow", "how": ".sedna-fill gives a .text-truncate inside it the min-width it needs to cut." },
-      { "page": "/button#tone-and-emphasis", "how": "Actions at the far end of a row of the app's own, after a .sedna-push, the primary last." },
+      { "page": "/button#button-tones-and-emphasis", "how": "Actions at the far end of a row of the app's own, after a .sedna-push, the primary last." },
       { "page": "/avatar#sizes-and-fallbacks", "how": ".sedna-shrink-0 on an avatar or a badge that keeps its size beside text that gives way." }
     ],
     "notFor": [
@@ -26,7 +26,7 @@
     ],
     "notFor": [
       { "text": "Padding inside a card", "instead": "/card#head-and-body" },
-      { "text": "Space between the fields of a form", "instead": "/form#fields" },
+      { "text": "Space between the fields of a form", "instead": "/form#label-field-and-hint" },
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
     "goals": [ "line-up-items-in-a-row", "set-the-space-between-items" ],

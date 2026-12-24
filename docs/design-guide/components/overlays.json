@@ -4,7 +4,7 @@
     "useFor": "A question the reader has to answer before anything else happens: a confirmation, a short prompt, an edit to save or cancel.",
     "combineWith": [
       { "page": "/button#in-a-footer-row", "how": "The answer in .modal-footer: Cancel first in the source, the confirming button last and the only filled one." },
-      { "page": "/form#fields", "how": "A prompt's fields in .modal-body, the whole panel in one form so Enter submits it." },
+      { "page": "/form#label-field-and-hint", "how": "A prompt's fields in .modal-body, the whole panel in one form so Enter submits it." },
       { "page": "/alert", "how": "What will be lost, named in the body above the question, for a destructive confirmation." },
       { "page": "/form-saving#leaving-from-blazor", "how": "The question asked before the reader leaves a page with unsaved work is a modal of the page's own." },
       { "page": "/toast", "how": "The receipt once the dialog has closed and the work is done." }

@@ -63,7 +63,7 @@
     "goal": "Let the user see how sure the agent is of its answer",
     "phrases": [ "confidence score", "confidence indicator", "certainty level", "ai confidence" ],
     "answer": [
-      { "page": "/agent-status#confidence", "role": "primary" },
+      { "page": "/agent-status#confidence-of-an-answer", "role": "primary" },
       { "page": "/agent-status#generated-content", "role": "part" }
     ],
     "how": ".confidence with data-level 1, 2 or 3 fills that many bars in warn, info or go beside words that say the level; a low score says what to do about it.",
@@ -87,7 +87,7 @@
     "phrases": [ "bot avatar", "ai avatar", "assistant avatar", "agent identity", "agent roster" ],
     "answer": [
       { "page": "/agent-avatar#roster-of-agents", "role": "primary" },
-      { "page": "/agent-avatar#tones", "role": "part" },
+      { "page": "/agent-avatar#agent-avatar-tones", "role": "part" },
       { "page": "/agent-avatar#beside-people", "role": "part" }
     ],
     "how": "An .agent-avatar wherever a person's avatar would go, in a tone the agent keeps for good, with its name written beside it. Its state moves the sphere but never changes its colour.",

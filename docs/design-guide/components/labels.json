@@ -12,7 +12,7 @@
       { "text": "A filter or a pick the user can remove", "instead": "/chip#filter-sets" },
       { "text": "What an agent is doing right now", "instead": "/agent-status#status-pill" },
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" },
-      { "text": "A condition of the whole page", "instead": "/alert#every-tone" },
+      { "text": "A condition of the whole page", "instead": "/alert#alert-tones" },
       { "text": "A count on a navigation link", "instead": "/nav#nav-items" },
       { "text": "A count on the corner of an icon or a button", "instead": "/count#on-a-button" },
       { "text": "Whether a connection or a feed is live", "instead": "/status-dot#connection-state" }
@@ -76,7 +76,7 @@
     "useFor": "How many are waiting, or that something is new, as a number or a dot on the corner of an icon, an avatar or a button.",
     "combineWith": [
       { "page": "/notifications#bell-and-unread-count", "how": "The bell that opens the inbox carries the unread count on its corner." },
-      { "page": "/button#icon-only", "how": "On an icon button, the button's name says the count in words." },
+      { "page": "/button#icon-only-buttons", "how": "On an icon button, the button's name says the count in words." },
       { "page": "/avatar#sizes-and-fallbacks", "how": "On an avatar, with .count-host--round, unread messages from that person." }
     ],
     "notFor": [
@@ -110,7 +110,7 @@
     ],
     "notFor": [
       { "text": "The state of one value on the card", "instead": "/badge#semantic-tones" },
-      { "text": "A condition that needs a sentence", "instead": "/alert#every-tone" }
+      { "text": "A condition that needs a sentence", "instead": "/alert#alert-tones" }
     ],
     "goals": [ "mark-a-card-as-new" ],
     "stamp": "a7a7277be297259f"

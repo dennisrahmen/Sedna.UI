@@ -40,7 +40,7 @@
     "page": "/form-flow",
     "useFor": "A long transaction as a run of pages: one question to a page, a task list of the parts, a page to check the answers, and a confirmation at the end.",
     "combineWith": [
-      { "page": "/collections#steps", "how": "Above the question when the pages are few and fixed; an eyebrow's Step 3 of 5 when they branch." },
+      { "page": "/collections#step-indicator", "how": "Above the question when the pages are few and fixed; an eyebrow's Step 3 of 5 when they branch." },
       { "page": "/card#key-value-rows", "how": "Check answers is .kv rows with a Change link on each, and a card per thing added more than once." },
       { "page": "/list", "how": "The task list is a .list--tasks in a card per section." },
       { "page": "/badge", "how": "A task's status that needs attention, in words: in progress, not started, a problem." },
@@ -75,7 +75,7 @@
     "page": "/form-text",
     "useFor": "A single line of text the reader types, such as a name, an address, an email, a phone number or a password, with its unit, its width and its state.",
     "combineWith": [
-      { "page": "/form#fields", "how": "Each input in a .form-field with its label above and its hint below." },
+      { "page": "/form#label-field-and-hint", "how": "Each input in a .form-field with its label above and its hint below." },
       { "page": "/form-validation#error-and-warning", "how": "A rejected value carries aria-invalid and a .form-error under it that says how to fix it." },
       { "page": "/bars#value-against-thresholds", "how": "A .meter under a new password says its strength, with the words in its label." },
       { "page": "/toolbar#wider-search-box", "how": "A search field in a toolbar is a .toolbar-input, its width set with a custom property." }
@@ -94,7 +94,7 @@
     "page": "/form-code",
     "useFor": "A short code typed into one input drawn as cells, such as a sign-in code, a PIN or a recovery code, posted as one value; and a code shown to be read out, in groups of digits.",
     "combineWith": [
-      { "page": "/form#fields", "how": "The cells take a field's label and hint like any other control." },
+      { "page": "/form#label-field-and-hint", "how": "The cells take a field's label and hint like any other control." },
       { "page": "/form-validation", "how": "A rejected code is aria-invalid on the input, pointing at one .form-error." },
       { "page": "/modal", "how": "A code to read out is often shown in a dialog, in .text-code--lg." },
       { "page": "/page-recipes#sign-in-page", "how": "The page a sign-in code is asked on." }
@@ -145,7 +145,7 @@
     "page": "/form-select",
     "useFor": "Picking one answer, or a few, from a short list known in advance: a drop-down, a list box (a native select, or the library's own .listbox for the same look in every browser), or two lists the rows move between.",
     "combineWith": [
-      { "page": "/form#fields", "how": "In a .form-field with its label and hint, as any control." },
+      { "page": "/form#label-field-and-hint", "how": "In a .form-field with its label and hint, as any control." },
       { "page": "/toolbar#filters-and-a-count", "how": "A filter in a toolbar, sized to its value with .sedna-w-fit and the toolbar's small tier." },
       { "page": "/form-validation#across-every-control", "how": "A required select needs an empty first option for required to take effect." }
     ],
@@ -166,7 +166,7 @@
       { "page": "/chip#people-in-a-field", "how": "Each pick is a .chip with its dismiss button inside the box." },
       { "page": "/tree", "how": "A .tree in the panel, in place of the list, for a pick from a hierarchy." },
       { "page": "/skeleton", "how": "Skeleton rows in the panel while a server list loads its first page." },
-      { "page": "/form#fields", "how": "In a .form-field with its label and hint, as any control." }
+      { "page": "/form#label-field-and-hint", "how": "In a .form-field with its label and hint, as any control." }
     ],
     "notFor": [
       { "text": "A short list read at a glance", "instead": "/form-select#plain-select" },
@@ -235,7 +235,7 @@
     "useFor": "Showing a score as stars, or taking one from the reader in whole or half stars.",
     "combineWith": [
       { "page": "/list", "how": "A shown score sits in a list row's meta, with its number as .rating-value inside the row." },
-      { "page": "/form#fields", "how": "A score to give is a field with its label and hint, and a hint that says why when rating is closed." }
+      { "page": "/form#label-field-and-hint", "how": "A score to give is a field with its label and hint, and a hint that says why when rating is closed." }
     ],
     "notFor": [
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" },
@@ -264,9 +264,9 @@
     "page": "/form-numeric",
     "useFor": "A number set by dragging or stepping: a range with its readout, a span with two thumbs, ticks, a vertical fader, and a stepper with two buttons.",
     "combineWith": [
-      { "page": "/form#fields", "how": "Each control in a .form-field with its label and hint." },
+      { "page": "/form#label-field-and-hint", "how": "Each control in a .form-field with its label and hint." },
       { "page": "/form-validation#unusual-not-rejected", "how": "aria-invalid or data-state=\"warn\" on the range colours its thumb and fill; the message is the field's own." },
-      { "page": "/button#three-sizes", "how": "A stepper beside a field and a button keeps one control height across the row." }
+      { "page": "/button#button-sizes", "how": "A stepper beside a field and a button keeps one control height across the row." }
     ],
     "notFor": [
       { "text": "A value against its limit, only read", "instead": "/bars#value-against-thresholds" },
@@ -280,7 +280,7 @@
     "page": "/form-color",
     "useFor": "Picking a colour: the platform's picker beside its value, a preset palette of named swatches, or a spectrum for any colour at all.",
     "combineWith": [
-      { "page": "/form#fields", "how": "Each picker in a .form-field with its label." },
+      { "page": "/form#label-field-and-hint", "how": "Each picker in a .form-field with its label." },
       { "page": "/form-numeric#one-thumb", "how": "The hue and opacity sliders are .form-range inputs, with their states and sizes." }
     ],
     "notFor": [
@@ -295,11 +295,11 @@
     "useFor": "A signature drawn with a mouse, a pen or a finger and posted with the form, beside a typed name that signs as well.",
     "combineWith": [
       { "page": "/form#action-placement", "how": "The pad in a form section that closes with the form's actions." },
-      { "page": "/form-text#names", "how": "The typed full name beside the pad, for a reader who cannot draw." },
+      { "page": "/form-text#asking-for-a-name", "how": "The typed full name beside the pad, for a reader who cannot draw." },
       { "page": "/form-validation", "how": "aria-invalid on the field edges the pad, with a .form-error under it." }
     ],
     "notFor": [
-      { "text": "A name typed only", "instead": "/form-text#names" },
+      { "text": "A name typed only", "instead": "/form-text#asking-for-a-name" },
       { "text": "A document the reader uploads already signed", "instead": "/form-file" }
     ],
     "goals": [ "sign-by-hand" ],
