@@ -77,7 +77,7 @@ src/Sedna.UI.Catalogue.Tests/
 A test class of the library is in the namespace of its folder. CI cuts the library's tests into slices
 by that namespace, and a test checks that each one is in exactly one slice.
 
-Four layers, and they catch different things:
+The layers catch different things:
 
 | Layer | Catches |
 |---|---|
@@ -97,7 +97,7 @@ The guards, and what each is for:
 | Appearance media queries only remap tokens | Same, for `prefers-color-scheme` / `prefers-contrast` / `forced-colors` |
 | Every rule that sets the label of a solid opts out of forced colours | The mode keeps the label's system colour and flattens the fill, so the words would be painted on Canvas (`ForcedColorsInkTests`) |
 | Every colour role is the reader's palette in forced colours | A token that still ends at a ramp step paints the library's colour on every element that opts out (`ForcedColorsTokenTests`) |
-| Every focus ring is restated for forced colours, inside where it is drawn inside | Forced colours paint no shadow, and an outline at the default offset is cut by the box that clips it (`ForcedColorsFocusTests`) |
+| Every focus ring is the one outline, inside where the box is clipped | Forced colours paint no shadow, and an outline at the default offset is cut by the box that clips it (`FocusRingTests`) |
 | Every example keeps its words and marks in forced colours, and every control rings whole | Measured from screenshots in a dark and a light palette (`ForcedColorsScanTests`, `FocusRingScanTests`) |
 | The system's contrast setting remaps the tokens the attribute does | The two lists are copies of one; a token in one only gives a reader half the mode (`ThemeRemapTests`, `ContrastModeTests`) |
 | The documented `brand.css` is the main colours, plain at `:root`, and values that are no colour, and nothing else | A role in it would be unlayered and replace the reader's palette or the high-contrast roles (`HostPageTests`) |
@@ -130,7 +130,6 @@ The guards, and what each is for:
 | Brand assets exist; hero URL is absolute | The nuget.org listing renders |
 | No pre-rebrand brand markers in the shipped files, the library's `.cs` sources or the scripts in `build/` | `src/Sedna.UI.Tests/Packaging/BrandNamingTests.cs` |
 | No pre-rebrand brand markers in the catalogue's content files, `Mcp/`, `Program.cs` or `catalogue.js` | `src/Sedna.UI.Catalogue.Tests/BrandNamingTests.cs` |
-
 | Every action in a workflow is pinned to a commit, and no checkout keeps its token | A tag can be moved to other code; Dependabot proposes the next commit (`WorkflowPinTests`) |
 | A script in `build/` refuses an option it does not know | A mistyped `--check` would write the files it was asked to compare (`BuildScriptTests`) |
 
@@ -147,7 +146,7 @@ reported by nothing, and silently does nothing because a more specific rule alre
 Reading `getComputedStyle` in a real browser is what catches them.
 
 ```bash
-pwsh src/Sedna.UI.Tests/bin/Debug/net10.0/playwright.ps1 install chromium
+pwsh src/Sedna.UI.Tests/bin/Debug/net10.0/playwright.ps1 install chromium webkit
 ```
 
 The browser binaries are not restored with the package, and a test that passes without asserting anything
@@ -191,7 +190,8 @@ gh run view <run> --log > run.log
 python3 build/test-results.py seconds --write run.log
 ```
 
-They assert computed values, never screenshots — see the decision note in
+They assert computed values. Where only the painted pixels show the fault — forced colours, focus rings,
+alignment — a test measures a screenshot; none compares against a stored picture. See the decision note in
 [`architecture.md`](architecture.md#decisions-with-a-measurement-behind-them).
 
 ### Waiting
@@ -250,7 +250,7 @@ build/app-tooling.sh         # tooling/stylelint/…stylelintrc.json from the sh
 ```
 
 `bundle-css.sh` runs `class-states.sh` and `app-tooling.sh` after it writes the stylesheet. After editing
-`docs/CLAUDE.consuming-app.md`, run `app-tooling.sh` yourself: the agent skill is that file.
+`docs/CLAUDE.consuming-app.md`, run `app-tooling.sh` yourself: the agent skill is that file after its first rule.
 
 `GuideStampTests` runs `build/guide-stamp.sh --check`, which is not a generator but a review gate: each
 design-guide entry is stamped against its page's sources, and a change to a page, an example or a part
@@ -394,7 +394,7 @@ Writes `wwwroot/lib/remixicon/`. The output is committed. Afterwards, update the
 `THIRD-PARTY-NOTICES.md` and in `docs/getting-started.md` and `docs/architecture.md` — a test fails if
 the notice and the vendored CSS header disagree.
 
-## Updating the graph engine
+## Updating a vendored engine
 
 ```bash
 build/vendor-cytoscape.sh           # the pinned versions
@@ -414,12 +414,15 @@ and `VENDORED.txt` disagree — and run the graph's browser tests.
 2. Put each example's markup in its own file under `Examples/<Name>/`, and render it with
    `<CatExample TExample="Examples.<Name>.<Example>" Title="…">`.
 3. Add the page to `CataloguePages`.
+4. Add the page's entry to `docs/design-guide/components/<group>.json`, and a goal it answers to
+   `goals/<group>.json` ([schema](design-guide/README.md)).
+5. Run `build/guide-stamp.sh /<route>`.
 
 Write each example once, as a file under `Examples/`. The page renders it and prints it from the
 same embedded bytes, so the demo and the snippet cannot drift.
 
-Use `data-code-only` on an example whose template is not live HTML for that page — a CSS snippet, or host
-page `<script>` tags.
+For code that is not live HTML on that page — a CSS snippet, the host page's `<script>` tags — write a `.css`,
+`.html` or `.txt` file and use `<CatSnippet Name="…">`.
 
 ## The hosted catalogue
 

@@ -22,7 +22,7 @@ later; nothing in `Sedna.UI` claims to predate its own first release.
 
 ## 2. The host page
 
-Every `_content/…` path is keyed by assembly name, so it moves with the package. Replace the old five
+Every `_content/…` path is keyed by assembly name, so it moves with the package. Replace the old
 lines:
 
 ```html
@@ -37,7 +37,7 @@ lines:
 <script src="_content/DR.Simple_UI/js/DR.Simple_UI.js"></script>
 ```
 
-with the new five:
+with the new ones:
 
 ```html
 <script src="_content/Sedna.UI/js/Sedna.UI.boot.js"></script>
@@ -62,7 +62,7 @@ _content/DR.Simple_UI/tokens/DR.Simple_UI.tokens.json → _content/Sedna.UI/toke
 
 ## 3. Identifiers
 
-| Old (`DR.Simple_UI`) | New (`Sedna.UI`) |
+| What | Old → new |
 |---|---|
 | Package / namespace | `DR.Simple_UI` → `Sedna.UI` |
 | Interop class | `DrSimpleUi` → `SednaUi` |
@@ -87,13 +87,12 @@ builder.Services.AddSednaUi();
 ```
 
 Every other member on the interface — `ToastAsync`, `ShowModalAsync`, `CopyTextAsync`,
-`SaveSettingAsync`, `LoadSettingsAsync` and the rest — keeps its name; only the type and the
-registration call move.
+`SaveSettingAsync`, `LoadSettingsAsync` and the rest — keeps its name in this step. What later releases renamed is in
+the next section.
 
 ## 4. CSS classes
 
-Only the library's own namespaced utilities move. Semantic class names — `.card`, `.badge--go`,
-`.btn`, `.modal` and the rest — are unchanged and need no edit.
+The library's own utilities move by hand:
 
 | Old | New |
 |---|---|
@@ -110,17 +109,32 @@ is built from `main` and can be ahead of any release, so if you copied markup fr
 from a release you may hold further `dr-*` utilities — all of them moved to `sedna-` by the same
 mechanical rule.
 
+Releases since have renamed many semantic classes, tokens and attributes as well: `.btn-primary` is
+`.btn--brand.btn--solid`, for example. After the package is changed, let the package's script convert them. The class
+names of the old package are those of `Sedna.UI` `0.2.0`:
+
+```bash
+python3 -I ~/.nuget/packages/sedna.ui/<version>/tooling/rename-classes.py --from 0.2.0 --dry-run .
+```
+
+prints the diff, and the same line without `--dry-run` writes it. Then build: the class check warns with `SEDNAUI001` for
+each name left, and `SEDNAUI002` and `SEDNAUI003` for what needs a decision
+([Upgrading and tooling](getting-started.md#upgrading-and-tooling)).
+
+An app that still carries the Blazor template's Bootstrap or `app.css` removes them, as
+[Install](getting-started.md#install) lists. They beat every rule of the library, whose stylesheet is in cascade layers.
+
 ## 5. Stored settings are lost — read this
 
 `localStorage` keys move from a `drui.` prefix to a `sedna.` prefix:
 
 | Old key | New key | Holds |
 |---|---|---|
-| `drui.theme` | `sedna.theme` | `"dark"` or `"light"` |
+| `drui.theme` | `sedna.variant` | `"dark"`, `"light"` or `"system"`. `sedna.theme` is another key: it holds the name of a theme |
 | `drui.cvd` | `sedna.cvd` | Whether the colour-blind palette is on |
 | `drui.density` | `sedna.density` | Whether compact density is on |
 | `drui.dir` | `sedna.dir` | `"ltr"` or `"rtl"` |
-| `drui.lang` | `sedna.lang` | The two-letter language code |
+| `drui.lang` | `sedna.lang` | The language tag |
 
 Reading the old `drui.*` keys and migrating their values into the new `sedna.*` ones is deliberately
 not implemented. Every user who has visited before sees the library's defaults once, the same as a
@@ -149,7 +163,7 @@ ordering are exactly what they were.
 
 ## 7. The MCP server
 
-If you registered the catalogue's MCP server, three things about it moved along with everything else:
+If you registered the catalogue's MCP server, these moved along with everything else:
 
 | Old | New |
 |---|---|

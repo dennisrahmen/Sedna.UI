@@ -73,7 +73,7 @@ commands with absolute coordinates — leaves the pad empty and the field as it 
 
 ## States
 
-- **Disabled** — `disabled` on the field. Nothing can be drawn, the pad is dimmed, and the form does not
+- **Disabled** — `disabled` on the field. Nothing can be drawn, the pad is flat and the drawing faded, and the form does not
   post the field.
 - **Read-only** — `readonly` on the field. The signature shows at full strength and nothing can be
   drawn; the form still posts it.

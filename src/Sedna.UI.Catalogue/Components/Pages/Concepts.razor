@@ -83,7 +83,7 @@
 
     <h3 id="z-order">Z-order <CatAnchor Id="z-order" /></h3>
     <p class="cat-lede">
-        Shared by every app. Use one of these values for a new overlay — a test fails on any other. 0 to 3
+        Shared by every app. Use one of these values for a new overlay — a test fails on any other. -1 to 3
         are for local stacking inside a component and are not part of the scale.
     </p>
 
@@ -92,9 +92,8 @@
         <tbody>
             <tr><td data-label="Layer">Topbar, floating action button</td><td class="col-num" data-label="z-index">60</td></tr>
             <tr><td data-label="Layer">User widget</td><td class="col-num" data-label="z-index">200</td></tr>
-            <tr><td data-label="Layer">Drawer scrim</td><td class="col-num" data-label="z-index">480</td></tr>
             <tr><td data-label="Layer">Drawer panel</td><td class="col-num" data-label="z-index">490</td></tr>
-            <tr><td data-label="Layer">Modal backdrop</td><td class="col-num" data-label="z-index">500</td></tr>
+            <tr><td data-label="Layer">Full-window layer</td><td class="col-num" data-label="z-index">500</td></tr>
             <tr><td data-label="Layer">Spotlight</td><td class="col-num" data-label="z-index">510</td></tr>
             <tr><td data-label="Layer">Popover, dropdown menu, search panel</td><td class="col-num" data-label="z-index">550</td></tr>
             <tr><td data-label="Layer">Toast</td><td class="col-num" data-label="z-index">600</td></tr>
@@ -108,10 +107,9 @@
             <span class="callout-title">What the numbers do not say</span>
             <code>.topbar</code> and
             <code>.user-widget</code> establish stacking contexts, so a panel nested in either is ordered
-            <em>within</em> it and cannot be lifted above the modal backdrop by z-index alone. The top
+            <em>within</em> it and cannot be lifted above the rest of the page by z-index alone. The top
             layer — anything promoted by <code>popover</code> or <code>dialog.showModal()</code> — ignores
-            z-index entirely and orders by promotion. And the drawer sits below the modal backdrop on
-            purpose, because a modal opened from inside a drawer has to cover it.
+            z-index entirely and orders by promotion, so a modal opened from inside a drawer covers it.
         </div>
     </div>
 </CatGroup>
@@ -199,8 +197,8 @@
     <h3 id="control-height">One control height <CatAnchor Id="control-height" /></h3>
 
     <p class="cat-lede">
-        <code>--control-height-sm</code> (28px), <code>--control-height</code> (36px) and
-        <code>--control-height-lg</code> (44px) are the height of everything that can sit in a row with
+        <code>--control-height-sm</code> (1.75rem, 28px at the default size), <code>--control-height</code>
+        (2.25rem, 36px) and <code>--control-height-lg</code> (2.75rem, 44px) are the height of everything that can sit in a row with
         another control: buttons, icon buttons, inputs, selects, the read-only value, the input group, the
         stepper, the search box and the chip.
     </p>

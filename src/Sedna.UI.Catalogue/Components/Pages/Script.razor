@@ -117,8 +117,9 @@
             <code>data-tabs</code> on a <code>.tabs</code> container is mostly there for the keyboard:
             arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between tabs, only the selected tab is a
             tab stop, and the panel named by <code>aria-controls</code> is shown while the rest are
-            hidden. Leave <code>data-tabs</code> off when the component drives
-            <code>aria-selected</code> from C#, or two things set it.
+            hidden. When the component drives the selection from C#, write
+            <code>data-tabs="managed"</code>: the keys still work and the script writes no
+            <code>aria-selected</code>.
         </p>
     </CatExample>
 

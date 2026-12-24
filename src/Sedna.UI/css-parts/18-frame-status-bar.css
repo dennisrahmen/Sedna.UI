@@ -9,11 +9,6 @@
      --expired        the session is gone from the server
      --error          an unhandled error reached the browser
 
-   This was two mechanisms: `.reconnect-*` rows for Blazor's connection UI, and a
-   separate block of rules on `#blazor-error-ui` for the framework's error bar.
-   Same strip, same position, same two severities, two vocabularies — and a reader
-   had to know both to style one bar. There is one family now.
-
    WHERE IT MOUNTS. Two framework-owned ids carry it. Neither is a library class:
    the app writes the id because the framework looks for that id.
 
@@ -135,7 +130,7 @@
    `.topbar-btn` and `.user-signout` already are.
 
    The fill is the semantic solid, which carries its family's own ink at AA in every
-   theme (white on warn 5.31, on danger 4.61 — docs/BRANDING.md §6). Hover is a
+   theme (docs/BRANDING.md §2.1). Hover is a
    ring in `currentColor` rather than a darker fill: the token set has no
    `--danger-hover`, because `.btn--danger` hovers on its tint, and a ring works
    on both palettes and in every theme without one. */

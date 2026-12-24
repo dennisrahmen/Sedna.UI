@@ -76,8 +76,9 @@
     <CatSnippet Name="StatusBar/HostPage.html" Title="Reconnect status bar">
         <p>
             Blazor Server injects its own reconnect UI unless the host page supplies one. Add this inside
-            <code>&lt;body&gt;</code>, before the component that carries the render mode, and supply all
-            four rows &mdash; a state with no row renders as an empty bar. The
+            <code>&lt;body&gt;</code>, before the component that carries the render mode. The
+            reconnecting, failed and expired rows are required &mdash; without one of them that state is
+            an empty bar &mdash; and the two for a paused circuit are optional. The
             <a href="/status-bar">Status bar</a> page has the state table.
         </p>
     </CatSnippet>
@@ -148,10 +149,11 @@
     <h3 id="agents">Agent setup <CatAnchor Id="agents" /></h3>
     <p class="cat-lede">
         Add the <a href="/mcp-server">MCP server</a> —
-        <code>{ "type": "http", "url": "@CatalogueLinks.Mcp" }</code> — then copy
+        <code>{ "type": "http", "url": "@CatalogueLinks.Mcp" }</code> — then copy the short block of
         <CatLink Href="https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/CLAUDE.consuming-app.md">
         <code>docs/CLAUDE.consuming-app.md</code></CatLink> into your app's own
-        <code>CLAUDE.md</code>. The server answers questions; the rules file is what stops an agent
-        inventing a token name or wrapping a table in a component.
+        <code>CLAUDE.md</code>, and install the <a href="/tooling">agent skill</a>. The server answers
+        questions; the rules are what stops an agent inventing a token name or wrapping a table in a
+        component.
     </p>
 </CatGroup>

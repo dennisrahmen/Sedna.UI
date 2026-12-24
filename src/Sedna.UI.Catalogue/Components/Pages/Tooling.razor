@@ -92,14 +92,14 @@
 
     <CatSnippet Name="Tooling/SkillInstall.txt" Title="Installing the agent skill">
         <p>
-            The rules an agent follows in a consuming app, as a skill: the same text as the
-            <code>CLAUDE.md</code> block in the repository's <code>docs/CLAUDE.consuming-app.md</code>, with
-            front matter.
+            The rules an agent follows in a consuming app, as a skill: the rules in the repository's
+            <code>docs/CLAUDE.consuming-app.md</code>, with front matter.
         </p>
         <p>
-            Copy the folder into the app's <code>.claude/skills/</code>. Use the skill or the
-            <code>CLAUDE.md</code> block, not both. Pair it with the <a href="/mcp-server">MCP server</a>,
-            which the skill tells the agent to use for every piece of markup.
+            Copy the folder into the app's <code>.claude/skills/</code>, and the short block at the top of
+            that document into the app's <code>CLAUDE.md</code>, which names the skill. Pair it with the
+            <a href="/mcp-server">MCP server</a>, which the skill tells the agent to use for every piece of
+            markup.
         </p>
     </CatSnippet>
 </CatGroup>

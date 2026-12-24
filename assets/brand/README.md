@@ -59,7 +59,7 @@ UI uses the system sans and mono stacks and never loads it. See
 ## Colour
 
 The brand palette. These are the fixed points; the interface ramps are derived from them in
-`docs/BRANDING.md` §3.
+`docs/BRANDING.md` §2.
 
 | Name | Hex | Role |
 |---|---|---|

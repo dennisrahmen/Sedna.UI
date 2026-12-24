@@ -32,13 +32,8 @@
        go/warn/danger distinction, which is information. Forced colours does that,
        and it has to; this mode does not.
 
-   docs/BRANDING.md §9.3 gives the brand-specific intent (brand text to step 300 dark /
-   800 light, --brand-tint opaque) but no per-token table for this file the way §5 and
-   §6 do for the two themes — the neutral, status and badge values below are the
-   nearest available palette step at the same relative position the pre-rebrand
-   literals held (grey → slate, blue → coral/orbit by role, red → crimson). Several
-   support ramps have no step this dark or this light, which is what forces a
-   "nearest available" choice here.
+   docs/BRANDING.md §7.3 gives the intent. The neutral, status and badge values below are the
+   nearest palette step that reaches it; several ramps have no step darker or lighter.
    ─────────────────────────────────────────────────────────────────────────── */
 
 /* Dark, high contrast. */

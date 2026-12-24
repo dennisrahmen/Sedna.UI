@@ -62,10 +62,9 @@ moves them together.
 | A table cell | `--cell-pad-y` / `--cell-pad-x` | 8px / 12px |
 | A row of controls | `.sedna-row`, `.toolbar-filters`, `.form-actions`, `.card-foot` | 8px |
 
-- **The page rhythm is automatic.** A card after a card, or a toolbar after the list it controls,
+- **The page rhythm is automatic.** A card after a card, or a list after its toolbar,
   needs no class and no `style="margin-top"`. `.sedna-mt-0` flushes one child; `--page-gap: 0` on
-  `.page` turns the rhythm off for a page that keeps its own. The rule is stated for apps in
-  [the consuming-app rules](../CLAUDE.consuming-app.md).
+  `.page` turns the rhythm off for a page that keeps its own.
 - **Inside a card body the rhythm is the content's.** A `.kv` stack is tight on purpose and a form is
   not. Lay several blocks out with `.sedna-col` and a gap step, never a margin per child.
 - **A gap or margin step is named by its size in pixels**: `.sedna-gap-0`, `-8`, `-12`, `-16`,
@@ -182,8 +181,9 @@ Pick the channel by how long the message stays true and whether the reader must 
 
 ## Density
 
-Density is set once, on `<html>`, as `data-density="compact"` or `data-density="touch"`, and moves
-the table cells, the card padding, the list rows, the page rhythm and the control heights together.
+Density is set on `<html>` for the whole page, as `data-density="compact"` or `data-density="touch"`, and moves
+the table cells, the card padding, the list rows, the page rhythm and the control heights together. One
+dense part, such as a list of row tools, takes the attribute itself.
 It never moves the type, which is the reader's own zoom.
 
 - **Choose density for the reader, not the page.** A dense operations console is compact; a tablet on
@@ -210,12 +210,23 @@ library stops for a reader who asked for reduced motion, and print shows the end
 
 ## Words
 
-The words on the screen are the app's, and the rules for them are written once, as **Writing the
-words** on [How the CSS works](https://www.sedna-ui.com/concepts#words) and in §9 of [BRANDING](../BRANDING.md).
-In short: buttons are verbs, saving is **Save**, an empty state's headline says what to do, an error
-says what went wrong and how to fix it, sentence case everywhere, no "please", numbers as digits, and
-dates that cannot be read two ways.
+The words on the screen are the app's. The library's examples follow these rules, and so does an app built with it.
 
+| Rule | Write | Not |
+|---|---|---|
+| Saving is **Save**. | Save | Update, Submit, OK |
+| **Apply** is for a change that is not kept until something else confirms it — a filter, a preview. | Apply filters | Apply (for a saved setting) |
+| A button label is a verb, or a verb and its object. | Delete order | Deletion, Yes |
+| An empty state's headline says what to do. | Create your first order | No data |
+| An error says what went wrong and how to fix it. | The file is over 10 MB. Choose a smaller file. | Invalid input |
+| Status is never colour alone: pair it with an icon or a shape, and with text. | A green badge with a check and "Sent" | A green dot |
+| Sentence case, everywhere — titles, buttons, labels, menu items. | Export all orders | Export All Orders |
+| No "please", no apology. | Choose a date. | Please choose a date. Sorry, … |
+| Numbers as digits. | 3 orders | three orders |
+| Dates that cannot be read two ways: the month as a word, or ISO 8601. | 9 Nov 2026, 2026-11-09 | 09/11/26 |
+
+- A confirmation's buttons repeat the action: **Delete order** and **Cancel**, never **Yes** and **No**.
+- A label names the value, not the control: **Due date**, not **Select a due date**.
 - **Every word on a tier 3 surface's frame is the app's too** — the legend, the tooltip, the
   announcement, the empty state.
 - **A status says its state in words** beside its colour: "Failed", not a red dot.
