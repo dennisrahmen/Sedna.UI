@@ -26,21 +26,24 @@ public interface ISednaEditors
 {
     /// <summary>What the document holds now.</summary>
     /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
-    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>The document as HTML and as text, or null when there is no such editor.</returns>
-    Task<SednaEditorState?> GetStateAsync(string editorId, CancellationToken cancellationToken = default);
+    Task<SednaEditorState?> GetStateAsync(string editorId);
 
     /// <summary>
     /// Replaces the document, as a paste of this HTML would — cut down to the formats the editor
     /// accepts — and writes the result to the textarea with its <c>input</c> event, so a binding follows.
     /// Undo takes it back.
     /// </summary>
+    /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
+    /// <param name="html">The new document; null or empty for none.</param>
     /// <returns>What the document holds afterwards, or null when there is no such editor.</returns>
-    Task<SednaEditorState?> SetHtmlAsync(string editorId, string? html, CancellationToken cancellationToken = default);
+    Task<SednaEditorState?> SetHtmlAsync(string editorId, string? html);
 
     /// <summary>Types text at the caret — at the end of the document, if it has not had the focus.</summary>
+    /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
+    /// <param name="text">The text, taken as text and never as HTML.</param>
     /// <returns>What the document holds afterwards, or null when there is no such editor.</returns>
-    Task<SednaEditorState?> InsertTextAsync(string editorId, string text, CancellationToken cancellationToken = default);
+    Task<SednaEditorState?> InsertTextAsync(string editorId, string text);
 
     /// <summary>
     /// Puts an image where the caret was — or in place of the image it is on — as
@@ -50,12 +53,11 @@ public interface ISednaEditors
     /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
     /// <param name="url">The image's address: <c>http</c>, <c>https</c> or relative.</param>
     /// <param name="alt">Its description, written as <c>alt</c>; null or empty for none.</param>
-    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>
     /// What the document holds afterwards, or null — and nothing inserted — when there is no such
     /// editor, the editor does not take images, or the address is not one it keeps.
     /// </returns>
-    Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt = null, CancellationToken cancellationToken = default);
+    Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt = null);
 
     /// <summary>
     /// Puts an image with a size where the caret was — or in place of the image it is on — as
@@ -67,13 +69,12 @@ public interface ISednaEditors
     /// <param name="alt">Its description, written as <c>alt</c>; null or empty for none.</param>
     /// <param name="width">Its width in pixels, written as <c>width</c>; null for none, so the browser keeps the aspect ratio.</param>
     /// <param name="height">Its height in pixels, written as <c>height</c>; null for none.</param>
-    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>
     /// What the document holds afterwards, or null — and nothing inserted — when there is no such
     /// editor, the editor does not take images, the address is not one it keeps, or a size is not
     /// above zero.
     /// </returns>
-    Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt, int? width, int? height = null, CancellationToken cancellationToken = default);
+    Task<SednaEditorState?> InsertImageAsync(string editorId, string url, string? alt, int? width, int? height = null);
 
     /// <summary>
     /// Puts a video where the caret was — or in place of the video it is on — as a block of its
@@ -82,12 +83,11 @@ public interface ISednaEditors
     /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
     /// <param name="url">The video file's address: <c>http</c>, <c>https</c> or relative.</param>
     /// <param name="label">Its name, written as <c>aria-label</c>; null or empty for none.</param>
-    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>
     /// What the document holds afterwards, or null — and nothing inserted — when there is no such
     /// editor, the editor does not take videos, or the address is not one it keeps.
     /// </returns>
-    Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label = null, CancellationToken cancellationToken = default);
+    Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label = null);
 
     /// <summary>
     /// Puts a video with a size where the caret was — or in place of the video it is on — as a block of
@@ -99,13 +99,12 @@ public interface ISednaEditors
     /// <param name="label">Its name, written as <c>aria-label</c>; null or empty for none.</param>
     /// <param name="width">Its width in pixels, written as <c>width</c>; null for none.</param>
     /// <param name="height">Its height in pixels, written as <c>height</c>; null for none.</param>
-    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>
     /// What the document holds afterwards, or null — and nothing inserted — when there is no such
     /// editor, the editor does not take videos, the address is not one it keeps, or a size is not
     /// above zero.
     /// </returns>
-    Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label, int? width, int? height = null, CancellationToken cancellationToken = default);
+    Task<SednaEditorState?> InsertVideoAsync(string editorId, string url, string? label, int? width, int? height = null);
 
     /// <summary>
     /// Opens a file pasted or dropped into the editor, by the id its <c>sedna-editor-file</c>
@@ -129,16 +128,18 @@ public interface ISednaEditors
     /// </summary>
     /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
     /// <param name="mentions">Who can be named; entries with an empty <see cref="SednaMention.Value"/> are skipped.</param>
-    /// <param name="cancellationToken">Stops waiting.</param>
     /// <returns>How many rows were made — 0 for an editor with no such list or template — or null when there is no such editor.</returns>
-    Task<int?> SetMentionsAsync(string editorId, IEnumerable<SednaMention> mentions, CancellationToken cancellationToken = default);
+    Task<int?> SetMentionsAsync(string editorId, IEnumerable<SednaMention> mentions);
 
     /// <summary>Puts the focus in the document, where the caret last was.</summary>
-    Task FocusAsync(string editorId, CancellationToken cancellationToken = default);
+    /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
+    Task FocusAsync(string editorId);
 
     /// <summary>
     /// Lets the reader edit, or stops them. The editor follows its textarea's <c>disabled</c> and
     /// <c>readonly</c> as well, so a binding to either needs no call.
     /// </summary>
-    Task SetEnabledAsync(string editorId, bool enabled, CancellationToken cancellationToken = default);
+    /// <param name="editorId">The <c>[data-editor]</c> element's id.</param>
+    /// <param name="enabled">Whether the reader can edit.</param>
+    Task SetEnabledAsync(string editorId, bool enabled);
 }

@@ -10,11 +10,14 @@
   so CSS custom properties and BEM modifiers cannot be written out in this block. They
   are named in the stylesheet instead.
 
+  Every id starts with sedna‑state‑: the sprite is in the page, and a plain id would take
+  the place of a heading or a field of the app that has the same one.
+
   Rules this file keeps, all of them for a reason:
 
   · Every drawing sits on the same 120‑unit grid as the brand marks, with a 3‑unit
-    stroke, round caps and round joins. That is what makes thirteen scenes read as one
-    set rather than thirteen pieces of clip art.
+    stroke, round caps and round joins. That is what makes the scenes read as one set
+    rather than as pieces of clip art.
   · NO COLOUR AND NO STYLE IS WRITTEN HERE. Every part carries one of the sprite
     classes the stylesheet declares: line, soft, dash, accent, tint and knockout. Line
     work is currentColor and the accent is the state‑accent custom property, so the
@@ -31,7 +34,7 @@
 -->
 
 <!-- ── Nothing yet ── an empty tray, with the first item still on its way in. -->
-<symbol id="nothing-yet" viewBox="0 0 120 120">
+<symbol id="sedna-state-nothing-yet" viewBox="0 0 120 120">
   <g class="sedna-art-bob">
     <rect class="sedna-art-accent sedna-art-dash" x="40" y="16" width="40" height="28" rx="5" />
     <path class="sedna-art-accent" d="M60 52v10m-6-6 6 6 6-6" />
@@ -42,7 +45,7 @@
 </symbol>
 
 <!-- ── Nothing found ── a list that is there, searched, and has no match in it. -->
-<symbol id="no-results" viewBox="0 0 120 120">
+<symbol id="sedna-state-no-results" viewBox="0 0 120 120">
   <path class="sedna-art-soft" d="M22 34h56M22 50h40M22 66h26" />
   <g class="sedna-art-sweep">
     <circle class="sedna-art-accent" cx="74" cy="70" r="20" />
@@ -51,14 +54,14 @@
 </symbol>
 
 <!-- ── Filtered to nothing ── the funnel is full and nothing came out of it. -->
-<symbol id="filtered-out" viewBox="0 0 120 120">
+<symbol id="sedna-state-filtered-out" viewBox="0 0 120 120">
   <path class="sedna-art-tint" d="M22 24h76L68 60v26l-16 10V60z" />
   <path class="sedna-art-accent" d="M22 24h76L68 60v26l-16 10V60z" />
   <path class="sedna-art-soft sedna-art-dash" d="M38 108h44" />
 </symbol>
 
 <!-- ── No access ── the content is there and readable, and it is shut. -->
-<symbol id="no-access" viewBox="0 0 120 120">
+<symbol id="sedna-state-no-access" viewBox="0 0 120 120">
   <rect class="sedna-art-tint" x="20" y="20" width="80" height="66" rx="6" />
   <rect class="sedna-art-soft" x="20" y="20" width="80" height="66" rx="6" />
   <path class="sedna-art-soft" d="M32 38h34M32 52h22" />
@@ -69,7 +72,7 @@
 </symbol>
 
 <!-- ── Failed to load ── the panel arrived torn. Not "empty" and not "offline". -->
-<symbol id="failed" viewBox="0 0 120 120">
+<symbol id="sedna-state-failed" viewBox="0 0 120 120">
   <rect class="sedna-art-tint" x="20" y="24" width="80" height="72" rx="6" />
   <path class="sedna-art-soft" d="M46 24H26a6 6 0 0 0-6 6v60a6 6 0 0 0 6 6h20M74 24h20a6 6 0 0 1 6 6v60a6 6 0 0 1-6 6H74" />
   <path class="sedna-art-accent" d="M58 24l-8 22 16 12-14 14 12 10-6 14" />
@@ -77,7 +80,7 @@
 
 <!-- ── Waiting ── work accepted and queued. For a wait with nothing to report use the
      spinner instead: this is the static case, where the queue itself is the answer. -->
-<symbol id="waiting" viewBox="0 0 120 120">
+<symbol id="sedna-state-waiting" viewBox="0 0 120 120">
   <path class="sedna-art-line" d="M18 88h84" />
   <rect class="sedna-art-tint" x="22" y="52" width="26" height="26" rx="4" />
   <rect class="sedna-art-soft" x="22" y="52" width="26" height="26" rx="4" />
@@ -90,14 +93,14 @@
 </symbol>
 
 <!-- ── Not found ── the signpost is standing and the way it pointed is blank. -->
-<symbol id="not-found" viewBox="0 0 120 120">
+<symbol id="sedna-state-not-found" viewBox="0 0 120 120">
   <path class="sedna-art-line" d="M60 26v76M42 102h36" />
   <path class="sedna-art-soft" d="M60 34h26l8 10-8 10H60" />
   <path class="sedna-art-accent sedna-art-dash" d="M60 66H34l-8 10 8 10h26" />
 </symbol>
 
 <!-- ── Server error ── the request reached a machine and the machine is the problem. -->
-<symbol id="server-error" viewBox="0 0 120 120">
+<symbol id="sedna-state-server-error" viewBox="0 0 120 120">
   <rect class="sedna-art-soft" x="22" y="20" width="76" height="24" rx="5" />
   <path class="sedna-art-soft" d="M34 32h.01M46 32h.01" />
   <rect class="sedna-art-tint" x="22" y="52" width="76" height="24" rx="5" />
@@ -110,7 +113,7 @@
 
 <!-- ── Session expired ── the pass, and the clock that ran out on it. Not the padlock
      of no-access: nothing here is forbidden, the pass just stopped being valid. -->
-<symbol id="session-expired" viewBox="0 0 120 120">
+<symbol id="sedna-state-session-expired" viewBox="0 0 120 120">
   <path class="sedna-art-soft" d="M44 22v-6h16v6" />
   <rect class="sedna-art-tint" x="22" y="22" width="60" height="74" rx="7" />
   <rect class="sedna-art-soft" x="22" y="22" width="60" height="74" rx="7" />
@@ -123,7 +126,7 @@
 
 <!-- ── Maintenance ── the thing is there and barricaded. A barrier says planned and
      says it comes back; a spanner says somebody is elbow-deep in it and might not. -->
-<symbol id="maintenance" viewBox="0 0 120 120">
+<symbol id="sedna-state-maintenance" viewBox="0 0 120 120">
   <rect class="sedna-art-tint" x="22" y="24" width="76" height="72" rx="6" />
   <rect class="sedna-art-soft" x="22" y="24" width="76" height="72" rx="6" />
   <path class="sedna-art-soft" d="M34 40h36M34 84h50" />
@@ -133,7 +136,7 @@
 </symbol>
 
 <!-- ── Nothing left to do ── a cleared queue, which must not read like a broken one. -->
-<symbol id="all-done" viewBox="0 0 120 120">
+<symbol id="sedna-state-all-done" viewBox="0 0 120 120">
   <rect class="sedna-art-soft" x="20" y="24" width="20" height="20" rx="5" />
   <path class="sedna-art-soft" d="M52 34h46M26 34l4 5 6-8" />
   <rect class="sedna-art-soft" x="20" y="52" width="20" height="20" rx="5" />
@@ -144,7 +147,7 @@
 </symbol>
 
 <!-- ── First run ── the box is open and nothing has been taken out of it yet. -->
-<symbol id="first-run" viewBox="0 0 120 120">
+<symbol id="sedna-state-first-run" viewBox="0 0 120 120">
   <path class="sedna-art-tint" d="M28 62h64v30a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" />
   <path class="sedna-art-line" d="M28 62v30a6 6 0 0 0 6 6h52a6 6 0 0 0 6-6V62" />
   <path class="sedna-art-line" d="M28 62l14-14h36l14 14M60 48v50" />
@@ -153,7 +156,7 @@
 
 <!-- ── Connection lost ── the request never left. Distinct from "failed": nothing
      came back wrong, because nothing went. -->
-<symbol id="offline" viewBox="0 0 120 120">
+<symbol id="sedna-state-offline" viewBox="0 0 120 120">
   <path class="sedna-art-tint" d="M14 48a8 8 0 0 1 8-8h26v40H22a8 8 0 0 1-8-8z" />
   <rect class="sedna-art-line" x="14" y="40" width="34" height="40" rx="8" />
   <path class="sedna-art-line" d="M48 50h6M48 70h6" />

@@ -91,25 +91,46 @@
        arrive as two different objects, so an unwatch keyed on it would never
        match.
 
-       A disposed reference throws on invoke. That is the normal end of a circuit,
-       not an error, so the watcher removes itself — otherwise every navigation
-       away leaves a dead listener behind for the life of the page. */
+       .NET answers a call on a disposed reference with an error, and answers no other
+       call with one: ISednaSettings keeps what an app's handler throws to itself. So an
+       error ends the watcher, or every navigation away would leave a dead listener
+       behind for the life of the page. An error in other words is said once.
+
+       A call made while the circuit's connection is down is not answered at all, so one
+       with no answer is made again, with the settings as they are by then: a change the
+       reader makes during a reconnect arrives after it. */
     var watchers = Object.create(null);
     var nextWatcher = 1;
+    var RETELL = 5000, RETELL_MOST = 60000;   // how long an answer is waited for, doubled each time
 
     ui.watchSettings = function (ref) {
-        var id = nextWatcher++;
+        var id = nextWatcher++, timer = 0;
 
-        watchers[id] = ui.settings.onChange(function (settings) {
+        function gone(e) {
+            clearTimeout(timer);
+            if (!ui.unwatchSettings(id)) return;
+            var said = String(e && e.message || e);
+            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+        }
+
+        function tell(settings, wait) {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (watchers[id]) tell(ui.settings.load(), Math.min(wait * 2, RETELL_MOST));
+            }, wait);
+            var mine = timer;
+            function answered() { if (timer === mine) clearTimeout(timer); }
             try {
-                var call = ref.invokeMethodAsync('SettingsChanged', settings);
-                if (call && call.catch) call.catch(function () { ui.unwatchSettings(id); });
+                Promise.resolve(ref.invokeMethodAsync('SettingsChanged', settings)).then(answered, gone);
             } catch (e) {
-                ui.unwatchSettings(id);
+                gone(e);
             }
-        });
+        }
 
-        return id;
+        var off = ui.settings.onChange(function (settings) { tell(settings, RETELL); });
+        watchers[id] = function () { clearTimeout(timer); off(); };
+
+        return { id: id, settings: ui.settings.load() };
     };
 
     ui.unwatchSettings = function (id) {

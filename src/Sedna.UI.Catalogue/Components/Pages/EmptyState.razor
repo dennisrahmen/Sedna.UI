@@ -29,10 +29,10 @@
             <code>.spinner--lg</code> where the drawing goes &mdash; use
             <a href="/progress"><code>.progress</code></a> where there is progress, a
             <code>.skeleton</code> where the shape of what is coming is known, and the
-            <code>#waiting</code> drawing where the reader can be told and then leave.
+            <code>#sedna-state-waiting</code> drawing where the reader can be told and then leave.
             <code>.empty-state--failed</code> moves <code>--state-accent</code> into the danger ramp and
             leaves the line work grey; put the endpoint, the code and the time it was tried in
-            <code>.empty-state-detail</code>, and keep <code>#failed</code> and <code>#offline</code>
+            <code>.empty-state-detail</code>, and keep <code>#sedna-state-failed</code> and <code>#sedna-state-offline</code>
             apart &mdash; only a request that never left is worth retrying immediately.
         </p>
     </CatExample>

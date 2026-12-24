@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Sedna.UI;
 
 /// <summary>
-/// The eight main colours a theme is made of, one per family, and a ninth categorical hue. Every shade, text colour, edge,
+/// The main colours a theme is made of, one per family, and a ninth categorical hue. Every shade, text colour, edge,
 /// tint and ring of a family is worked out from its main colour, in both variants, in the
 /// stylesheet and in <see cref="SednaPalette"/>.
 /// </summary>

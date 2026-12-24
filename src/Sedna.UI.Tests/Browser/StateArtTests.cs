@@ -34,7 +34,7 @@ public class StateArtTests : ScriptTestBase
         var (page, _) = await OpenStyled($"""
             {Sprite}
             <div class="card" id="host" style="width:240px;padding:24px">
-                <svg class="state-art state-art--lg" id="art" aria-hidden="true"><use href="#session-expired" /></svg>
+                <svg class="state-art state-art--lg" id="art" aria-hidden="true"><use href="#sedna-state-session-expired" /></svg>
             </div>
             """);
 
@@ -53,8 +53,8 @@ public class StateArtTests : ScriptTestBase
         var (page, _) = await OpenStyled($"""
             {Sprite}
             <div class="card" style="width:240px;padding:24px">
-                <svg class="state-art state-art--lg" id="brand" aria-hidden="true"><use href="#session-expired" /></svg>
-                <svg class="state-art state-art--lg state-art--danger" id="danger" aria-hidden="true"><use href="#session-expired" /></svg>
+                <svg class="state-art state-art--lg" id="brand" aria-hidden="true"><use href="#sedna-state-session-expired" /></svg>
+                <svg class="state-art state-art--lg state-art--danger" id="danger" aria-hidden="true"><use href="#sedna-state-session-expired" /></svg>
             </div>
             <span id="probe-brand" style="color: var(--state-accent)"></span>
             <span id="probe-danger" style="color: var(--danger-fg)"></span>
@@ -75,8 +75,8 @@ public class StateArtTests : ScriptTestBase
         var (page, _) = await OpenStyled($"""
             {Sprite}
             <div class="card" style="width:400px;padding:24px;display:flex;gap:24px">
-                <svg class="state-art state-art--lg" id="still" aria-hidden="true"><use href="#offline" /></svg>
-                <svg class="state-art state-art--lg state-art--live" id="live" aria-hidden="true"><use href="#offline" /></svg>
+                <svg class="state-art state-art--lg" id="still" aria-hidden="true"><use href="#sedna-state-offline" /></svg>
+                <svg class="state-art state-art--lg state-art--live" id="live" aria-hidden="true"><use href="#sedna-state-offline" /></svg>
             </div>
             """);
 

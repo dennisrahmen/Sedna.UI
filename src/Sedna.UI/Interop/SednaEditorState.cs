@@ -37,7 +37,7 @@ public sealed class SednaEditorEventArgs : EventArgs
 /// <remarks>
 /// An app that opens its own dialog instead — one with an upload in it — cancels the event with
 /// <c>@onsedna-editor-media:preventDefault</c>, and answers with
-/// <see cref="ISednaEditors.InsertImageAsync(string, string, string?, CancellationToken)"/> or <see cref="ISednaEditors.InsertVideoAsync(string, string, string?, CancellationToken)"/>, which
+/// <see cref="ISednaEditors.InsertImageAsync(string, string, string?)"/> or <see cref="ISednaEditors.InsertVideoAsync(string, string, string?)"/>, which
 /// put the media where the caret was — with <c>width</c> and <c>height</c>, where the app's dialog
 /// has them.
 /// </remarks>
@@ -69,7 +69,7 @@ public sealed class SednaEditorMediaEventArgs : EventArgs
 /// <remarks>
 /// The editor never inlines a file — uploading is the app's. Read each one with
 /// <see cref="ISednaEditors.OpenFileAsync"/>, upload it, and answer with
-/// <see cref="ISednaEditors.InsertImageAsync(string, string, string?, CancellationToken)"/> or <see cref="ISednaEditors.InsertVideoAsync(string, string, string?, CancellationToken)"/>,
+/// <see cref="ISednaEditors.InsertImageAsync(string, string, string?)"/> or <see cref="ISednaEditors.InsertVideoAsync(string, string, string?)"/>,
 /// which put it where the caret was. The event is cancelable, and cancelling it —
 /// <c>@onsedna-editor-file:preventDefault</c> — says the app took the files; files that are not
 /// taken show the editor's <c>[data-editor-file-notice]</c>, when it has one.

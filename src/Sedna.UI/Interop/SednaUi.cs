@@ -12,7 +12,7 @@ namespace Sedna.UI;
 /// the shipped script: this class holds no state and no logic beyond mapping
 /// arguments, so the browser stays the single implementation of every behaviour.
 /// </remarks>
-public sealed class SednaUi : ISednaUi
+internal sealed class SednaUi : ISednaUi
 {
     private readonly IJSRuntime _js;
     private readonly SednaUiOptions _options;

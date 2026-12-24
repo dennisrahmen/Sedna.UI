@@ -33,6 +33,7 @@ public static class SednaUiBrand
     /// block simply reaches for different steps of the same ramps.
     /// </para>
     /// </remarks>
+    /// <param name="options">The app's options, whose <see cref="SednaUiOptions.Themes"/> are written.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     /// <exception cref="InvalidOperationException">
     /// No themes are registered, or <see cref="SednaUiOptions.Default"/> does not name one of them.

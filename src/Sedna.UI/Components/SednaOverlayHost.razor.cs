@@ -22,17 +22,15 @@ namespace Sedna.UI;
 /// dialog is in the top layer, which ignores the DOM position entirely.
 /// </para>
 /// <para>
-/// A second host in the same circuit renders nothing, so a layout nested in another cannot
-/// show every overlay twice.
+/// Of two hosts in the same circuit the first renders, so a layout nested in another cannot
+/// show every overlay twice. When it goes, the other one takes over.
 /// </para>
 /// </remarks>
 public partial class SednaOverlayHost
 {
-    private bool _attached;
+    private SednaOverlays? _service;
 
     [Inject] private ISednaOverlays Overlays { get; set; } = default!;
-
-    private SednaOverlays Service => (SednaOverlays)Overlays;
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -40,15 +38,16 @@ public partial class SednaOverlayHost
         // A replaced ISednaOverlays — a test double — has no list to render.
         if (Overlays is not SednaOverlays service) return;
 
-        _attached = service.Attach(this);
-        if (_attached) service.Changed += OnChanged;
+        _service = service;
+        service.Attach(this);
+        service.Changed += OnChanged;
     }
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender)
     {
-        if (!_attached) return;
-        foreach (var entry in Service.Open) SednaOverlays.MarkRendered(entry);
+        if (_service?.IsActive(this) != true) return;
+        foreach (var entry in _service.Open) SednaOverlays.MarkRendered(entry);
     }
 
     private Task OnChanged() => InvokeAsync(StateHasChanged);
@@ -56,9 +55,9 @@ public partial class SednaOverlayHost
     /// <inheritdoc />
     public void Dispose()
     {
-        if (!_attached) return;
-        Service.Changed -= OnChanged;
-        Service.Detach(this);
-        _attached = false;
+        if (_service is null) return;
+        _service.Changed -= OnChanged;
+        _service.Detach(this);
+        _service = null;
     }
 }
