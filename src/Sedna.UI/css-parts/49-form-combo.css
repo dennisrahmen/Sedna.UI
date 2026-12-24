@@ -242,7 +242,6 @@
     min-width: max(anchor-size(width), 14rem);
     max-width: calc(100vw - 2 * var(--space-7));
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-    position-visibility: anchors-visible;
     margin-block-start: var(--space-2);
     padding: var(--space-2);
     --surface-here: var(--bg-elevated);
