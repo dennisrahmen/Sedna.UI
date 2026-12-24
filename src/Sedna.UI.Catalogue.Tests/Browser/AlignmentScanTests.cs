@@ -937,8 +937,11 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
                   const across = line && rr - l >= 1
                     ? { left: l, top: r.top + ibt, width: rr - l, height: r.height - ibt - ibb }
                     : r;
-                  const it = box(across, isIcon(n) ? 'icon' : textOnly ? 'text' : 'box', name(n), n);
-                  if (line) it.line = [line.top + sy, line.bottom + sy];
+                  // A painted circle with letters in it, an avatar, stands on the line by its box: beside the curve the
+                  // ground shows, which may be the letters' own colour. Its letters are measured in it, with the boxes below.
+                  const circle = painted(c) && Math.abs(r.width - r.height) < 1 && parseFloat(c.borderTopLeftRadius) >= (c.borderTopLeftRadius.endsWith('%') ? 50 : r.height / 2 - 0.5);
+                  const it = box(circle ? r : across, isIcon(n) ? 'icon' : textOnly && !circle ? 'text' : 'box', name(n), n);
+                  if (line && !circle) it.line = [line.top + sy, line.bottom + sy];
                   items.push(it);
                 }
               }
