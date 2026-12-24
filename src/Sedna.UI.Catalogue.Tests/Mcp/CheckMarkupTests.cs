@@ -46,6 +46,7 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     [InlineData("""<span class="badge--go">Paid</span>""", "missing-base")]
     [InlineData("""<div class="btn">Save</div>""", "wrong-element")]
     [InlineData("""<div class="btn btn--go">Save</div>""", "wrong-element")]
+    [InlineData("""<nav class="pagination"><span class="page-link" role="link">Next</span></nav>""", "wrong-element")]
     [InlineData("""<div class="card"><div class="modal-footer"><button class="btn" type="button">OK</button></div></div>""", "wrong-place")]
     [InlineData("""<button class="btn btn--icon" type="button"><i class="ri-close-line"></i></button>""", "missing-name")]
     [InlineData("""<div class="card"><input class="form-input" type="text" /></div>""", "missing-name")]
@@ -67,6 +68,8 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     // A link and a label may be a button; what a component draws is its own.
     [InlineData("""<a class="btn btn--go" href="/orders">Open</a><NavLink class="nav-link" href="/">Home</NavLink>""")]
     [InlineData("""<InputText class="form-input" @bind-Value="_name" />""")]
+    // A link that leads nowhere now.
+    [InlineData("""<nav class="pagination" aria-label="Pages"><span class="page-link" role="link" aria-disabled="true">Next</span></nav>""")]
     // A label around the field names it.
     [InlineData("""<label class="form-label">Name <input class="form-input" type="text" /></label>""")]
     // Neither a comment nor a string in the code is markup.

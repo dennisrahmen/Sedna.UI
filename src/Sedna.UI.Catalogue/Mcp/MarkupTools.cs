@@ -379,8 +379,10 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
         var tag = element.Name.ToLowerInvariant();
         var role = element["role"];
         var filled = element.Ancestors().Any(a => a.Name.Equals("template", StringComparison.OrdinalIgnoreCase));
-        // One that takes the focus was made into a button knowingly, inside a text or another control.
-        if (role is "button" or "link" or "checkbox" or "textbox" && tag is "div" or "span" && !element.Open && element["tabindex"] is null && element["contenteditable"] is null)
+        // One that takes the focus was made into a button knowingly, inside a text or another control. A link
+        // that leads nowhere now has no address: role="link" with aria-disabled="true" is how it is written.
+        if (role is "button" or "link" or "checkbox" or "textbox" && tag is "div" or "span" && !element.Open && element["tabindex"] is null && element["contenteditable"] is null
+            && !(role is "link" && element["aria-disabled"] is "true"))
             findings.Problem("wrong-element", element.Line, element.Describe(), role switch
             {
                 "button" => "role=\"button\" on an element that is no button has no keyboard and no focus. Write <button type=\"button\">.",
