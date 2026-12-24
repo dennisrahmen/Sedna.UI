@@ -16,6 +16,10 @@
 # newest first. Never editing one: an old tag still needs its old path.
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 1 "" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Newest first. Add a line for a new path; NEVER edit or remove one while a ref
@@ -27,7 +31,7 @@ PATHS=(
 )
 
 REF="${1:-}"
-[[ -n "$REF" ]] || { echo "usage: build/css-path.sh <ref>" >&2; exit 2; }
+[[ -n "$REF" ]] || refuse "$0" "no ref given"
 
 for path in "${PATHS[@]}"; do
     if git -C "$ROOT" cat-file -e "$REF:$path" 2>/dev/null; then

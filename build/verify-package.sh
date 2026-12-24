@@ -12,8 +12,13 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 999 "" "$@"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PACKAGE="${1:?usage: verify-package.sh <path-to-nupkg>}"
+PACKAGE="${1:-}"
+[[ -n "$PACKAGE" ]] || refuse "$0" "no package given"
 
 # Only $1 is read, so a glob matching several packages would silently verify one
 # of them — most likely a stale build left in artifacts/ — and report success for

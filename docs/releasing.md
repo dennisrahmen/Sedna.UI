@@ -53,8 +53,9 @@ Release notes come from the annotated tag message. There is no `CHANGELOG.md` â€
 Every change reaches `main` through a pull request, and every commit on `main` and every release runs
 the same suite from one workflow, `.github/workflows/tests.yml`: every test project in every engine
 (Chromium and WebKit) on Linux, in Microsoft's Playwright image. The catalogue's page scans (tests
-marked `Kind=Scan`) are split into shards, and the shard count is the one `SHARDS` value in the
-workflow's `plan` job. A slice that fails never stops another; each failed test is listed with its
+marked `Kind=Scan`) are split into shards, and the count per engine is `shards` in the script of the
+workflow's `plan` job. A slice also fails when one of its tests was skipped for any reason but what its
+engine cannot do. A slice that fails never stops another; each failed test is listed with its
 message on the run's summary page, and the TRX results are attached to the run.
 
 A slice that stops answering is not left to the job's timeout. `build/run-watched.sh` runs the tests and,

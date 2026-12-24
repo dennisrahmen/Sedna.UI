@@ -52,6 +52,10 @@
 #
 set -euo pipefail
 
+# shellcheck source=build/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+accept 0 "--check" "$@"
+
 if (( BASH_VERSINFO[0] < 4 )); then
     echo "::error::$(basename "$0") needs bash 4 or later, and this is $BASH_VERSION. macOS ships 3.2: brew install bash, and put it first in PATH." >&2
     exit 1
