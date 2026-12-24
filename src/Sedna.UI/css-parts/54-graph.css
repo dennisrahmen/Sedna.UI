@@ -69,7 +69,8 @@
     inset: 0;
     z-index: 3;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 2px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-inset);
     pointer-events: none;
 }
 
@@ -142,11 +143,6 @@
 .graph-tools--stack > .form-range {
     writing-mode: vertical-lr;
     direction: rtl;
-}
-/* A toggle tool that is on: the drawing mode, the outlines, full screen. */
-.graph-tools .btn[aria-pressed="true"] {
-    background: var(--brand-tint);
-    color: var(--brand-text);
 }
 /* One icon for each state of a toggle — the script flips aria-pressed and this shows
    the matching one, so the button is never rewritten. */

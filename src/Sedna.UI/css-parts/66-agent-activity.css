@@ -108,7 +108,6 @@ button.badge-ai {
     transition: border-color var(--motion-fast), background var(--motion-fast);
 }
 button.badge-ai:hover { background: var(--info-bg-hover); border-color: var(--info-fg); }
-button.badge-ai:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .badge-ai--icon {
     --badge-ai-pad: var(--space-1);
     justify-content: center;

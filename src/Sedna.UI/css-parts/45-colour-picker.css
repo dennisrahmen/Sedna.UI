@@ -85,7 +85,6 @@
     cursor: crosshair;
     touch-action: none;
 }
-.form-color-area:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
 .form-color-area[aria-disabled="true"] { cursor: not-allowed; opacity: var(--disabled-opacity); }
 /* The thumb: a ring with a dark edge either side of it, which shows on every colour the
    area can hold. It is centred on the point, so it may hang over the area's edge. */

@@ -28,7 +28,7 @@ html {
 /* A control is pressed, not zoomed: two quick taps on one — a stepper, a pager, a carousel's
    button — press twice and do not double-tap to zoom the page, and a tap is not held back
    waiting to see whether a second follows. Panning and pinching stay. */
-:where(a[href], button, summary, label, [role="button"], input, select) { touch-action: manipulation; }
+:where(a[href]), :where(button), :where(summary), :where(label), :where([role="button"]), :where(input), :where(select) { touch-action: manipulation; }
 
 /* A subtree that names its own variant — `<section data-variant="dark">` — is a page of its
    own inside the page. Its tokens are redeclared by the token blocks (01-tokens.css); this is
@@ -147,13 +147,27 @@ mark[aria-current]:not([aria-current="false"]) {
 mark :is(a, code) { color: inherit; }
 
 /* A title that wraps breaks into lines of a like length: no single word alone on the last line. */
-:is(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
 h1 { font-size: var(--text-9); margin: 0 0 var(--space-4); }
 h2 { font-size: var(--text-7); margin: var(--space-9) 0 var(--space-4); }
 p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 
-/* Keyboard focus keeps a ring; mouse/programmatic focus (e.g. focus restored on
-   reload) does not — otherwise an auto-selected block shows a stray outline. */
+/* ── The focus ring ─────────────────────────────────────────────────────────
+   One ring, on whatever the keyboard is on: every control of the library, a link without a
+   class, an app's own button. An outline, not a shadow — it follows the corners, leaves a
+   component's own shadow alone, and forced colours paint it.
+
+   A component says only what differs: `outline-offset: var(--focus-ring-inset)` where its box
+   is clipped by what it sits in — a tab in its strip, a row in a card. A field takes
+   `--field-ring` at its own edge. A part that shows the focus of something inside it — a tile
+   round its input, a dropzone — draws the same outline on itself. FocusRingTests holds every
+   part to it. */
+:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+}
+/* Mouse or programmatic focus (e.g. focus restored on reload) draws nothing —
+   otherwise an auto-selected block shows a stray outline. */
 :focus:not(:focus-visible) { outline: none; }
 
 /* The case the rule above cannot reach: focus moved BY SCRIPT onto something that is
@@ -162,7 +176,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    `FocusOnNavigate` — the Blazor Web App template's own component, and what announces
    a client-side navigation to a screen reader — puts `tabindex="-1"` on the page's
    <h1> and calls focus() on it after every route change. Chromium then treats that as
-   keyboard focus and paints its own square outline round the heading: its
+   keyboard focus and rings the heading: its
    :focus-visible heuristic falls back to "keyboard" whenever the last interaction was
    a keypress OR the element that previously held focus is gone, and a route change
    re-renders the link that was clicked, so the fallback is the normal case rather than
@@ -220,6 +234,31 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    components that set text in a row of their own carry their own trim. */
 :where([class^="ri-"], [class*=" ri-"]) { line-height: 1; }
 
+/* ── The caret ──────────────────────────────────────────────────────────────
+   The mark on a control that opens something, drawn once: a chevron in the control's own ink.
+   A component places it, sets the angle it has while closed and turns it with `rotate` when it
+   opens; a new one is added to the list (CaretTests). The two heads of a sort arrow are not
+   carets: they open nothing. A shape cut out of a background, which forced colours would
+   repaint in the page's, so the mode leaves it alone (71-forced-colors.css). */
+.nav-group > summary::after,
+.form-trigger::after,
+.form-section--box > summary > .form-section-legend::before,
+.page-toc-fold > .page-toc-title::after,
+.value-trigger::after,
+.accordion summary::after,
+.media-transcript > summary::after,
+.output-details > summary::before,
+.output-frames-fold > summary::before,
+.test-suite > summary::before {
+    flex: none;
+    inline-size: var(--caret-width);
+    block-size: var(--caret-height);
+    background: currentColor;
+    clip-path: var(--caret-shape);
+    opacity: var(--caret-opacity);
+    transition: rotate var(--motion-fast);
+}
+
 /* A row that sets its items against its first line — an icon beside a message that may
    wrap — gives its own line height as a length, so an icon there can stand in the middle
    of that line: `margin-block-start: calc((var(--row-line) - 1em) / 2)`. Registered, so
@@ -244,7 +283,24 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 }
 :where(*:not(.badge, .stale)) { --line-cap: 1cap; }
 
-:where(.sedna-row, .sedna-row-wrap) > :where(span, strong, b, em, small, time, abbr, cite, data, output, q, s, u, var, a, kbd, samp, mark):where(:not([class]), [class=""], [class="text-mono"]):not(:empty, :has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > :where(span):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(strong):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(b):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(em):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(small):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(time):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(abbr):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(cite):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(data):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(output):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(q):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(s):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(u):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(var):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(a):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(kbd):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(samp):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)),
+:where(.sedna-row, .sedna-row-wrap) > :where(mark):where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
@@ -254,7 +310,7 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    carries another class: a component's box would be given the padding the trim hands back and, where the component is
    a flex or grid box that the trim does not reach, would grow by it. Code has padding of its own, which this rule must
    add to and not replace. */
-:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""], [class="text-mono"]):not(:empty, :has(*)) {
+:where(.sedna-row, .sedna-row-wrap) > code:where(:not([class]), [class=""], [class="text-mono"]):not(:has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: calc(1px + var(--cap-gap));
 }

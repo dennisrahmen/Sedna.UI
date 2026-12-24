@@ -181,7 +181,7 @@ a.file-cell:hover .file-name { text-decoration: underline; }
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
 }
 .file-tile:has(.file-tile-open:focus-visible),
-.file-tile:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.file-tile:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 
 /* The picture: square, cropped to fill, with the type icon large in the middle when
    there is no picture to show. */

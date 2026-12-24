@@ -52,7 +52,7 @@ public class FilterPanelLayoutTests : ScriptTestBase
             </aside>
             <div class="sedna-col" id="results">
               <div class="toolbar"><div class="toolbar-filters">
-                <span class="chip chip--active"><span class="chip-label">Status: Open, Held</span>
+                <span class="chip chip--brand"><span class="chip-label">Status: Open, Held</span>
                   <button class="chip-dismiss" type="button" aria-label="Remove"><i class="ri-close-line"></i></button></span>
               </div></div>
               <div class="card" style="height:200px"></div>

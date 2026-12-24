@@ -154,7 +154,7 @@ public class ExampleSemanticsTests
         var problems = new List<string>();
         foreach (var (path, source) in ExampleFiles.Markup())
         {
-            var page = Regex.Replace(source, @"<dialog\b.*?</dialog>|<div class=""(?:drawer|modal-backdrop)\b.*?</div>\s*</div>\s*</div>", " ", RegexOptions.Singleline);
+            var page = Regex.Replace(source, @"<dialog\b.*?</dialog>", " ", RegexOptions.Singleline);
             var levels = Regex.Matches(page, @"<h([1-6])\b").Select(m => int.Parse(m.Groups[1].Value)).ToList();
             for (var i = 1; i < levels.Count; i++)
                 if (levels[i] > levels[i - 1] + 1)

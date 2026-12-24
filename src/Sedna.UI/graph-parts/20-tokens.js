@@ -99,7 +99,7 @@ function palette(colours) {
         // The mark on the one chosen — the selected record and link, the root and the record in focus.
         selected: c('--selected', c('--brand-soft', fg)),
         accent: c('--accent-text', fg),
-        ring: c('--brand-ring', fg),
+        ring: c('--focus-ring', fg),
         raised: c('--surface-raised-2', c('--card-bg')),
         tint: c('--brand-tint', c('--card-bg')),
         ground: colours.ground(c('--card-bg')),

@@ -28,8 +28,8 @@
        panel. No script, and the form to use when the sidebar can collapse, because
        a collapsed .sidebar--areas keeps only the rail.
 
-   The current area is `aria-expanded="true"` on a button and `.active` on a link —
-   the same class ActiveLink appends — and both are styled alike.
+   The current area is `aria-expanded="true"` on a button and `aria-current="page"` on a
+   link, which ActiveLink.AriaCurrent answers; both are styled alike.
 
    The rail's width is a knob beside the sidebar's own, and it is also the collapsed
    width: a collapsed area rail is the rail. */
@@ -96,9 +96,13 @@
    `anywhere` means beside `hyphens`. Give the page a `lang`, or there are no hyphens. */
 .nav-area > span { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
 .nav-area:hover { background: var(--sidebar-hover); color: var(--sidebar-fg); text-decoration: none; }
-.nav-area:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.nav-area:focus-visible { outline-offset: var(--focus-ring-inset); }
 .nav-area[aria-expanded="true"],
-.nav-area.active { background: var(--brand-tint); color: var(--brand-text); }
+.nav-area[aria-current]:not([aria-current="false"]) {
+    background: var(--brand-tint);
+    color: var(--brand-text);
+    box-shadow: inset var(--selected-bar-x, 3px) 0 0 var(--sidebar-active);
+}
 
 /* The panel. Its width is what the sidebar leaves beside the rail, and it holds that width
    while the sidebar closes over it (11-frame-sidebar.css). */

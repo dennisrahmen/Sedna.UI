@@ -59,17 +59,24 @@
     padding: 0 var(--space-10);
     background: var(--surface-strong);
     border: 1px solid var(--field-border);
-    border-radius: var(--radius-surface);
+    border-radius: var(--radius-control);
     color: var(--fg);
     font-family: inherit;
     font-size: var(--text-4);
     outline: none;
 }
+.search-input--sm { height: var(--control-height-sm); padding-inline: var(--space-9); font-size: var(--text-3); }
+.search-input--lg { height: var(--control-height-lg); padding-inline: var(--space-11); font-size: var(--text-5); }
 .search-input::placeholder { color: var(--placeholder); }
 /* type="search" brings the platform's own ✕, which sits in the same place as
    .search-clear and does not follow the theme. */
 .search-input::-webkit-search-cancel-button { display: none; }
-.search-input:focus { border-color: var(--field-border-focus); background: var(--card-bg); box-shadow: 0 0 0 2px var(--field-ring); }
+.search-input:where(:hover) { border-color: var(--border-hover); }
+.search-input:is(:disabled, [aria-disabled="true"], [readonly]) { background: var(--disabled-bg); border-color: var(--disabled-border); }
+.search-input:is(:disabled, [aria-disabled="true"]) { color: var(--disabled-fg); cursor: not-allowed; }
+.search-input:focus { border-color: var(--field-border-focus); background: var(--card-bg); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
+.search-input[aria-invalid="true"] { border-color: var(--field-border-danger); }
+.search-input[data-state="warn"]:not([aria-invalid="true"]) { border-color: var(--field-border-warn); }
 
 .search-clear {
     position: absolute;
@@ -77,8 +84,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.375rem;
-    height: 1.375rem;
+    width: calc(var(--control-height-sm) - 6px);
+    height: calc(var(--control-height-sm) - 6px);
     padding: 0;
     border: none;
     background: none;
@@ -104,7 +111,7 @@
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
     --surface-here: var(--card-bg);
     --muted-here: var(--muted);
     /* The page's ink, not the header's it opens from — see --topbar-fg. */
@@ -140,7 +147,7 @@
 /* Where the keyboard is, which is a different thing from where the pointer is.
    Both land on the same tint here because the two never disagree: the pointer
    moving over a result also moves the selection. */
-.search-item:is(.search-item--sel, [aria-selected="true"]) { background: var(--bg-hover); }
+.search-item[aria-selected="true"] { background: var(--bg-hover); }
 .search-item:hover { background: var(--bg-hover); text-decoration: none; }
 
 .search-item-title {

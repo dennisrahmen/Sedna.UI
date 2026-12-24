@@ -1,344 +1,52 @@
 /* ═══ Reduced motion ════════════════════════════════════════════════════════
-   Every animation and transition in the library, switched off in one place. It is
-   one block on purpose: scattered per-part media queries are how a new transition
-   ends up with no reduced-motion counterpart, and nobody notices, because nobody
-   testing the feature has the setting on.
+   Every animation and transition in the library is off when the reader asks for less motion,
+   by one rule: this part is in the last layer, and a later layer beats an earlier one whatever
+   the specificity, so `*` wins over every rule of the library. A new animation needs nothing here.
 
-   Not a blanket `*, *::before, *::after { transition: none }`. Two reasons:
-   without !important — which this library does not use — a sweeping selector at
-   (0,0,0) loses to every real rule anyway; and it would also silence the
-   consuming app's own motion, which is not this package's call to make.
+   An app's own motion stays the app's: its unlayered stylesheet beats every layer, this one
+   included. An app that puts its styles in a layer of its own has to order that layer after
+   Sedna's.
 
-   So each line below names the selector it is undoing, at the same specificity.
-   Numbered 95 rather than 85 so it lands in @layer sedna.overrides, which is the last
-   layer: motion has to be switched off whatever declared it, including a utility.
-   When you add a transition or an animation anywhere in css-parts/, add its off
-   switch here in the same edit.
-
-   What is NOT switched off: nothing here removes information. The spinner still
-   reads as busy while static, the skeleton still reads as a placeholder, and the
-   indeterminate progress bar is striped across its track rather than blanked so it still
-   says "in progress, no estimate" and does not look finished.
+   Nothing here removes information. What would say less with its motion gone gets a still form
+   below: the spinner still reads as busy, and the indeterminate bar is striped across its track.
+   ReducedMotionTests holds the rule and the one exemption; StillStateScanTests looks for
+   anything that still moves.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+    :where(:not(.back-to-top)),
+    ::before,
+    ::after,
+    ::backdrop { animation: none; transition: none; }
+    /* On their own: an engine that does not know a pseudo-element drops the whole rule it is in. */
+    ::details-content { transition: none; }
+    .form-select::picker-icon { transition: none; }
+    .form-select::picker(select) { transition: none; }
 
-    /* ── Tier 1 — the frame ─────────────────────────────────────────────── */
-    .sidebar          { transition: none; }   /* 11 — collapse to the icon rail */
-    /* 12 — the rail's layout arrives with the width, not after it. */
-    .sidebar.collapsed > .brand,
-    .sidebar.collapsed > .nav,
-    .sidebar.collapsed > .nav-tools { transition: none; }
-    .sidebar.collapsed .brand { transition: none; }
-    .sidebar.collapsed .brand-text { transition: none; }
-    .sidebar.collapsed .nav-section-label { transition: none; }
-    .sidebar.collapsed .nav-section { transition: none; }
-    .sidebar.collapsed .nav-link { transition: none; }
-    .sidebar.collapsed .nav-link > span:not(.nav-count) { transition: none; }
-    .sidebar.collapsed .nav-link-ext { transition: none; }
-    .sidebar.collapsed .sidebar-wide { transition: none; }
-    .sidebar.collapsed .nav-count { transition: none; }
-    .sidebar.collapsed .nav-status-card { transition: none; }
-    .sidebar.collapsed .nav-status-label,
-    .sidebar.collapsed .nav-status-state { transition: none; }
-    .sidebar.collapsed .nav-status-dot { transition: none; }
-    .sidebar.collapsed .nav-tools-sep { transition: none; }
-    .sidebar.collapsed .nav-filter { transition: none; }
-    .sidebar.collapsed.sidebar--areas > .nav { transition: none; }
-    .sidebar.collapsed.sidebar--areas .nav-areas { transition: none; }
-    .nav-status-card  { transition: none; }   /* 11 */
-    .nav-filter-input { transition: none; }   /* 14 */
-    .bottombar-items  { transition: none; }   /* 24 — steps away on scroll */
-    .user-signout     { transition: none; }   /* 15 */
-    /* 17 — the hint appears at its final position instead of sliding in. Opacity
-       is kept as a step, not a fade, by removing the transition entirely. */
-    .sedna-tip           { transition: none; transform: none; }
-    .status-bar--reconnecting > i { animation: none; }   /* 18 */
-    .nav-group > summary::after { transition: none; }   /* 20 — the group caret */
-    /* 20 — the skip link jumps into view rather than sliding down. It has to still
-       become visible, so only the transition goes. */
-    .skip-link        { transition: none; }
+    /* The button comes in at once, a screen down, instead of fading in: how far the page has
+       scrolled is what shows it, and that is an animation. */
+    .back-to-top { transition: none; animation-timing-function: step-end; }
 
-    /* ── Tier 2 — the paint ─────────────────────────────────────────────── */
-    .btn              { transition: none; }   /* 33 */
-    .form-input,
-    .form-code,
-    .form-select      { transition: none; }   /* 34 */
-    .form-check input[type="checkbox"] { transition: none; }   /* 34 */
-    .listbox          { transition: none; }   /* 60 */
-    .editor           { transition: none; }   /* 44 */
-    .form-color       { transition: none; }   /* 45 */
-    .form-signature-pad { transition: none; } /* 47 */
-    /* 49 — the caret is drawn in its open position instead of turning over, and the
-       drop-down is simply there. Neither carries information: `:open` already
-       changes the border, and a panel that appears is a panel. */
-    .form-select::picker-icon      { transition: none; }
-    .form-select::picker(select)   { transition: none; }
-    .form-combo-box,
-    .form-combo-toggle i { transition: none; }   /* 49 */
-    .form-check input[type="radio"]    { transition: none; }   /* 45 */
-    .switch input[type="checkbox"]     { transition: none; }   /* 45 */
-    .switch input[type="checkbox"]::after { transition: none; }
-    .input-group      { transition: none; }   /* 46 */
-    .form-check-list--cards > .form-check { transition: none; }   /* 46 */
-    .form-trigger::after { transition: none; }   /* 46 */
-    .form-section--box > summary > .form-section-legend::before { transition: none; }   /* 46 — the boxed section's caret */
-    .dropzone         { transition: none; }   /* 47 */
-    dialog.modal,
-    dialog.modal::backdrop { transition: none; }    /* 36 — it is there, and gone, at once */
-    .modal-close      { transition: none; }   /* 36 */
-    /* 36 — the slide arrives instead of rising into place, and the dot marking
-       the current one changes width in one step. The dots still say where the
-       reader is; only the travel goes. */
-    .deck-step        { animation: none; }    /* 36 */
-    .deck-dot         { transition: none; }   /* 36 */
-    /* 38 — the pile opens and closes, and a swiped toast springs back, in one step. The
-       swipe itself still follows the pointer: that is the reader's own movement. */
-    .toast-stack--pile > .toast { transition: none; }
-    [data-sedna-toasts] > .toast { transition: none; }
-    .spinner          { animation: none; }    /* 39 */
-    .btn[aria-busy="true"]::after { animation: none; }   /* 33 — the open ring still reads as busy */
-    .skeleton         { animation: none; background-image: none; }   /* 40 */
-    [dir="rtl"] .skeleton { animation: none; background-image: none; }   /* 70 — the mirrored sweep */
-    .progress-bar     { transition: none; }   /* 41 */
-    .progress-ring    { transition: none; }   /* 41 — the arc lands on its value */
+    /* The hint appears at its final position instead of sliding in. */
+    .sedna-tip { transform: none; }
+    .skeleton,
+    [dir="rtl"] .skeleton { background-image: none; }
     /* The bar spans the track and is cut into diagonal stripes, in its own colour whatever the
        tone: a full track says "no estimate", where a solid bar would say "finished". */
     .progress--indeterminate .progress-bar {
-        animation: none;
         width: 100%;
         mask-image: repeating-linear-gradient(-45deg, currentColor 0 var(--space-3), transparent var(--space-3) var(--space-5));
     }
-    .progress--route  { animation: none; }    /* 41 — there at once, filled, still saying "loading" */
-    .tab              { transition: none; }   /* 50 */
-    /* 57 — a strip that scrolls has no fade at its ends. */
-    .tabs, .topbar-nav { animation: none; }
-    /* 55 — the head stays as written and scrolls away with the page: no fold, and
-       nothing pinned that the page then slides under. */
-    .page-head--collapse { animation: none; position: static; }
-    .page-head--collapse .page-head-text > p { animation: none; white-space: normal; }
-    .page-toc-fold > .page-toc-title::after { transition: none; }   /* 57 — the caret */
-    /* 57 — a long contents scrolls with no fade at its ends; its scrollbar says there is more. */
-    .page-toc { animation: none; }
-    /* 57 — the button comes in at once, a screen down, instead of fading in. */
-    .back-to-top { animation-timing-function: step-end; }
-    a.stat            { transition: none; }   /* 54 */
-    a.card            { transition: none; }   /* 30 */
-    /* 54 — a chart is drawn whole at once, rather than fading in. */
-    .chart-svg[data-chart-enter] .chart-marks { animation: none; }
-    /* 54 — a running link's key holds its dashes still; they still say "running". */
-    .graph-line--flow::before,
-    .graph-line--flow:dir(rtl)::before { animation: none; }
-    /* 66 — the dot keeps its colour and the word keeps saying the state; only the
-       pulse stops. Nothing is lost, because the pulse was never the only signal. */
-    .health-badge--live .health-dot,
-    .health-badge--streaming .health-dot,
-    .health-badge--connecting .health-dot { animation: none; }
-    .health-badge--healthy .health-dot { animation: none; }
-    .cal-event-dot--live { animation: none; }   /* 66 — the event still says "Live" in text */
-    .segmented-option { transition: none; }   /* 51 */
-    /* 64 — the hole appears at the new target instead of sliding to it, and the
-       "do this now" marker stops pulsing. Neither carries information: the ring is
-       the highlight, and the marker's words already say what to do. */
-    .spotlight-hole   { transition: none; }
-    .spotlight-tip-do i { animation: none; }
-    .code-block-copy  { transition: none; }   /* 56 */
-    .code-block-expand { transition: none; }  /* 56 */
-    .accordion summary::after { transition: none; }   /* 60 — the disclosure caret */
-    .tree [aria-expanded] > .tree-row > .tree-toggle::before { transition: none; }   /* 60 — the same caret in a tree */
-    .tree [aria-busy="true"] > .tree-row > .tree-toggle::before { animation: none; }   /* 60 — the ring still says it is loading */
-    .table[role="treegrid"] tr[aria-expanded] > * > .tree-toggle::before { transition: none; }   /* 60 — the caret in a tree grid */
-    .table[role="treegrid"] tr[aria-busy="true"] > * > .tree-toggle::before { animation: none; }   /* 60 */
-
-    /* 63 — the drawer appears and disappears instead of sliding. `visibility` and
-       `display` are in those transition lists only to keep the panel present while it
-       moves, so with no movement the whole transition goes and the panel is simply
-       there or not. */
-    .drawer-scrim     { transition: none; }
-    .drawer           { transition: none; }
-    dialog.drawer     { transition: none; }
-    dialog.drawer::backdrop { transition: none; }
-    .drawer[data-sedna-closing="modal"],
-    .modal[data-sedna-closing="modal"] { animation: none; }   /* the dim of a held, closing one */
-    button.badge-ai   { transition: none; }   /* 66 — the AI label's hover edge */
-    .fab-dial > .fab i { transition: none; }   /* 61 — the speed dial's icon turns at once */
-
-    /* 42 — every drawing's moving part rests. Each animation's first frame is the
-       resting pose, so the part with no animation is the still drawing, not a broken
-       one. The rules reach the parts inside a `<use>` shadow tree because class rules
-       apply to the clones as they apply to the originals in the sprite. */
-    .sedna-art-bob,
-    .sedna-art-sweep,
-    .sedna-art-nudge,
-    .sedna-art-blink,
-    .sedna-art-tick,
-    .sedna-art-twinkle { animation: none; }
-
-    /* 64 — a tile's border and its corner controls change at once, and the
-       transcript's caret flips rather than turning. */
-    .file-tile,
-    .file-tile-check,
-    .file-tile-menu,
-    .media-transcript > summary::after { transition: none; }
-
-    /* 66 — the typing dots hold still and the action bar is simply there or not. */
-    .chat-typing > i { animation: none; }
-    .chat-typing > i:nth-child(2) { animation: none; }
-    .chat-typing > i:nth-child(3) { animation: none; }
-    .chat-actions    { transition: none; }
-
-    /* 66 — an agent's signals hold still. The shimmer stops where it is, the sphere
-       stops turning, the reasoning and the steps open at once. Nothing is lost: the
-       label still says what the agent is doing, and the orb draws a still frame of
-       the state on its own. */
-    .text-shimmer,
-    .reasoning[data-state="running"] .reasoning-label { animation: none; }
-    .agent-avatar,
-    .agent-avatar::before { animation: none; transition: none; }
-    .reasoning > summary,
-    .reasoning-chevron { transition: none; }
-    .agent-tool > summary,
-    .agent-tool-chevron { transition: none; }
-
-    /* 67 — the caret is a steady bar, links and the prompt change state at once,
-       and the voice bars stand at their level instead of easing to it. */
-    .chat-bubble--streaming > :last-child::after { animation: none; }
-    .citation,
-    .source-card,
-    .chat-composer--prompt { transition: none; }
-    .voice-bars > i,
-    .btn-mic { transition: none; }
-
-    /* 68 — Mochi holds its pose. Every action, mood and perch still changes the
-       drawing — arms, face, props — but at once, and nothing loops. */
-    .sedna-mochi-ground,
-    .sedna-mochi-seat,
-    .sedna-mochi-finger,
-    .sedna-mochi-glow,
-    .sedna-mochi-screen,
-    .sedna-mochi-part,
-    .sedna-mochi-legs-stand,
-    .sedna-mochi-legs-sit,
-    .sedna-mochi-grip-l,
-    .sedna-mochi-grip-r,
-    .sedna-mochi-grip-side,
-    .sedna-mochi-grip-hl,
-    .sedna-mochi-grip-hr,
-    .sedna-mochi-place,
-    .sedna-mochi-rig,
-    .sedna-mochi-lean,
-    .sedna-mochi-tilt,
-    .sedna-mochi-breathe,
-    .sedna-mochi-eyes,
-    .sedna-mochi-scan,
-    .sedna-mochi-blink,
-    .sedna-mochi-talk,
-    .sedna-mochi-leg-l,
-    .sedna-mochi-leg-r,
-    .sedna-mochi-foot-l,
-    .sedna-mochi-foot-r,
-    .sedna-mochi-shin-l,
-    .sedna-mochi-shin-r,
-    .sedna-mochi-arm-bl,
-    .sedna-mochi-arm-br,
-    .sedna-mochi-arm-fl,
-    .sedna-mochi-arm-fr,
-    .sedna-mochi-seg-bl,
-    .sedna-mochi-seg-br,
-    .sedna-mochi-seg-fl,
-    .sedna-mochi-seg-fr,
-    .sedna-mochi-reach-bl,
-    .sedna-mochi-reach-br,
-    .sedna-mochi-reach-fl,
-    .sedna-mochi-reach-fr,
-    .sedna-mochi-hand-bl,
-    .sedna-mochi-hand-br,
-    .sedna-mochi-act-bl,
-    .sedna-mochi-act-br,
-    .sedna-mochi-tap-fl,
-    .sedna-mochi-tap-fr,
-    .sedna-mochi-bubble,
-    .sedna-mochi-bubble-2,
-    .sedna-mochi-bubble-3,
-    .sedna-mochi-confetti,
-    .sedna-mochi-delay-1,
-    .sedna-mochi-delay-2,
-    .sedna-mochi-delay-3,
-    .sedna-mochi-delay-4,
-    .sedna-mochi-delay-5,
-    .sedna-mochi-sweat,
-    .sedna-mochi-z,
-    .sedna-mochi-z-2,
-    .sedna-mochi-z-3,
-    .sedna-mochi-arc,
-    .sedna-mochi-arc-2,
-    .sedna-mochi-pop,
-    .sedna-mochi-check,
-    .sedna-mochi-heart,
-    .sedna-mochi-float-heart,
-    .sedna-mochi-float-heart-2,
-    .sedna-mochi-float-heart-3 { animation: none; transition: none; }
-
-    /* 68 — a workflow holds still and loses nothing. The way into the step at work is
-       a still line in the light's colour, as `--flow-off` draws it; the mark keeps the
-       coloured quarter that says busy, and a waiting step's mark stays lit. */
-    .workflow-node { transition: none; }
-    /* On the diagram too, so every line that fades into the light fades into this one. */
-    .workflow { --workflow-comet: transparent; --workflow-flow-base: var(--workflow-flow); }
-    .workflow-step[data-state="running"] > .workflow-node::before,
-    .workflow-step[data-state="waiting"] > .workflow-node::before { animation: none; }
-    :is(.workflow, .workflow-path) > .workflow-step[data-state="running"]:not(.workflow-branch > .workflow-path > :first-child, .workflow-loop > .workflow-path > :first-child, .workflow-fork + *)::before,
-    .workflow-step[data-state="running"] > .workflow-label::after,
-    .workflow-branch:has(> .workflow-path > :first-child[data-state="running"]) > .workflow-label::after,
-    .workflow-fork:has(> .workflow-branch > .workflow-path > :first-child[data-state="running"])::before,
-    .workflow-fork:has(> .workflow-branch > .workflow-path > .workflow-fork:first-child > .workflow-branch > .workflow-path > :first-child[data-state="running"])::before,
-    .workflow-loop:has(> .workflow-path > :first-child[data-state="running"])::before,
-    .workflow-fork:has(+ .workflow-step[data-state="running"]) > .workflow-branch:last-child::after,
-    .workflow-branch:has(> .workflow-path > :first-child[data-state="running"])::before,
-    .workflow-branch:has(> .workflow-path > .workflow-fork:first-child > .workflow-branch > .workflow-path > :first-child[data-state="running"])::before,
-    .workflow-branch:has(> .workflow-path > :first-child[data-state="running"])::after,
-    .workflow-branch:has(> .workflow-path > .workflow-fork:first-child > .workflow-branch > .workflow-path > :first-child[data-state="running"])::after,
-    .workflow-fork:has(+ .workflow-step[data-state="running"]) > .workflow-branch:not([data-state="skipped"]) > .workflow-path::before,
-    .workflow-fork:has(+ .workflow-step[data-state="running"]) > .workflow-branch:not([data-state="skipped"]) > .workflow-path > .workflow-fork:last-child > .workflow-branch:not([data-state="skipped"]) > .workflow-path::before,
-    .workflow-fork:has(+ .workflow-step[data-state="running"]) > .workflow-branch:not([data-state="skipped"]) > .workflow-path::after,
-    .workflow-fork:has(+ .workflow-step[data-state="running"]) > .workflow-branch:not([data-state="skipped"]) > .workflow-path > .workflow-fork:last-child > .workflow-branch:not([data-state="skipped"]) > .workflow-path::after {
-        --workflow-comet: transparent;
-        --workflow-flow-base: var(--workflow-flow);
-        animation: none;
-    }
-
-    /* 54 — a bar, a segment or a meter fill lands at its value instead of growing
-       to it. The value was never the motion. */
-    .bar-list-fill,
-    .stack-bar-segment,
-    .meter-fill,
-    .bar-previous { transition: none; }
-    .gauge { transition: none; }          /* 54 — the arc lands on its value */
-    .tracker-block { transition: none; }  /* 54 — the rest dim at once; the hint names the block */
-    /* 54 — the figure is there from the start, as the app wrote it. */
-    .stat-value--roll { animation: none; }
-
-    /* 69-motion — rows arrive at once. */
-    .table--stagger tbody > tr,
-    .list--stagger > li { animation: none; }
-    .card-resize::before,
-    .split-resize::before,
-    .col-resize::before { transition: none; }
-    /* 69-busy — the spinner stands still; the bar is full width and still. */
-    :is(.btn-bare, .menu-item, .tab, button.chip, .page-link, :is(a, button).list-row, .segmented-option,
-        .topbar-btn, .bottombar-item, .nav-link, .fab)[aria-busy="true"] > i:first-of-type::after { animation: none; }
-    :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] {
-        animation: none;
-        background-size: 100% 2px;
-        background-position: 0 0;
-    }
-    /* 70-rtl — the mirrored sweep stands still as well. */
+    /* The head stays as written and scrolls away with the page: no fold, and nothing pinned
+       that the page then slides under. */
+    .page-head--collapse { position: static; }
+    .page-head--collapse .page-head-text > p { white-space: normal; }
+    /* The bar on a busy surface is full width. */
+    :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"],
     [dir="rtl"] :is(.card, .modal, .drawer, .sheet, .list, .table, .stat-row, .output-panel, .chat, .graph-frame, .form-section)[aria-busy="true"] {
-        animation: none;
         background-size: 100% 2px;
         background-position: 0 0;
     }
-    .choice-tile { transition: none; }
-    button.cal-mark { transition: none; }
-    .cal-resize::after { transition: none; }   /* 66 — the grip appears at once */
-    .sticky-group-toggle::before { transition: none; }
+    /* The way into the step at work is a still line in the light's colour, as `--flow-off`
+       draws it, and every line that fades into the light fades into this one. */
+    .workflow { --workflow-comet: transparent; --workflow-flow-base: var(--workflow-flow); }
 }

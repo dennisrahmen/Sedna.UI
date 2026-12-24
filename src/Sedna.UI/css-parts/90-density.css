@@ -10,8 +10,8 @@
 
    What moves: table cells (--cell-pad-*), card parts (--card-pad-*), list rows
    (--list-pad-*, plus --list-gap between the cards of `.list--cards`), the page's
-   rhythm and padding and a page banner's, and the three control heights every button, field, select,
-   segmented control and toolbar reads. Compact keeps the small tier at 24px, the
+   rhythm and padding and a page banner's, the three control heights every button, field, select,
+   segmented control and toolbar reads, and the height of a tab and a menu row. Compact keeps the small tier at 24px, the
    WCAG 2.5.8 floor; touch puts the default tier at 44px, the 2.5.5 target size.
    Anything else that should tighten with them reads the same tokens and gets it for
    free — an app's own card part written with `.card-body`, or its own component
@@ -37,6 +37,7 @@
     --control-height-sm: max(24px, 1.5rem);
     --control-height: 1.875rem;
     --control-height-lg: 2.375rem;
+    --row-height: 1.75rem;
 }
 
 :root :where([data-density="touch"]),
@@ -58,6 +59,7 @@
     --control-height-sm: max(36px, 2.25rem);
     --control-height: max(44px, 2.75rem);
     --control-height-lg: max(52px, 3.25rem);
+    --row-height: max(44px, 2.75rem);
 }
 
 :root :where([data-density="comfortable"]) {
@@ -74,6 +76,7 @@
     --control-height-sm: 1.75rem;
     --control-height: 2.25rem;
     --control-height-lg: max(44px, 2.75rem);
+    --row-height: 2rem;
 }
 
 /* ═══ A coarse pointer ══════════════════════════════════════════════════════

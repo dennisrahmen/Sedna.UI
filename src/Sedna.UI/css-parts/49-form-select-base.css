@@ -94,26 +94,19 @@
 .form-select .option-sep { display: none; }
 
 /* ── The caret ──────────────────────────────────────────────────────────────
-   An arrow drawn once as a box: two 5px triangles side by side. `margin-inline-start: auto` is what
+   The library's caret (06-base-elements.css), on the part the browser draws. `margin-inline-start: auto` is what
    holds it at the trailing edge — the flex layout is logical, so this is the whole
    of the RTL story for the base-appearance select.
 
    It turns over when the list is open. */
 .form-select::picker-icon {
     content: '';
-    width: 10px;
-    height: 5px;
+    inline-size: var(--caret-width);
+    block-size: var(--caret-height);
     flex-shrink: 0;
     margin-inline-start: auto;
-    background-image:
-        linear-gradient(45deg,  transparent 50%, var(--muted) 50%),
-        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-    /* The two halves of one 10px glyph, measured inside the caret's own box. The
-       box itself is placed logically by the auto margin above, so there is nothing
-       to mirror and 70-rtl.css has no rule for this. */
-    background-position: 0 0, 5px 0;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
+    background: var(--muted);
+    clip-path: var(--caret-shape);
     transition: rotate var(--motion-fast);
 }
 .form-select:open::picker-icon { rotate: 180deg; }
@@ -170,7 +163,7 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
     color: var(--fg);
     font-size: var(--text-4);
     /* One edge, because there is one placement. */
@@ -257,7 +250,7 @@
    background is the shape of an error rather than of a selection, it carries nothing
    at all for a reader going by lightness, and in a list box — where several rows are
    chosen at once — there was no way to see the set of them. Same construction as
-   `.nav-link.active` and `.palette-item[aria-selected]`, so the three read alike. */
+   the current `.nav-link` and `.palette-item[aria-selected]`, so the three read alike. */
 .form-select option:checked { background: var(--brand-tint); color: var(--brand-text); }
 /* Pointing at a chosen row deepens it instead of replacing the tint with the neutral
    hover, which erased the very thing being pointed at. */
@@ -301,6 +294,7 @@
     color: var(--muted);
     font-size: var(--text-3);
 }
+.form-select option:checked .option-hint { color: var(--brand-text); }
 /* The trailing form. It takes the free space, so the tick that would otherwise
    have taken it gets a fixed gap instead — two `auto` margins on one line split
    the space between them and leave the note stranded in the middle. */
@@ -330,7 +324,7 @@
     font-size: var(--text-1);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted);
 }
 /* WebKit draws a line of its own over every group after the first, in a list box too. */

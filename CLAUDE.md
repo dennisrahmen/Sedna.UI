@@ -551,7 +551,7 @@ engine is [Quill](https://quilljs.com/) 2, vendored with the licences of what it
   modifier on an existing block, or a name that fits its family, over a bare generic word (`.list`,
   `.menu`, `.row`, `.tag`, `.pager`). Every release lists the class names it adds; that list is how a
   consuming app greps its own CSS for a collision before bumping.
-- Modifiers: `--` suffix on the block (`.nav-status-card--ok`, `.tab--active`).
+- Modifiers: `--` suffix on the block (`.btn--sm`, `.table--sticky`).
 - Semantic families across buttons, badges and alerts: `go` (sends outward), `warn` (control changes),
   `danger`, `info`, `secret`, plus `cyan` / `orange` / `teal` as categorical hues with no meaning.
 - Assets are named after the package. `Packaging/ShippedPathTests` pins the paths; consuming apps hard-code them.

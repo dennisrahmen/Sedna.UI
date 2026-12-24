@@ -77,15 +77,6 @@ fieldset.form-field > legend {
     min-inline-size: 0;
 }
 .form-check-list > .form-check:has(> .form-check-count) { align-self: stretch; }
-/* An item of more than one line keeps its box on the first: the name's line, which is
-   the one the reader matches the box against, not the middle of a name, a hostname
-   and a hint. */
-.form-check-list > .form-check:has(> .choice-text) {
-    --row-line: 1lh;
-    align-items: flex-start;
-}
-.form-check-list > .form-check:has(> .choice-text) > input { margin-block-start: calc((var(--row-line) - 15px) / 2); }
-
 .form-check-list--inline {
     flex-direction: row;
     flex-wrap: wrap;
@@ -125,7 +116,6 @@ fieldset.form-field > legend {
     background: var(--card-bg);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-surface);
-    transition: border-color var(--motion-fast), background var(--motion-fast), box-shadow var(--motion-fast);
 }
 .form-check-list--cards > .form-check:hover { border-color: var(--border-hover); }
 .form-check-list--cards > .form-check:has(> input:checked) {
@@ -191,8 +181,8 @@ fieldset.form-field > legend {
 }
 .form-check-skeleton > .skeleton:first-child {
     flex-shrink: 0;
-    inline-size: 15px;
-    block-size: 15px;
+    inline-size: var(--choice-size);
+    block-size: var(--choice-size);
     border-radius: var(--radius-small);
 }
 .form-check-skeleton > .skeleton:not(:first-child) {

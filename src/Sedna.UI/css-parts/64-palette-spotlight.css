@@ -56,7 +56,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     font-family: inherit;
     font-size: var(--text-6);
 }
-.palette-input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--field-ring); }
+.palette-input:focus { outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: var(--focus-ring-inset); }
 .palette-input::placeholder { color: var(--placeholder); }
 
 .palette-list { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3); margin: 0; list-style: none; }
@@ -98,7 +98,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     font-size: var(--text-1);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--label-tracking);
 }
 .palette-empty { padding: var(--space-9) var(--space-7); color: var(--muted); font-size: var(--text-4); text-align: center; }
 
@@ -181,7 +181,7 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
         width var(--motion-slow) ease,
         height var(--motion-slow) ease;
 }
-.spotlight-ring { box-shadow: 0 0 0 100vmax var(--spotlight-dim), 0 0 0 2px var(--selected); }
+.spotlight-ring { box-shadow: 0 0 0 2px var(--selected), 0 0 0 100vmax var(--spotlight-dim); }
 
 /* The explanatory bubble. Positioned by the app beside the hole. */
 .spotlight-tip {
@@ -293,9 +293,12 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
    behavioural half, and neither is a security boundary. Scroll containers are plain
    elements, so scrolling is untouched, and Blazor's reconnect UI stays usable — a
    dropped circuit has to be recoverable mid-step. */
-body.spotlight-lock :is(button, a, input, select, textarea, label) { pointer-events: none; }
-body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed),
-body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed) :is(button, a, input, select, textarea, label) {
+body.spotlight-lock button, body.spotlight-lock a, body.spotlight-lock input, body.spotlight-lock select, body.spotlight-lock textarea,
+body.spotlight-lock label { pointer-events: none; }
+body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed), body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed) button,
+body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed) a, body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed) input,
+body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed) select, body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed) textarea,
+body.spotlight-lock :is(.spotlight-tip, .spotlight-allowed) label {
     pointer-events: auto;
 }
 /* Held apart from the rule above rather than folded into its `:is()`: an `:is()` takes
@@ -306,8 +309,10 @@ body.spotlight-lock #components-reconnect-modal :is(button, a) { pointer-events:
 /* …but a control the step explicitly blocks stays dead even inside the live anchor —
    the Cancel beside the button the step is about. The extra class in the selector is
    what keeps this above the re-enable rule. */
-body.spotlight-lock .spotlight-allowed [data-spotlight-block],
-body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, input, select, textarea, label) {
+body.spotlight-lock .spotlight-allowed [data-spotlight-block], body.spotlight-lock .spotlight-allowed [data-spotlight-block] button,
+body.spotlight-lock .spotlight-allowed [data-spotlight-block] a, body.spotlight-lock .spotlight-allowed [data-spotlight-block] input,
+body.spotlight-lock .spotlight-allowed [data-spotlight-block] select, body.spotlight-lock .spotlight-allowed [data-spotlight-block] textarea,
+body.spotlight-lock .spotlight-allowed [data-spotlight-block] label {
     pointer-events: none;
 }
 
@@ -324,7 +329,7 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] :is(button, a, inp
    block container: its line is trimmed to its capitals, and the row's centring then centres them in every font, where it would
    centre the font's whole line box (which an engine that rounds ascent and descent draws a pixel or more high). Only a span or a
    strong with no class and nothing in it; the box is the line's own, as the padding gives back what the trim took. */
-:where(.spotlight-tip-do) > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+:where(.spotlight-tip-do) > :where(span, strong):where(:not([class]), [class=""]):not(:has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

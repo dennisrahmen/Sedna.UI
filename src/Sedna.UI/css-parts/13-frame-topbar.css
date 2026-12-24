@@ -36,7 +36,7 @@
 }
 .topbar-btn:hover { background: var(--topbar-hover); color: var(--topbar-fg); text-decoration: none; }
 /* Inside the button: the bar clips the row, and a button fills its height. */
-.topbar-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.topbar-btn:focus-visible { outline-offset: var(--focus-ring-inset); }
 .topbar-btn--start { border-inline-start: none; border-inline-end: 1px solid var(--topbar-border); }
 
 
@@ -45,7 +45,7 @@
 .topbar--sticky { position: sticky; inset-block-start: 0; }
 /* What it covers, from the scroller's edge: the contents of its parent are kept clear of
    it (16-frame-page-scroll.css). */
-:has(> .topbar--sticky) { --sticky-reach-start: var(--topbar-height); }
+:where(:not(:root)):has(> .topbar--sticky) { --sticky-reach-start: var(--topbar-height); }
 
 /* ── Version tag ────────────────────────────────────────────────────────────
    The running version or build of the app, in the header's trailing cluster
@@ -141,7 +141,7 @@ a.topbar-version--pre:hover {
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; min-width: 0; }
-.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 0; }
+.topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: 24px; }
 
 /* ── One line of words ─────────────────────────────────────────────────────
    The bar is one row of --topbar-height, so a word in a section stays on one line and a
@@ -151,12 +151,20 @@ a.topbar-version--pre:hover {
    panel opened from the bar sets its own lines. */
 .topbar-section { white-space: nowrap; }
 .topbar-section > :not(.btn, .menu-anchor, .user-widget) { min-inline-size: 0; }
-.topbar-section :where(span, small, strong, em, b, time, a, p, div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
+.topbar-section :where(span):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(small):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(strong):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(em):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(b):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(time):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(a):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(p):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *),
+.topbar-section :where(div):not(:has(*), :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) *) {
     overflow-x: clip;
     min-inline-size: 0;
     text-overflow: ellipsis;
 }
-.topbar-section :is(.menu, .popover, .search-panel, .form-combo-panel, dialog) { white-space: normal; }
+.topbar-section .menu, .topbar-section .popover, .topbar-section .search-panel, .topbar-section .form-combo-panel, .topbar-section dialog { white-space: normal; }
 
 /* ── Information that may take two lines ────────────────────────────────────
    `.topbar-section--wrap` is for a section whose text is a sentence — a status, a notice, a
@@ -181,7 +189,15 @@ a.topbar-version--pre:hover {
     line-height: round(1.2em, 2px);
 }
 .topbar > .topbar-section.topbar-section--wrap { flex-shrink: 1000000000; }
-.topbar-section--wrap > :where(span, small, strong, em, b, time, a, p, div):not(.menu, .popover, .search-panel, .form-combo-panel, dialog) {
+.topbar-section--wrap > :where(span):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(small):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(strong):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(em):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(b):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(time):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(a):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(p):not(.menu, .popover, .search-panel, .form-combo-panel, dialog),
+.topbar-section--wrap > :where(div):not(.menu, .popover, .search-panel, .form-combo-panel, dialog) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;

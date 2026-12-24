@@ -21,7 +21,7 @@
     color: var(--muted);
     font-size: var(--text-3);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--label-tracking);
 }
 /* A row header — `<th scope="row">` in the body, the cell that names its record — is a
    body cell: it looks like the cells beside it, and every rule for a body cell names it
@@ -41,7 +41,7 @@
 .tr-clickable { cursor: pointer; }
 /* A row the keyboard can reach — a context menu's target, a row that opens — rings inside itself: the
    table's frame clips what is drawn past the first and last cell. */
-.table tbody tr:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.table tbody tr:focus-visible { outline-offset: var(--focus-ring-inset); }
 .tr-clickable:hover > :is(td, th),
 .tr-clickable:hover::after { background: var(--bg-hover); }
 .col-muted { color: var(--muted); font-size: var(--text-3); white-space: nowrap; }

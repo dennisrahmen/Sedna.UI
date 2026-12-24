@@ -65,8 +65,7 @@ internal static class TokenGroups
 
         new("Colour roles", "Brand", [
             "--brand-solid", "--brand-hover", "--brand-active", "--brand-soft", "--brand-text",
-            "--brand-tint", "--brand-tint-strong",
-            "--brand-ring", "--brand-ring-soft", "--brand-ring-check",
+            "--brand-tint", "--brand-tint-strong", "--brand-tint-active",
             "--brand-glow", "--brand-edge", "--accent-text",
             // The deep shade of the brand a QR code is inked with: dark on every theme, because a camera reads dark on light.
             "--qr-brand-ink",
@@ -91,6 +90,12 @@ internal static class TokenGroups
         // A disabled control: its label, fill and edge — the label still at 4.5:1.
         new("Controls and chrome", "Disabled", ["--disabled-fg", "--disabled-bg", "--disabled-border"]),
 
+        // What a pressed control lays over its own fill, and how far the content of a busy surface steps back.
+        new("Controls and chrome", "Pressed and busy", ["--state-pressed", "--busy-opacity"], Swatch: false),
+
+        // The one focus ring: how wide it is, and how far off the control it stands or how far inside.
+        new("Controls and chrome", "Focus ring geometry", ["--focus-ring-width", "--focus-ring-offset", "--focus-ring-inset"], Swatch: false),
+
         // How far a disabled control's graphic fades — the check, the switch, the range. A number.
         new("Controls and chrome", "Disabled graphics", ["--disabled-opacity"], Swatch: false),
 
@@ -114,19 +119,19 @@ internal static class TokenGroups
 
         new("Status", "Warn (control changes)", [
             "--warn-solid", "--warn-on-solid", "--warn-mark", "--warn-hover", "--warn-active", "--warn-bg", "--warn-bg-hover",
-            "--warn-bg-active", "--warn-border", "--warn-fg", "--warn-ring", "--warn-ring-solid",
+            "--warn-bg-active", "--warn-border", "--warn-fg",
         ]),
 
         new("Status", "Danger", [
             "--danger-solid", "--danger-on-solid", "--danger-mark", "--danger-hover", "--danger-active", "--danger-bg", "--danger-bg-hover", "--danger-bg-active",
-            "--danger-border", "--danger-border-strong", "--danger-fg", "--danger-ring",
+            "--danger-border", "--danger-border-strong", "--danger-fg",
         ]),
 
         new("Status", "Info and secret", [
             "--info-bg", "--info-bg-hover", "--info-bg-active", "--info-border", "--info-fg",
             "--info-solid", "--info-on-solid", "--info-mark", "--secret-mark", "--info-hover", "--info-active", "--info-ring",
             "--secret-bg", "--secret-bg-hover", "--secret-bg-active", "--secret-border", "--secret-fg",
-            "--secret-hover", "--secret-active",
+            "--secret-solid", "--secret-on-solid", "--secret-hover", "--secret-active",
         ]),
 
         new("Status", "Severity ramp", [
@@ -153,8 +158,8 @@ internal static class TokenGroups
 
         new("Colour roles", "Shadows", [
             "--shadow-topbar", "--shadow-bottombar", "--shadow-nav-tools", "--shadow-modal", "--shadow-tip",
-            "--shadow-flyout", "--shadow-dropdown", "--shadow-float", "--shadow-pop",
-            "--shadow-tile", "--shadow-edge-start", "--shadow-edge-end",
+            "--shadow-float", "--shadow-pop",
+            "--shadow-edge-start", "--shadow-edge-end",
             "--hero-text-shadow",
         ], Swatch: false),
 
@@ -262,7 +267,7 @@ internal static class TokenGroups
             "--agent-sedna-glow", "--agent-aurora-glow", "--agent-ember-glow",
             "--agent-orbit-glow", "--agent-nebula-glow", "--agent-glacier-glow",
             "--agent-sphere-gloss", "--agent-sphere-shade", "--agent-sphere-rim",
-            "--agent-sphere-ring", "--agent-sphere-halo",
+            "--agent-sphere-ring",
         ]),
 
         // The number the app's audio code writes; declared only so it inherits.
@@ -283,12 +288,11 @@ internal static class TokenGroups
             "--mochi-deck", "--mochi-spark",
         ]),
 
-        // Not colours and not sizes: two values the library needs because the browser
+        // Not a colour and not a size: a value the library needs because the browser
         // draws something we cannot reach. `--color-scheme` goes on <html> and is what
         // makes native scrollbars, a <select>'s option list and the date picker's panel
-        // follow the theme; `--picker-invert` is how far to invert the calendar glyph,
-        // which is a UA glyph in a fixed colour.
-        new("Controls and chrome", "Browser-drawn chrome", ["--color-scheme", "--picker-invert"], Swatch: false),
+        // follow the theme.
+        new("Controls and chrome", "Browser-drawn chrome", ["--color-scheme"], Swatch: false),
 
         // ── Tier 1: the palette ────────────────────────────────────────────────
         // The ramps every semantic token above resolves to. Listed here because the

@@ -20,7 +20,7 @@
 #     identifier right before the dot. Strip the prelude, not the dot.
 #
 #   * A TOKEN is a DECLARATION, so `--name:` has to open one. Without that anchor,
-#     `.chip--active:hover` reads as a token called `--active`, and so do --required,
+#     `.chip--brand:hover` reads as a token called `--brand`, and so do --required,
 #     --start and --focusable from the other modifier classes. That inflated the token
 #     count by four.
 #

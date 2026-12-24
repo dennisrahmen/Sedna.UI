@@ -449,9 +449,7 @@
 
     /* The sidebar becomes an off-canvas drawer, on the drawer band of the shared
        scale: scrim 480, panel 490 — both BELOW the modal backdrop at 500, so a
-       modal opened from inside the drawer still covers it. The earlier values (510
-       and 500) borrowed the spotlight and modal-backdrop rungs, which would have
-       interleaved a drawer with a real modal. */
+       modal opened from inside the drawer still covers it. */
     .cat-drawer {
         display: block;
         position: fixed;

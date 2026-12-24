@@ -73,6 +73,7 @@
     --secret-mark: var(--violet-400);
     --brand-tint:      var(--coral-950);
     --brand-tint-strong: var(--coral-900);
+    --brand-tint-active: var(--coral-900);
     --accent-text:          var(--orbit-300);
 
     --sidebar-bg:      var(--black);
@@ -108,6 +109,10 @@
     --secret-bg:     var(--violet-900);
     --secret-border: var(--violet-300);
     --secret-fg:     var(--violet-200);
+    --secret-solid:  var(--violet-300);
+    --secret-hover:  var(--violet-200);
+    --secret-active: var(--violet-100);
+    --busy-opacity:  1;
     --secret-bg-hover:  var(--violet-800);
     --secret-bg-active: var(--violet-800);
 
@@ -192,6 +197,7 @@
     --secret-mark: var(--violet-700);
     --brand-tint:      var(--coral-200);
     --brand-tint-strong: var(--coral-300);
+    --brand-tint-active: var(--coral-300);
     --accent-text:          var(--orbit-800);
 
     --sidebar-bg:      var(--white);
@@ -226,6 +232,10 @@
     --secret-bg:     var(--violet-200);
     --secret-border: var(--violet-800);
     --secret-fg:     var(--violet-900);
+    --secret-solid:  var(--violet-900);
+    --secret-hover:  var(--violet-950);
+    --secret-active: var(--violet-950);
+    --busy-opacity:  1;
     --secret-bg-hover:  var(--violet-300);
     --secret-bg-active: var(--violet-300);
 
@@ -312,6 +322,7 @@
         --secret-mark: var(--violet-400);
         --brand-tint:      var(--coral-950);
         --brand-tint-strong: var(--coral-900);
+        --brand-tint-active: var(--coral-900);
         --accent-text:          var(--orbit-300);
         --sidebar-bg:      var(--black);
         --sidebar-border:  var(--slate-400);
@@ -342,6 +353,10 @@
         --secret-bg:     var(--violet-900);
         --secret-border: var(--violet-300);
         --secret-fg:     var(--violet-200);
+        --secret-solid:  var(--violet-300);
+        --secret-hover:  var(--violet-200);
+        --secret-active: var(--violet-100);
+        --busy-opacity:  1;
         --secret-bg-hover:  var(--violet-800);
         --secret-bg-active: var(--violet-800);
         --sev-1-solid:  var(--crimson-800);
@@ -410,6 +425,7 @@
         --secret-mark: var(--violet-700);
         --brand-tint:      var(--coral-200);
         --brand-tint-strong: var(--coral-300);
+        --brand-tint-active: var(--coral-300);
         --accent-text:          var(--orbit-800);
         --sidebar-bg:      var(--white);
         --sidebar-border:  var(--slate-600);
@@ -442,6 +458,10 @@
         --secret-bg:     var(--violet-200);
         --secret-border: var(--violet-800);
         --secret-fg:     var(--violet-900);
+        --secret-solid:  var(--violet-900);
+        --secret-hover:  var(--violet-950);
+        --secret-active: var(--violet-950);
+        --busy-opacity:  1;
         --secret-bg-hover:  var(--violet-300);
         --secret-bg-active: var(--violet-300);
         --sev-1-solid:  var(--crimson-800);

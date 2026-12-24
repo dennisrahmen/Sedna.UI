@@ -32,7 +32,7 @@ internal sealed record NestedCorner(
     public static readonly Dictionary<string, string[]> NamedParts = new(StringComparer.Ordinal)
     {
         [".bottombar--card"] = [".bottombar-item"],
-        [".modal"] = [".modal-header", ".modal-footer"],
+        [".modal"] = [".modal-header", ".modal-footer", ".modal-body"],
         [".list--cards > .list-item"] = [".list-row"],
         [".input-group"] = [":scope > :first-child", ":scope > :last-child"],
         [".segmented"] = [".segmented-option"],
@@ -65,6 +65,10 @@ internal sealed record NestedCorner(
             $"""<dialog class="modal" open id="outer" style="{Float}"><form method="dialog"><div class="modal-header" id="t"><h2>Title</h2></div><div class="modal-body">Body</div><div class="modal-footer"><button class="btn">Ok</button></div></form></dialog>"""),
         new("modal footer", [".modal-footer"],
             $"""<dialog class="modal" open id="outer" style="{Float}"><div class="modal-header"><h2>Title</h2></div><div class="modal-body">Body</div><div class="modal-footer" id="t"><button class="btn">Ok</button></div></dialog>""", "bottom-left"),
+        new("modal body without a header", [".modal-body:first-child"],
+            $"""<dialog class="modal" open id="outer" style="{Float}"><div class="modal-body" id="t">Body</div><div class="modal-footer"><button class="btn">Ok</button></div></dialog>"""),
+        new("modal body without a footer", [".modal-body:last-child"],
+            $"""<dialog class="modal" open id="outer" style="{Float}"><div class="modal-header"><h2>Title</h2></div><div class="modal-body" id="t">Body</div></dialog>""", "bottom-left"),
         new("card row beside its actions", [".list--cards > li.list-item > .list-row"],
             """<ul class="list list--cards" style="width:320px"><li class="list-item" id="outer"><a class="list-row" href="#" id="t"><span class="list-main"><span class="list-title">Reports</span></span></a><button class="btn btn--sm">More</button></li></ul>""", Direct: true),
         new("menu item", [".menu-item"],

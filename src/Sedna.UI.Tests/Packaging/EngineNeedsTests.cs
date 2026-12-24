@@ -79,7 +79,12 @@ public class EngineNeedsTests
         new("48-form-numeric.css", "-webkit-calendar-picker-indicator", "Both",
             "Date input internals have only prefixed pseudo-elements in Chromium and WebKit.", 2),
         new("48-form-numeric.css", "-webkit-date-and-time-value", "Both",
-            "Date input internals have only prefixed pseudo-elements in Chromium and WebKit."),
+            "Date input internals have only prefixed pseudo-elements in Chromium and WebKit.", 2),
+        .. new[] { "", "-fields-wrapper", "-text", "-year-field", "-month-field", "-week-field", "-day-field", "-hour-field", "-minute-field", "-second-field", "-meridiem-field" }
+            .Select(part => new Need("48-form-numeric.css", "-webkit-datetime-edit" + part, "Both",
+                "Date input internals have only prefixed pseudo-elements in Chromium and WebKit.")),
+        new("48-form-numeric.css", "-webkit-text-fill-color", "Both",
+            "A disabled field's text is drawn in this property, which has no unprefixed form."),
         new("48-form-numeric.css", "-webkit-inner-spin-button", "Both",
             "Range track, thumb and number spin buttons have only prefixed pseudo-elements in Chromium and WebKit."),
         new("48-form-numeric.css", "-webkit-outer-spin-button", "Both",

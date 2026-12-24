@@ -14,7 +14,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     color: var(--muted);
 }
 .stat-value {
@@ -105,7 +105,6 @@ a.stat {
 }
 a.stat:hover { background: var(--bg-hover); text-decoration: none; }
 a.stat:hover .stat-value { color: var(--brand-text); }
-a.stat:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* ── Rolling up to the figure ───────────────────────────────────────────────
    A figure that counts up from zero when it appears — the one number a wall screen or a

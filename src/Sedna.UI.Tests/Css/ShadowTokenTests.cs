@@ -12,10 +12,7 @@ namespace Sedna.UI.Tests.Css;
 /// which puts it outside most other token guards in this suite. <c>TokenDeclarationTests</c> asks whether a
 /// <c>var(--x)</c> is declared, and an unremapped shadow *is* declared: at
 /// <c>:root</c>, in the dark value. So the failure mode is silent by construction,
-/// and it is not theoretical. <c>--shadow-dropdown</c> and <c>--shadow-flyout</c>
-/// were both missing from the light block, which left <c>.menu</c>, the select panel,
-/// the search panel and the collapsed rail's flyout casting a near-black drop on a
-/// white ground while their neighbours looked right.
+/// and a panel then casts a near-black drop on a white ground while its neighbours look right.
 /// </remarks>
 public class ShadowTokenTests
 {
@@ -63,9 +60,7 @@ public class ShadowTokenTests
     {
         // box-shadow is where the no-hard-coded-colour rule is easiest to break by
         // accident, because a shadow reads as geometry and the colour is buried at the
-        // end of a four-value shorthand. The focus ring is the deliberate exception:
-        // every ring in this library is a box-shadow rather than an outline, and it
-        // takes --ring / --ring-danger, which are colours and not shadow tokens.
+        // end of a four-value shorthand.
         var css = Assets.StripComments(Assets.Css);
 
         var offenders = Regex.Matches(css, @"box-shadow\s*:\s*(?<value>[^;}]+)", RegexOptions.Compiled)

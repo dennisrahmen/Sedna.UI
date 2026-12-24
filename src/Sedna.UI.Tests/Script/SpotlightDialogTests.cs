@@ -10,8 +10,7 @@ namespace Sedna.UI.Tests;
 /// <remarks>
 /// <para>
 /// The dialog is in the top layer, which no z-index reaches, and the platform makes
-/// everything outside it inert — so the documented chain (modal backdrop 500 &lt;
-/// spotlight 510) holds for the <c>.modal-backdrop</c> div and for nothing else. An
+/// everything outside it inert — so the spotlight's rung does not reach over one. An
 /// app with a guided tour that points inside its own modals could not adopt
 /// <c>&lt;dialog&gt;</c> at all: it would have had to give up the top layer, the focus
 /// trap, Escape and the inert background to keep its tour working.

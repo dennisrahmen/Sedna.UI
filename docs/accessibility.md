@@ -201,7 +201,7 @@ Four things are built on native elements specifically so the behaviour is not ha
 | `<label>` wrapping the input — `.form-check`, `.switch`, `.form-file` | the whole label is the target, and Enter works |
 
 A hand-rolled focus trap is a lot of code that is usually subtly wrong. If you need a modal surface,
-reach for `<dialog>` before reaching for `.modal-backdrop`.
+use a `<dialog>`: `.modal` and `.drawer` are drawn for one.
 
 ## Known gaps
 

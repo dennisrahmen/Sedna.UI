@@ -67,7 +67,7 @@
 .heatmap-legend > :not(.heatmap-cell):last-child { margin-inline-end: 0; }
 
 /* The legend's words are <span>s of their own in a flex row: trimmed to their capitals, with their leading in their padding. */
-.heatmap-legend > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+.heatmap-legend > :where(span, strong):where(:not([class]), [class=""]):not(:has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

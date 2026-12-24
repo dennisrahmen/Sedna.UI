@@ -18,7 +18,7 @@ public class TabStripLineTests : ScriptTestBase
 {
     private const string Tabs = """
         <div class="tabs" id="strip" role="tablist">
-          <button class="tab tab--active" id="on" type="button" role="tab" aria-selected="true">Open</button>
+          <button class="tab" id="on" type="button" role="tab" aria-selected="true">Open</button>
           <button class="tab" id="off" type="button" role="tab" aria-selected="false">Assigned to me</button>
         </div>
         """;

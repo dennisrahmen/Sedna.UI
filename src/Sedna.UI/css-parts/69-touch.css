@@ -11,8 +11,10 @@
    off whichever box it has. TouchTargetTests finds every control drawn under the
    target size and holds it to this list. */
 @media (pointer: coarse) {
-    :where(.chip-dismiss, .input-clear, .input-reveal, .search-clear, .th-filter, .modal-close, .toast-close, .page-banner-dismiss, button.cal-mark) { position: relative; }
-    :where(.chip-dismiss, .input-clear, .input-reveal, .search-clear, .th-filter, .modal-close, .toast-close, .page-banner-dismiss, button.cal-mark)::before {
+    :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.th-filter), :where(.modal-close),
+    :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark) { position: relative; }
+    :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before, :where(.th-filter)::before,
+    :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before, :where(button.cal-mark)::before {
         content: "";
         position: absolute;
         inset: min(0px, calc((var(--touch-target) - 100%) / -2));

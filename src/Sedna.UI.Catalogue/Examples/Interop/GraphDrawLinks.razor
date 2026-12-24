@@ -18,7 +18,7 @@
         <div class="chip-set">
             @foreach (var link in _drawn)
             {
-                <span class="chip chip--active" @key="link">
+                <span class="chip chip--brand" @key="link">
                     <span class="chip-label">@Name(link.Source) calls @Name(link.Target)</span>
                     <button class="chip-dismiss" type="button" aria-label="Remove the link from @Name(link.Source) to @Name(link.Target)"
                             @onclick="() => Remove(link)">

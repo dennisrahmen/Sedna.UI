@@ -6,26 +6,10 @@
    is a place to work that can be left. If dismissing it loses nothing, it is a
    drawer.
 
-   The z-order is the documented pair: scrim 480, panel 490. Both sit BELOW the modal
-   backdrop at 500 on purpose — a modal opened from inside a drawer must cover it,
-   which is exactly the case that a single "overlay" rung gets wrong.
-
-   Open/closed is `.drawer--open` on the wrapper, not a `hidden` attribute, because
-   the panel has to stay in the DOM to slide. It is `visibility: hidden` when closed,
-   which does take it out of the tab order and the accessibility tree — a panel that
-   is merely translated off-screen is still tabbable, and Tab then walks the reader
-   into a panel they cannot see.
+   It is a <dialog>: showModal() gives the focus trap, Escape-to-close, inert content behind
+   it and the ::backdrop that dims the page, and `data-modeless` with show() leaves the page
+   usable beside it. A drawer opened that way sits at z-index 490, below a modal.
    ─────────────────────────────────────────────────────────────────────────── */
-.drawer-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 480;
-    background: var(--backdrop);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--motion-mid) ease, visibility var(--motion-mid);
-}
-
 .drawer {
     position: fixed;
     inset-block: 0;
@@ -49,9 +33,7 @@
     background: var(--bg-elevated);
     border-inline-start: 1px solid var(--border);
     box-shadow: var(--shadow-modal);
-    visibility: hidden;
-    transform: translateX(100%);
-    transition: transform var(--motion-mid) ease, visibility var(--motion-mid);
+    transform: translateX(100%);   /* where it waits; an open one is in place */
 }
 .drawer--start {
     inset-inline-end: auto;
@@ -94,18 +76,7 @@
     transform: translateY(100%);
 }
 
-.drawer--open { visibility: visible; transform: none; }
-.drawer--open + .drawer-scrim,
-.drawer-scrim--open { opacity: 1; visibility: visible; }
-
-/* ── As a <dialog> — the preferred form ─────────────────────────────────────
-   A drawer with a scrim is modal in behaviour: the page behind it should not be
-   reachable while it is open. So say so, and let the platform do it —
-   `<dialog class="drawer">` opened with showModal() gets the focus trap,
-   Escape-to-close and inert content behind, and its ::backdrop replaces
-   .drawer-scrim entirely. A hand-rolled trap is a great deal of code that is usually
-   subtly wrong.
-
+/* ── The dialog ─────────────────────────────────────
    A top-layer dialog's containing block is the viewport, so the same insets apply
    unchanged.
 
@@ -205,9 +176,7 @@ dialog.drawer[open]::backdrop { background-color: var(--dialog-backdrop); }
 @keyframes sedna-dim-out {
     to { box-shadow: var(--shadow-modal), 0 0 0 100vmax transparent; }
 }
-/* The div form hides itself when closed; a dialog is already display:none, so `open`
-   is what makes it visible and the visibility rule must not fight it. */
-dialog.drawer[open] { visibility: visible; transform: none; }
+dialog.drawer[open] { transform: none; }
 @starting-style {
     dialog.drawer[open] { transform: translateX(100%); }
     dialog.drawer.drawer--start[open],
@@ -224,12 +193,20 @@ dialog.drawer[open] { visibility: visible; transform: none; }
     padding: var(--space-7) var(--space-8);
     border-bottom: 1px solid var(--border);
 }
-.drawer-header :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: var(--text-6); font-weight: 600; }
+.drawer-header h1, .drawer-header h2, .drawer-header h3, .drawer-header h4, .drawer-header h5, .drawer-header h6 { margin: 0; font-size: var(--text-6); font-weight: 600; }
 /* The only scrolling part, so the header and footer stay put. */
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-7) var(--space-8); }
 /* The block that starts or ends the body adds no margin to its padding, as in a card. */
-:where(.drawer-body) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:first-child) { margin-block-start: 0; }
-:where(.drawer-body) > :is(p, ul, ol, dl, h1, h2, h3, h4, h5, h6):where(:last-child) { margin-block-end: 0; }
+:where(.drawer-body) > p:where(:first-child), :where(.drawer-body) > ul:where(:first-child), :where(.drawer-body) > ol:where(:first-child),
+:where(.drawer-body) > dl:where(:first-child), :where(.drawer-body) > h1:where(:first-child), :where(.drawer-body) > h2:where(:first-child),
+:where(.drawer-body) > h3:where(:first-child), :where(.drawer-body) > h4:where(:first-child), :where(.drawer-body) > h5:where(:first-child),
+:where(.drawer-body) > h6:where(:first-child) { margin-block-start: 0; }
+:where(.drawer-body) > p:where(:last-child), :where(.drawer-body) > ul:where(:last-child), :where(.drawer-body) > ol:where(:last-child),
+:where(.drawer-body) > dl:where(:last-child), :where(.drawer-body) > h1:where(:last-child), :where(.drawer-body) > h2:where(:last-child),
+:where(.drawer-body) > h3:where(:last-child), :where(.drawer-body) > h4:where(:last-child), :where(.drawer-body) > h5:where(:last-child),
+:where(.drawer-body) > h6:where(:last-child) { margin-block-end: 0; }
+/* Fields one under the other keep a form's rhythm, whether they stand in the body or in its form. */
+:where(.drawer-body, .drawer-body > form) > .form-field + .form-field { margin-block-start: var(--space-7); }
 /* Drops the padding, for content drawn edge to edge inside the panel — a list of
    actions, a table that already has its own cell padding. `.card-body--flush`'s
    sibling, and the same reason: the gutter is a gap the content then paints over.
@@ -331,7 +308,6 @@ button.sheet-handle {
     border: 0;
     cursor: pointer;
 }
-button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* ── A sheet of actions ─────────────────────────────────────────────────────
    The phone form of a menu: one action per row, with room for a second line saying
@@ -395,7 +371,8 @@ button.sheet-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--f
 }
 
 /* A title in the header's row, trimmed to its capitals with its leading in its padding. */
-.drawer-header :is(h1, h2, h3, h4, h5, h6):not(:has(> *)) {
+.drawer-header h1:not(:has(> *)), .drawer-header h2:not(:has(> *)), .drawer-header h3:not(:has(> *)), .drawer-header h4:not(:has(> *)),
+.drawer-header h5:not(:has(> *)), .drawer-header h6:not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }

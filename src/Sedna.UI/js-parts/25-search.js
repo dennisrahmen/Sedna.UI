@@ -238,7 +238,6 @@
         node.setAttribute('aria-selected', String(i === 0));
         node.setAttribute('tabindex', '-1');
         node.id = list.id + '-item-' + i;
-        node.classList.toggle('search-item--sel', i === 0);
 
         node.addEventListener('click', function (e) { pick(i, e); });
         node.addEventListener('mouseenter', function () { highlight(i); });
@@ -303,7 +302,6 @@
         at = (next + all.length) % all.length;
         for (var i = 0; i < all.length; i++) {
             all[i].setAttribute('aria-selected', String(i === at));
-            all[i].classList.toggle('search-item--sel', i === at);
         }
         input.setAttribute('aria-activedescendant', all[at].id);
         // Keeps the highlight in view without moving focus, which stays in the

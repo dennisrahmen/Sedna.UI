@@ -10,7 +10,7 @@
        <nav class="bottombar" aria-label="Main">
          <div class="bottombar-accessory">…</div>                 optional
          <div class="bottombar-items">
-           <a class="bottombar-item active" href="/orders" aria-current="page">
+           <a class="bottombar-item" href="/orders" aria-current="page">
              <span class="bottombar-icon"><i class="ri-inbox-line"></i><span class="bottombar-count">3</span></span>
              <span class="bottombar-label">Orders</span>
            </a>
@@ -117,7 +117,7 @@ html {
     cursor: pointer;
 }
 .bottombar-item:hover { background: var(--bottombar-hover); color: var(--bottombar-fg); text-decoration: none; }
-.bottombar-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.bottombar-item:focus-visible { outline-offset: var(--focus-ring-inset); }
 
 .bottombar-icon { position: relative; display: inline-flex; }
 .bottombar-icon i { font-size: var(--text-8); line-height: 1; }
@@ -152,20 +152,17 @@ html {
     order: 2;
 }
 
-/* The current item: `.active` as ActiveLink writes it, or aria-current on its own. */
+/* The current item is the one with `aria-current`, which ActiveLink.AriaCurrent answers. */
 /* It grows to its label and count, and gives the label up to an ellipsis before it lets
    the row overflow — a long name on a narrow phone. */
-.bottombar-item.active,
-.bottombar-item[aria-current="page"] {
+.bottombar-item[aria-current]:not([aria-current="false"]) {
     flex: 0 1 auto;
     padding-inline: var(--space-6);
     border-top-color: var(--tab-indicator);
     color: var(--bottombar-fg);
 }
-.bottombar-item.active i,
-.bottombar-item[aria-current="page"] i { color: var(--brand-text); }
-.bottombar-item.active .bottombar-label,
-.bottombar-item[aria-current="page"] .bottombar-label {
+.bottombar-item[aria-current]:not([aria-current="false"]) i { color: var(--brand-text); }
+.bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-label {
     position: static;
     width: auto;
     height: auto;
@@ -174,10 +171,8 @@ html {
     text-overflow: ellipsis;
     clip-path: none;
 }
-.bottombar-item.active .bottombar-icon,
-.bottombar-item[aria-current="page"] .bottombar-icon { display: contents; }
-.bottombar-item.active .bottombar-count,
-.bottombar-item[aria-current="page"] .bottombar-count { position: static; box-shadow: none; }
+.bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-icon { display: contents; }
+.bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-count { position: static; box-shadow: none; }
 
 /* A cell set apart: search at the end, a menu at the start. The divider stops short of
    both edges, so it separates the cell without cutting the bar in two. */
@@ -231,8 +226,7 @@ html {
 .bottombar--tint { --bottombar-height: var(--bottombar-h-tint); }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
 .bottombar--tint .bottombar-item { border-width: 0; border-radius: var(--radius-control); }
-.bottombar--tint .bottombar-item.active,
-.bottombar--tint .bottombar-item[aria-current="page"] { background: var(--brand-tint); color: var(--brand-text); }
+.bottombar--tint .bottombar-item[aria-current]:not([aria-current="false"]) { background: var(--brand-tint); color: var(--brand-text); }
 .bottombar--tint .bottombar-item--end,
 .bottombar--tint .bottombar-item--start { flex-basis: 2.5rem; border-radius: 0; }
 .bottombar--tint .bottombar-item--end::before,
@@ -264,8 +258,7 @@ html {
 }
 /* Inset by the padding and the border, so the block's corner shares the card's centre. */
 .bottombar--card .bottombar-item { border-width: 0; border-radius: var(--radius-inner); }
-.bottombar--card .bottombar-item.active,
-.bottombar--card .bottombar-item[aria-current="page"] { background: var(--surface-strong); }
+.bottombar--card .bottombar-item[aria-current]:not([aria-current="false"]) { background: var(--surface-strong); }
 .bottombar--card .bottombar-item--end,
 .bottombar--card .bottombar-item--start { flex-basis: 2.5rem; border-radius: 0; }
 /* Square on the divider's side, concentric on the card's, so a hover fills the corner. */
@@ -284,22 +277,17 @@ html {
 /* ── D · Icons only ── */
 .bottombar--icons { --bottombar-height: var(--bottombar-h-icons); }
 .bottombar--icons .bottombar-item { border-width: 0; }
-.bottombar--icons .bottombar-item.active,
-.bottombar--icons .bottombar-item[aria-current="page"] { flex: 1 1 0; padding-inline: 0; }
-.bottombar--icons .bottombar-item.active .bottombar-label,
-.bottombar--icons .bottombar-item[aria-current="page"] .bottombar-label {
+.bottombar--icons .bottombar-item[aria-current]:not([aria-current="false"]) { flex: 1 1 0; padding-inline: 0; }
+.bottombar--icons .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
 }
-.bottombar--icons .bottombar-item.active .bottombar-icon,
-.bottombar--icons .bottombar-item[aria-current="page"] .bottombar-icon { display: inline-flex; }
-.bottombar--icons .bottombar-item.active .bottombar-count,
-.bottombar--icons .bottombar-item[aria-current="page"] .bottombar-count { position: absolute; box-shadow: 0 0 0 2px var(--bottombar-surface); }
-.bottombar--icons .bottombar-item.active::after,
-.bottombar--icons .bottombar-item[aria-current="page"]::after {
+.bottombar--icons .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-icon { display: inline-flex; }
+.bottombar--icons .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-count { position: absolute; box-shadow: 0 0 0 2px var(--bottombar-surface); }
+.bottombar--icons .bottombar-item[aria-current]:not([aria-current="false"])::after {
     content: '';
     position: absolute;
     bottom: var(--space-3);

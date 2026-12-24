@@ -86,7 +86,6 @@
     overflow-wrap: anywhere;
 }
 .app-switcher-item:hover { background: var(--bg-hover); color: var(--fg); text-decoration: none; }
-.app-switcher-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .app-switcher-item[aria-current]:not([aria-current="false"]) { background: var(--brand-tint); color: var(--brand-text); }
 
 /* The name is trimmed to its capitals, as a label in a row is, and given its line back on

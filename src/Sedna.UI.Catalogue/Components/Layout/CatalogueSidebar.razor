@@ -35,7 +35,7 @@
                 @* aria-current="true", not "page": the area is the current one of a
                    set, and its link goes to the group's first page, which is not
                    necessarily the page being read. *@
-                <a class="nav-area @(group == CurrentGroup ? "active" : null)"
+                <a class="nav-area"
                    aria-current="@(group == CurrentGroup ? "true" : null)"
                    href="@FirstRoute(group)"
                    @onclick="AreaChosen">
@@ -52,7 +52,7 @@
                directive and the file stops compiling. *@
             @foreach (var item in CataloguePages.InGroup(CurrentGroup).Where(p => p.Section is null))
             {
-                <a class="@Nav.CssClass(item.Route, match: MatchFor(item))"
+                <a class="nav-link"
                    aria-current="@Nav.AriaCurrent(item.Route, MatchFor(item))"
                    href="@item.Route">
                     <i class="@item.Icon"></i><span>@item.Label</span>
@@ -66,7 +66,7 @@
                     <span class="nav-section-label">@section</span>
                     @foreach (var item in CataloguePages.InGroup(CurrentGroup).Where(p => p.Section == section))
                     {
-                        <a class="@Nav.CssClass(item.Route, match: MatchFor(item))"
+                        <a class="nav-link"
                            aria-current="@Nav.AriaCurrent(item.Route, MatchFor(item))"
                            href="@item.Route">
                             <i class="@item.Icon"></i><span>@item.Label</span>

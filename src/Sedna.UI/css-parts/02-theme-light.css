@@ -11,7 +11,6 @@
 :root [data-variant="light"],
 :root[data-variant="light"] {
     --color-scheme:   light;
-    --picker-invert:  0;
 
     --bg:             var(--slate-50);    /* Ice White */
     /* No palette step is pure white — see --on-solid's comment in 01-tokens.css.
@@ -56,6 +55,7 @@
        it — --brand-text — loses contrast as this rises. The strong tint is bounded by
        that pairing in either variant; BrandTextContrastTests is the measurement. */
     --brand-tint-strong: color-mix(in srgb, var(--brand-solid) 16%, transparent);
+    --brand-tint-active: color-mix(in srgb, var(--brand-solid) 22%, transparent);
     /* The fill already clears 3:1 against a white card — it is solved for white text —
        so the edge is the fill and nothing changes here. */
     --brand-edge: var(--brand-solid);
@@ -112,7 +112,6 @@
     --field-border-danger:  var(--crimson-700);
     --field-border-warn:    var(--amber-700);
     --danger-fg:            var(--crimson-800);
-    --danger-ring:          color-mix(in srgb, var(--crimson-700) 35%, transparent);
 
     --info-bg:     color-mix(in srgb, var(--sky-400) 8%, transparent);
     --info-border: var(--sky-300);
@@ -183,7 +182,7 @@
     --skeleton-bg:    color-mix(in srgb, var(--slate-900) 6%, transparent);
     --skeleton-sheen: color-mix(in srgb, var(--slate-900) 11%, transparent);
     --progress-track: color-mix(in srgb, var(--slate-900) 8%, transparent);
-    --btn-active-bg: var(--slate-300);
+    --btn-active-bg: color-mix(in srgb, var(--slate-300) 70%, var(--slate-200));
     --code-fg:       var(--indigo-800);
     --code-bg:       color-mix(in srgb, var(--indigo-700) 8%, transparent);
     --backdrop:      color-mix(in srgb, var(--slate-900) 35%, transparent);
@@ -206,11 +205,8 @@
     --shadow-nav-tools: 0 -6px 12px 0 color-mix(in srgb, var(--slate-900) 6%, transparent);
     --shadow-modal:     0 24px 64px color-mix(in srgb, var(--slate-900) 22%, transparent);
     --shadow-tip:       0 8px 22px color-mix(in srgb, var(--slate-900) 22%, transparent);
-    --shadow-flyout:    0 6px 18px color-mix(in srgb, var(--slate-900) 16%, transparent);
-    --shadow-dropdown:  0 10px 30px color-mix(in srgb, var(--slate-900) 14%, transparent);
     --shadow-pop:       0 14px 40px color-mix(in srgb, var(--slate-900) 20%, transparent);
     --shadow-float:     0 10px 30px color-mix(in srgb, var(--slate-900) 16%, transparent);
-    --shadow-tile:      0 0 0 1px var(--border), 0 12px 32px color-mix(in srgb, var(--slate-900) 18%, transparent);
     --shadow-edge-start:  6px 0 8px -6px color-mix(in srgb, var(--slate-900) 18%, transparent);
     --shadow-edge-end:   -6px 0 8px -6px color-mix(in srgb, var(--slate-900) 18%, transparent);
 }

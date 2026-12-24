@@ -47,8 +47,9 @@
 .form-check input[type="radio"] {
     appearance: none;
     margin: 0;               /* see the checkbox in 34-forms.css */
-    width: 15px;
-    height: 15px;
+    margin-block-start: var(--choice-shift);
+    width: var(--choice-size);
+    height: var(--choice-size);
     flex-shrink: 0;
     cursor: pointer;
     background: var(--bg);
@@ -57,7 +58,7 @@
     position: relative;
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.form-check input[type="radio"]:hover { border-color: var(--border-hover); }
+.form-check input[type="radio"]:where(:not(:disabled, [aria-readonly="true"])):hover { border-color: var(--border-hover); }
 .form-check input[type="radio"]:checked { border-color: var(--control-on); }
 /* Centred by `inset: 0` and auto margins, not by `left: 50%` + a translate.
    Percentage inset and transform are resolved and rounded independently of each
@@ -77,10 +78,6 @@
     border-radius: 50%;
     background: var(--control-on);
 }
-.form-check input[type="radio"]:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--focus-ring);
-}
 
 /* ── Switch ─────────────────────────────────────────────────────────────────
    For a setting that takes effect immediately. A checkbox is for a value that is
@@ -90,6 +87,7 @@
    Still an <input type="checkbox">, so it is keyboard- and screen-reader-correct
    with no ARIA. */
 .switch {
+    --choice-shift: 0px;
     display: inline-flex;
     align-items: center;
     gap: var(--space-5);
@@ -98,9 +96,15 @@
     -webkit-user-select: none;
     user-select: none;
 }
+.switch:has(> .choice-text) {
+    --row-line: 1lh;
+    --choice-shift: calc((var(--row-line) - 19px) / 2);
+    align-items: flex-start;
+}
 .switch input[type="checkbox"] {
     appearance: none;
     margin: 0;               /* see the checkbox in 34-forms.css */
+    margin-block-start: var(--choice-shift);
     position: relative;
     flex-shrink: 0;
     width: 34px;
@@ -126,16 +130,12 @@
     transition: transform var(--motion-fast) ease;
 }
 .switch input[type="checkbox"]:not(:checked)::after { background: var(--switch-knob-off); }
-.switch input[type="checkbox"]:hover { border-color: var(--border-hover); }
+.switch input[type="checkbox"]:where(:not(:disabled, [aria-readonly="true"])):hover { border-color: var(--border-hover); }
 .switch input[type="checkbox"]:checked {
     background: var(--control-on);
     border-color: var(--control-on);
 }
-.switch input[type="checkbox"]:checked::after { transform: translateX(15px); }
-.switch input[type="checkbox"]:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--focus-ring);
-}
+.switch input[type="checkbox"]:checked::after { transform: translateX(var(--choice-size)); }
 .switch input[type="checkbox"]:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
 .switch:has(input:disabled) { cursor: not-allowed; color: var(--disabled-fg); }
 
@@ -167,6 +167,7 @@
    with the prefixed selectors: the wrapper's padding is what left the colour floating
    in a frame, and its border drew a second one. */
 .form-color {
+    flex: none;
     inline-size: var(--control-height);
     block-size: var(--control-height);
     padding: var(--space-1);
@@ -178,8 +179,8 @@
 }
 .form-color.form-input--sm { inline-size: var(--control-height-sm); block-size: var(--control-height-sm); }
 .form-color.form-input--lg { inline-size: var(--control-height-lg); block-size: var(--control-height-lg); }
-.form-color:hover { border-color: var(--border-hover); }
-.form-color:focus-visible { outline: none; border-color: var(--field-border-focus); box-shadow: 0 0 0 2px var(--field-ring); }
+.form-color:where(:not(:disabled, [aria-readonly="true"])):hover { border-color: var(--border-hover); }
+.form-color:focus-visible { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
 .form-color:disabled { cursor: not-allowed; opacity: var(--disabled-opacity); }
 .form-color::-webkit-color-swatch-wrapper { padding: 0; }
 /* The swatch is drawn inside the input, one padding and one border in. */
@@ -209,7 +210,7 @@
     border-radius: var(--radius-control);
     cursor: pointer;
 }
-.swatch:hover { border-color: var(--border-hover); }
-.swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+.swatch:where(:not(:disabled, [aria-disabled="true"])):hover { border-color: var(--border-hover); }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
-.swatch[aria-pressed="true"]:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand-soft); }
+/* Outside the chosen one's own ring, with the same gap. */
+.swatch[aria-pressed="true"]:focus-visible { outline-offset: calc(4px + var(--focus-ring-offset)); }

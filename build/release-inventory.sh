@@ -8,7 +8,7 @@
 # upgrade with no error — the list is what lets it grep first. Deriving that list by
 # reading the diff is how it goes wrong: the first attempt at the 0.2.0 notes was
 # transcribed from a roadmap and was wrong twice, once counting the dotted names in the
-# @layer prelude as classes and once counting `.chip--active:hover` as a token.
+# @layer prelude as classes and once counting `.chip--brand:hover` as a token.
 #
 # The removals matter more than the additions and are printed first: a removed class is
 # the breaking part of the release.

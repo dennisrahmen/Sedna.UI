@@ -139,7 +139,7 @@
     cursor: pointer;
 }
 .th-sort:hover { color: var(--fg); background: var(--surface-strong); }
-.th-sort:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.th-sort:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* The caret is drawn with borders rather than taken from the icon font. Two
    reasons: `font-family` in this library always rides a token and a test enforces
    it, and pinning a Remix Icon codepoint here would silently point at a different
@@ -544,13 +544,13 @@
      <th>
        <div class="sedna-row sedna-gap-0">
          Status
-         <button class="th-filter th-filter--active" type="button" popovertarget="status-filter"
+         <button class="th-filter" data-filtered type="button" popovertarget="status-filter"
                  aria-label="Filter by status, 2 chosen"><i class="ri-filter-3-line"></i></button>
          <div class="popover" id="status-filter" popover>…</div>
        </div>
      </th>
 
-   `.th-filter--active` is the column's filter being set: the button fills and
+   `data-filtered` is the column's filter being set: the button fills and
    carries a dot, which is what an admin grid's funnel does. Say so in the
    aria-label as well.
 
@@ -564,8 +564,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 1.375rem;
-    height: 1.375rem;
+    width: calc(var(--control-height-sm) - 6px);
+    height: calc(var(--control-height-sm) - 6px);
     margin-block: -3px;
     margin-inline-start: auto;
     padding: 0;
@@ -578,17 +578,16 @@
     cursor: pointer;
 }
 .th-filter:hover { background: var(--bg-hover); color: var(--fg); }
-.th-filter:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 .table th[aria-sort] .th-filter { margin-inline-end: var(--space-3); }
-.th-filter--active,
-.th-filter--active:hover { background: var(--brand-tint); color: var(--brand-text); }
-.th-filter--active::after {
+.th-filter[data-filtered],
+.th-filter[data-filtered]:hover { background: var(--brand-tint); color: var(--brand-text); }
+.th-filter[data-filtered]::after {
     content: '';
     position: absolute;
     inset-block-start: 2px;
     inset-inline-end: 2px;
-    width: 6px;
-    height: 6px;
+    width: var(--dot-size-sm);
+    height: var(--dot-size-sm);
     border-radius: 50%;
     background: var(--brand-soft);
 }
@@ -686,8 +685,8 @@
    spreadsheet, and the engines do not match :focus-visible for a pointer's focus on a cell
    that takes no text — so the active cell was ringed after a key and not after a click. */
 .table:is([role="grid"], [role="treegrid"]) :is(td, th):focus {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-inset);
 }
 .table:is([role="grid"], [role="treegrid"]) :is(td, th)[aria-selected="true"] {
     --pin-tint: var(--brand-tint);
@@ -757,13 +756,10 @@
    outweigh the one before it. */
 .table .cell-editor { box-shadow: inset 0 0 0 1px var(--field-border); }
 .table .cell-editor:focus {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--focus-ring);
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-inset);
 }
 .table .cell-editor[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--field-border-danger); }
-.table .cell-editor[aria-invalid="true"]:focus {
-    box-shadow: inset 0 0 0 1px var(--field-border-danger), inset 0 0 0 3px var(--focus-ring);
-}
 
 /* The corner mark, at the cell's block-start inline-end corner, drawn with two borders
    so it mirrors on a right-to-left page with nothing restated. Over the editor, so a
@@ -971,7 +967,7 @@
 .col-resize:hover::before,
 .col-resize:focus-visible::before,
 .col-resize[data-resizing]::before { inset-block: 0; border-inline-end-color: var(--selected); }
-.col-resize:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.col-resize:focus-visible { outline-offset: var(--focus-ring-inset); }
 
 /* A header row the reader reorders is a drag zone along x, and its header cells the
    items (26-drag.js, 63-drag.css). A cell is carried along its row, never off it, and
@@ -1097,7 +1093,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
         font-size: var(--text-2);
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: var(--label-tracking);
     }
     /* A cell with no data-label — an actions cell — keeps the full width instead of
        leaving an empty gutter where the label would be. */

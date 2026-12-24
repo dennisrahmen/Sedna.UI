@@ -197,7 +197,7 @@ public class SearchTests : ScriptTestBase
         await page.Locator(".search-input").PressAsync("ArrowDown");
 
         Assert.Equal("Approval queue",
-            await page.InnerTextAsync(".search-item--sel .search-item-title"));
+            await page.InnerTextAsync(".search-item[aria-selected='true'] .search-item-title"));
 
         // Focus never leaves the input — that is the whole point of
         // aria-activedescendant, and typing has to keep working.

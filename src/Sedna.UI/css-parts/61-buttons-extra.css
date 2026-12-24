@@ -43,7 +43,7 @@
 
    Square by construction, from the same token as the height. Do not hard-code the
    width: it drifts from the height the moment either tier changes. */
-.btn--icon { padding-inline: 0; width: var(--control-height); }
+.btn--icon { flex-shrink: 0; padding-inline: 0; width: var(--control-height); }
 .btn--icon.btn--sm { width: var(--control-height-sm); }
 .btn--icon.btn--lg { width: var(--control-height-lg); }
 
@@ -85,8 +85,6 @@
 /* No size of its own: the glyph rides the surrounding text. line-height: 1 keeps it
    from growing the line box it is in. */
 .btn-bare i { line-height: 1; }
-.btn-bare:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
-.btn-bare:disabled { cursor: not-allowed; }
 /* Link-coloured, for an identifier that goes somewhere. It underlines on hover
    because that is where a reader looks for the affordance an <a> would have. */
 .btn-bare--link { color: var(--accent-text); }
@@ -127,7 +125,7 @@
 }
 .fab i { font-size: var(--text-8); }
 .fab:hover { background: var(--brand-hover); }
-.fab:focus-visible { outline: none; box-shadow: var(--shadow-float), 0 0 0 3px var(--focus-ring); }
+.fab:active { background: var(--brand-active); }
 /* Icon-only: circular, and the label goes in an aria-label. */
 .fab--icon { width: var(--fab-size); padding: 0; }
 /* Three sizes, as the button has: the size is the height, and an icon-only one is as wide.
@@ -185,7 +183,7 @@
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-dropdown);
+    box-shadow: var(--shadow-float);
 }
 .fab-dial > .menu > .menu-item:hover { background: var(--bg-hover); }
 

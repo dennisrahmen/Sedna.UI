@@ -183,7 +183,7 @@ public class NavTests : ScriptTestBase
             <main class="page" id="page"><div style="height:2000px">long</div></main>
             <nav class="bottombar" id="bar" aria-label="Main" data-hide-on-scroll>
                 <div class="bottombar-items">
-                    <a class="bottombar-item active" href="#o" id="current" aria-current="page">
+                    <a class="bottombar-item" href="#o" id="current" aria-current="page">
                         <span class="bottombar-icon"><i class="ri-inbox-line"></i><span class="bottombar-count" id="c1">99+</span></span>
                         <span class="bottombar-label" id="l1">Orders</span>
                     </a>

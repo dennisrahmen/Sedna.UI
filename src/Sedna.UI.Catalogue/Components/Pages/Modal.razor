@@ -10,8 +10,7 @@
     <div class="callout-body">
         <span class="callout-title">Put it on a <code>&lt;dialog&gt;</code> and open it with <code>showModal()</code></span>
         The top layer, the focus trap, <kbd>Escape</kbd>, inert content behind and returning focus on
-        close all come from the platform. Write no <code>.modal-backdrop</code> either:
-        <code>::backdrop</code> is the platform's own.
+        close all come from the platform, and so does the dimmed page behind: <code>::backdrop</code>.
     </div>
 </div>
 
@@ -100,18 +99,6 @@
             presents a <a href="/drawer#opened-from-c">drawer or a sheet</a>.
         </p>
     </CatExample>
-
-    <CatSnippet Name="Modal/BackdropForm.html" Title="Backdrop without a dialog">
-        <p>
-            <code>.modal-backdrop</code> dims and centres a panel inside the page instead, at z-index
-            500, for markup that cannot be a <code>&lt;dialog&gt;</code> — you are already inside a form
-            and cannot nest another, or the panel has to stay in the page's own stacking context. Then
-            <code>role="dialog"</code>, <code>aria-modal="true"</code>, <kbd>Escape</kbd>, keeping
-            <kbd>Tab</kbd> inside the panel, making the rest of the page unreachable and putting focus
-            back where it came from are all on you. A <a href="/drawer">drawer</a> sits below at
-            480/490, so a modal opened from inside one still covers it.
-        </p>
-    </CatSnippet>
 
     <CatExample TExample="Examples.Interop.ModalFloating" Title="Floating window" Demo="ex-demo--block">
         <p>
@@ -252,8 +239,7 @@
             step number</strong>, or Blazor reuses the node and the entrance animation stops after slide
             one; <code>--deck-height</code> fixes the body's height so the footer does not jump between
             slides. Make each dot a <code>&lt;button&gt;</code> that jumps to its step, mark the current
-            one with <code>aria-current="step"</code>, which is what
-            <code>.deck-dot--active</code> follows, and put the position in words as well — a row of
+            one with <code>aria-current="step"</code>, and put the position in words as well — a row of
             circles is not announced as one.
         </p>
     </CatExample>
@@ -261,7 +247,7 @@
     <CatExample TExample="Examples.Modal.DeckProgress" Title="Dots that only show position">
         <p>
             Where the dots are not controls &mdash; a setup the reader cannot skip through &mdash; they are
-            plain <code>&lt;span class="deck-dot"&gt;</code>s and <code>.deck-dot--active</code> marks the
+            plain <code>&lt;span class="deck-dot"&gt;</code>s and <code>aria-current="step"</code> marks the
             current one, with the position in the group's accessible name.
         </p>
     </CatExample>

@@ -52,7 +52,7 @@ public class CascadeTests : ScriptTestBase
             ("<div class='input-group'><input class='form-input' /></div>",
              ".input-group .form-input", "", "borderStyle", "none"),
 
-            // .tab--active must not change the box height, or the label jumps.
+            // A selected tab must not change the box height, or the label jumps.
             ("<div class='tabs'><button class='tab'>a</button></div>",
              ".tab", "", "borderBottomWidth", "2px")
         ];

@@ -137,22 +137,21 @@
     cursor: pointer;
 }
 .page-banner-dismiss:hover { background: var(--tone-bg-hover, var(--bg-hover)); color: var(--tone-fg, var(--fg)); }
-.page-banner-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
 
 /* ── A banner of more than one line ────────────────────────────────────────
    A title makes the body a block, and a slot centred on a block floats between its
    lines. Each slot stands on the first line instead: the icon by its em square, the
    dismiss by its known height, the tag and the trailing actions by their own. */
-.page-banner:has(> .page-banner-body > .page-banner-title) { align-items: start; }
-.page-banner:has(> .page-banner-body > .page-banner-title) > i {
-    margin-block-start: calc((var(--row-line) - 1em) / 2);
+.page-banner:has(> .page-banner-body > .page-banner-title) {
+    --banner-icon-shift: calc((var(--row-line) - 1em) / 2);
+    --banner-dismiss-shift: calc((var(--row-line) - var(--control-height-sm)) / 2);
+    --banner-slot-shift: 0 calc((var(--row-line) - 100%) / 2);
+    align-items: start;
 }
-.page-banner:has(> .page-banner-body > .page-banner-title) > .page-banner-dismiss {
-    margin-block-start: calc((var(--row-line) - var(--control-height-sm)) / 2);
-}
-.page-banner:has(> .page-banner-body > .page-banner-title) > :is(.badge, .page-banner-actions) {
-    translate: 0 calc((var(--row-line) - 100%) / 2);
-}
+.page-banner > i { margin-block-start: var(--banner-icon-shift, 0); }
+.page-banner > .page-banner-dismiss { margin-block-start: var(--banner-dismiss-shift, 0); }
+.page-banner > .badge,
+.page-banner > .page-banner-actions { translate: var(--banner-slot-shift, none); }
 
 /* ── Phase ──────────────────────────────────────────────────────────────────
    "Alpha", "Beta", "Preview" and one line about what that means for the reader, with
@@ -174,14 +173,14 @@
     .page-banner {
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas: "lead body dismiss" ". actions actions";
+        --banner-icon-shift: calc((var(--row-line) - 1em) / 2);
+        --banner-dismiss-shift: calc((var(--row-line) - var(--control-height-sm)) / 2);
+        --banner-slot-shift: 0 calc((var(--row-line) - 100%) / 2);
         align-items: start;
     }
-    .page-banner > i { margin-block-start: calc((var(--row-line) - 1em) / 2); }
-    .page-banner > .page-banner-dismiss { margin-block-start: calc((var(--row-line) - var(--control-height-sm)) / 2); }
-    .page-banner > .badge { translate: 0 calc((var(--row-line) - 100%) / 2); }
     .page-banner > .page-banner-actions {
         margin-inline-start: 0;
         margin-block-start: var(--space-4);
+        translate: none;
     }
-    .page-banner:has(> .page-banner-body > .page-banner-title) > .page-banner-actions { translate: none; }
 }

@@ -52,7 +52,7 @@ button.list-row {
    The forced-colours outline in 71-forced-colors.css is scoped the same way. */
 :is(a, button).list-row:hover { background: var(--bg-hover); text-decoration: none; }
 :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):hover { background: var(--brand-tint-strong); }
-:is(a, button).list-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+:is(a, button).list-row:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* Pressed, which on a touch screen is the only feedback there is — a hover state a
    finger never enters says nothing. The same `--bg-hover` / `--btn-active-bg` pair
    `.btn--ghost` uses, so a quiet control being held reads the same everywhere and a
@@ -150,9 +150,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-color: var(--selected);
     box-shadow: inset 0 0 0 1px var(--selected);
 }
-.list--cards > li > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible {
-    box-shadow: inset 0 0 0 1px var(--selected), inset 0 0 0 3px var(--focus-ring);
-}
 
 /* In a card the list keeps the card's gutter round the whole stack, and the rows go
    back to their own padding — the card-edge rule above is for rows that meet the
@@ -240,8 +237,6 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     border-color: var(--selected);
     box-shadow: inset 0 0 0 1px var(--selected);
 }
-/* The card's selected ring is the item's, so the row shows the focus ring alone. */
-.list--cards > li.list-item > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"]):focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
 
 /* ── The row as a lockup ────────────────────────────────────────────────────
    `.list-row` + `.list-main` + `.list-title` + `.list-sub` + `.list-meta` is a leading
@@ -442,13 +437,13 @@ html { --group-head-h: 2rem; }
     color: var(--group-head-fg);
     font-size: var(--text-2);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
 }
 /* What the pinned heads cover, from the scroller's edge: the rows under them are kept
    clear of the stack (16-frame-page-scroll.css). 29-sticky.js writes the foot of the lowest
    head as `--group-head-measured`, which `--group-head-reach` is, on the heads' parent; without the script it is one head. */
-:has(> .sticky-group-head) {
+:where(:not(:root)):has(> .sticky-group-head) {
     --group-head-measured: var(--group-head-h);
     --group-head-reach: var(--group-head-measured);
     --sticky-reach-start: calc(var(--page-sticky-gap, 0px) + var(--group-head-reach));
@@ -517,7 +512,7 @@ html { --group-head-h: 2rem; }
 .sticky-group-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); }
 .sticky-group-toggle[aria-expanded="false"]:dir(rtl)::before { transform: rotate(135deg); }
 .sticky-group-toggle:hover { color: var(--fg); }
-.sticky-group-toggle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.sticky-group-toggle:focus-visible { outline-offset: var(--focus-ring-inset); }
 [data-group-hidden] { display: none; }
 
 /* ── Accordion ──────────────────────────────────────────────────────────────
@@ -556,19 +551,13 @@ html { --group-head-h: 2rem; }
     user-select: none;
 }
 .accordion summary:hover { background: var(--bg-hover); }
-.accordion summary:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.accordion summary:focus-visible { outline-offset: var(--focus-ring-inset); }
 /* The caret goes last so the label starts at the same place whatever the state. */
 .accordion summary::after {
     content: '';
     margin-inline-start: auto;
-    width: 0;
-    height: 0;
-    border-inline: 4px solid transparent;
-    border-top: 5px solid currentColor;
-    opacity: 0.5;
-    transition: transform var(--motion-fast) ease;
 }
-.accordion details[open] > summary::after { transform: rotate(-180deg); }
+.accordion details[open] > summary::after { rotate: -180deg; }
 .accordion details[open] > summary { background: var(--surface-strong); }
 .accordion-body { padding: var(--space-6) var(--space-7); font-size: var(--text-4); color: var(--fg-soft); }
 .accordion-body > :first-child { margin-top: 0; }
@@ -588,7 +577,7 @@ html { --group-head-h: 2rem; }
     align-content: center;
     text-box: trim-both cap alphabetic;
 }
-.sticky-group-head > :where(span, strong):where(:not([class]), [class=""]):not(:empty, :has(*)) {
+.sticky-group-head > :where(span, strong):where(:not([class]), [class=""]):not(:has(*)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
