@@ -45,6 +45,7 @@ assets/brand/                         icon, logo, favicon, social preview
 build/verify-package.sh               unpacks the .nupkg and asserts its contents
 build/release-inventory.sh            lists the classes, tokens and C# members a release adds and removes
 build/css-path.sh                     where the stylesheet lived at a given git ref
+build/outdated.sh                     lists the packages, actions and images that have a newer version
 docs/
 ```
 
@@ -130,7 +131,7 @@ The guards, and what each is for:
 | Brand assets exist; hero URL is absolute | The nuget.org listing renders |
 | No pre-rebrand brand markers in the shipped files, the library's `.cs` sources or the scripts in `build/` | `src/Sedna.UI.Tests/Packaging/BrandNamingTests.cs` |
 | No pre-rebrand brand markers in the catalogue's content files, `Mcp/`, `Program.cs` or `catalogue.js` | `src/Sedna.UI.Catalogue.Tests/BrandNamingTests.cs` |
-| Every action in a workflow is pinned to a commit, and no checkout keeps its token | A tag can be moved to other code; Dependabot proposes the next commit (`WorkflowPinTests`) |
+| Every action in a workflow is pinned to a commit, and no checkout keeps its token | A tag can be moved to other code; `build/outdated.sh` lists the ones with a newer version (`WorkflowPinTests`) |
 | A script in `build/` refuses an option it does not know | A mistyped `--check` would write the files it was asked to compare (`BuildScriptTests`) |
 
 New guards should be made to fail once before being relied on.

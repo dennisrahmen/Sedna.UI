@@ -10,7 +10,9 @@ Release notes come from the annotated tag message. There is no `CHANGELOG.md` â€
 
 ## Cutting a release
 
-1. Decide the version using the rules below.
+1. Run `build/outdated.sh`, which lists the NuGet packages, GitHub Actions and Docker images that have a
+   newer version. An update worth taking is merged before the release; what is held back is listed with
+   its reason. Then decide the version using the rules below.
 2. Write the notes to a file outside the repo. List every CSS class the release adds, and every one it
    removes: a consuming app that already styles an added name sees its appearance change on upgrade with
    no error, so the list is what lets it grep first â€” and a removal is the breaking part of the release,
