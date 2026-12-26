@@ -27,6 +27,11 @@ namespace Sedna.UI.Catalogue.Components.Docs;
 internal static class ExampleSource
 {
     private static readonly Assembly Assembly = typeof(ExampleSource).Assembly;
+
+    // Read once: the assembly builds the whole list again each time it is asked.
+    private static readonly string[] Resources =
+        [.. Assembly.GetManifestResourceNames().Where(n => n.Contains(".Examples.", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+
     private static readonly ConcurrentDictionary<string, string> Cache = new(StringComparer.Ordinal);
 
     /// <summary>The source of a live example, keyed by its component type.</summary>
@@ -49,18 +54,14 @@ internal static class ExampleSource
         ArgumentNullException.ThrowIfNull(relative);
 
         var suffix = ".Examples." + relative.Replace('/', '.');
-        var name = Assembly.GetManifestResourceNames()
-            .FirstOrDefault(n => n.EndsWith(suffix, StringComparison.Ordinal));
+        var name = Array.Find(Resources, n => n.EndsWith(suffix, StringComparison.Ordinal));
 
         return name is null ? throw Missing(suffix) : Read(name);
     }
 
     /// <summary>Every embedded example source, keyed by manifest name.</summary>
     /// <remarks>Used by the MCP index and by the guard tests.</remarks>
-    public static IEnumerable<string> Names =>
-        Assembly.GetManifestResourceNames()
-            .Where(n => n.Contains(".Examples.", StringComparison.Ordinal))
-            .OrderBy(n => n, StringComparer.Ordinal);
+    public static IReadOnlyList<string> Names => Resources;
 
     private static string Read(string resource) => Cache.GetOrAdd(resource, static name =>
     {
