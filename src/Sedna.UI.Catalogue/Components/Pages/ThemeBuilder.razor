@@ -331,6 +331,36 @@
     </table>
 </div>
 
+<h3 id="series">Brand against the chart series <CatAnchor Id="series" /></h3>
+
+<p class="cat-lede">
+    The brand is the first series of every chart. A teal brand comes near the second and the fourth,
+    and two lines of one chart then read as one. The number is how far apart the two colours look:
+    their distance in OKLab, times 100. Nothing is moved for you.
+</p>
+
+<div class="card" id="theme-series">
+    <table class="table table--stack">
+        <thead><tr><th>Brand against</th><th>Dark</th><th>Light</th></tr></thead>
+        <tbody>
+            @foreach (var check in result.SeriesChecks)
+            {
+                <tr class="@(check.Passes ? null : "tr--danger")">
+                    <td data-label="Brand against">
+                        Series @check.Series <span class="text-mono text-sm text-muted">@check.Token</span>
+                        @if (!check.Passes)
+                        {
+                            <div class="text-danger text-sm"><i class="ri-tools-line"></i> @check.Fix</div>
+                        }
+                    </td>
+                    <td data-label="Dark">@SeriesApart(check, check.Dark)</td>
+                    <td data-label="Light">@SeriesApart(check, check.Light)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
 <h3 id="ramps">Shades <CatAnchor Id="ramps" /></h3>
 
 <p class="cat-lede">
@@ -621,6 +651,16 @@
     };
 
     /// <summary>One variant's measurement: the pair as a sample, the ratio, and the verdict.</summary>
+    private RenderFragment SeriesApart(SeriesCheck check, SeriesReading reading) => __builder =>
+    {
+        <span class="cat-pair">
+            <span class="cat-pair-chip" style="background:@reading.Brand.Hex" title="--viz-1 @reading.Brand.Hex"></span>
+            <span class="cat-pair-chip" style="background:@reading.Other.Hex" title="@check.Token @reading.Other.Hex"></span>
+        </span>
+        <span class="text-mono text-sm">@reading.DistanceText</span>
+        @Verdict(reading.Passes, $"needs {ThemeChecks.SeriesFloor:0}")
+    };
+
     private RenderFragment Reading(ContrastCheck check, PairReading reading) => __builder =>
     {
         if (reading.Foreground is { } fg && reading.Background is { } bg)

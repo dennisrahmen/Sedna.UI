@@ -333,7 +333,7 @@
     "src/Sedna.UI/graph-parts/70-graph.js": "0d3c35ac1a13db68"
   },
   "/pager": {
-    "src/Sedna.UI.Catalogue/Components/Pages/Pager.razor": "c77ddcebe2752070",
+    "src/Sedna.UI.Catalogue/Components/Pages/Pager.razor": "119ccf54be9472e2",
     "src/Sedna.UI.Catalogue/Examples/Interop/PagerFromCsharp.razor": "249ff69dd25c044c",
     "src/Sedna.UI.Catalogue/Examples/Pager/PageSize.razor": "4db0dba952f02814",
     "src/Sedna.UI.Catalogue/Examples/Pager/PagerCompact.razor": "fa9241604f0d8073",
@@ -342,7 +342,7 @@
     "src/Sedna.UI.Catalogue/Examples/Pager/UnderATable.razor": "b42648c6c2aa0239",
     "src/Sedna.UI/css-parts/34-forms.css": "20c4fa5202cbe174",
     "src/Sedna.UI/css-parts/49-form-select-base.css": "04df21189b6554a9",
-    "src/Sedna.UI/css-parts/57-navigation-aids.css": "46d6c91d909a3b80"
+    "src/Sedna.UI/css-parts/57-navigation-aids.css": "68513be2349c50c2"
   },
   "/sparkline": {
     "src/Sedna.UI.Catalogue/Components/Pages/Sparkline.razor": "48e284bf0089ec1d",

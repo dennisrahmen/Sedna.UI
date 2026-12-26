@@ -20,7 +20,7 @@
     :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.th-filter), :where(.modal-close),
     :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark), :where(.status-bar-dismiss), :where(.badge-copy),
     :where(.code-block-copy), :where(.spotlight-tip-exit), :where(.drag-handle), :where(.form-combo-btn),
-    :where(.btn--sm), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
+    :where(.btn--sm), :where(.tab-close), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
     :where(.page-toc-title), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
     :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
     :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
@@ -36,7 +36,7 @@
         position: absolute;
         inset: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
-    :where(.btn--sm)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
+    :where(.btn--sm)::before, :where(.tab-close)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
     :where(button.chart-key)::before, :where(.back-link)::before, :where(.page-toc-title)::before, :where(.media-transcript-time)::before,
     :where(.form-check)::before, :where(.switch)::before, :where(.segmented--sm > .segmented-option)::before,
     :where(.md-editor .segmented-option)::before, :where(.cal-agenda-title)::before, :where(.chat-replies)::before, :where(.form-section-action)::before,

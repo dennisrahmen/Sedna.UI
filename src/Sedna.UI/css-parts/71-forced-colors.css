@@ -194,8 +194,8 @@
     /* On its own: an engine that does not know the pseudo-element drops the whole rule. */
     .form-select::picker-icon { forced-color-adjust: none; }
 
-    .tabs { forced-color-adjust: none; }
-    .tabs > * { forced-color-adjust: auto; }
+    .tabs, .tabs-bar { forced-color-adjust: none; }
+    .tabs > *, .tabs-bar > .btn { forced-color-adjust: auto; }
 
     /* Selected and current states are backgrounds, which are flattened away. An
        outline is what is left that the mode still paints. Each one steps aside for the focus

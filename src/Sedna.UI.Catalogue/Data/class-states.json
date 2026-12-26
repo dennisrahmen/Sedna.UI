@@ -5793,7 +5793,8 @@
     "page-head--hero-center": {
       "family": "page-head",
       "combinedWith": [
-        "page-head--hero"
+        "page-head--hero",
+        "page-head--hero-middle"
       ]
     },
     "page-head--hero-fullscreen": {
@@ -5805,7 +5806,8 @@
     "page-head--hero-middle": {
       "family": "page-head",
       "combinedWith": [
-        "page-head--hero"
+        "page-head--hero",
+        "page-head--hero-center"
       ]
     },
     "page-head--hero-top": {
@@ -8266,8 +8268,23 @@
         ":not(:focus-visible)"
       ]
     },
+    "tab-close": {
+      "family": "tab-close",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
+      "pseudoClasses": [
+        ":active",
+        ":disabled",
+        ":focus-visible",
+        ":hover"
+      ]
+    },
     "tab-count": {
       "family": "tab-count"
+    },
+    "tab-item": {
+      "family": "tab-item"
     },
     "tab-panel": {
       "family": "tab-panel",
@@ -8370,6 +8387,9 @@
       "combinedWith": [
         "tabs"
       ]
+    },
+    "tabs-bar": {
+      "family": "tabs-bar"
     },
     "task-list-item": {
       "family": "task-list-item"

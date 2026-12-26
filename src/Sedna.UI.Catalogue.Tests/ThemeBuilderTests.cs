@@ -197,6 +197,18 @@ public class ThemeBuilderTests(CatalogueAppFixture app)
             Assert.True(c.Passes, $"{c.Title}: {c.Dark.RatioText} dark, {c.Light.RatioText} light, needs {c.FloorText}");
         });
         Assert.All(result.HueChecks, c => Assert.True(c.Passes, $"Brand against {c.Family}: {c.DistanceText}"));
+        Assert.Equal([2, 3, 4, 5, 6], result.SeriesChecks.Select(c => c.Series));
+        Assert.All(result.SeriesChecks, c => Assert.True(c.Passes, $"Brand against series {c.Series}: {c.Dark.DistanceText} dark, {c.Light.DistanceText} light"));
+    }
+
+    [Fact]
+    public void A_teal_brand_is_told_which_series_it_meets_and_the_documented_colours_settle_it()
+    {
+        var teal = Mains(("--brand", "#0f8a7e"));
+        Assert.Contains(Build(teal).SeriesChecks, c => !c.Passes && c.Series is 2 or 4);
+
+        var moved = Build(teal, dark: Set(("--viz-2", "#da6c1e"), ("--viz-4", "#2fefbe")), light: Set(("--viz-2", "#da6c1e"), ("--viz-4", "#033816")));
+        Assert.All(moved.SeriesChecks, c => Assert.True(c.Passes, $"Series {c.Series}: {c.Dark.DistanceText} dark, {c.Light.DistanceText} light"));
     }
 
     [Fact]
