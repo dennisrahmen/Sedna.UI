@@ -1881,11 +1881,17 @@
     "chart-empty--failed": {
       "family": "chart-empty"
     },
+    "chart-figure": {
+      "family": "chart-figure"
+    },
     "chart-grid": {
       "family": "chart-grid"
     },
     "chart-guide": {
       "family": "chart-guide"
+    },
+    "chart-join": {
+      "family": "chart-join"
     },
     "chart-key": {
       "family": "chart-key",
@@ -2007,6 +2013,9 @@
     },
     "chart-swatch--triangle-down": {
       "family": "chart-swatch"
+    },
+    "chart-taper": {
+      "family": "chart-taper"
     },
     "chart-tick": {
       "family": "chart-tick"

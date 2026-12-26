@@ -39,7 +39,8 @@ function hasValues(data) {
    and a value past a fixed end stands nowhere. What is drawn from one value to another is cut at
    the end instead: a bar from the baseline, a line to the next value, an area by both. */
 function hasPlace(c) {
-    if (c.type === 'pie' || c.type === 'donut') return true;
+    if (c.type === 'pie' || c.type === 'donut' || c.type === 'waterfall') return true;
+    if (c.type === 'funnel') return firstShown(c).s.values.some(p => p.v !== null && p.v >= 0);
     if (c.el.hasAttribute('data-chart-stack') && !c.time) return true;
     const scatter = c.type === 'scatter';
     const min = attrNumber(c.el, 'data-chart-min') ?? -Infinity, max = attrNumber(c.el, 'data-chart-max') ?? Infinity;
@@ -70,6 +71,7 @@ function render(c) {
     c.format = formatter(c.el);
     c.data = readData(c);
     readTimes(c);
+    readSteps(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
     const drawable = hasValues(c.data) && hasPlace(c);
     c.el.setAttribute('data-chart-state', drawable ? 'ready' : 'empty');
@@ -96,6 +98,7 @@ function render(c) {
     c.underLayer = node('g', { class: 'chart-under' }, svg);
     const body = node('g', null, svg);
     if (c.type === 'pie' || c.type === 'donut') drawPie(c, body);
+    else if (c.type === 'funnel') drawFunnel(c, body);
     else drawCartesian(c, body);
     // The guide and the band go over the axes and under the marks.
     const marks = body.querySelector('.chart-marks');
@@ -165,7 +168,7 @@ function attach(el) {
     plot.appendChild(svg);
     const c = {
         el, plot, svg,
-        type: 'line', data: nothing(), given: null, time: null,
+        type: 'line', data: nothing(), given: null, time: null, steps: null,
         hidden: new Set(), points: [], active: null, keyed: false,
         size: null, drawn: false, queued: false, saying: 0, patterns: null,
         // Where the legend is as well: its swatches wear the drawing's patterns.

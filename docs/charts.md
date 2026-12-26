@@ -1,6 +1,6 @@
 # Charts
 
-Lines, areas, columns, bars, pies, donuts and scatters, drawn in SVG from a table the app writes. A
+Lines, areas, columns, bars, pies, donuts, scatters, waterfalls and funnels, drawn in SVG from a table the app writes. A
 tier 3 surface — see [surfaces.md](surfaces.md) — delivered **drawn**: the library's own module draws
 it, with no engine behind it. The catalogue's **Charts** page shows every part of this running; this
 file is the reference.
@@ -57,7 +57,7 @@ an attribute, so a Blazor component binds it and a render redraws the chart:
 </div>
 ```
 
-A category is a label or `{ "label", "x", "tone" }`; a value is a number, `null`, or
+A category is a label or `{ "label", "x", "tone", "total" }`; a value is a number, `null`, or
 `{ "value", "text" }`. A value given as a bare number is said in the chart's format. With no table there
 is no text alternative but the chart's own `aria-label`, so name what the data shows in it.
 
@@ -67,7 +67,7 @@ On the `[data-chart]` element:
 
 | Attribute | Values | |
 |---|---|---|
-| `data-chart` | `line` (default), `area`, `column`, `bar`, `pie`, `donut`, `scatter` | The type. Changing it redraws. |
+| `data-chart` | `line` (default), `area`, `column`, `bar`, `pie`, `donut`, `scatter`, `waterfall`, `funnel` | The type. Changing it redraws. |
 | `data-chart-stack` | — | Stack the series of a `column`, `bar` or `area` chart rather than setting them side by side or over each other. In a stacked column or bar only the outer end of the whole stack is rounded — the segments join square and the end on the baseline is square; negative values stack the other way and are rounded at their own outer end. |
 | `data-chart-min`, `data-chart-max` | a number | Fix an end of the value axis. Otherwise it takes in zero: a bar that does not start at zero misstates its value. A bar and an area past the end are cut there; a chart with nothing inside the ends is empty. |
 | `data-chart-min="auto"` | — | A `line` or a `scatter` starts near its lowest value instead of at zero. |
@@ -143,6 +143,8 @@ A column is at most 48px wide, so a chart with two categories still draws column
 | `bar` | The same lying down: categories run down the side. For long category names. |
 | `scatter` | A marker per value, at the category's own number across — its `<th>`'s `data-value` or text — and the value up. |
 | `pie`, `donut` | The first series shown, a slice per category, from twelve o'clock clockwise. Slices take `1` to `6` in order unless a row names its tone. |
+| `waterfall` | The first series shown, each row a change: its column starts where the one before ended. A row marked `data-chart-total` stands on zero; its value is the level there, and an empty cell takes the level so far. A rise takes the series' tone, a fall `2`, a total `muted`, unless a row names its tone. |
+| `funnel` | The first series shown, each row a stage: a bar in the middle as long as its value, joined to the next, with the stage's name before it and its value after it. It has no value axis and draws no limit. |
 
 Right to left, the categories run from the right, the value axis's numbers sit on the right and a bar
 grows from the right. The value axis still rises upwards.
@@ -193,7 +195,7 @@ grows from the right. The value axis still rises upwards.
 The classes on the drawing are the script's — `.chart-svg`, `.chart-grid`, `.chart-axis`,
 `.chart-tick`, `.chart-category`, `.chart-axis-name`, `.chart-mark`, `.chart-pattern`, `.chart-line`,
 `.chart-line--dashed`, `.chart-line--dotted`, `.chart-area`, `.chart-bar`,
-`.chart-marker`, `.chart-marker--active`, `.chart-slice`, `.chart-limits`, `.chart-limit`, `.chart-limit-name`, `.chart-ring`, `.chart-guide` and
+`.chart-marker`, `.chart-marker--active`, `.chart-slice`, `.chart-joins`, `.chart-join`, `.chart-taper`, `.chart-figure`, `.chart-limits`, `.chart-limit`, `.chart-limit-name`, `.chart-ring`, `.chart-guide` and
 `.chart-band`. An app never writes one, and may restyle one from its own stylesheet like any class.
 
 `data-chart-state` on the element says where it is — `ready`, or `empty` when the data holds no value —
@@ -242,8 +244,9 @@ for the tooltip and the announcements alike:
 | `{category}` | the category's label, its row heading |
 | `{value}` | the value as the app wrote it, the cell's text |
 | `{number}` | the bare number |
-| `{percent}` | its share of the category's total, or of the whole in a pie |
-| `{total}` | the category's total, in the chart's format |
+| `{percent}` | its share of the category's total, of the whole in a pie, or of the first stage in a funnel |
+| `{total}` | the category's total, in the chart's format; in a waterfall the level after it, in a funnel the first stage |
+| `{step}` | in a funnel, its share of the stage before; empty for the first stage and in every other type |
 | `{index}`, `{count}` | which category, from 1, and how many there are |
 
 `data-chart-tone` on the tip is the point's tone, and colours its `.chart-tip-swatch`. A
@@ -265,8 +268,8 @@ are the app's. Reaching it by keyboard puts the reader on the first point.
 
 | Key | |
 |---|---|
-| ← → | The previous / next category, as drawn: right is the next one left to right, the previous one right to left. In a bar chart, the next / previous series. |
-| ↑ ↓ | The next / previous series at the same category. In a bar chart, the previous / next category. |
+| ← → | The previous / next category, as drawn: right is the next one left to right, the previous one right to left. In a bar chart and a funnel, the next / previous series. |
+| ↑ ↓ | The next / previous series at the same category. In a bar chart and a funnel, the previous / next category. |
 | Home, End | The first / last category. |
 | Enter, Space | Choose the point: `sedna-chart-select`. |
 | Escape | Let go of the point. |

@@ -22,11 +22,12 @@
      data-chart-json='{ "categories": ["Jan", "Feb"],
        "series": [{ "name": "2026", "tone": "1", "values": [1240, 1310] }] }'
 
-   Every shape lands here as { categories: [{ label, x, at, tone }], series: [{ name, tone,
+   Every shape lands here as { categories: [{ label, x, at, total, tone }], series: [{ name, tone,
    shape, line, values: [{ v, text }] }], limits: [{ name, v, text, tone }] }. `at` is the
-   category as it was written, which a time axis reads (21-time.js); the limits are 42-limits.js's.
+   category as it was written, which a time axis reads (21-time.js); the limits are 42-limits.js's, and
+   `total` is a waterfall's (43-flow.js).
    ─────────────────────────────────────────────────────────────────────────── */
-const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter'];
+const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter', 'waterfall', 'funnel'];
 const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted', 'brand', 'secret']);
 
 /* A marker shape per series, so a series is told apart by its shape as well as its
@@ -120,6 +121,7 @@ function fromTable(table) {
             label: text(cells[0].textContent),
             x: cellNumber(cells[0]),
             at: cellTime(cells[0]),
+            total: row.hasAttribute('data-chart-total'),
             tone: row.hasAttribute('data-tone') ? toneOf(row.getAttribute('data-tone'), null) : null,
         });
         series.forEach((s, i) => {
@@ -142,7 +144,7 @@ function fromObject(data, format) {
     if (!data || typeof data !== 'object') return nothing();
     const categories = (Array.isArray(data.categories) ? data.categories : []).map(c =>
         c !== null && typeof c === 'object'
-            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), at: c.x ?? c.label, bare: !text(c.label), tone: c.tone ? toneOf(c.tone, null) : null }
+            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), at: c.x ?? c.label, bare: !text(c.label), total: c.total === true, tone: c.tone ? toneOf(c.tone, null) : null }
             : { label: text(c), x: plainNumber(c), at: c, bare: true, tone: null });
     const series = (Array.isArray(data.series) ? data.series : []).map((s, i) => ({
         name: text(s && s.name),

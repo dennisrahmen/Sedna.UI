@@ -8,6 +8,7 @@
      column    a bar per value, side by side in its category; stacked with data-chart-stack
      bar       the same, lying down: categories run down the side
      scatter   a marker per value, at the category's own number across and the value up
+     waterfall, funnel   one series, in 43-flow.js
      pie       one series, a slice per category; donut is the same with a hole
 
    A single series in a column or a bar chart may colour a category on its own:
@@ -51,6 +52,7 @@ function drawMarks(c, g) {
     const n = cats.length;
     const v = L.values;
 
+    if (c.steps) { drawSteps(c, marks, L); return; }
     if (c.type === 'column' || c.type === 'bar') {
         const across = L.across;
         const abreast = stacked ? 1 : Math.max(1, shown.length);

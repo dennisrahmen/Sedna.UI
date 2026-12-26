@@ -369,7 +369,7 @@ scan a barcode | absent:barcode
 code editor | absent:code-editor
 watermark | absent:watermark
 radar chart | absent:other-charts
-funnel chart | absent:other-charts
-waterfall chart | absent:other-charts
+funnel chart | /chart
+waterfall chart | /chart
 xylophone quantum | none
 asdfghjk | none

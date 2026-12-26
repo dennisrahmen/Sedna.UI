@@ -30,7 +30,7 @@
       { "text": "Work with a known figure of done", "instead": "/progress#determinate-and-indeterminate" }
     ],
     "goals": [ "show-what-an-agent-is-doing", "highlight-what-the-agent-is-on", "show-an-answer-being-written", "mark-ai-generated-content", "show-how-sure-the-agent-is", "show-context-usage", "mark-ai-generated-values" ],
-    "stamp": "e9207da5776c50a8"
+    "stamp": "48aa9c87bf767f27"
   },
   {
     "page": "/agent-avatar",
@@ -47,7 +47,7 @@
       { "text": "A person", "instead": "/avatar" }
     ],
     "goals": [ "tell-agents-apart", "talk-to-an-agent" ],
-    "stamp": "94724a2d92227c53"
+    "stamp": "be48ccb39befe043"
   },
   {
     "page": "/mochi",
@@ -65,7 +65,7 @@
       { "text": "A guided tour of the page", "instead": "/spotlight" }
     ],
     "goals": [ "give-the-agent-a-character", "perch-a-mascot-on-the-page" ],
-    "stamp": "60b6a2566e2318d1"
+    "stamp": "4106c363ec275b5e"
   },
   {
     "page": "/agent-steps",
