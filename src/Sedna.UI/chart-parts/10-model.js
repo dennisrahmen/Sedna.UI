@@ -22,10 +22,12 @@
      data-chart-json='{ "categories": ["Jan", "Feb"],
        "series": [{ "name": "2026", "tone": "1", "values": [1240, 1310] }] }'
 
-   Every shape lands here as { categories: [{ label, x, tone }], series: [{ name, tone,
-   shape, line, values: [{ v, text }] }] }.
+   Every shape lands here as { categories: [{ label, x, at, total, tone }], series: [{ name, tone,
+   shape, line, values: [{ v, text }] }], limits: [{ name, v, text, tone }] }. `at` is the
+   category as it was written, which a time axis reads (21-time.js); the limits are 42-limits.js's, and
+   `total` is a waterfall's (43-flow.js).
    ─────────────────────────────────────────────────────────────────────────── */
-const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter'];
+const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter', 'waterfall', 'funnel'];
 const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted', 'brand', 'secret']);
 
 /* A marker shape per series, so a series is told apart by its shape as well as its
@@ -91,9 +93,17 @@ function cellNumber(cell) {
     return plainNumber(cell.hasAttribute('data-value') ? cell.getAttribute('data-value') : cell.textContent);
 }
 
+/* A category's time as the app wrote it: the cell's value, a `<time>`'s, or the cell's text. */
+function cellTime(cell) {
+    const time = cell.querySelector('time[datetime]');
+    return cell.getAttribute('data-value') ?? (time ? time.getAttribute('datetime') : text(cell.textContent));
+}
+
+const nothing = () => ({ categories: [], series: [], limits: [] });
+
 function fromTable(table) {
     const head = table.tHead && table.tHead.rows.length ? table.tHead.rows[0] : table.rows[0];
-    if (!head) return { categories: [], series: [] };
+    if (!head) return nothing();
     const series = Array.from(head.cells).slice(1).map((th, i) => ({
         name: text(th.textContent),
         tone: toneOf(th.getAttribute('data-tone'), toneAt(i)),
@@ -110,6 +120,8 @@ function fromTable(table) {
         categories.push({
             label: text(cells[0].textContent),
             x: cellNumber(cells[0]),
+            at: cellTime(cells[0]),
+            total: row.hasAttribute('data-chart-total'),
             tone: row.hasAttribute('data-tone') ? toneOf(row.getAttribute('data-tone'), null) : null,
         });
         series.forEach((s, i) => {
@@ -117,17 +129,23 @@ function fromTable(table) {
             s.values.push(cell ? { v: cellNumber(cell), text: text(cell.textContent) } : { v: null, text: '' });
         });
     }
-    return { categories, series };
+    const limits = [];
+    for (const row of table.tFoot ? Array.from(table.tFoot.rows) : []) {
+        if (!row.hasAttribute('data-chart-limit') || row.cells.length < 2) continue;
+        const v = cellNumber(row.cells[1]);
+        if (v !== null) limits.push({ name: text(row.cells[0].textContent), v, text: text(row.cells[1].textContent), tone: toneOf(row.getAttribute('data-tone'), 'muted') });
+    }
+    return { categories, series, limits };
 }
 
 /* The JSON shape, and what `set(data)` takes. A category is a label or { label, x,
    tone }; a value is a number, null, or { value, text }. */
 function fromObject(data, format) {
-    if (!data || typeof data !== 'object') return { categories: [], series: [] };
+    if (!data || typeof data !== 'object') return nothing();
     const categories = (Array.isArray(data.categories) ? data.categories : []).map(c =>
         c !== null && typeof c === 'object'
-            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), tone: c.tone ? toneOf(c.tone, null) : null }
-            : { label: text(c), x: plainNumber(c), tone: null });
+            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), at: c.x ?? c.label, bare: !text(c.label), total: c.total === true, tone: c.tone ? toneOf(c.tone, null) : null }
+            : { label: text(c), x: plainNumber(c), at: c, bare: true, tone: null });
     const series = (Array.isArray(data.series) ? data.series : []).map((s, i) => ({
         name: text(s && s.name),
         tone: toneOf(s && s.tone, toneAt(i)),
@@ -140,7 +158,11 @@ function fromObject(data, format) {
             return { v, text: said || (v === null ? '' : format.value(v)) };
         }),
     }));
-    return { categories, series };
+    const limits = (Array.isArray(data.limits) ? data.limits : []).map(l => ({
+        name: text(l && l.name), v: plainNumber(l && l.value), tone: toneOf(l && l.tone, 'muted'), text: text(l && l.text),
+    })).filter(l => l.v !== null);
+    for (const l of limits) if (!l.text) l.text = format.value(l.v);
+    return { categories, series, limits };
 }
 
 function readJson(raw) {
@@ -165,7 +187,7 @@ function dataOf(c) {
     if (c.given) return fromObject(c.given, c.format);
     if (c.el.hasAttribute('data-chart-json')) return fromObject(readJson(c.el.getAttribute('data-chart-json')), c.format);
     const table = c.el.querySelector('table[data-chart-data]');
-    return table ? fromTable(table) : { categories: [], series: [] };
+    return table ? fromTable(table) : nothing();
 }
 
 function typeOf(el) {

@@ -53,6 +53,7 @@ public class CheckMarkupTests(CatalogueAppFixture app)
     [InlineData("""<nav class="pagination"><span class="page-link" role="link">Next</span></nav>""", "wrong-element")]
     [InlineData("""<div class="card"><div class="modal-footer"><button class="btn" type="button">OK</button></div></div>""", "wrong-place")]
     [InlineData("""<button class="btn btn--icon" type="button"><i class="ri-close-line"></i></button>""", "missing-name")]
+    [InlineData("""<button class="btn btn--icon" type="button" aria-hidden="true"><i class="ri-close-line"></i></button>""", "missing-name")]
     [InlineData("""<div class="card"><input class="form-input" type="text" /></div>""", "missing-name")]
     [InlineData("""<div class="tabs" role="tablist"><button class="tab" role="tab" type="button">All</button></div>""", "missing-name")]
     [InlineData("""<dialog class="modal" id="ask"><h2>Delete?</h2></dialog>""", "missing-name")]

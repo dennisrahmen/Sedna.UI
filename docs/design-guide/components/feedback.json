@@ -34,7 +34,7 @@
       { "text": "An action that ended on another page, after a redirect", "instead": "/banner#after-a-redirect" }
     ],
     "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect", "undo-an-action" ],
-    "stamp": "ae7c22e47a3427bb"
+    "stamp": "257286b01f0eaefe"
   },
   {
     "page": "/notifications",
@@ -54,7 +54,7 @@
       { "text": "The history of one record, told as events", "instead": "/timeline" }
     ],
     "goals": [ "catch-up-on-notifications", "announce-something-that-arrived", "show-an-unread-count" ],
-    "stamp": "784e4be39087fec7"
+    "stamp": "f45bfc22813f6270"
   },
   {
     "page": "/progress",
@@ -73,7 +73,7 @@
       { "text": "The steps of a task the reader moves through", "instead": "/collections#step-indicator" }
     ],
     "goals": [ "show-progress-of-a-job", "show-busy-state", "list-running-jobs", "show-route-progress", "show-app-starting", "show-saving-then-saved", "show-usage-against-a-limit", "follow-an-agents-plan", "follow-uploads" ],
-    "stamp": "f2696d5e4ca53ba7"
+    "stamp": "f3e5d2f26e75cbcc"
   },
   {
     "page": "/skeleton",

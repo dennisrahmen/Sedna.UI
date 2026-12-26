@@ -20,7 +20,7 @@
       { "text": "A block of code or output to copy", "instead": "/code-blocks" }
     ],
     "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "welcome-before-the-sign-in", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
-    "stamp": "31f284d4dfefc050"
+    "stamp": "25c70e9c753f3f44"
   },
   {
     "page": "/page-navigation",
@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "90479243ece10434"
+    "stamp": "5d1c190f86a86d34"
   },
   {
     "page": "/breadcrumbs",
@@ -151,7 +151,7 @@
       { "text": "Views the reader switches between", "instead": "/tabs" },
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
-    "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
+    "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps", "import-a-file" ],
     "stamp": "a6307ea791b8ca3c"
   },
   {
@@ -169,7 +169,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "22bb77651c5cad03"
+    "stamp": "ff2212e232a585b5"
   },
   {
     "page": "/timeline",
@@ -207,7 +207,7 @@
       { "text": "Sections the reader reads one after another", "instead": "/page-navigation" },
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
-    "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything" ],
-    "stamp": "4c485f397b52cb8d"
+    "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything", "work-on-several-documents" ],
+    "stamp": "ec776296c1b8d40f"
   }
 ]

@@ -178,6 +178,8 @@ public class EngineNeedsTests
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("chart-parts/20-scale.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 4),
+        new("chart-parts/21-time.js", "catch", "Both",
+            "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("editor-parts/30-toolbar.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("editor-parts/40-link.js", "closest?.(", "Both",

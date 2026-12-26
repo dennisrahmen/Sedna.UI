@@ -1,5 +1,5 @@
 /* ── Chart ────────────────────────────────────────────────────────────────────
-   Lines, areas, columns, bars, pies, donuts and scatters, drawn in SVG from the app's
+   Lines, areas, columns, bars, pies, donuts, scatters, waterfalls and funnels, drawn in SVG from the app's
    own table. The drawing is a tier 3 surface (docs/surfaces.md, docs/charts.md); the
    frame around it — the legend, the tooltip, the wait, the empty state, the card it
    sits in — is the app's markup, and this file styles both:
@@ -141,6 +141,24 @@
 .chart-marker--active { stroke-width: 2; }
 /* Slices are parted by the ground they sit on, so neighbours never touch. */
 .chart-slice { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 2; stroke-linejoin: round; }
+
+/* Between a waterfall's columns the level, and between a funnel's bars the narrowing. */
+.chart-join { stroke: var(--fg-soft); stroke-width: 1; }
+.chart-taper { fill: var(--series-ink); fill-opacity: 0.18; }
+/* A funnel's values, down its far side. */
+.chart-figure { fill: var(--fg); font-variant-numeric: tabular-nums; }
+
+/* A target or a limit: a broken line over the marks, its name on a little of the ground so that it
+   reads over whatever it crosses. */
+.chart-limit { stroke: var(--series-ink); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
+.chart-limit-name {
+    fill: var(--fg-soft);
+    paint-order: stroke;
+    stroke: var(--series-gap, var(--surface-here, var(--bg)));
+    stroke-width: 4;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
 
 /* The point the reader is on: a ring, and its category marked under the marks. */
 .chart-ring {

@@ -86,4 +86,23 @@ public static class SednaTabs
         if (focusable) attributes["tabindex"] = shown ? "0" : "-1";
         return attributes;
     }
+
+    /// <summary>Which tab is selected once one has been closed: for tabs the reader can close.</summary>
+    /// <param name="keys">The keys of the open tabs in their order, the closing one still among them.</param>
+    /// <param name="closing">The key of the tab that closes.</param>
+    /// <param name="selected">The app's selected key.</param>
+    /// <returns>
+    /// The selected key, unchanged when another tab closes; when the selected one does, the tab after it, or
+    /// the one before it at the end of the strip; <c>null</c> when no tab is left.
+    /// </returns>
+    /// <remarks>Call it before the tab is removed. The script moves the focus to the tab this selects.</remarks>
+    public static string? AfterClosing(IEnumerable<string> keys, string closing, string? selected)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (!string.Equals(closing, selected, StringComparison.Ordinal)) return selected;
+        var all = keys.ToList();
+        var at = all.IndexOf(closing);
+        if (at < 0) return all.FirstOrDefault();
+        return at + 1 < all.Count ? all[at + 1] : at > 0 ? all[at - 1] : null;
+    }
 }

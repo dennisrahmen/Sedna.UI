@@ -1,0 +1,204 @@
+<!-- cut: the link back and the page head -->
+<a class="back-link" href="#"><i class="ri-arrow-left-line"></i> <span>Customers</span></a>
+
+<div class="page-head">
+    <div class="page-head-text">
+        <h1>Import customers</h1>
+        <p>Nothing is saved until the last step.</p>
+    </div>
+</div>
+<!-- /cut -->
+
+<ol role="list" class="steps" aria-label="Progress">
+    @for (var i = 0; i < Steps.Length; i++)
+    {
+        <li data-state="@(i < _step ? "done" : null)" aria-current="@(i == _step ? "step" : null)">
+            @if (i < _step) { <span class="visually-hidden">Completed: </span> }@Steps[i]
+        </li>
+    }
+</ol>
+
+<section class="card" aria-labelledby="import-title">
+    <div class="card-head"><h2 id="import-title" tabindex="-1" @ref="_title">@Titles[_step]</h2></div>
+    <div class="card-body sedna-stack">
+        @if (_problem is not null)
+        {
+            <div class="alert alert--danger" role="alert"><i class="ri-error-warning-line"></i> <div>@_problem</div></div>
+        }
+        @switch (_step)
+        {
+            case 0:
+                <label class="dropzone dropzone--lg" data-dropzone>
+                    <InputFile accept=".csv" OnChange="Choose" />
+                    <i class="ri-upload-cloud-2-line"></i>
+                    <span>Drop the file here, or click to choose</span>
+                    <span class="form-hint">CSV with the column names in its first row, up to 5 MB</span>
+                </label>
+                <!-- cut: a button for the sample file -->
+                <div class="form-actions">
+                    <button class="btn" type="button" @onclick="UseSample"><i class="ri-file-text-line"></i> <span>Try it with a sample file</span></button>
+                </div>
+                <!-- /cut -->
+                break;
+
+            case 1:
+                <p>Rows in @_file: @_rows.Count. Columns with a known name are matched already.</p>
+                <table class="table table--stack" aria-label="Columns of the file">
+                    <thead><tr><th scope="col">Column</th><th scope="col">First value</th><th scope="col">Goes into</th></tr></thead>
+                    <tbody>
+                        @for (var c = 0; c < _columns.Length; c++)
+                        {
+                            var column = c;
+                            <tr @key="column">
+                                <td data-label="Column">@_columns[column]</td>
+                                <td data-label="First value">@Cell(_rows[0], column)</td>
+                                <td data-label="Goes into">
+                                    <select class="form-select" aria-label="@($"{_columns[column]} goes into")" @bind="_goesInto[column]">
+                                        <option value="">Do not import</option>
+                                        @foreach (var field in Fields) { <option>@field</option> }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="form-actions">
+                    <button class="btn" type="button" @onclick="() => Go(0)">Back</button>
+                    <button class="btn btn--brand btn--solid" type="button" @onclick="Check">Check the rows</button>
+                </div>
+                break;
+
+            case 2:
+                <p>
+                    <span class="badge badge--go">@(_rows.Count - _wrong.Count) ready</span>
+                    <span class="badge @(_wrong.Count > 0 ? "badge--danger" : null)">@_wrong.Count left out</span>
+                </p>
+                @if (_wrong.Count > 0)
+                {
+                    <table class="table table--stack" aria-label="Rows that are left out">
+                        <thead><tr><th scope="col">Row</th><th scope="col">Name</th><th scope="col">Reason</th></tr></thead>
+                        <tbody>
+                            @foreach (var (row, name, reason) in _wrong)
+                            {
+                                <tr><td data-label="Row">@row</td><td data-label="Name">@name</td><td data-label="Reason">@reason</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                <div class="form-actions">
+                    <button class="btn" type="button" @onclick="() => Go(1)">Back</button>
+                    <button class="btn btn--go btn--solid" type="button" disabled="@(_wrong.Count == _rows.Count)" @onclick="() => Go(3)">
+                        Import ready rows
+                    </button>
+                </div>
+                break;
+
+            default:
+                <!-- cut: how many were added, and where to go next -->
+                <div class="alert alert--go">
+                    <i class="ri-checkbox-circle-line"></i>
+                    <div><strong>Customers added: @(_rows.Count - _wrong.Count).</strong> Rows left out: @_wrong.Count.</div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn" type="button" @onclick="() => Go(0)">Import another file</button>
+                    <a class="btn btn--brand btn--solid" href="#">Open the customers</a>
+                </div>
+                <!-- /cut -->
+                break;
+        }
+    </div>
+</section>
+
+@code {
+    private static readonly string[] Steps = ["File", "Columns", "Check", "Result"];
+    private static readonly string[] Titles = ["Which file?", "Where does each column go?", "Is everything right?", "Import finished"];
+    private static readonly string[] Fields = ["Name", "E-mail", "City"];
+
+    // Names a column is known by; the reader matches the rest.
+    private static readonly Dictionary<string, string> Known = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Name"] = "Name", ["Customer"] = "Name", ["E-mail"] = "E-mail", ["Mail"] = "E-mail", ["City"] = "City", ["Town"] = "City",
+    };
+
+    private ElementReference _title;
+    private int _step;
+    private bool _moved;
+    private string? _problem;
+    private string _file = "";
+    private string[] _columns = [];
+    private string[] _goesInto = [];
+    private List<string[]> _rows = [];
+    private List<(int Row, string Name, string Reason)> _wrong = [];
+
+    private async Task Choose(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            using var reader = new StreamReader(e.File.OpenReadStream(maxAllowedSize: 5_000_000));
+            Read(e.File.Name, await reader.ReadToEndAsync());
+        }
+        catch (IOException)
+        {
+            _problem = $"{e.File.Name} is larger than 5 MB, or could not be read.";
+        }
+    }
+
+    // cut: the sample file
+    private void UseSample() => Read("customers.csv", """
+        Customer;Mail;Town;Fax
+        Alex Fischer;alex.fischer@example.com;Bremen;-
+        Priya Nair;priya.nair@example.org;Leeds;-
+        Jordan Weiss;;Graz;-
+        Rin Nakamura;rin.nakamura@example.net;Osaka;-
+        Tomás Ferreira;tomas.ferreira;Porto;-
+        """);
+    // /cut
+
+    // A real file has quoted cells: read it with the CSV reader your app uses.
+    private void Read(string name, string text)
+    {
+        var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length < 2)
+        {
+            _problem = $"{name} has no rows under its column names.";
+            return;
+        }
+        var separator = lines[0].Contains(';', StringComparison.Ordinal) ? ';' : ',';
+        _file = name;
+        _columns = lines[0].Split(separator, StringSplitOptions.TrimEntries);
+        _rows = [.. lines.Skip(1).Select(line => line.Split(separator, StringSplitOptions.TrimEntries))];
+        _goesInto = [.. _columns.Select(column => Known.GetValueOrDefault(column, ""))];
+        Go(1);
+    }
+
+    private void Check()
+    {
+        var twice = Fields.FirstOrDefault(field => _goesInto.Count(f => f == field) > 1);
+        var missing = Fields.Take(2).FirstOrDefault(field => !_goesInto.Contains(field));
+        _problem = twice is not null ? $"Two columns go into {twice}. Choose one of them."
+            : missing is not null ? $"Choose the column that goes into {missing}." : null;
+        if (_problem is not null) return;
+
+        // The row number the reader sees in the file.
+        _wrong = [.. _rows.Select((row, i) => (i + 2, Value(row, "Name"), Reason(row))).Where(r => r.Item3 != "")];
+        Go(2);
+    }
+
+    private string Reason(string[] row) =>
+        Value(row, "Name") == "" ? "The name is missing."
+        : Value(row, "E-mail") is var mail && mail == "" ? "The e-mail address is missing."
+        : !mail.Contains('@', StringComparison.Ordinal) ? $"{mail} is not an e-mail address." : "";
+
+    private string Value(string[] row, string field) => Cell(row, Array.IndexOf(_goesInto, field));
+    private static string Cell(string[] row, int column) => column >= 0 && column < row.Length ? row[column] : "";
+
+    private void Go(int step) => (_step, _problem, _moved) = (step, null, true);
+
+    // The reader follows the step: focus goes to its heading.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_moved) return;
+        _moved = false;
+        await _title.FocusAsync();
+    }
+}

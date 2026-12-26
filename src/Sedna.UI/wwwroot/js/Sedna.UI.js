@@ -5462,6 +5462,38 @@ window.sednaUi = window.sednaUi || {};
             }
         }
     }
+    var closing = null;
+    document.addEventListener('click', function (e) {
+        var button = e.target instanceof Element ? e.target.closest('.tab-close, [data-tab-close]') : null;
+        if (!button || isOff(button)) return;
+        var item = button.closest('.tab-item'), panel = button.closest('[role="tabpanel"]');
+        var tab = item ? item.querySelector('[role="tab"]')
+            : panel && panel.id ? document.querySelector('[data-tabs] [role="tab"][aria-controls="' + CSS.escape(panel.id) + '"]') : null;
+        var list = tab && tab.closest('[data-tabs]');
+        if (!list) return;
+        var all = list.querySelectorAll('[role="tab"]');
+        closing = { list: list, count: all.length, at: Array.prototype.indexOf.call(all, tab) };
+    }, true);
+    function closed() {
+        if (!closing) return;
+        var list = closing.list, at = closing.at;
+        if (!list.isConnected) { closing = null; return; }
+        var all = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+        if (all.length >= closing.count) return;
+        closing = null;
+        var now = list.querySelector('[role="tab"][aria-selected="true"]');
+        if (!now) {
+            now = all.slice(at).concat(all.slice(0, at).reverse()).filter(function (t) { return !isOff(t); })[0];
+            if (now && !managed(list)) select(list, now);
+        }
+        var active = document.activeElement;
+        if (active && active !== document.body && !list.contains(active)) return;
+        var bar = list.closest('.tabs-bar');
+        var to = now || (bar && bar.querySelector('button:not(:disabled)'));
+        if (!to) return;
+        to.focus({ preventScroll: true });
+        if (now) reveal(now);
+    }
     function managed(list) { return list.getAttribute('data-tabs') === 'managed'; }
     ui.tabs = {
         select: function (tabOrPanelId) {
@@ -5506,15 +5538,26 @@ window.sednaUi = window.sednaUi || {};
             if (now) bringIn(strips[i], now);
         }
     }
+    function showAdded(node) {
+        var strip = node.closest('.tabs[data-tabs]');
+        if (!strip || strip === node) return;
+        var tab = node.matches('[role="tab"]') ? node : node.querySelector('[role="tab"]');
+        if (tab && tab.getAttribute('aria-selected') === 'true') bringIn(strip, tab);
+    }
     function watch() {
         showCurrent();
         syncPanels();
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 for (var j = 0; j < records[i].addedNodes.length; j++) {
-                    if (records[i].addedNodes[j].nodeType === 1) { showCurrent(records[i].addedNodes[j]); syncPanels(records[i].addedNodes[j]); }
+                    var node = records[i].addedNodes[j];
+                    if (node.nodeType !== 1) continue;
+                    showCurrent(node);
+                    syncPanels(node);
+                    showAdded(node);
                 }
             }
+            closed();
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
@@ -5524,6 +5567,14 @@ window.sednaUi = window.sednaUi || {};
         var tab = e.target.closest('[data-tabs] [role="tab"]');
         if (!tab) return;
         var list = tab.closest('[data-tabs]');
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+            var item = tab.closest('.tab-item');
+            var close = item && item.querySelector('.tab-close');
+            if (!close || isOff(close)) return;
+            e.preventDefault();
+            if (!e.repeat) close.click();
+            return;
+        }
         var tabs = tabsIn(list);
         var at = tabs.indexOf(tab);
         if (at < 0) return;

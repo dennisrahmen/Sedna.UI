@@ -32,6 +32,7 @@
             <tr><td><a href="#detail-page">Detail page</a></td><td>Read one record and act on it</td></tr>
             <tr><td><a href="#create-or-edit-page">Create or edit page</a></td><td>Make a record, or change one</td></tr>
             <tr><td><a href="#step-in-a-longer-task">Step in a longer task</a></td><td>Do something that takes several decisions</td></tr>
+            <tr><td><a href="#import-a-file">Import a file</a></td><td>Bring in many records at once from a file they have</td></tr>
             <tr><td><a href="#start-page">Start page</a></td><td>Learn what the site offers, and where to go next</td></tr>
             <tr><td><a href="#list-beside-its-record">List beside its record</a></td><td>Work through many records one after another</td></tr>
             <tr><td><a href="#settings-page">Settings page</a></td><td>Change how the app behaves for them</td></tr>
@@ -169,6 +170,21 @@
             chosen says why where it is shown, rather than disappearing. For a long form a reader fills in
             over several sittings, use a task list instead &mdash; see
             <a href="/form-flow">Multi-page forms</a>.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.ImportFile" Title="Import a file" Shell="Customers">
+        <p>
+            <strong>Live &mdash; press &ldquo;Try it with a sample file&rdquo;, or choose a CSV of your own; it stays in
+            this demo.</strong> Four steps: the file, where each of its columns goes, the rows that will not come in and
+            why, and what happened. A <a href="/form-file#dropzone-and-file-list"><code>.dropzone</code></a> takes the file,
+            <a href="/collections#step-indicator"><code>.steps</code></a> says how far is left, and a
+            <code>.table--stack</code> with a select per column does the matching, on a phone too.
+        </p>
+        <p>
+            Match the columns whose names you know, and show the first value beside each, because the reader
+            recognises the value sooner than the name. Say which row is wrong by its number in the file, import
+            the right ones without it, and save nothing before the last button.
         </p>
     </CatExample>
 

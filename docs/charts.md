@@ -1,6 +1,6 @@
 # Charts
 
-Lines, areas, columns, bars, pies, donuts and scatters, drawn in SVG from a table the app writes. A
+Lines, areas, columns, bars, pies, donuts, scatters, waterfalls and funnels, drawn in SVG from a table the app writes. A
 tier 3 surface — see [surfaces.md](surfaces.md) — delivered **drawn**: the library's own module draws
 it, with no engine behind it. The catalogue's **Charts** page shows every part of this running; this
 file is the reference.
@@ -57,7 +57,7 @@ an attribute, so a Blazor component binds it and a render redraws the chart:
 </div>
 ```
 
-A category is a label or `{ "label", "x", "tone" }`; a value is a number, `null`, or
+A category is a label or `{ "label", "x", "tone", "total" }`; a value is a number, `null`, or
 `{ "value", "text" }`. A value given as a bare number is said in the chart's format. With no table there
 is no text alternative but the chart's own `aria-label`, so name what the data shows in it.
 
@@ -67,13 +67,14 @@ On the `[data-chart]` element:
 
 | Attribute | Values | |
 |---|---|---|
-| `data-chart` | `line` (default), `area`, `column`, `bar`, `pie`, `donut`, `scatter` | The type. Changing it redraws. |
+| `data-chart` | `line` (default), `area`, `column`, `bar`, `pie`, `donut`, `scatter`, `waterfall`, `funnel` | The type. Changing it redraws. |
 | `data-chart-stack` | — | Stack the series of a `column`, `bar` or `area` chart rather than setting them side by side or over each other. In a stacked column or bar only the outer end of the whole stack is rounded — the segments join square and the end on the baseline is square; negative values stack the other way and are rounded at their own outer end. |
 | `data-chart-min`, `data-chart-max` | a number | Fix an end of the value axis. Otherwise it takes in zero: a bar that does not start at zero misstates its value. A bar and an area past the end are cut there; a chart with nothing inside the ends is empty. |
 | `data-chart-min="auto"` | — | A `line` or a `scatter` starts near its lowest value instead of at zero. |
 | `data-chart-format` | JSON `Intl.NumberFormat` options | How the axis writes its numbers, and a value given as a bare number: `{"notation":"compact"}`, `{"style":"currency","currency":"EUR"}`, `{"style":"percent"}`. In the page's language, from the nearest `lang`. |
 | `data-chart-x-label`, `data-chart-y-label` | words | What the axis across and the axis up measure, with the unit: "Request size (KB)". Drawn at the end of the axis. A scatter needs both; most other charts say it in their heading. |
 | `data-chart-patterns` | — or `none` | Fill bars, areas and slices with a pattern for each tone, for a page printed without colour. A reader who asked for more contrast, or whose browser paints in its own colours, gets them without it; `none` refuses them. The legend's `--block` swatches follow inside the `[data-chart-frame]`. |
+| `data-chart-time` | — or a time zone | Place the categories of a `line`, an `area` or a `scatter` by their time — see [A time axis](#a-time-axis). |
 | `data-chart-eager` | — | Start at once instead of when scrolled near. |
 
 On a header cell, a series: `data-tone` — `1`–`6`, `go`, `warn`, `danger`, `info`, `muted`, `brand` or
@@ -82,6 +83,46 @@ order — `data-shape`, its marker: `circle`, `square`, `diamond`, `triangle`, `
 in that order by default — and `data-line`, its line: `solid`, `dashed` or `dotted`. In JSON these are
 `tone`, `shape` and `line` on the series. On a body row, `data-tone` colours that category alone: a pie's slice, or one column
 of a chart with a single series.
+
+### A target or a limit
+
+A row in the table's foot marked `data-chart-limit` draws a broken line across the plot at one value:
+
+```html
+<tfoot>
+    <tr data-chart-limit data-tone="danger"><th scope="row">Limit</th><td colspan="2">1500</td></tr>
+</tfoot>
+```
+
+The heading is its name, the first cell its value, read as every cell is, and `data-tone` its colour, `muted`
+without one. The name and the cell's text stand beside the line. In JSON it is
+`"limits": [{ "name": "Limit", "value": 1500, "tone": "danger", "text": "1,500" }]`, and the chart's
+`aria-label` has to say it, because there is no table to read it from.
+
+The value axis takes the line in, so a target above every value is on the chart; one past a fixed
+`data-chart-min` or `data-chart-max` is not drawn. In a `bar` chart it stands upright, with its name over the
+plot. A pie and a donut draw none, and neither does a foot row without the attribute, such as a total.
+
+### A time axis
+
+`data-chart-time` places each category by its time instead of one after another, so readings taken at uneven
+times stand as far apart as they were:
+
+```html
+<div class="chart" data-chart="line" data-chart-time …>
+    … <tr><th scope="row"><time datetime="2026-03-02T09:10">2 March, 09:10</time></th><td>4.8</td></tr> …
+```
+
+- **The time** is the heading's `data-value`, else the `datetime` of a `<time>` in it, else its text; in JSON a
+  category's `x`, else its label. It is ISO 8601: a month, a day, or a day and a time. The rows stand in the order
+  of their times. What the tooltip and the announcement say is the heading's own text; a category that JSON gives
+  as a time alone is named in the page's language.
+- **The clock.** A time with no offset is drawn as written. One with an offset or `Z` is shown on the reader's
+  clock, or on the one the attribute names: `data-chart-time="Europe/Berlin"`.
+- **The labels** stand at whole seconds, minutes, hours, days, weeks, months or years, the finest there is room
+  for. Among hours a midnight says its day, and among months a January its year.
+
+A column, a bar and a pie keep their categories in a row, and the console says so.
 
 ### How many series
 
@@ -102,6 +143,8 @@ A column is at most 48px wide, so a chart with two categories still draws column
 | `bar` | The same lying down: categories run down the side. For long category names. |
 | `scatter` | A marker per value, at the category's own number across — its `<th>`'s `data-value` or text — and the value up. |
 | `pie`, `donut` | The first series shown, a slice per category, from twelve o'clock clockwise. Slices take `1` to `6` in order unless a row names its tone. |
+| `waterfall` | The first series shown, each row a change: its column starts where the one before ended. A row marked `data-chart-total` stands on zero; its value is the level there, and an empty cell takes the level so far. A rise takes the series' tone, a fall `2`, a total `muted`, unless a row names its tone. |
+| `funnel` | The first series shown, each row a stage: a bar in the middle as long as its value, joined to the next, with the stage's name before it and its value after it. It has no value axis and draws no limit. |
 
 Right to left, the categories run from the right, the value axis's numbers sit on the right and a bar
 grows from the right. The value axis still rises upwards.
@@ -152,7 +195,7 @@ grows from the right. The value axis still rises upwards.
 The classes on the drawing are the script's — `.chart-svg`, `.chart-grid`, `.chart-axis`,
 `.chart-tick`, `.chart-category`, `.chart-axis-name`, `.chart-mark`, `.chart-pattern`, `.chart-line`,
 `.chart-line--dashed`, `.chart-line--dotted`, `.chart-area`, `.chart-bar`,
-`.chart-marker`, `.chart-marker--active`, `.chart-slice`, `.chart-ring`, `.chart-guide` and
+`.chart-marker`, `.chart-marker--active`, `.chart-slice`, `.chart-joins`, `.chart-join`, `.chart-taper`, `.chart-figure`, `.chart-limits`, `.chart-limit`, `.chart-limit-name`, `.chart-ring`, `.chart-guide` and
 `.chart-band`. An app never writes one, and may restyle one from its own stylesheet like any class.
 
 `data-chart-state` on the element says where it is — `ready`, or `empty` when the data holds no value —
@@ -201,8 +244,9 @@ for the tooltip and the announcements alike:
 | `{category}` | the category's label, its row heading |
 | `{value}` | the value as the app wrote it, the cell's text |
 | `{number}` | the bare number |
-| `{percent}` | its share of the category's total, or of the whole in a pie |
-| `{total}` | the category's total, in the chart's format |
+| `{percent}` | its share of the category's total, of the whole in a pie, or of the first stage in a funnel |
+| `{total}` | the category's total, in the chart's format; in a waterfall the level after it, in a funnel the first stage |
+| `{step}` | in a funnel, its share of the stage before; empty for the first stage and in every other type |
 | `{index}`, `{count}` | which category, from 1, and how many there are |
 
 `data-chart-tone` on the tip is the point's tone, and colours its `.chart-tip-swatch`. A
@@ -224,8 +268,8 @@ are the app's. Reaching it by keyboard puts the reader on the first point.
 
 | Key | |
 |---|---|
-| ← → | The previous / next category, as drawn: right is the next one left to right, the previous one right to left. In a bar chart, the next / previous series. |
-| ↑ ↓ | The next / previous series at the same category. In a bar chart, the previous / next category. |
+| ← → | The previous / next category, as drawn: right is the next one left to right, the previous one right to left. In a bar chart and a funnel, the next / previous series. |
+| ↑ ↓ | The next / previous series at the same category. In a bar chart and a funnel, the previous / next category. |
 | Home, End | The first / last category. |
 | Enter, Space | Choose the point: `sedna-chart-select`. |
 | Escape | Let go of the point. |
@@ -267,7 +311,7 @@ starts every chart in `root` at once.
 |---|---|
 | `element` | The chart's element. |
 | `type` | The type drawn. |
-| `data` | The data drawn, as `{ categories, series: [{ name, tone, hidden, values }] }`. |
+| `data` | The data drawn, as `{ categories, series: [{ name, tone, hidden, values }], limits: [{ name, tone, value }] }`. |
 | `set(data)` | Draws this data — the JSON shape — instead of the markup's, until `reset()`. |
 | `reset()` | Back to the markup's data. |
 | `toggle(name, shown)` | Hides or shows a series by its name, a slice by its category in a pie; returns whether it is shown. |
