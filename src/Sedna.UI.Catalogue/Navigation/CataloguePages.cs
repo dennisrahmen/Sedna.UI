@@ -335,11 +335,7 @@ internal static class CataloguePages
 
         new("/chart", Data, "Charts", "ri-bar-chart-2-line",
             "Lines, areas, columns, bars, pies and scatters drawn from the app's own table, with a tooltip, a legend and the keyboard.",
-<<<<<<< HEAD
-            "chart charts data-chart line area column bar pie donut scatter waterfall bridge funnel conversion stages stacked stack axis axes ticks gridlines legend tooltip series colour shape marker keyboard screen reader accessible table text alternative svg chart-data chart-plot chart-tip chart-legend chart-key chart-swatch chart-total chart-wait chart-empty sedna-chart-select data-chart-toggle data-chart-format intl number format compact currency percent rtl reduced motion",
-=======
-            "chart charts data-chart line area column bar pie donut scatter stacked stack axis axes ticks gridlines legend tooltip series colour shape marker keyboard screen reader accessible table text alternative svg chart-data chart-plot chart-tip chart-legend chart-key chart-swatch chart-total chart-wait chart-empty sedna-chart-select data-chart-toggle data-chart-format intl number format compact currency percent rtl reduced motion chart-limits chart-limit chart-limit-name",
->>>>>>> feat/chart-limit-time
+            "chart charts data-chart line area column bar pie donut scatter waterfall bridge funnel conversion stages stacked stack axis axes ticks gridlines legend tooltip series colour shape marker keyboard screen reader accessible table text alternative svg chart-data chart-plot chart-tip chart-legend chart-key chart-swatch chart-total chart-wait chart-empty sedna-chart-select data-chart-toggle data-chart-format intl number format compact currency percent rtl reduced motion chart-limits chart-limit chart-limit-name chart-joins chart-join chart-taper chart-figure",
             Section: Charts),
 
         new("/graph", Data, "Graph", "ri-share-circle-line",
