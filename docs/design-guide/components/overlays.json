@@ -39,7 +39,7 @@
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
     "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant", "keep-working-while-a-question-waits" ],
-    "stamp": "f292bd46eea70ed0"
+    "stamp": "e8e0208e8fc120cd"
   },
   {
     "page": "/palette",

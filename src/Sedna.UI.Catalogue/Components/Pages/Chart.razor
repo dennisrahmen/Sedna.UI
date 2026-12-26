@@ -91,6 +91,24 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Chart.Waterfall" Title="Waterfall" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <code>data-chart="waterfall"</code> shows how a figure came to be what it is: every row is a change and
+            starts where the one before ended. A row marked <code>data-chart-total</code> stands on zero; leave its cell
+            empty and it takes the level so far, which <code>{total}</code> also says for every step. A rise takes the
+            series' colour and a fall the next one, because only you know which way is good; <code>data-tone</code> on a
+            row says it.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Chart.Funnel" Title="Funnel" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <code>data-chart="funnel"</code> shows how many are left at each stage, with the stage's name before its bar
+            and the value after it. In a tooltip and an announcement <code>{percent}</code> is the share of the first
+            stage and <code>{step}</code> the share of the stage before. For parts that do not follow one another, use bars.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Chart.Scatter" Title="Scatter" Demo="ex-demo--block ex-demo--pad">
         <p>
             <code>data-chart="scatter"</code> puts each value at its row's own number across &mdash; the row
@@ -208,6 +226,25 @@
 </CatGroup>
 
 <CatGroup Title="Data and drawing">
+    <CatExample TExample="Examples.Chart.Limits" Title="Targets and limits" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            A row in the table's foot marked <code>data-chart-limit</code> draws a line across the plot: its heading is
+            the name, its first cell the value and <code>data-tone</code> the colour. It stays in the table, so a screen
+            reader reads it with the numbers. The value axis takes it in, so a target nobody has reached yet is on the
+            chart. In a <code>bar</code> chart the line stands upright, and a pie draws none.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Chart.TimeAxis" Title="Time axis" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <code>data-chart-time</code> on a line, an area or a scatter places each row by its
+            <code>&lt;time datetime&gt;</code>, so readings taken at uneven times stand as far apart as they were. The
+            axis is labelled at whole hours, days, months or years, as there is room, in the page's language. A time
+            with an offset or <code>Z</code> is shown on the reader's clock, or on the one the attribute names:
+            <code>data-chart-time="Europe/Berlin"</code>.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Chart.FromJson" Title="Data as JSON" Demo="ex-demo--block ex-demo--pad">
         <p>
             For a series too long to read as a table, the data goes in <code>data-chart-json</code> on the chart's

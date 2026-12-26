@@ -27,7 +27,12 @@ function shownSeries(c) {
 function valueExtent(c, shown, stacked) {
     let lo = Infinity, hi = -Infinity;
     const n = c.data.categories.length;
-    if (stacked) {
+    if (c.steps) {
+        for (const step of c.steps) if (step) {
+            lo = Math.min(lo, step.from, step.to);
+            hi = Math.max(hi, step.from, step.to);
+        }
+    } else if (stacked) {
         for (let j = 0; j < n; j++) {
             let up = 0, down = 0;
             for (const { s } of shown) {
@@ -63,6 +68,7 @@ function layoutCartesian(c, shown, stacked) {
     const fixed = { min: attrNumber(c.el, 'data-chart-min'), max: attrNumber(c.el, 'data-chart-max') };
     const auto = c.el.getAttribute('data-chart-min') === 'auto' && (c.type === 'line' || scatter);
     let { lo, hi } = valueExtent(c, shown, stacked);
+    for (const { v } of c.data.limits) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
     if (!auto && fixed.min === null) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     if (fixed.min !== null) lo = Math.min(fixed.min, hi);
     if (fixed.max !== null) hi = Math.max(fixed.max, lo);
@@ -74,7 +80,8 @@ function layoutCartesian(c, shown, stacked) {
     const catWidths = cats.map(cat => m.width(cat.label));
     const widest = catWidths.length ? Math.max(...catWidths) : 0;
 
-    let plot, values, catAt, band, xAxis = null;
+    let plot, values, catAt, band, xAxis = null, over = null;
+    const inside = axis => c.data.limits.filter(l => l.v >= axis.lo && l.v <= axis.hi);
     if (across) {
         const bottom = fs + 12 + named.x;
         const plotH = Math.max(10, h - top - bottom);
@@ -83,14 +90,14 @@ function layoutCartesian(c, shown, stacked) {
         const gutter = Math.ceil(Math.max(0, ...tickText.map(m.width))) + 10;
         const startPad = gutter;
         let endPad = pad, xAxisTicks, xAxisText;
-        if (scatter) {
+        if (scatter && !c.time) {
             // The last number is centred on the plot's end, so half of it needs room past it.
             const xs = cats.map(cat => cat.x).filter(x => x !== null);
             xAxisTicks = niceAxis(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1,
                 Math.max(2, Math.floor((w - startPad - pad) / 90)), {});
             xAxisText = c.format.ticksOf(xAxisTicks);
             endPad = Math.max(pad, Math.ceil(m.width(xAxisText[xAxisText.length - 1] ?? '') / 2) + 2);
-        } else if (c.type === 'line' || c.type === 'area') {
+        } else if (!c.time && (c.type === 'line' || c.type === 'area')) {
             endPad = Math.max(pad, Math.ceil(Math.min(widest, 120) / 2));
         }
 
@@ -101,12 +108,22 @@ function layoutCartesian(c, shown, stacked) {
         values.axis = axis;
         values.text = tickText;
         const span = x1 - x0;
-        if (scatter) {
+        if (c.time) {
+            const xs = cats.map(cat => cat.x).filter(x => x !== null);
+            let first = xs.length ? xs.reduce((a, b) => Math.min(a, b)) : 0, last = xs.length ? xs.reduce((a, b) => Math.max(a, b)) : 0;
+            // One moment stands in the middle of its day.
+            if (first === last) { first -= DAY / 2; last += DAY / 2; }
+            const sx = c.rtl ? linear(first, last, x1 - pad, x0 + pad) : linear(first, last, x0 + pad, x1 - pad);
+            xAxis = timeAxis(c, sx, first, last);
+            catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
+            // The times are as far apart as they are, so the nearest one is the one meant.
+            band = span;
+        } else if (scatter) {
             const sx = c.rtl ? linear(xAxisTicks.lo, xAxisTicks.hi, x1, x0) : linear(xAxisTicks.lo, xAxisTicks.hi, x0, x1);
             xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
-        } else if (c.type === 'column') {
+        } else if (c.type === 'column' || c.steps) {
             band = span / Math.max(1, n);
             catAt = j => (c.rtl ? x1 - (j + 0.5) * band : x0 + (j + 0.5) * band);
         } else {
@@ -129,10 +146,12 @@ function layoutCartesian(c, shown, stacked) {
         values.axis = axisGuess;
         values.text = tickText;
         values.labelRoom = labelRoom;
+        over = placeOver(c, values, inside(axisGuess));
+        plot.y0 += over.length ? (1 + Math.max(...over.map(o => o.row))) * (fs + 4) : 0;
         band = (plot.y1 - plot.y0) / Math.max(1, n);
         catAt = j => plot.y0 + (j + 0.5) * band;
     }
-    return { plot, values, catAt, band, across, xAxis, catWidths, names };
+    return { plot, values, catAt, band, across, xAxis, catWidths, names, over, limits: inside(values.axis) };
 }
 
 function drawAxes(c, g, L) {
@@ -168,7 +187,7 @@ function drawAxes(c, g, L) {
         xAxis.axis.ticks.forEach((t, k) => {
             const p = round(xAxis.scale(t));
             node('line', { x1: p, x2: p, y1: plot.y0, y2: plot.y1 }, grid);
-            label(ticks, p, plot.y1 + fs + 4, xAxis.text[k], 'chart-tick', 'middle');
+            label(ticks, xAxis.at ? xAxis.at[k] : p, plot.y1 + fs + 4, xAxis.text[k], 'chart-tick', 'middle');
         });
         return;
     }
@@ -185,7 +204,7 @@ function drawAxes(c, g, L) {
             let anchor = 'middle';
             const x = L.catAt(j);
             // The first and the last label of a line keep inside the box.
-            if (c.type !== 'column') {
+            if (c.type !== 'column' && !c.steps) {
                 const halfW = Math.min(L.catWidths[j], room) / 2;
                 if (x - halfW < 0) anchor = 'start';
                 else if (x + halfW > c.size.w) anchor = 'end';

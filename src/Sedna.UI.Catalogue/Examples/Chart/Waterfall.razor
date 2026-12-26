@@ -1,0 +1,28 @@
+<div class="card" data-chart-frame>
+    <div class="card-head">
+        <h3>Open orders in July</h3>
+    </div>
+    <div class="card-body">
+        <div class="chart" data-chart="waterfall" id="chart-open-orders"
+             aria-label="Open orders from the first to the last day of July, by what changed them" aria-roledescription="chart">
+            <table class="chart-data" data-chart-data>
+                <caption>Open orders in July</caption>
+                <thead>
+                    <tr><th scope="col">Step</th><th scope="col">Orders</th></tr>
+                </thead>
+                <tbody>
+                    <tr data-chart-total><th scope="row">1 July</th><td>420</td></tr>
+                    <tr><th scope="row">Received</th><td>310</td></tr>
+                    <tr data-tone="go"><th scope="row">Shipped</th><td>-265</td></tr>
+                    <tr><th scope="row">Cancelled</th><td>-38</td></tr>
+                    <tr><th scope="row">Returned</th><td>24</td></tr>
+                    <tr data-chart-total><th scope="row">31 July</th><td></td></tr>
+                </tbody>
+            </table>
+            <div class="chart-plot"></div>
+            <div class="chart-wait skeleton skeleton-block"></div>
+        </div>
+        <p class="visually-hidden" data-chart-live aria-live="polite"
+           data-chart-announce="{category}: {value}. {total} open."></p>
+    </div>
+</div>

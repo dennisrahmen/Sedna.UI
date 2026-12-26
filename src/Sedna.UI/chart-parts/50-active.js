@@ -11,8 +11,10 @@
      {category}  the category's label, its row heading
      {value}     the value as the app wrote it — the cell's text
      {number}    the bare number
-     {percent}   its share of the category's total — of the whole, in a pie
-     {total}     the category's total, in the format
+     {percent}   its share of the category's total — of the whole in a pie, of the first stage in a funnel
+     {total}     the category's total, in the format — in a waterfall the level after it, in a
+                 funnel the first stage
+     {step}      in a funnel, its share of the stage before
      {index}     which category, from 1;  {count}  how many there are
    ─────────────────────────────────────────────────────────────────────────── */
 
@@ -27,6 +29,7 @@ function fields(c, p) {
         const o = other.values[p.i] && other.values[p.i].v;
         if (o !== null && o !== undefined) total += o;
     }
+    if (p.total !== undefined) total = p.total;
     const share = p.share ?? (total ? v / total : null);
     return {
         // The app's markup names the fields, so a name that is none is empty.
@@ -37,6 +40,7 @@ function fields(c, p) {
         number: v === null ? '' : String(v),
         percent: share === null || !Number.isFinite(share) ? '' : c.format.percent(share),
         total: c.format.value(total),
+        step: Number.isFinite(p.step) ? c.format.percent(p.step) : '',
         index: String(p.i + 1),
         count: String(c.data.categories.length),
     };
@@ -53,6 +57,9 @@ function fillTemplate(template, f) {
 function samePoint(a, b) {
     return !!a && !!b && a.s === b.s && a.i === b.i;
 }
+
+/* Whether its points are bars, each in a band of its category. */
+function barred(c) { return c.type === 'column' || c.type === 'bar' || c.type === 'waterfall' || c.type === 'funnel'; }
 
 /* The point under the pointer, by what is drawn there. */
 function pick(c, x, y) {
@@ -78,7 +85,7 @@ function pick(c, x, y) {
         }
         return best;
     }
-    if (c.type === 'column' || c.type === 'bar') {
+    if (barred(c)) {
         const hit = pts.find(p => x >= p.box.x - 1 && x <= p.box.x + p.box.w + 1 && y >= p.box.y - 1 && y <= p.box.y + p.box.h + 1);
         if (hit) return hit;
     }
@@ -88,7 +95,7 @@ function pick(c, x, y) {
     for (const p of pts) {
         const d = Math.abs((L.across ? p.x : p.y) - along);
         const centre = Math.abs(L.catAt(p.i) - along);
-        const dd = c.type === 'column' || c.type === 'bar' ? centre : d;
+        const dd = barred(c) ? centre : d;
         if (dd < jd) { jd = dd; j = p.i; }
     }
     if (j < 0 || jd > Math.max(L.band, 24)) return null;
@@ -116,7 +123,7 @@ function drawActive(c) {
     }
     if (L && (c.type === 'line' || c.type === 'area')) {
         node('line', { x1: round(p.x), x2: round(p.x), y1: L.plot.y0, y2: L.plot.y1, class: 'chart-guide' }, under);
-    } else if (L && (c.type === 'column' || c.type === 'bar')) {
+    } else if (L && barred(c)) {
         const at = L.catAt(p.i);
         const half = L.band / 2;
         const band = L.across

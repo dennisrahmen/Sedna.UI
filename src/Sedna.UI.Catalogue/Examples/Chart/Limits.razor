@@ -1,0 +1,32 @@
+<div class="card" data-chart-frame>
+    <div class="card-head">
+        <h3>Orders shipped per week</h3>
+    </div>
+    <div class="card-body">
+        <div class="chart" data-chart="column" id="chart-shipped-target"
+             aria-label="Orders shipped per week, against the target and what the warehouse can take" aria-roledescription="chart">
+            <table class="chart-data" data-chart-data>
+                <caption>Orders shipped per week</caption>
+                <thead>
+                    <tr><th scope="col">Week</th><th scope="col">Shipped</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Week 31</th><td>412</td></tr>
+                    <tr><th scope="row">Week 32</th><td>455</td></tr>
+                    <tr><th scope="row">Week 33</th><td>438</td></tr>
+                    <tr><th scope="row">Week 34</th><td>506</td></tr>
+                    <tr><th scope="row">Week 35</th><td>521</td></tr>
+                    <tr><th scope="row">Week 36</th><td>489</td></tr>
+                </tbody>
+                <tfoot>
+                    <tr data-chart-limit data-tone="go"><th scope="row">Target</th><td>480</td></tr>
+                    <tr data-chart-limit data-tone="danger"><th scope="row">Capacity</th><td>600</td></tr>
+                </tfoot>
+            </table>
+            <div class="chart-plot"></div>
+            <div class="chart-wait skeleton skeleton-block"></div>
+        </div>
+        <p class="visually-hidden" data-chart-live aria-live="polite"
+           data-chart-announce="{category}: {value} shipped."></p>
+    </div>
+</div>
