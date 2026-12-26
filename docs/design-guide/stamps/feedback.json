@@ -147,7 +147,7 @@
     "src/Sedna.UI/css-parts/41-progress.css": "8874c62837e678c6",
     "src/Sedna.UI/css-parts/42-empty-state.css": "301fe33ebd1aa006",
     "src/Sedna.UI/css-parts/47-form-file.css": "f7024ba5f06b5d86",
-    "src/Sedna.UI/css-parts/54-chart.css": "45ed0ab095ddecb1"
+    "src/Sedna.UI/css-parts/54-chart.css": "b66e494e0697cca6"
   },
   "/skeleton": {
     "src/Sedna.UI.Catalogue/Components/Pages/Skeleton.razor": "145cb0ef55897981",

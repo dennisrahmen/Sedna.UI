@@ -8215,6 +8215,9 @@ a.chip:hover { border-color: var(--border-hover); text-decoration: none; }
 .chart-marker { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 1.5; }
 .chart-marker--active { stroke-width: 2; }
 .chart-slice { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 2; stroke-linejoin: round; }
+.chart-join { stroke: var(--fg-soft); stroke-width: 1; }
+.chart-taper { fill: var(--series-ink); fill-opacity: 0.18; }
+.chart-figure { fill: var(--fg); font-variant-numeric: tabular-nums; }
 .chart-limit { stroke: var(--series-ink); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
 .chart-limit-name {
     fill: var(--fg-soft);

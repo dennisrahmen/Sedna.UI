@@ -1,5 +1,5 @@
 /*! Sedna.UI — generated, comments stripped. The commented copy ships in the package as readable/Sedna.UI.chart.js. */
-const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter'];
+const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter', 'waterfall', 'funnel'];
 const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted', 'brand', 'secret']);
 const SHAPES = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross'];
 const LINES = ['solid', 'dashed', 'dotted'];
@@ -69,6 +69,7 @@ function fromTable(table) {
             label: text(cells[0].textContent),
             x: cellNumber(cells[0]),
             at: cellTime(cells[0]),
+            total: row.hasAttribute('data-chart-total'),
             tone: row.hasAttribute('data-tone') ? toneOf(row.getAttribute('data-tone'), null) : null,
         });
         series.forEach((s, i) => {
@@ -88,7 +89,7 @@ function fromObject(data, format) {
     if (!data || typeof data !== 'object') return nothing();
     const categories = (Array.isArray(data.categories) ? data.categories : []).map(c =>
         c !== null && typeof c === 'object'
-            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), at: c.x ?? c.label, bare: !text(c.label), tone: c.tone ? toneOf(c.tone, null) : null }
+            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), at: c.x ?? c.label, bare: !text(c.label), total: c.total === true, tone: c.tone ? toneOf(c.tone, null) : null }
             : { label: text(c), x: plainNumber(c), at: c, bare: true, tone: null });
     const series = (Array.isArray(data.series) ? data.series : []).map((s, i) => ({
         name: text(s && s.name),
@@ -455,7 +456,12 @@ function shownSeries(c) {
 function valueExtent(c, shown, stacked) {
     let lo = Infinity, hi = -Infinity;
     const n = c.data.categories.length;
-    if (stacked) {
+    if (c.steps) {
+        for (const step of c.steps) if (step) {
+            lo = Math.min(lo, step.from, step.to);
+            hi = Math.max(hi, step.from, step.to);
+        }
+    } else if (stacked) {
         for (let j = 0; j < n; j++) {
             let up = 0, down = 0;
             for (const { s } of shown) {
@@ -536,7 +542,7 @@ function layoutCartesian(c, shown, stacked) {
             xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
-        } else if (c.type === 'column') {
+        } else if (c.type === 'column' || c.steps) {
             band = span / Math.max(1, n);
             catAt = j => (c.rtl ? x1 - (j + 0.5) * band : x0 + (j + 0.5) * band);
         } else {
@@ -608,7 +614,7 @@ function drawAxes(c, g, L) {
         for (let j = 0; j < n; j += every) {
             let anchor = 'middle';
             const x = L.catAt(j);
-            if (c.type !== 'column') {
+            if (c.type !== 'column' && !c.steps) {
                 const halfW = Math.min(L.catWidths[j], room) / 2;
                 if (x - halfW < 0) anchor = 'start';
                 else if (x + halfW > c.size.w) anchor = 'end';
@@ -651,6 +657,7 @@ function drawMarks(c, g) {
     const cats = c.data.categories;
     const n = cats.length;
     const v = L.values;
+    if (c.steps) { drawSteps(c, marks, L); return; }
     if (c.type === 'column' || c.type === 'bar') {
         const across = L.across;
         const abreast = stacked ? 1 : Math.max(1, shown.length);
@@ -834,6 +841,91 @@ function drawLimits(c, g, L) {
         label(layer, c.rtl ? plot.x0 : plot.x1, y, fit(limitWords(limit), plot.x1 - plot.x0, c.measure.width), 'chart-limit-name', c.rtl ? 'start' : 'end');
     }
 }
+function readSteps(c) {
+    c.steps = null;
+    if (c.type !== 'waterfall') return;
+    const series = firstShown(c);
+    if (!series) return;
+    let level = 0;
+    c.steps = c.data.categories.map((cat, j) => {
+        const cell = series.s.values[j] || (series.s.values[j] = { v: null, text: '' });
+        if (cat.total) {
+            if (cell.v === null) cell.v = level;
+            level = cell.v;
+            return { from: 0, to: level };
+        }
+        if (cell.v === null) return null;
+        const from = level;
+        level = Number((level + cell.v).toPrecision(12));
+        return { from, to: level };
+    });
+}
+function firstShown(c) {
+    return shownSeries(c)[0] || (c.data.series[0] ? { s: c.data.series[0], i: 0 } : null);
+}
+function drawSteps(c, marks, L) {
+    const series = firstShown(c), v = L.values, lines = node('g', { class: 'chart-joins' }, marks);
+    const width = Math.min(L.band * 0.62, WIDEST_BAR), forward = c.rtl ? -1 : 1;
+    let before = null;
+    c.steps.forEach((step, j) => {
+        if (!step) return;
+        const x = L.catAt(j), a = v(step.from), b = v(step.to);
+        if (before) {
+            const y = round(v(before.level));
+            node('line', { x1: round(before.x + forward * width / 2), x2: round(x - forward * width / 2), y1: y, y2: y, class: 'chart-join' }, lines);
+        }
+        before = { x, level: step.to };
+        const cat = c.data.categories[j], rise = step.to >= step.from;
+        const tone = cat.tone || (cat.total ? 'muted' : rise ? series.s.tone : '2');
+        const box = { x: x - width / 2, y: Math.min(a, b), w: Math.max(1, width), h: Math.max(1, Math.abs(b - a)) };
+        fillIn(c, node('rect', {
+            x: round(box.x), y: round(box.y), width: round(box.w), height: round(box.h), rx: round(Math.min(2, box.w / 2, box.h / 2)),
+            class: 'chart-mark chart-bar ' + toneClass(tone),
+        }, marks), tone);
+        c.points.push({ s: series.i, i: j, x, y: rise ? box.y : box.y + box.h, box, tone, shape: series.s.shape, total: step.to });
+    });
+}
+function drawFunnel(c, g) {
+    const series = firstShown(c), cats = c.data.categories, m = c.measure, { w, h } = c.size;
+    const stages = [];
+    const edge = 6;
+    cats.forEach((cat, j) => {
+        const cell = series.s.values[j];
+        if (cell && cell.v !== null && cell.v >= 0) stages.push({ j, cat, v: cell.v, text: cell.text || c.format.value(cell.v) });
+    });
+    const most = Math.max(...stages.map(s => s.v)), first = stages[0].v;
+    const names = Math.min(Math.ceil(Math.max(...stages.map(s => m.width(s.cat.label)))), Math.floor(w * 0.35));
+    const figures = Math.min(Math.ceil(Math.max(...stages.map(s => m.width(s.text)))), Math.floor(w * 0.3));
+    const plot = { x0: (c.rtl ? figures : names) + edge + 10, x1: w - (c.rtl ? names : figures) - edge - 10, y0: 0, y1: h };
+    const band = h / stages.length, centre = (plot.x0 + plot.x1) / 2;
+    const widthOf = v => (most ? Math.max(2, (plot.x1 - plot.x0) * v / most) : 2);
+    const row = new Map(stages.map((s, k) => [s.j, (k + 0.5) * band]));
+    c.layout = { plot, band, across: false, catAt: j => row.get(j) ?? -Infinity };
+    const ticks = node('g', { class: 'chart-ticks' }, g), marks = node('g', { class: 'chart-marks' }, g);
+    const joins = node('g', { class: 'chart-joins' }, marks);
+    const thick = band * 0.66, start = c.rtl ? w - edge : edge, end = c.rtl ? edge : w - edge;
+    stages.forEach((s, k) => {
+        const y = row.get(s.j), wide = widthOf(s.v), tone = s.cat.tone || series.s.tone;
+        if (band >= m.size + 2) {
+            label(ticks, start, y, fit(s.cat.label, names, m.width), 'chart-tick chart-category', c.rtl ? 'end' : 'start', 'central');
+            label(ticks, end, y, fit(s.text, figures, m.width), 'chart-tick chart-figure', c.rtl ? 'start' : 'end', 'central');
+        }
+        const next = stages[k + 1];
+        if (next) {
+            const a = wide / 2, b = widthOf(next.v) / 2, y0 = round(y + thick / 2), y1 = round(y + band - thick / 2);
+            node('path', { d: `M${round(centre - a)} ${y0}L${round(centre + a)} ${y0}L${round(centre + b)} ${y1}L${round(centre - b)} ${y1}Z`, class: 'chart-mark chart-taper ' + toneClass(tone) }, joins);
+        }
+        const box = { x: centre - wide / 2, y: y - thick / 2, w: wide, h: thick };
+        fillIn(c, node('rect', {
+            x: round(box.x), y: round(box.y), width: round(box.w), height: round(box.h), rx: round(Math.min(2, box.w / 2, box.h / 2)),
+            class: 'chart-mark chart-bar ' + toneClass(tone),
+        }, marks), tone);
+        c.points.push({
+            s: series.i, i: s.j, x: centre, y: box.y, box, tone, shape: series.s.shape,
+            share: first ? s.v / first : NaN, step: k && stages[k - 1].v ? s.v / stages[k - 1].v : NaN, total: first,
+        });
+    });
+}
 function fields(c, p) {
     const s = c.data.series[p.s];
     const cat = c.data.categories[p.i];
@@ -845,6 +937,7 @@ function fields(c, p) {
         const o = other.values[p.i] && other.values[p.i].v;
         if (o !== null && o !== undefined) total += o;
     }
+    if (p.total !== undefined) total = p.total;
     const share = p.share ?? (total ? v / total : null);
     return {
         __proto__: null,
@@ -854,6 +947,7 @@ function fields(c, p) {
         number: v === null ? '' : String(v),
         percent: share === null || !Number.isFinite(share) ? '' : c.format.percent(share),
         total: c.format.value(total),
+        step: Number.isFinite(p.step) ? c.format.percent(p.step) : '',
         index: String(p.i + 1),
         count: String(c.data.categories.length),
     };
@@ -868,6 +962,7 @@ function fillTemplate(template, f) {
 function samePoint(a, b) {
     return !!a && !!b && a.s === b.s && a.i === b.i;
 }
+function barred(c) { return c.type === 'column' || c.type === 'bar' || c.type === 'waterfall' || c.type === 'funnel'; }
 function pick(c, x, y) {
     const pts = c.points;
     if (!pts.length) return null;
@@ -891,7 +986,7 @@ function pick(c, x, y) {
         }
         return best;
     }
-    if (c.type === 'column' || c.type === 'bar') {
+    if (barred(c)) {
         const hit = pts.find(p => x >= p.box.x - 1 && x <= p.box.x + p.box.w + 1 && y >= p.box.y - 1 && y <= p.box.y + p.box.h + 1);
         if (hit) return hit;
     }
@@ -900,7 +995,7 @@ function pick(c, x, y) {
     for (const p of pts) {
         const d = Math.abs((L.across ? p.x : p.y) - along);
         const centre = Math.abs(L.catAt(p.i) - along);
-        const dd = c.type === 'column' || c.type === 'bar' ? centre : d;
+        const dd = barred(c) ? centre : d;
         if (dd < jd) { jd = dd; j = p.i; }
     }
     if (j < 0 || jd > Math.max(L.band, 24)) return null;
@@ -927,7 +1022,7 @@ function drawActive(c) {
     }
     if (L && (c.type === 'line' || c.type === 'area')) {
         node('line', { x1: round(p.x), x2: round(p.x), y1: L.plot.y0, y2: L.plot.y1, class: 'chart-guide' }, under);
-    } else if (L && (c.type === 'column' || c.type === 'bar')) {
+    } else if (L && barred(c)) {
         const at = L.catAt(p.i);
         const half = L.band / 2;
         const band = L.across
@@ -1081,7 +1176,7 @@ function onKey(c, e) {
     if (e.target !== c.el || e.altKey || e.ctrlKey || e.metaKey) return;
     c.el.removeAttribute('data-chart-pointer');
     const from = c.active;
-    const lying = c.type === 'bar';
+    const lying = c.type === 'bar' || c.type === 'funnel';
     const forward = c.rtl ? -1 : 1;
     let next = undefined;
     if (c.pie && /^Arrow/.test(e.key)) {
@@ -1154,7 +1249,8 @@ function hasValues(data) {
     return data.categories.length > 0 && data.series.some(s => s.values.some(v => v.v !== null));
 }
 function hasPlace(c) {
-    if (c.type === 'pie' || c.type === 'donut') return true;
+    if (c.type === 'pie' || c.type === 'donut' || c.type === 'waterfall') return true;
+    if (c.type === 'funnel') return firstShown(c).s.values.some(p => p.v !== null && p.v >= 0);
     if (c.el.hasAttribute('data-chart-stack') && !c.time) return true;
     const scatter = c.type === 'scatter';
     const min = attrNumber(c.el, 'data-chart-min') ?? -Infinity, max = attrNumber(c.el, 'data-chart-max') ?? Infinity;
@@ -1184,6 +1280,7 @@ function render(c) {
     c.format = formatter(c.el);
     c.data = readData(c);
     readTimes(c);
+    readSteps(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
     const drawable = hasValues(c.data) && hasPlace(c);
     c.el.setAttribute('data-chart-state', drawable ? 'ready' : 'empty');
@@ -1207,6 +1304,7 @@ function render(c) {
     c.underLayer = node('g', { class: 'chart-under' }, svg);
     const body = node('g', null, svg);
     if (c.type === 'pie' || c.type === 'donut') drawPie(c, body);
+    else if (c.type === 'funnel') drawFunnel(c, body);
     else drawCartesian(c, body);
     const marks = body.querySelector('.chart-marks');
     if (marks) body.insertBefore(c.underLayer, marks);
@@ -1263,7 +1361,7 @@ function attach(el) {
     plot.appendChild(svg);
     const c = {
         el, plot, svg,
-        type: 'line', data: nothing(), given: null, time: null,
+        type: 'line', data: nothing(), given: null, time: null, steps: null,
         hidden: new Set(), points: [], active: null, keyed: false,
         size: null, drawn: false, queued: false, saying: 0, patterns: null,
         frame: el.closest('[data-chart-frame]') || el,

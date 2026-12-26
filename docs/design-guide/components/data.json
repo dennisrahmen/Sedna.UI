@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "37b3c3739c6f2539"
+    "stamp": "5796b31cbb297a3d"
   },
   {
     "page": "/sparkline",
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "958096f84e5c714c"
+    "stamp": "0a77cd01d8ced210"
   },
   {
     "page": "/calendar",
@@ -210,7 +210,7 @@
   },
   {
     "page": "/chart",
-    "useFor": "Figures over time or across categories — lines, areas, columns, bars, pies, donuts and scatters — drawn from a table the app writes.",
+    "useFor": "Figures over time or across categories — lines, areas, columns, bars, pies, donuts, scatters, waterfalls and funnels — drawn from a table the app writes.",
     "combineWith": [
       { "page": "/card#head-body-and-foot", "how": "A chart is the body of a card titled with what it shows; the legend and its toggles sit in the card head or foot." },
       { "page": "/skeleton#skeleton-of-a-chart", "how": "The chart's own wait covers it until the drawing is there." },
@@ -223,8 +223,8 @@
       { "text": "Records and the links between them", "instead": "/graph" },
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
-    "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "65fdc2f81207fb0e"
+    "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load", "explain-a-change-in-a-figure", "see-where-people-drop-out" ],
+    "stamp": "47c999c0d6cd594f"
   },
   {
     "page": "/graph",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "3c83a7c6f7f84eb6"
+    "stamp": "e330b960151f7ac0"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "7713af1165bec0a5"
+    "stamp": "cf45012bf9dcd635"
   },
   {
     "page": "/graph-plugins",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "93db78ffeae92db4"
+    "stamp": "382dcd93a2a38a8b"
   },
   {
     "page": "/graph-blazor",

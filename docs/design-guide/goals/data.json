@@ -280,6 +280,26 @@
     "avoid": "Reaching for a chart where a bar list, a meter or a sparkline would say it with no script."
   },
   {
+    "id": "explain-a-change-in-a-figure",
+    "goal": "Let the user see how a figure went from one value to another, step by step",
+    "phrases": [ "waterfall chart", "bridge chart", "what changed in a total", "profit bridge" ],
+    "answer": [
+      { "page": "/chart#waterfall", "role": "primary" }
+    ],
+    "how": "A [data-chart=\"waterfall\"] whose table lists the changes in order, with data-chart-total on the first and the last row.",
+    "avoid": "Red and green for down and up by habit: where a fall is good, data-tone says so."
+  },
+  {
+    "id": "see-where-people-drop-out",
+    "goal": "Let the user see how many are left at each stage of a process",
+    "phrases": [ "funnel chart", "conversion funnel", "sales funnel", "drop-off by stage", "conversion rate" ],
+    "answer": [
+      { "page": "/chart#funnel", "role": "primary" }
+    ],
+    "how": "A [data-chart=\"funnel\"] with a row per stage in order. The tooltip says the share of the first stage and of the stage before.",
+    "avoid": "A funnel for parts of a whole, which do not follow one another: those are bars or a donut."
+  },
+  {
     "id": "see-a-schedule",
     "goal": "Let the user see their schedule on a calendar",
     "phrases": [ "calendar", "month view", "week view", "scheduler", "planner", "resource timeline" ],
