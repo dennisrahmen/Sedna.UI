@@ -21,6 +21,7 @@ const events = [
     'sedna-graph-context', 'sedna-graph-connect', 'sedna-graph-edge', 'sedna-graph-expand', 'sedna-graph-collapse',
     'sedna-editor-ready', 'sedna-editor-change', 'sedna-editor-media', 'sedna-editor-mention', 'sedna-editor-file',
     'sedna-chart-select',
+    'sedna-gantt-change', 'sedna-gantt-link', 'sedna-gantt-select',
     'sedna-follow', 'sedna-resize', 'sedna-countdown-end',
     'sedna-tree-expand', 'sedna-tree-collapse', 'sedna-tree-select', 'sedna-tree-check',
     'sedna-selection', 'sedna-popover-fill', 'sedna-listbox-select', 'sedna-transfer',

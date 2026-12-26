@@ -11812,6 +11812,14 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     ui._.surface({
+        name: 'gantt',
+        selector: '[data-gantt]',
+        module: 'Sedna.UI.gantt.js',
+        eager: 'data-gantt-eager'
+    });
+})(window.sednaUi);
+(function (ui) {
+    ui._.surface({
         name: 'json-view',
         selector: '[data-json-view]',
         module: 'Sedna.UI.json-view.js',

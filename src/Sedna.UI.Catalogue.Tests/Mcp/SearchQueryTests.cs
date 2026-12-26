@@ -103,7 +103,7 @@ public class SearchQueryTests(CatalogueAppFixture app)
         var corrected = await mcp.Tool("search", new { query = "calender" });
         Assert.Equal("calendar", corrected.GetProperty("correctedTo").GetString());
 
-        var absent = await mcp.Tool("search", new { query = "gantt chart" });
+        var absent = await mcp.Tool("search", new { query = "pivot table" });
         Assert.Equal("absent", absent.GetProperty("hits")[0].GetProperty("kind").GetString());
 
         var nothing = await mcp.Tool("search", new { query = "quantum tunnel" });

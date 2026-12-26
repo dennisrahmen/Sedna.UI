@@ -8,7 +8,8 @@ namespace Sedna.UI;
 /// the graph — <c>@onsedna-graph-select</c>, <c>-open</c>, <c>-hover</c>, <c>-context</c>,
 /// <c>-connect</c>, <c>-edge</c>, <c>-expand</c>, <c>-collapse</c>, <c>-change</c> and <c>-ready</c> — and the
 /// rich-text editor — <c>@onsedna-editor-change</c>, <c>-ready</c>, <c>-media</c>,
-/// <c>-mention</c> and <c>-file</c> — a chart's point chosen, <c>@onsedna-chart-select</c> — a pane or a diagram following what is newest,
+/// <c>-mention</c> and <c>-file</c> — a chart's point chosen, <c>@onsedna-chart-select</c> — a plan changed in a Gantt
+/// chart, <c>@onsedna-gantt-change</c>, <c>-link</c> and <c>-select</c> — a pane or a diagram following what is newest,
 /// <c>@onsedna-follow</c> — a tree, <c>@onsedna-tree-expand</c>, <c>-collapse</c>,
 /// <c>-select</c> and <c>-check</c> — a handle that finished resizing, <c>@onsedna-resize</c> — an
 /// option chosen in a listbox, <c>@onsedna-listbox-select</c> — items moved between two lists,
@@ -46,6 +47,9 @@ namespace Sedna.UI;
 [EventHandler("onsedna-graph-collapse", typeof(SednaGraphNodeEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-graph-edge", typeof(SednaGraphEdgeEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("onsedna-chart-select", typeof(SednaChartEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-gantt-change", typeof(SednaGanttChangeEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-gantt-link", typeof(SednaGanttLinkEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-gantt-select", typeof(SednaGanttSelectEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-editor-ready", typeof(SednaEditorEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-editor-change", typeof(SednaEditorEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-editor-media", typeof(SednaEditorMediaEventArgs), enableStopPropagation: true, enablePreventDefault: true)]

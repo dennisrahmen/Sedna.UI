@@ -4236,6 +4236,206 @@
     "gallery--tight": {
       "family": "gallery"
     },
+    "gantt": {
+      "family": "gantt",
+      "variants": [
+        "gantt--flush"
+      ],
+      "attributes": [
+        ":not([data-gantt-state=\"ready\"])",
+        "[data-gantt-dragging=\"link\"]",
+        "[data-gantt-dragging]",
+        "[data-gantt-edit]",
+        "[data-gantt-linking]",
+        "[data-gantt-scale=\"day\"]",
+        "[data-gantt-scale=\"month\"]",
+        "[data-gantt-state=\"ready\"]"
+      ],
+      "combinedWith": [
+        "sedna-col"
+      ]
+    },
+    "gantt--flush": {
+      "family": "gantt"
+    },
+    "gantt-arrow": {
+      "family": "gantt-arrow",
+      "attributes": [
+        "[data-gantt-late]"
+      ]
+    },
+    "gantt-bar": {
+      "family": "gantt-bar",
+      "variants": [
+        "gantt-bar--brand",
+        "gantt-bar--cyan",
+        "gantt-bar--danger",
+        "gantt-bar--go",
+        "gantt-bar--group",
+        "gantt-bar--info",
+        "gantt-bar--milestone",
+        "gantt-bar--orange",
+        "gantt-bar--secret",
+        "gantt-bar--teal",
+        "gantt-bar--warn"
+      ],
+      "attributes": [
+        ":not([data-gantt-fixed])",
+        ":not([data-gantt-measured])",
+        ":not([data-gantt-small])",
+        "[data-gantt-held]",
+        "[data-gantt-linkable]",
+        "[data-gantt-measured]",
+        "[data-gantt-over]",
+        "[data-gantt-refused]",
+        "[data-gantt-small]",
+        "[data-gantt-source]"
+      ],
+      "pseudoClasses": [
+        ":active",
+        ":focus",
+        ":focus-visible",
+        ":hover"
+      ],
+      "combinedWith": [
+        "gantt-bar--brand",
+        "gantt-bar--cyan",
+        "gantt-bar--danger",
+        "gantt-bar--go",
+        "gantt-bar--info",
+        "gantt-bar--orange",
+        "gantt-bar--secret",
+        "gantt-bar--teal",
+        "gantt-bar--warn"
+      ]
+    },
+    "gantt-bar--brand": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--cyan": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--danger": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--go": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--group": {
+      "family": "gantt-bar"
+    },
+    "gantt-bar--info": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--milestone": {
+      "family": "gantt-bar"
+    },
+    "gantt-bar--orange": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--secret": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--teal": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-bar--warn": {
+      "family": "gantt-bar",
+      "combinedWith": [
+        "gantt-bar"
+      ]
+    },
+    "gantt-chart": {
+      "family": "gantt-chart"
+    },
+    "gantt-done": {
+      "family": "gantt-done"
+    },
+    "gantt-grid": {
+      "family": "gantt-grid"
+    },
+    "gantt-grip": {
+      "family": "gantt-grip",
+      "attributes": [
+        "[data-gantt-edge=\"end\"]",
+        "[data-gantt-edge=\"start\"]"
+      ]
+    },
+    "gantt-head": {
+      "family": "gantt-head"
+    },
+    "gantt-knob": {
+      "family": "gantt-knob"
+    },
+    "gantt-line": {
+      "family": "gantt-line"
+    },
+    "gantt-link": {
+      "family": "gantt-link",
+      "variants": [
+        "gantt-link--drawn"
+      ],
+      "attributes": [
+        "[data-gantt-late]"
+      ]
+    },
+    "gantt-link--drawn": {
+      "family": "gantt-link"
+    },
+    "gantt-links": {
+      "family": "gantt-links"
+    },
+    "gantt-off": {
+      "family": "gantt-off"
+    },
+    "gantt-port": {
+      "family": "gantt-port"
+    },
+    "gantt-row": {
+      "family": "gantt-row"
+    },
+    "gantt-spans": {
+      "family": "gantt-spans"
+    },
+    "gantt-tip": {
+      "family": "gantt-tip"
+    },
+    "gantt-today": {
+      "family": "gantt-today"
+    },
+    "gantt-unit": {
+      "family": "gantt-unit"
+    },
+    "gantt-unit-name": {
+      "family": "gantt-unit-name"
+    },
+    "gantt-units": {
+      "family": "gantt-units"
+    },
     "gauge": {
       "family": "gauge",
       "variants": [
@@ -6766,6 +6966,7 @@
         "editor-slash",
         "form-check-list--scroll",
         "form-combo-list",
+        "gantt",
         "graph",
         "graph-empty",
         "inbox-list",

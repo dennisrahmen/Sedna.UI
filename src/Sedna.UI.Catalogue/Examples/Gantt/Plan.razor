@@ -1,0 +1,30 @@
+<section class="card" aria-labelledby="plan-title">
+    <div class="card-head"><h3 id="plan-title">Warehouse move</h3></div>
+    <div class="gantt gantt--flush" data-gantt data-gantt-label="Warehouse move" data-gantt-today="2026-03-11">
+        <table class="table" aria-label="Warehouse move">
+            <thead>
+                <tr><th scope="col">Task</th><th scope="col">Start</th><th scope="col">End</th><th scope="col" class="col-num">Done</th></tr>
+            </thead>
+            <tbody>
+                <tr data-gantt-task="prepare" data-gantt-kind="group" data-gantt-start="2026-03-02" data-gantt-end="2026-03-13">
+                    <th scope="row">Prepare</th><td>2 March</td><td>13 March</td><td class="col-num"></td>
+                </tr>
+                <tr data-gantt-task="count" data-gantt-start="2026-03-02" data-gantt-end="2026-03-05" data-gantt-progress="100" data-gantt-tone="go">
+                    <th scope="row">Count the stock</th><td>2 March</td><td>5 March</td><td class="col-num">100%</td>
+                </tr>
+                <tr data-gantt-task="racks" data-gantt-start="2026-03-06" data-gantt-end="2026-03-13" data-gantt-progress="45" data-gantt-after="count">
+                    <th scope="row">Set up the racks</th><td>6 March</td><td>13 March</td><td class="col-num">45%</td>
+                </tr>
+                <tr data-gantt-task="move" data-gantt-start="2026-03-16" data-gantt-end="2026-03-20" data-gantt-progress="0" data-gantt-after="racks">
+                    <th scope="row">Move the goods</th><td>16 March</td><td>20 March</td><td class="col-num">0%</td>
+                </tr>
+                <tr data-gantt-task="scanners" data-gantt-start="2026-03-18" data-gantt-end="2026-03-24" data-gantt-progress="10" data-gantt-after="move" data-gantt-tone="danger">
+                    <th scope="row">Test the scanners</th><td>18 March</td><td>24 March</td><td class="col-num">10%</td>
+                </tr>
+                <tr data-gantt-task="open" data-gantt-kind="milestone" data-gantt-start="2026-03-27" data-gantt-after="move scanners">
+                    <th scope="row">Dock 3 opens</th><td>27 March</td><td>27 March</td><td class="col-num"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>

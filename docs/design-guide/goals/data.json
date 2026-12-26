@@ -266,6 +266,16 @@
     "avoid": "Colouring cells by hand: the steps are one hue moving away from the card, which keeps their order in every theme and in forced colours."
   },
   {
+    "id": "plan-tasks-over-time",
+    "goal": "Let the user plan tasks that depend on each other",
+    "phrases": [ "gantt", "gantt chart", "project plan", "project schedule", "task dependencies", "move tasks in time", "milestones" ],
+    "answer": [
+      { "page": "/gantt#plan-to-edit", "role": "primary" }
+    ],
+    "how": "A [data-gantt] around a table with a tr[data-gantt-task] for each task, and data-gantt-edit for a user who may change it. The app saves what sedna-gantt-change and sedna-gantt-link carry and renders the rows.",
+    "avoid": "Leaving out the buttons that move the chosen task: not everybody can drag."
+  },
+  {
     "id": "plot-data",
     "goal": "Let the user read figures over time or across categories as a chart",
     "phrases": [ "line chart", "bar chart", "column chart", "pie chart", "area chart", "scatter plot", "target line", "threshold line", "limit in a chart", "time series", "time axis", "readings at uneven times" ],

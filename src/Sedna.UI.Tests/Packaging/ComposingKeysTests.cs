@@ -36,6 +36,7 @@ public class ComposingKeysTests
         ["52-keyboard.js::el.addEventListener('keydown', onKey); >> if (e.target !== el || e.altKey || e.ctrlKey || e.metaKey) return;"] = "the target is the graph's canvas",
         ["60-chart.js::el.addEventListener('keydown', c.listeners.key); >> el.addEventListener('focus', c.listeners.focus);"] = "the target is the chart's one tab stop",
         ["50-crop.js::on(frame, 'keydown', key); >> if (e.ctrlKey || e.metaKey || e.altKey) return;"] = "the target is the frame, which is not a text field",
+        ["60-gantt.js::on(chart, 'keydown', step(key)); >> const rows = new MutationObserver(() => redraw(g));"] = "the target is a bar, which is not a text field",
         ["30-toolbar.js::on(e.toolbar, 'keydown', ev => { >> const list = buttons();"] = "the target is a toolbar button",
         ["55-media-bar.js::on(bar, 'keydown', ev => { >> const list = barControls(e);"] = "the target is a media control",
         ["22-menu.js::document.addEventListener('keydown', function (e) { >> if (e.key !== 'Tab' || e.defaultPrevented) return;"] = "Tab only compares where focus went",

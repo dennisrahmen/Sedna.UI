@@ -63,6 +63,7 @@ internal sealed record ControlFamily(string Class, string Html, bool Disables = 
         ["page-toc--rail"] = "opens the rail", ["bare-brand"] = "the product's name", ["brand"] = "the product's name",
         ["back-link"] = "a link in text", ["cal-agenda-title"] = "a link in text", ["topbar-version"] = "a link in text",
         ["page-toc-title"] = "a disclosure", ["avatar"] = "a picture", ["deck-dot"] = "a dot that a script draws",
+        ["gantt-bar"] = "a bar that a script draws: it lifts under the pointer and further while held",
         ["breadcrumb-item"] = "a link in text", ["gallery"] = "a frame round a picture", ["media-frame"] = "a picture",
     };
 }

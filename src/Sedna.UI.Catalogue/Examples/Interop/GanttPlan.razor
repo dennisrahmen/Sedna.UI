@@ -1,0 +1,77 @@
+<div class="sedna-stack" data-gantt-frame>
+    <div class="sedna-row sedna-wrap sedna-gap-8">
+        <div class="segmented" role="radiogroup" aria-label="Scale">
+            @foreach (var scale in Scales)
+            {
+                <label class="segmented-option"><input type="radio" name="plan-scale" checked="@(_scale == scale)" @onchange="() => _scale = scale" /> <span>@scale</span></label>
+            }
+        </div>
+        <button class="btn btn--sm" type="button" data-gantt-action="today">Today</button>
+        <button class="btn btn--icon btn--sm" type="button" data-gantt-action="earlier" aria-label="A day earlier" data-tip="A day earlier"><i class="ri-arrow-left-line"></i></button>
+        <button class="btn btn--icon btn--sm" type="button" data-gantt-action="later" aria-label="A day later" data-tip="A day later"><i class="ri-arrow-right-line"></i></button>
+        <button class="btn btn--icon btn--sm" type="button" data-gantt-action="shorter" aria-label="A day shorter" data-tip="A day shorter"><i class="ri-subtract-line"></i></button>
+        <button class="btn btn--icon btn--sm" type="button" data-gantt-action="longer" aria-label="A day longer" data-tip="A day longer"><i class="ri-add-line"></i></button>
+        <button class="btn btn--sm" type="button" data-gantt-action="link"><i class="ri-links-line"></i> <span>Link</span></button>
+    </div>
+    <div class="gantt" data-gantt data-gantt-edit data-gantt-label="Warehouse move" data-gantt-scale="@_scale.ToLowerInvariant()" data-gantt-today="2026-03-11"
+         @onsedna-gantt-change="Change" @onsedna-gantt-link="Link" @onsedna-gantt-select="@(e => _open = e.Task)">
+        <table class="table" aria-label="Warehouse move">
+            <thead><tr><th scope="col">Task</th><th scope="col">Dates</th></tr></thead>
+            <tbody>
+                @foreach (var job in _jobs)
+                {
+                    <tr @key="job.Id" data-gantt-task="@job.Id" data-gantt-kind="@job.Kind" data-gantt-start="@Iso(job.Start)" data-gantt-end="@Iso(job.End)"
+                        data-gantt-progress="@job.Progress" data-gantt-after="@string.Join(' ', job.After)">
+                        <th scope="row">@job.Name</th>
+                        <td>@(job.Start == job.End ? $"{job.Start:d MMM}" : $"{job.Start:d MMM} to {job.End:d MMM}")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="form-hint sedna-mb-0">@(_jobs.Find(j => j.Id == _open) is { } open ? $"Opened: {open.Name}." : "Press a bar to open its task.")</p>
+    <span class="visually-hidden" role="status" data-gantt-announce="{task}: {start} to {end}, {progress} % done"></span>
+    <span class="visually-hidden" role="status" data-gantt-announce-link="{to} now waits for {from}"></span>
+    <span class="visually-hidden" role="status" data-gantt-announce-unlink="{to} no longer waits for {from}"></span>
+</div>
+
+@code {
+    private static readonly string[] Scales = ["Day", "Week", "Month"];
+
+    private string _scale = "Week";
+    private string? _open;
+    private readonly List<Job> _jobs =
+    [
+        new("count", "Count the stock", new(2026, 3, 2), new(2026, 3, 5), 100, []),
+        new("racks", "Set up the racks", new(2026, 3, 6), new(2026, 3, 13), 45, ["count"]),
+        new("move", "Move the goods", new(2026, 3, 16), new(2026, 3, 20), 0, ["racks"]),
+        new("scanners", "Test the scanners", new(2026, 3, 16), new(2026, 3, 19), 10, []),
+        new("open", "Dock 3 opens", new(2026, 3, 27), new(2026, 3, 27), null, ["move"], "milestone"),
+    ];
+
+    // Check it, store it, and render what the plan now says. Rendering other days than these is an answer too.
+    private void Change(SednaGanttChangeEventArgs e)
+    {
+        if (_jobs.Find(j => j.Id == e.Task) is not { } job) return;
+        (job.Start, job.End, job.Progress) = (e.Start, e.End, e.Progress);
+    }
+
+    private void Link(SednaGanttLinkEventArgs e)
+    {
+        if (_jobs.Find(j => j.Id == e.To) is not { } job) return;
+        if (e.Linked) job.After.Add(e.From); else job.After.Remove(e.From);
+    }
+
+    private static string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private sealed class Job(string id, string name, DateOnly start, DateOnly end, int? progress, List<string> after, string? kind = null)
+    {
+        public string Id => id;
+        public string Name => name;
+        public string? Kind => kind;
+        public DateOnly Start { get; set; } = start;
+        public DateOnly End { get; set; } = end;
+        public int? Progress { get; set; } = progress;
+        public List<string> After => after;
+    }
+}
