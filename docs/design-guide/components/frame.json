@@ -17,7 +17,7 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "work-in-panes-side-by-side", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired", "set-the-space-between-items" ],
-    "stamp": "f9a56353c7c67126"
+    "stamp": "9cae7dca7c88df6f"
   },
   {
     "page": "/nav",
@@ -52,7 +52,7 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "674c7eb54f31ab45"
+    "stamp": "58da81a4f9a08b27"
   },
   {
     "page": "/bottombar",
@@ -71,7 +71,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "febea5241bb1094c"
+    "stamp": "614d91c72323c829"
   },
   {
     "page": "/topbar",
@@ -108,7 +108,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-the-whole-app", "find-a-record-from-the-keyboard", "say-a-page-was-not-found" ],
-    "stamp": "cd527977ca9dfab3"
+    "stamp": "c932e916a1d4a555"
   },
   {
     "page": "/status-bar",
@@ -141,7 +141,7 @@
       { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance-page" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
-    "stamp": "3789062a52004153"
+    "stamp": "ffd392724e0135dc"
   },
   {
     "page": "/hover-hints",
@@ -179,7 +179,7 @@
       { "text": "Signing in", "instead": "/page-recipes#sign-in-page" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "explain-access-denied", "say-a-page-was-not-found", "recover-from-a-server-error", "sign-in-after-the-session-expired", "warn-before-the-session-ends", "say-when-maintenance-ends", "count-down-to-a-deadline" ],
-    "stamp": "a88ad3899776fd6c"
+    "stamp": "5ae6b5ae061b68e1"
   },
   {
     "page": "/page-recipes",
@@ -200,6 +200,6 @@
       { "text": "A dashboard of panels the reader arranges", "instead": "/panel-grid#panels-the-reader-reorders" }
     ],
     "goals": [ "search-the-whole-app", "see-who-is-signed-in", "sign-in", "see-how-things-stand", "find-a-record-on-a-list-page", "read-a-record", "create-or-edit-a-record", "do-a-task-in-steps", "work-through-records", "search-everything", "change-settings", "manage-their-account", "ask-if-a-page-helped", "show-content-loading", "explain-an-empty-view", "group-settings-in-boxes", "answer-one-question-at-a-time", "jump-to-a-section", "see-the-step-they-are-on", "see-what-a-site-offers", "keep-a-list-searchable-while-it-scrolls", "change-the-appearance" ],
-    "stamp": "ba48edb7b9c896d8"
+    "stamp": "21528d56bf8ef2b2"
   }
 ]

@@ -1930,7 +1930,7 @@ a.topbar-version--pre:hover {
 :where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .json-view-tree, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .json-view-tree, .gantt, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 a[href], area[href], button, input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"]), [id], :focus-visible {
     scroll-margin-block:
@@ -10156,14 +10156,21 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 .gantt[data-gantt-scale="day"] { --gantt-day: 2.25rem; }
 .gantt[data-gantt-scale="month"] { --gantt-day: 0.3125rem; }
 .gantt[data-gantt-state="ready"] { display: grid; grid-template-columns: max-content max-content; align-items: start; }
+.gantt > .table {
+    inline-size: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.gantt > .table > thead th {
+    box-sizing: border-box;
+    block-size: var(--gantt-head);
+    vertical-align: bottom;
+}
 .gantt[data-gantt-state="ready"] > .table {
     position: sticky;
     inset-inline-start: 0;
     z-index: 2;
-    inline-size: max-content;
     max-inline-size: 60cqi;
-    border-collapse: separate;
-    border-spacing: 0;
     border-inline-end: 1px solid var(--border);
     background: var(--card-bg);
 }
@@ -10171,10 +10178,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    box-sizing: border-box;
-    block-size: var(--gantt-head);
     background: var(--card-bg);
-    vertical-align: bottom;
 }
 @container gantt (max-width: 40rem) {
     .gantt[data-gantt-state="ready"] > .table > * > tr > :not(:first-child) { display: none; }
@@ -18913,7 +18917,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         inset-inline: min(0px, calc((24px - 100%) / -2));
         inset-block: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
-    :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before,
+    :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before, :where(.gantt-bar)::before,
     :where(:is(a, button).chat-mention)::before {
         content: "";
         position: absolute;

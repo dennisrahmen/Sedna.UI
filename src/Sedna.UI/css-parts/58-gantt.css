@@ -49,14 +49,22 @@
 .gantt[data-gantt-scale="month"] { --gantt-day: 0.3125rem; }
 .gantt[data-gantt-state="ready"] { display: grid; grid-template-columns: max-content max-content; align-items: start; }
 
+/* The table has its size before the chart is drawn, so nothing in it moves when it is. */
+.gantt > .table {
+    inline-size: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.gantt > .table > thead th {
+    box-sizing: border-box;
+    block-size: var(--gantt-head);
+    vertical-align: bottom;
+}
 .gantt[data-gantt-state="ready"] > .table {
     position: sticky;
     inset-inline-start: 0;
     z-index: 2;
-    inline-size: max-content;
     max-inline-size: 60cqi;
-    border-collapse: separate;
-    border-spacing: 0;
     border-inline-end: 1px solid var(--border);
     background: var(--card-bg);
 }
@@ -64,10 +72,7 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 1;
-    box-sizing: border-box;
-    block-size: var(--gantt-head);
     background: var(--card-bg);
-    vertical-align: bottom;
 }
 @container gantt (max-width: 40rem) {
     .gantt[data-gantt-state="ready"] > .table > * > tr > :not(:first-child) { display: none; }
