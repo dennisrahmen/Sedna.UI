@@ -21,7 +21,7 @@ namespace Sedna.UI.Catalogue.Http;
 internal static class SiteHeaders
 {
     /// <summary>How long a browser keeps to HTTPS after it has seen the header.</summary>
-    public static readonly TimeSpan HstsMaxAge = TimeSpan.FromHours(1);
+    public static readonly TimeSpan HstsMaxAge = TimeSpan.FromDays(1);
 
     /// <summary>
     /// Features the catalogue never uses, switched off for the page and every frame in it.

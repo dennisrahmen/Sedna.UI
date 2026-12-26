@@ -286,4 +286,51 @@ public class HeroTests : ScriptTestBase
         Assert.Equal(0, r[6], 0.5);
         Assert.InRange(r[7], 400, 500);
     }
+
+    private static string WithFoot(string classes, bool actions, string iconStyle = "") => $"""
+        <header class="page-head page-head--hero page-head--hero-fullscreen page-head--hero-middle {classes}" data-variant="dark" id="hero">
+          <div class="page-head-text" id="text"><span class="page-head-icon" id="icon" style="{iconStyle}"><i class="ri-truck-line" id="glyph"></i></span><h1>Orders console</h1></div>
+          {(actions ? """<div class="page-head-actions" id="actions"><a class="btn btn--lg" href="#">Sign in</a></div>""" : "")}
+          <footer class="page-head-foot" id="foot">© Northwind Retail</footer>
+        </header>
+        """;
+
+    [BrowserTheory]
+    [InlineData("page-head--hero-center", true)]
+    [InlineData("page-head--hero-center", false)]
+    [InlineData("", true)]
+    public async Task A_foot_does_not_move_the_words_out_of_the_middle_and_is_never_reached_by_them(string classes, bool actions)
+    {
+        var (page, _) = await OpenStyled(WithFoot(classes, actions));
+        const string measure = """
+            () => {
+              const b = i => document.getElementById(i)?.getBoundingClientRect(), h = b('hero'), t = b('text'), last = b('actions') ?? t, f = b('foot');
+              return [(t.top + last.bottom) / 2 - (h.top + h.bottom) / 2, f.top - last.bottom, h.bottom - f.bottom, (t.left + t.right) / 2 - (h.left + h.right) / 2, h.height];
+            }
+            """;
+        await page.SetViewportSizeAsync(1280, 900);
+        var tall = await page.EvaluateAsync<double[]>(measure);
+        Assert.Equal(0, tall[0], 0.6);
+        Assert.InRange(tall[2], 0, 48);
+        if (classes.Length > 0) Assert.Equal(0, tall[3], 0.6);
+        else Assert.True(tall[3] < -100, "Words that are not centred left the inline start.");
+
+        await page.SetViewportSizeAsync(1280, 200);
+        var low = await page.EvaluateAsync<double[]>(measure);
+        Assert.True(low[4] > 200, "The head did not grow past a window too low for its words.");
+        Assert.True(low[1] >= 4, $"The words come within {low[1]:0.0}px of the foot.");
+    }
+
+    [BrowserFact]
+    public async Task The_icon_tile_takes_its_size_and_corners_from_its_tokens()
+    {
+        var (page, _) = await OpenStyled(WithFoot("", true, "--page-head-icon-size: 144px; --page-head-icon-radius: 22px"));
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+              const i = document.getElementById('icon'), s = getComputedStyle(i), b = i.getBoundingClientRect();
+              return [b.width, b.height, s.paddingTop, s.borderTopLeftRadius, getComputedStyle(document.getElementById('glyph')).fontSize].map(parseFloat);
+            }
+            """);
+        Assert.Equal([144, 144, 20, 22, 72], r);
+    }
 }

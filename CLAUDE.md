@@ -246,21 +246,11 @@ What to write instead:
   off to satisfy this rule would be the actual wrong. Credit them where the work is; do not use a
   real person's name for anything else.
 
-**The tests match shapes, never names, and there is deliberately no deny-list.** There used to be
-one, and a literal list of forbidden names is itself a published list of those names — the exact
-disclosure it exists to prevent. So the example guard and the two in
-`ScriptContractTests` match the *form* of a real thing: an
-ITSM record number, a German public body or company legal form, an internal DNS label, a private
-address range. Three real authorities were in the examples and each was recognisable by the word in
-front of the place, so that word is what is matched.
-
-The script and stylesheet are scanned **with their comments intact** — the `readable/` copies, which ship in the package. A markup snippet in a comment
-is copied verbatim into the shipped file, so it is as published as a line of code — which is how a
-first name used as demo content reached every installing app while a comment-stripping guard
-watched.
-
-**A name that fits no shape is caught by review and nothing else**, here and in page prose, doc
-comments and documentation. That is the trade: no test can hold the list without publishing it.
+**The tests match shapes, never names, and there must be no deny-list**: a list of forbidden names is itself a
+published list of those names. The example guard and the two in `ScriptContractTests` match the form of a real
+thing — a ticket number, a public body or a company's legal form, an internal DNS label, a private address
+range — in the examples, and in the script and the stylesheet **with their comments**, which ship in
+`readable/`. A name that fits no shape is caught by review and nothing else.
 
 ## The catalogue
 
@@ -268,34 +258,17 @@ comments and documentation. That is the trade: no test can hold the list without
 <https://www.sedna-ui.com/>. One page per class family, with copy-pasteable markup. Add
 catalogue pages as classes are added; a class with no page is a class nobody can find.
 
-Two rules, both test-enforced:
+- **Single source of CSS.** The app serves the library's own static web assets from `_content/Sedna.UI/…`,
+  never a copy.
+- **The catalogue does not ship in the package.**
+- The site is built from `main` and can be ahead of any release, so every class, token and example carries
+  `since`. Keep that data working.
+- **Write each example once, as a file under `Examples/`**: a `.razor` file of plain HTML with no Razor syntax,
+  which the page renders and prints. `Examples/Interop/` is the one exception.
+- Adding a page: the `.razor` file, its line in `CataloguePages`, its entry in the design guide.
+- `catalogue.css` styles only `.cat-*` and `.ex-*`, and the app's own JavaScript never writes to the DOM.
 
-1. **Single source of CSS.** The app serves the library's own static web assets from
-   `_content/Sedna.UI/…`, never a copy. A test compares the bytes the running app returns against
-   the file in the repo.
-2. **The catalogue does not ship in the package.** `build/verify-package.sh` fails on any
-   `staticwebassets/catalogue/` entry and on the app's assembly appearing in the `.nupkg`.
-
-The site is built from `main` and can be ahead of any released version. Every class, token and example
-carries `since` — the release it first shipped in, or `"unreleased"` — so an agent can check before
-copying. Keep the `since` data working.
-
-**Write each example once, as a file under `Examples/`.** A live example is a `.razor` file the page
-renders *and* prints, from the same embedded bytes, so a demo and its snippet cannot drift. A code-only
-snippet is a `.html`, `.css` or `.txt` file rendered by `CatSnippet`, and must never be named `.razor` —
-the Razor SDK's own glob would sweep it into a component. Do not hand-write a `<pre>` beside a demo.
-
-**An example `.razor` file is plain HTML with no Razor syntax at all.** Then the bytes on disk are the
-bytes compiled, rendered and printed, so nothing is escaped and the snippet pastes into a `.razor` page
-and an `.html` file alike. `Examples/Interop/` is the exception — the C# surface — and a test asserts
-from both directions that it is used for nothing else.
-
-Adding a page: create `Components/Pages/<Name>.razor` with a `@page` route, then add it to
-`CataloguePages`. Tests fail on an orphaned page and on a registry entry with no page.
-
-`catalogue.css` is the docs' own chrome and may only style `.cat-*` / `.ex-*`. **The app's own
-JavaScript reads and never writes to the DOM** — Blazor owns the document, and anything it mutated
-would be reverted on the next render, silently and only sometimes.
+`src/Sedna.UI.Catalogue/CLAUDE.md` has the rest.
 
 ### The design guide
 
@@ -311,102 +284,25 @@ the rules and the workflow are in `docs/design-guide/README.md`.
 
 ### The MCP server
 
-`/mcp` on the same app: Streamable HTTP, **public, unauthenticated and read-only**. The tools —
-`search`, `get_example`, `describe_class`, `get_page`, `get_guide`, `get_tokens`,
-`get_integration_guide`, `check_markup`, `get_changes`, `describe_api` — and four resources. **There must never be a tool that
-writes.** A client honouring the read-only hint calls these without prompting, which is only safe while
-that stays true.
-
-Rate limited on `/mcp` alone: the limiters are registered globally and leave every other path
-unlimited, because counting Blazor's SignalR upgrades would let one person browsing trip a limit sized
-for MCP calls. A concurrency limiter is the actual control; the per-caller token bucket is fairness, because behind a proxy whose addresses we do
-not control per-IP limiting is not a security measure. `docs/architecture.md` says so out loud.
+`/mcp` on the same app: public, unauthenticated and read-only. **There must never be a tool that writes**: a
+client honouring the read-only hint calls these without prompting. Its rules are in
+`src/Sedna.UI.Catalogue/CLAUDE.md`, its contract and limits in `docs/architecture.md`.
 
 ## Structure
 
-```
-src/
-  Sedna.UI/
-    css-parts/                        the stylesheet, authored as one short file per component
-    js-parts/                         the script, authored as one short file per behaviour
-    graph-parts/                      the graph module, authored as one file per concern
-    editor-parts/                     the rich-text editor module, the same way
-    chart-parts/                      the chart module, drawn in SVG with no engine, the same way
-    orb-parts/                        the orb module, the same way
-    qr-parts/                         the QR code module, the same way
-    signature-parts/                  the signature pad module, the same way
-    wwwroot/css/Sedna.UI.css      GENERATED by build/bundle-css.sh — do not edit
-    wwwroot/js/Sedna.UI.js        GENERATED by build/bundle-js.sh — do not edit
-    wwwroot/js/Sedna.UI.graph.js  GENERATED by build/bundle-js.sh — imported by Sedna.UI.js on demand
-    wwwroot/js/Sedna.UI.editor.js GENERATED by build/bundle-js.sh — imported by Sedna.UI.js on demand
-    wwwroot/js/Sedna.UI.chart.js  GENERATED by build/bundle-js.sh — imported by Sedna.UI.js on demand
-    wwwroot/js/Sedna.UI.orb.js    GENERATED by build/bundle-js.sh — imported by Sedna.UI.js on demand
-    wwwroot/js/Sedna.UI.qr.js     GENERATED by build/bundle-js.sh — imported by Sedna.UI.js on demand
-    wwwroot/js/Sedna.UI.signature.js  GENERATED by build/bundle-js.sh — imported by Sedna.UI.js on demand
-    readable/                     GENERATED — the commented copies of the bundles; packed, never served
-    wwwroot/js/Sedna.UI.boot.js   pre-paint theme, loaded in <head>; standalone
-    wwwroot/lib/cytoscape/            VENDORED by build/vendor-cytoscape.sh — the graph engine and its plugins
-    wwwroot/lib/quill/                VENDORED by build/vendor-quill.sh — the rich-text editor's engine
-    StateArt/…states.svg              the state illustrations, one <symbol> each; embedded, not shipped as a file
-    Components/                       SednaBrandStyle, SednaStateArt, SednaMochi (infrastructure) and SednaOverlayHost (presenter)
-    wwwroot/tokens/…tokens.json       GENERATED by build/export-tokens.sh
-    Navigation/ActiveLink.cs          which link is the current page
-    State/                            SednaSort, SednaPager, SednaTabs, SednaPanels, SednaQrPayload — the state helpers
-    Interop/                          ISednaUi, ISednaSettings, ISednaOverlays, ISednaGraphs and ISednaEditors — typed access to the browser API
-    Tooling/Sedna.UI.targets          the class check, packed as build/ and buildTransitive/Sedna.UI.targets into every app's build
-    Tooling/*.cs                      the rename-map reader and the scanner; compiled by Sedna.UI.Tooling and the catalogue, not by the library
-  Sedna.UI.Tooling/               the class check's MSBuild task, netstandard2.0; packed under tasks/, never on its own
-  Sedna.UI.Tests/                 xUnit + bUnit + Playwright, over the shipped assets
-  Sedna.UI.Catalogue/             the hosted catalogue and the MCP server
-    Components/Pages/                 one .razor page per class family
-    Examples/                         one file per example — rendered AND printed
-    Mcp/                              the tools, the ranker, the version envelope
-    Navigation/                       the page registry
-    Dockerfile                        build context is the REPOSITORY ROOT
-  Sedna.UI.Catalogue.Tests/       WebApplicationFactory + Kestrel + Playwright
-assets/brand/                         icon, logo, favicon, social preview
-build/api-inventory.sh                lists the public C# surface — the C# half of css-inventory.sh
-build/verify-package.sh               unpacks the .nupkg and asserts its contents
-build/rename-classes.py               applies docs/renames/ to an app's files; packed as tooling/rename-classes.py
-build/guide-stamp.sh                  stamps each design-guide entry against its page's sources; --check fails on a stale one
-build/app-tooling.sh                  GENERATES tooling/stylelint/ from the stylesheet and skills/sedna-ui/ from docs/CLAUDE.consuming-app.md
-tooling/stylelint/                    GENERATED — the Stylelint config an app extends; packed under tooling/
-skills/sedna-ui/SKILL.md              GENERATED — the consuming-app rules as an agent skill; packed under tooling/skills/
-docs/                                 long-form documentation
-docs/design-guide/                    the design guide: principles, an entry per page and the user goals, per group
-```
+`docs/development.md`, **Layout**, lists every directory and script. What it means while editing:
 
-The projects live under `src/`. Tests sit beside the project they test, and
-`dotnet test src/Sedna.UI.Tests` passes with the catalogue project deleted — which is the honest
-statement of the split, and what stops the coupling growing back.
-
-**One package ships from this repo.** The catalogue is a second project but not a second package
-(`IsPackable=false`, asserted by `PackageConfigTests` and again by `build/verify-package.sh`). A second
-*package* must not be added: it is a second version to keep in step, a second trusted-publishing policy,
-and a second copy of the host page to keep in step with `docs/getting-started.md`. Getting started is a
-documented block to copy, and `HostPageTests` keeps that block correct by executing it — the
-catalogue's own host page **is** that block.
-
-**Do not state a count of anything in prose.** File counts, class counts and token counts go stale in
-silence, and every figure the catalogue landing page once showed was wrong at some point. Where a number
-matters it is **calculated**, never typed:
-
-- `build/css-inventory.sh` is the one implementation of "what does this stylesheet declare". Both
-  extractions in it are subtle — see the header before writing a third one.
-- `build/release-inventory.sh` derives the class and token lists a release adds, for the notes.
-- `build/api-inventory.sh` is the same implementation for the public C# surface, and is the one place
-  that answers "what does this library export".
-- `build/class-history.sh` derives which release first shipped each class, token, public C# member and
-  example, which is what the MCP server's `since` reports. **Its output is never committed**: the tags
-  date it, so CI, `release.yml` and the catalogue image each generate it where they build, and a
-  developer runs it after cloning and after fetching a tag. `release.yml` also attaches the copy
-  computed at the tag to every GitHub release, and the running catalogue fetches it (`ReleasedHistory`)
-  to date a tag made after its last deploy.
-
-These directories carry their own `CLAUDE.md`, next to the files an agent will edit: `graph-parts/`, `editor-parts/`, `chart-parts/`, `orb-parts/`,
-`qr-parts/`, `signature-parts/`, `css-parts/`, `js-parts/` and `src/Sedna.UI.Catalogue/`. Read the local one before adding a file there — it holds
-the rules that only apply inside it, including which number prefix to choose and which names are
-already taken.
+- The projects live under `src/`, with tests beside the project they test. `dotnet test src/Sedna.UI.Tests`
+  passes with the catalogue project deleted.
+- **One package ships from this repo.** The catalogue is a second project and never a second package
+  (`IsPackable=false`, asserted by `PackageConfigTests` and `build/verify-package.sh`).
+- **Do not state a count of anything in prose**: files, classes, tokens. Where a number matters, a script
+  calculates it — `build/css-inventory.sh`, `build/api-inventory.sh`, `build/release-inventory.sh`.
+- `class-history.json`, which `since` is read from, is generated by `build/class-history.sh` and **never
+  committed**. Run it after cloning and after fetching a tag.
+- **A directory's own `CLAUDE.md` holds the rules that apply only inside it.** Read it before adding a file
+  there: `css-parts/`, `js-parts/`, `graph-parts/`, `editor-parts/`, `chart-parts/`, `orb-parts/`, `qr-parts/`,
+  `signature-parts/` and `src/Sedna.UI.Catalogue/`.
 
 Keep `README.md` short — hero, badges, the three-tier summary, versioning, licence, links into `docs/`.
 Detail belongs in `docs/`.
@@ -416,65 +312,28 @@ rationale or explain why a choice was made unless the reason changes what a read
 
 ### README.md is also the nuget.org readme
 
-Two constraints, both of which look correct on GitHub and fail on the package page:
-
-- **No raw HTML.** nuget.org renders a subset of Markdown and ignores HTML.
-- **Images and links must be absolute.** Relative paths do not resolve on nuget.org, and only
-  allow-listed image hosts render — use `https://raw.githubusercontent.com/…`. A test asserts the hero
-  image URL is absolute.
+No raw HTML, and every image and link absolute: both look right on GitHub and fail on the package page.
 
 ## Brand assets
 
-`assets/brand/` holds the master mark **"Eccentric"** in the Sedna palette. All artwork sits on a
-120-unit grid and the SVGs are the source of truth. The full manual is `docs/BRANDING.md`;
-`assets/brand/README.md` says which file to reach for.
+`assets/brand/README.md` says which file to reach for and holds the palette; the manual is
+`docs/BRANDING.md`. While editing:
 
-**The mark is drawn three times, not scaled three ways.** The orbit is a hairline that fills in and
-reads as noise when shrunk, so stroke thickens and detail drops as size falls: full (stroke 2.5, 96px+),
-compact (5.5, 32–64px), micro (8, 16px, satellite dropped). **The PNG ladders already switch tier by
-size** — `sedna-ui-icon-16.png` is the micro drawing. Pick by size and the right one comes out.
-
-**Two ladders, because a transparent mark is invisible on the wrong surface.** `sedna-ui-icon-*` is the
-navy mark for light backgrounds; `sedna-ui-icon-on-dark-*` is the Ice White mark for dark. Where the
-background is unknown — a NuGet listing, a browser tab, an IDE package pane — use `sedna-ui-tile-*`,
-which carries its own Deep Space field.
-
-Three are wired into things that fail quietly if renamed, and a test pins each:
-
-- `sedna-ui-tile-128.png` → packed as `icon.png`, the NuGet package icon. nuget.org requires a raster
-  image of 128×128 or smaller. The tile rather than the bare mark, for the reason above.
-- `sedna-ui-social-preview.png` → the README hero, which is also the nuget.org readme.
-- `src/Sedna.UI.Catalogue/wwwroot/favicon.ico` and `logo.png` — the catalogue's own copies, of
-  `favicon.ico` and `sedna-ui-tile-64.png`. They no longer travel inside the package, but the drift
-  hazard is identical: update the source and the site keeps serving the old one.
-
-**The SVG trap.** `sedna-ui-wordmark*.svg` and `sedna-ui-logo-*.svg` set live `<text>` in **Outfit**. On
-a machine without it they fall back to a generic sans, which the brand rules forbid outright — and
-nothing errors, the wordmark is simply wrong. Mark and tile SVGs are pure geometry and safe anywhere;
-for anything web-facing use the **PNG** wordmarks and lockups, where the type is already rasterised.
-`assets/brand/font/` holds the variable font so the SVGs open correctly. It is a brand asset only: the
-UI uses the system sans and mono stacks and never loads it, it is not in `wwwroot`, not a `@font-face`,
-and not in the package. Licence in `THIRD-PARTY-NOTICES.md`.
-
-The brand palette — Sedna Red `#FF6B4A`, Orbit Blue `#59C3FF`, Sedna Navy `#17346E`, Deep Space
-`#0F172A`, Navy Slate `#1E293B`, Ice White `#F8FAFC`, Dust Gray `#94A3B8`. The focal body is a gradient
-`#FD7636` → `#F34238` that flattens to Sedna Red. Sedna Navy is not one of the original six swatches;
-it was sampled from the mark because the palette had no mid-dark blue.
+- Pick a PNG by size: the ladder switches between the mark's three drawings by itself. Where the background
+  is unknown, use `sedna-ui-tile-*`.
+- **For anything web-facing use the PNG wordmarks and lockups, never the SVGs**: those set live text in a font
+  a machine may not have, and nothing errors.
+- Three names are pinned by tests because they fail quietly when renamed: `sedna-ui-tile-128.png` (the package
+  icon), `sedna-ui-social-preview.png` (the README hero), and the catalogue's own copies `favicon.ico` and
+  `logo.png`, which have to be updated with their source.
+- The font in `assets/brand/font/` is a brand asset only: never in `wwwroot`, never a `@font-face`.
 
 ## Icons
 
-Remix Icon is bundled at `wwwroot/lib/remixicon/` and is the only icon set. Add or update it with
-`build/vendor-remixicon.sh`, which pins a version, trims the `@font-face` `src` to woff2, preserves the
-upstream copyright header, and copies the licence. The output is committed, so the build needs no network.
-
-After changing the version, update `THIRD-PARTY-NOTICES.md` and the version stated in the docs. A test
-compares the notice against the version in the vendored CSS header and fails on drift.
-
-The icons stay under the **Remix Icon License v1.0**, not this repo's Apache-2.0. Section 9 of that
-licence permits the combination; Sections 2.3 and 3.1 permit bundling them in a UI kit where they are a
-minor component. Two restrictions bind this repo directly: the icons may not be redistributed as a
-standalone icon pack, and none of them may be used as a logo or app icon — which is why the brand assets
-in `assets/brand/` are bespoke rather than built from an icon.
+Remix Icon is bundled at `wwwroot/lib/remixicon/` and is the only icon set. Change it with
+`build/vendor-remixicon.sh` alone, then update the version in `THIRD-PARTY-NOTICES.md` and the docs
+(`docs/development.md`, **Updating the icon font**). Its own licence applies, not this repo's: never offer the
+icons as an icon pack, and never use one as a logo or an app icon.
 
 ## Tier 3 — surfaces
 
@@ -505,44 +364,9 @@ one. What it means while editing:
   prerendered Blazor page, starts each as it comes near the viewport and disposes each whose element has
   gone. A new shipped surface registers with it; it does not write a second one.
 
-### The graph
-
-`[data-graph]` markup draws records and links on a canvas; the reference is `docs/graph.md`. The engine
-is [cytoscape.js](https://js.cytoscape.org/), vendored with its plugins by `build/vendor-cytoscape.sh`.
-
-- **A record's tone is a series name** — the colour of the `.series-*` class of the same name — read
-  through a probe element, so themes, the colour-vision setting and forced colours reach the canvas.
-- **The keyboard is not optional.** The graph is one tab stop with arrow-key navigation between records
-  and announcements in the app's words; a change that leaves a record unreachable without a pointer is a
-  regression.
-- The minimap and the SVG export are Sedna.UI's own; the other plugins are upstream's, loaded on demand.
-
-### The chart
-
-`[data-chart]` markup draws a line, area, column, bar, pie, donut or scatter chart from the app's own
-table; the reference is `docs/charts.md`. It is drawn in SVG by Sedna.UI's own module, with no engine.
-
-- **A series' colour is its `.series-*` class**, on the SVG element itself, so the browser resolves
-  it like any other element's and the theme, the colour-vision setting and forced colours reach it
-  with no script. There are no chart colour tokens.
-- **A series has a shape as well as a colour** — its marker, and the legend swatch that names it.
-- **The table is the data and the text alternative.** A render that changes it redraws the chart;
-  there is no C# service.
-- **The keyboard is not optional**, as for the graph: one tab stop, arrow keys between points, and
-  announcements in the app's words.
-
-### The rich-text editor
-
-`[data-editor]` markup edits a document the app posts as HTML; the reference is `docs/editor.md`. The
-engine is [Quill](https://quilljs.com/) 2, vendored with the licences of what its build bundles by
-`build/vendor-quill.sh`.
-
-- **The textarea is the field.** The editor loads from the app's `textarea[data-editor-value]` and writes
-  every change back with the textarea's own events, so a form posts it, Blazor binds it, and it works
-  without the script. Never add a value the textarea does not carry.
-- **The toolbar and the link form are the app's.** Quill's toolbar, themes and stylesheet are not used.
-- **The formats the toolbar offers are the formats the document can hold**; what is pasted is cut down
-  to them.
+Each surface has a reference in `docs/` — `graph.md`, `charts.md`, `editor.md`, `orb.md`, `qr.md`,
+`signature.md` — and a guide in its `<name>-parts/CLAUDE.md`. In all of them **the keyboard is not
+optional**: a change that leaves something unreachable without a pointer is a regression.
 
 ## Naming
 
@@ -561,75 +385,33 @@ engine is [Quill](https://quilljs.com/) 2, vendored with the licences of what it
 
 ## JavaScript
 
-`Sedna.UI.js` holds generic UI behaviour only: hover hints, theme settings, clipboard, notifications,
-toasts, the dialog presenter, delegated menus, tabs, combo fields, a colour picker's area and sliders, the command palette and the header
-search, drag and drop and the panel grid it arranges, the section in view of a page's contents, the Markdown editor, the inert state of a dimmed dependent block, the two ends and the fill of a range box, the toolbar over a text selection, a carousel's buttons and position, a clamped block's show more, a textarea's ghost-text suggestion, the list a textarea's "@" opens, a closing
-drawer's slide where the engine cannot keep a closed dialog displayed, and the graph's front door, which imports the graph module
-when a page first shows a graph. Drag and drop moves no node: it writes attributes and dispatches
-`sedna-drop`, and the app moves the item; a link drawn on a graph is `sedna-graph-connect` the same way.
-On a panel grid the preview of the arrangement is custom properties of its own beside the app's, held
-after the drop only until the app renders, so the app's render is the truth.
-`wwwroot/Sedna.UI.lib.module.js` is the Blazor initializer that gives those events their data in C#,
-and tells the graph when Blazor has started. App-specific interop stays in the app's own script. The member table is
-in `docs/architecture.md`, and the rules for crossing into .NET are **The interop boundary** above.
+`Sedna.UI.js` holds generic UI behaviour only; app-specific interop stays in the app's own script. The
+rules are in `js-parts/CLAUDE.md`, the member table in `docs/architecture.md`, and the rules for crossing into
+.NET are **The interop boundary** above.
 
-- `palette` and `search` share one matcher, `ui._.score`. Do not write a second one.
-- `search`'s index is client-side and registered up front, as the palette's commands are. Searching a
-  database is the app's own job: it renders the rows with the library's classes and writes
-  `data-search-source="server"` or `data-palette-source="server"`, and `23-rows.js` keeps the keyboard,
-  the active row and the focus over them. Do not write a second one.
-
-- The collapsed rail's labels are the hover hint: a rail link's `data-tip` is placed on the inline end
-  of the icon, on hover, keyboard focus and a long press, with no second path beside it.
-- An app suppresses hints by setting `sednaUi.tips.gate = el => …`. The library has no knowledge of
-  what is suppressing them.
-- Settings are stored under the `sedna.` prefix, which apps do not need to configure — `localStorage` is
-  origin-scoped, so apps on separate domains cannot collide. The prefix exists to namespace against other
-  code on the same origin, for apps sharing one origin under different paths, and for the language
-  cookie, which is not origin-scoped. If an app does override it, `data-prefix` and `storagePrefix` must
-  match; a test asserts the two defaults agree.
+- **`sednaUi` is a contract.** Removing or renaming a member, or changing a signature, is major.
+- **One matcher**, `ui._.score`, for the palette, the header search and every filter. Do not write a second.
+- **One place for rows the server renders**, `23-rows.js`: the keyboard, the active row and the focus over a
+  list marked `data-search-source="server"` or `data-palette-source="server"`.
+- **Drag and drop moves no node.** It writes attributes and dispatches an event, and the app moves the item: the
+  app's render is the truth.
+- Settings are stored under the `sedna.` prefix. `data-prefix` and `storagePrefix` must match; a test holds the
+  two defaults together.
 
 ## Z-order
 
-topbar 60 < user widget 200 < drawer panel 490 < full-window layer 500 < spotlight 510 < popover and dropdown 550 < toast 600 < hover hints and reconnect banner
-1000. Use one of these values for a new overlay; -1, 0, 1, 2 and 3 are for local stacking inside a
-component and are not part of the scale — a sticky table uses 1, 2 and 3, and `docs/architecture.md`
-says which is which and why the pinned column cannot sit at 0. Every rung is in use. A test fails on any value not on the scale, so a new
-layer is added to the table in `docs/architecture.md` first.
+topbar 60 < user widget 200 < drawer panel 490 < full-window layer 500 < spotlight 510 < popover and
+dropdown 550 < toast 600 < hover hints and reconnect banner 1000. Use one of these values for a new overlay;
+-1, 0, 1, 2 and 3 are for local stacking inside a component and are not part of the scale. A test fails on
+any value not on the scale, so a new layer is added to the table in `docs/architecture.md` first, which also
+says what sits on each rung and what leaves the scale for the top layer.
 
-550 carries the dropdown panels: `.menu`, `.search-panel`, `.popover`, `.form-combo-panel`, an opened `.page-toc--rail` and the user widget's own. A real
-`.popover` is in the top layer and ignores the scale entirely; the rung is its fallback.
-
-**The browser floor is the current release of two engines: Chromium (Chrome, Edge) and WebKit as
-Safari on iOS and iPadOS.** Every browser test runs in both. CSS anchor positioning is available in
-both, and these use it: `.popover`; `.form-combo-panel`; and
-`.menu`, for the same reason — an absolutely positioned panel is laid out inside the nearest scroll container and counts
-towards its scrollable overflow, so a menu opened in a toolbar or a scrolling table both grew that
-container a scrollbar and got clipped at its edge. Use anchor positioning where the alternative is
-measuring in JavaScript, not as a default. What is placed by measuring: the selection toolbar
-(`22-selection.js`), because a text selection is not an element, and the bubbles of the hover hint
-(`20-tips.js`) and the spotlight (`41-spotlight.js`), which are placed against a rectangle that may be a
-graph record on a canvas.
-
-**It does not survive a scroll, and that is why `.menu` and `.popover` close on one.** Chromium
-computes an anchored `position: fixed` panel's offset when the panel becomes visible and never
-recomputes it while the anchor scrolls, so the gap grows by exactly the scroll distance and stays
-wrong — measured at 4px → 154px after a 150px scroll, overshooting to −146px on the way back.
-`22-anchored.js` closes an open panel when a scroll moves its trigger, which is what a platform menu
-does anyway; nothing there measures or writes a coordinate, so the CSS is still the whole positioning
-model.
-`AnchoredPanelTests` pins all of it.
-
-The drawer sits **below** the full-window layer on purpose, so a modal opened from inside a drawer still
-covers it.
-
-A spotlight over an open modal `<dialog>` leaves the scale entirely: `sednaUi.spotlight` raises the
-hole and the bubble into the top layer after the dialog and moves the bubble into it, because
-everything outside an open modal dialog is inert and inertness follows the DOM, not the paint order.
-
-`.topbar` and `.user-widget` create stacking contexts, so a panel nested in either is ordered within it
-and cannot be lifted above the full-window layer by z-index alone. The top layer (`popover`,
-`dialog.showModal()`) ignores z-index altogether and orders by promotion.
+- **The browser floor is the current release of two engines: Chromium (Chrome, Edge) and WebKit as Safari on
+  iOS and iPadOS.** Every browser test runs in both.
+- Use CSS anchor positioning where the alternative is measuring in JavaScript, not as a default.
+- **An anchored panel does not survive a scroll**, so `.menu` and `.popover` close on one (`22-anchored.js`).
+- `.topbar` and `.user-widget` create stacking contexts: a panel nested in either cannot be lifted above the
+  full-window layer by z-index. Use the top layer.
 
 ## Cascade layers
 
@@ -668,99 +450,46 @@ The git tag is the version — `v1.2.3` publishes `1.2.3`. No file in the repo r
 **There is no `CHANGELOG.md` and one must not be added.** Release notes come from the annotated tag
 message; the GitHub Releases page is the changelog. A test asserts no changelog file exists.
 
-One package ships, from `release.yml` on a `v*` tag. Its nuget.org trusted-publishing policy matches on
-the workflow **file name**, so renaming that file breaks publishing until the policy is updated.
+One package ships, from `release.yml` on a `v*` tag. `docs/releasing.md` has the procedure, what each
+workflow runs, and trusted publishing. Renaming `release.yml` breaks publishing until the nuget.org policy is
+updated.
 
-### Before 1.0.0, breaking changes ship in a minor bump
-
-The major version is 0, which is SemVer's way of saying the design is still being got right. A change
-classified **Major** below goes out as the next **minor** (`0.2.0` → `0.3.0`), with the breaks listed
-at the top of the notes.
-
-Two things follow, and they matter more than the numbering:
-
-- **Do not soften a breaking change with a fallback.** A compatibility shim is a second code path
-  nobody tests, and it outlives the migration it was written for. Change it properly and say so in the
-  notes.
-- **Do not ship the same idea twice under two names** because renaming the first would break someone.
-  `.user-menu-*` was deleted rather than left beside `.menu-*` for exactly this reason.
-
-Classify the change anyway — the release notes have to state it. From 1.0.0 the levels mean what they
-say.
+**Before 1.0.0 a breaking change ships as the next minor** (`0.2.0` → `0.3.0`), listed at the top of the notes.
+Do not soften one with a fallback, and do not ship the same idea under two names.
 
 ### When asked to release
 
-A published nuget.org version cannot be replaced, reused or withdrawn. Do not tag without confirming the
-version first.
+A published nuget.org version cannot be replaced, reused or withdrawn. **Do not tag without confirming the
+version and the notes first.**
 
-1. `git describe --tags --abbrev=0` for the last released version.
+1. Run `build/outdated.sh`. Then `git describe --tags --abbrev=0` for the last released version.
 2. Read `git log <last-tag>..HEAD` **and the diff**. A commit subject can hide a contract change.
-3. Classify against the rules below, taking the highest applicable level.
+3. Classify against the rules in `docs/releasing.md`, taking the highest applicable level.
 4. State the proposed version, its level, and the reason, then wait for confirmation — e.g.
    "0.2.0 (minor): adds `--brand-glow` and `.badge--teal`, nothing renamed or removed."
-5. Draft the release notes. **List every CSS class the release adds, and every one it removes.** The
-   additions let a consuming app grep its own stylesheets for a collision before bumping — a class the
-   app already styles changes its appearance silently otherwise. The removals are the breaking part of
-   the release, and `build/release-inventory.sh` prints them first for that reason; list them just as
-   plainly. A release that renames or removes a name an app writes also commits `docs/renames/<version>.json`,
-   one line for each with what to write now, in the format of `docs/renames/README.md`. Confirm the notes too.
-6. Once the version and the notes are confirmed, tag `main` — no release PR, nothing to stamp:
+5. Draft the notes outside the repo and confirm them too. **List every CSS class the release adds, and every one
+   it removes**, from `build/release-inventory.sh`. A release that renames or removes a name an app writes also
+   commits `docs/renames/<version>.json`, in the format of `docs/renames/README.md`.
+6. Tag `main`; there is no release PR:
 
    ```bash
    git tag -a v0.2.0 -F notes.md --cleanup=verbatim
    git push origin v0.2.0
    ```
 
-   `--cleanup=verbatim` is required: git's default cleanup deletes every line starting with `#`, so
-   every Markdown heading would vanish from the tag message and the release body. Write `notes.md`
-   outside the repo. The first line becomes the release title suffix; the rest becomes
-   the body.
+   `--cleanup=verbatim` is required: git's default cleanup deletes every line starting with `#`.
 
-7. Nothing follows the tag in the repo. `class-history.json` is generated, never committed, and the
-   running catalogue reads the release's own copy.
-
-The suite is one reusable workflow, `tests.yml`: every test project in every engine on Linux, the
-catalogue's page scans (`Kind=Scan`) in shards. A pull request runs `ci.yml` — `build`, and `tests`
-unless the change is prose alone, then `coverage`, the gate of `docs/coverage.md` — and the one required
-check is `ready`. Every push to `main` runs `main.yml`, the full suite with the website's tests
-(`Scope=Site`) included, and the coverage floor; a commit whose run fails is not verified for a release. `release.yml` publishes
-only a commit on `main`. It skips the suite when the newest `main.yml` run on branch `main` for exactly
-the tagged commit succeeded, waits for that run when it is still going, and otherwise runs `tests.yml` itself, without `Scope=Site`, and publishes only when it is green. So a
-browser regression is caught before the merge, and a tag on a commit whose `main.yml` run is green
-publishes without a second run, and a tag may be pushed as soon as the merge lands. **A red tag has published nothing**, so the version is still free:
-delete the tag (`git push --delete origin v0.2.0` and `git tag -d v0.2.0`), merge the fix, and tag the
+**A red tag has published nothing**, so the version is still free: delete the tag, merge the fix, and tag the
 same version again.
 
 ### Version rules
 
-Judged by what a consuming app sees, not by the size of the diff.
+Judged by what a consuming app sees, not by the size of the diff; the full list is in `docs/releasing.md`.
 
-**Major** — an app breaks or changes appearance without editing anything:
+- **Major** — an app breaks or changes appearance without editing anything: a renamed or removed name, a changed
+  frame markup, moved layout or colour, an app override that stops or starts working.
+- **Minor** — additive: a new token, class, variant, component, page, optional parameter or JS function.
+- **Patch** — no contract change: a corrected value, docs, tests, CI.
 
-- renaming or removing a token, class or modifier
-- changing a tier-1 component's markup, parameters or emitted classes
-- renaming a shipped asset path or the JS global
-- changing an existing rule's values enough to move layout or colour
-- a change that makes an existing app override stop working
-
-**Minor** — additive and backwards compatible:
-
-- a new token, class, variant, component or catalogue page
-- a new optional parameter or JS function
-
-**Patch** — no contract change:
-
-- correcting a wrong value
-- docs, tests, CI, comments
-
-When a change is arguable, use the higher level and say so. Note the implied level while making an
-ordinary change, so step 3 does not become archaeology.
-
-### Trusted publishing
-
-The release job exchanges its GitHub OIDC token (`permissions: id-token: write`) for a single-use NuGet
-key valid one hour. No long-lived API key exists in this repo.
-
-It requires a nuget.org policy matching owner `dennisrahmen`, repository `Sedna.UI` and workflow file
-`release.yml`. The policy matches on the file **name** — renaming the workflow breaks publishing until the
-policy is updated. The only secret is `NUGET_USER`, the nuget.org profile name.
+When a change is arguable, use the higher level and say so. Note the implied level while making an ordinary
+change, so step 3 does not become archaeology.

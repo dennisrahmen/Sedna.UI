@@ -5778,7 +5778,8 @@
     "page-head--hero-center": {
       "family": "page-head",
       "combinedWith": [
-        "page-head--hero"
+        "page-head--hero",
+        "page-head--hero-middle"
       ]
     },
     "page-head--hero-fullscreen": {
@@ -5790,7 +5791,8 @@
     "page-head--hero-middle": {
       "family": "page-head",
       "combinedWith": [
-        "page-head--hero"
+        "page-head--hero",
+        "page-head--hero-center"
       ]
     },
     "page-head--hero-top": {

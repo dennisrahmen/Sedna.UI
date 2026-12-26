@@ -180,7 +180,10 @@
 
    `.page-head-icon` is the app's icon on a tile above the title: an <img>, an <svg> or a glyph.
    `.page-head-foot` is one quiet line at the foot of the head — a company, a version, the legal
-   links — and stays there wherever the words sit. Both work in a hero of any height. */
+   links — and stays there wherever the words sit: `--hero-middle` keeps them in the middle of the
+   whole head, not of the room the foot leaves. Both work in a hero of any height.
+   The tile is `--page-head-icon-size` across with corners of `--page-head-icon-radius`, set in
+   brand.css or on the tile; its padding and its glyph follow the size. */
 .page-head--hero.page-head--hero-fullscreen {
     --hero-height: 100dvh;
     --hero-radius: 0px;
@@ -192,16 +195,16 @@
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
-    inline-size: 4.5rem;
-    block-size: 4.5rem;
+    inline-size: var(--page-head-icon-size);
+    block-size: var(--page-head-icon-size);
     margin-block-end: var(--space-7);
-    padding: var(--space-5);
+    padding: calc(var(--page-head-icon-size) * 5 / 36);
     background: var(--bg-elevated);
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-panel);
+    border-radius: var(--page-head-icon-radius);
     box-shadow: var(--shadow-float);
     color: var(--fg);
-    font-size: var(--icon-hero);
+    font-size: calc(var(--page-head-icon-size) / 2);
 }
 .page-head-icon > img,
 .page-head-icon > svg { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
@@ -215,5 +218,18 @@
 }
 /* The line goes to the foot and the words keep their place in the room above it: an auto margin
    takes the free room before `justify-content` does. */
-.page-head--hero:is(.page-head--hero-top, .page-head--hero-middle) > .page-head-foot { margin-block-start: auto; }
-.page-head--hero.page-head--hero-middle:has(> .page-head-foot) > .page-head-text { margin-block-start: auto; }
+.page-head--hero.page-head--hero-top > .page-head-foot { margin-block-start: auto; }
+/* In the middle, the rows above and below the words are equal, so the words are centred in the whole
+   head and the foot stands at the end of the lower one. In a head too low for that, the lower row
+   keeps the foot's height and only the upper one gives way: the words never reach the foot. */
+.page-head--hero.page-head--hero-middle:has(> .page-head-foot) {
+    display: grid;
+    grid-template: 1fr auto 1fr / minmax(0, 1fr);
+    justify-content: stretch;
+    justify-items: start;
+}
+.page-head--hero.page-head--hero-middle:has(> .page-head-foot):has(> .page-head-actions) { grid-template-rows: 1fr auto auto 1fr; }
+.page-head--hero.page-head--hero-middle.page-head--hero-center:has(> .page-head-foot) { justify-items: center; }
+.page-head--hero.page-head--hero-middle > .page-head-text { grid-row: 2; }
+.page-head--hero.page-head--hero-middle > .page-head-actions { grid-row: 3; }
+.page-head--hero.page-head--hero-middle > .page-head-foot { grid-row: -2; align-self: end; }

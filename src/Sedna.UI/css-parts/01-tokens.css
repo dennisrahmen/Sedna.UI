@@ -726,8 +726,6 @@
     --text-9:  1.375rem;
     --text-10: 1.625rem;
     --text-11: 2.5rem;   /* display only — the empty-state glyph, .state-icon */
-    /* The glyph that stands in for the picture of a hero. */
-    --icon-hero: 2.25rem;
     /* The spacing of a small label set in capitals: a table head, a group heading, an eyebrow. */
     --label-tracking: 0.06em;
     /* A text field on a coarse pointer. Not a step of the scale: 16px is the size under
@@ -821,6 +819,10 @@
     --hero-pad-inline:  var(--space-8);
     --hero-gap:         var(--space-6);
     --hero-focus:       50% 50%;
+    /* The tile with the app's icon above the title: its side, which its padding and its glyph
+       follow, and its corners. */
+    --page-head-icon-size:   4.5rem;
+    --page-head-icon-radius: var(--radius-panel);
     --hero-scrim-hold:  initial;
     --hero-scrim-end:   initial;
     /* How many lines `.list-title` and `.list-sub` show before the ellipsis — a
