@@ -30,15 +30,29 @@ internal static class Colour
 
     public static double? Hue(Rgba colour)
     {
+        var (_, labA, labB) = Oklab(colour);
+        if (Math.Sqrt(labA * labA + labB * labB) < 0.03) return null;
+        var degrees = Math.Atan2(labB, labA) * (180 / Math.PI);
+        return degrees < 0 ? degrees + 360 : degrees;
+    }
+
+    /// <summary>How far apart two colours look: the distance in OKLab, times 100.</summary>
+    public static double Distance(Rgba a, Rgba b)
+    {
+        var (l1, a1, b1) = Oklab(a);
+        var (l2, a2, b2) = Oklab(b);
+        return 100 * Math.Sqrt((l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
+    }
+
+    private static (double L, double A, double B) Oklab(Rgba colour)
+    {
         var (r, g, b) = Linear(colour);
         var l = Math.Cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
         var m = Math.Cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
         var s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-        var labA = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
-        var labB = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-        if (Math.Sqrt(labA * labA + labB * labB) < 0.03) return null;
-        var degrees = Math.Atan2(labB, labA) * (180 / Math.PI);
-        return degrees < 0 ? degrees + 360 : degrees;
+        return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s);
     }
 
     public static double HueDistance(double a, double b)
