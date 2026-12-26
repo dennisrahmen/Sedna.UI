@@ -286,7 +286,7 @@ the rules and the workflow are in `docs/design-guide/README.md`.
 
 `/mcp` on the same app: public, unauthenticated and read-only. **There must never be a tool that writes**: a
 client honouring the read-only hint calls these without prompting. Its rules are in
-`src/Sedna.UI.Catalogue/CLAUDE.md`, its contract and limits in `docs/architecture.md`.
+`src/Sedna.UI.Catalogue/CLAUDE.md`, its contract and limits in `docs/mcp-server.md`.
 
 ## Structure
 
@@ -386,7 +386,7 @@ optional**: a change that leaves something unreachable without a pointer is a re
 ## JavaScript
 
 `Sedna.UI.js` holds generic UI behaviour only; app-specific interop stays in the app's own script. The
-rules are in `js-parts/CLAUDE.md`, the member table in `docs/architecture.md`, and the rules for crossing into
+rules are in `js-parts/CLAUDE.md`, the member table in `docs/javascript.md`, and the rules for crossing into
 .NET are **The interop boundary** above.
 
 - **`sednaUi` is a contract.** Removing or renaming a member, or changing a signature, is major.

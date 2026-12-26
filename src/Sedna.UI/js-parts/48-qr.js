@@ -61,7 +61,7 @@
 
     ui.qr = {
         /* The code's handle — an element, or its id — starting it if it has not started.
-           Its members are listed in docs/architecture.md. */
+           Its members are listed in docs/javascript.md. */
         get: codes.get,
 
         /* Saves a code as a file: `{ format: 'svg' | 'png', size: pixels, name }`. A promise

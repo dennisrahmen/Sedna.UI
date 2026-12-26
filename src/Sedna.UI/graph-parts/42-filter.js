@@ -100,7 +100,11 @@ function applyFilter(g, spec) {
     const focused = focus && focus.nonempty() && shown(focus[0]) ? focus : cy.collection();
     if (focused.nonempty()) {
         let reach = focused;
-        for (let i = 0; i < f.depth; i++) reach = reach.union(reach.neighborhood().filter(shown));
+        // Along the links on screen: a record behind a hidden one is not a neighbour.
+        for (let i = 0; i < f.depth; i++) {
+            const links = reach.connectedEdges().filter(shown);
+            reach = reach.union(links).union(links.connectedNodes().filter(shown));
+        }
         const keep = reach.union(reach.nodes().edgesWith(reach.nodes()).filter(shown)).union(reach.ancestors());
         cy.elements().forEach(e => { if (!keep.has(e)) hidden.add(e); });
     }

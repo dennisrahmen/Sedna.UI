@@ -378,7 +378,7 @@ A link is `{ id, source, target, label, kind, tone, state, fields, value }`.
 | Member | |
 |---|---|
 | `set(data, { relayout })` | New records `{ nodes, edges }`; resolves stats. |
-| `filter(spec)` | `{ nodes, except, edges, edgesExcept, hide, muted, isolated, focus, depth }`; controls apply on top. |
+| `filter(spec)` | `{ nodes, except, edges, edgesExcept, hide, muted, isolated, focus, depth }`; controls apply on top. Without `focus` the graph keeps the one it has; `null` ends it. |
 | `search(text)`, `select(id)`, `focus(id, depth)` | |
 | `layout(name, { direction, spacing })`, `option(name, value)` | `option('zoom', 150)` zooms to a percentage of the drawing's own size. |
 | `fit()`, `zoom(factor)` | |

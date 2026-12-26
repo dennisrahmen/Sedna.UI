@@ -224,7 +224,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load", "explain-a-change-in-a-figure", "see-where-people-drop-out" ],
-    "stamp": "2f0b9c8fbf445671"
+    "stamp": "6c6dc0c414f5d535"
   },
   {
     "page": "/gantt",
@@ -258,7 +258,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "147f424ab2590507"
+    "stamp": "2b9a9aa87b345d5f"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "A strict parent and child hierarchy read in order", "instead": "/tree" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart" ],
-    "stamp": "aab900e832ec8745"
+    "stamp": "98cfc2dbc3705e79"
   },
   {
     "page": "/graph-exploring",
@@ -289,7 +289,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "c25533a8a6d52611"
+    "stamp": "4d3a849d5506eaa7"
   },
   {
     "page": "/graph-plugins",
@@ -319,7 +319,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "382dcd93a2a38a8b"
+    "stamp": "bf756abc0f84e070"
   },
   {
     "page": "/graph-blazor",
@@ -334,7 +334,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "36c9897e7b19d8b5"
+    "stamp": "7743496fcae0ed88"
   },
   {
     "page": "/workflow",
@@ -352,7 +352,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "261ee4de27ffacbf"
+    "stamp": "32d475dbff54fe74"
   },
   {
     "page": "/workflow-run",
@@ -367,6 +367,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "313848ac7ab3ae98"
+    "stamp": "57e26dc94ae88f1a"
   }
 ]

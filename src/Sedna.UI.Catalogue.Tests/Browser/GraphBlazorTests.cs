@@ -173,10 +173,25 @@ public class GraphBlazorTests(CatalogueAppFixture app)
 
         await Ready(page, "filtered-services");
         var filters = Example(page, "filtered-services");
-        await filters.Locator("select").SelectOptionAsync("checkout");
+        await filters.GetByLabel("Team", new() { Exact = true }).SelectOptionAsync("checkout");
         await filters.GetByText("Showing 4 of 12 services").WaitForAsync();
         await filters.Locator("label.form-check", new() { HasText = "Stores" }).ClickAsync();
         await filters.GetByText("Showing 3 of 12 services").WaitForAsync();
+
+        // The links of one kind go, the services at their ends stay.
+        await filters.Locator("label.form-check", new() { HasText = "Stores" }).ClickAsync();
+        await filters.GetByLabel("Team", new() { Exact = true }).SelectOptionAsync("");
+        await filters.GetByText("Showing 12 of 12 services and 12 of 12 links").WaitForAsync();
+        await filters.GetByRole(AriaRole.Switch, new() { Name = "Sign-in calls" }).ClickAsync();
+        await filters.GetByText("Showing 12 of 12 services and 10 of 12 links").WaitForAsync();
+
+        // The basket with what it is linked to, then one link further.
+        await filters.GetByLabel("Around the basket").SelectOptionAsync("1");
+        await filters.GetByText("Showing 5 of 12 services").WaitForAsync();
+        await filters.GetByLabel("Around the basket").SelectOptionAsync("2");
+        await filters.GetByText("Showing 8 of 12 services").WaitForAsync();
+        await filters.GetByLabel("Around the basket").SelectOptionAsync("0");
+        await filters.GetByText("Showing 12 of 12 services").WaitForAsync();
 
         await Ready(page, "explored-services");
         var explore = Example(page, "explored-services");

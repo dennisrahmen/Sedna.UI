@@ -39,7 +39,7 @@ loader also owns `ui._.onTheme(fn)`, the one way a module hears that its colours
    build checks for it — without it, automatic semicolon insertion can splice your part into the next
    one as a call expression.
 3. Run `build/bundle-js.sh`.
-4. Document the new members in the JavaScript table in `docs/architecture.md`.
+4. Document the new members in the JavaScript table in `docs/javascript.md`.
 5. `dotnet test`.
 
 ### Choosing the number

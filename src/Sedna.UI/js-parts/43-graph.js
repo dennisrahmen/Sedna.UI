@@ -72,7 +72,7 @@
         init: graphs.init,
 
         /* The engine's handle for a graph — an element, or its id — starting it if it
-           has not started. The handle's members are listed in docs/architecture.md. */
+           has not started. The handle's members are listed in docs/javascript.md. */
         get: graphs.get,
 
         /* The ISednaGraphs bridge. `method` is one of the handle's data-in, data-out

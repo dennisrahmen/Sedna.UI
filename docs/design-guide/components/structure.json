@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "5d1c190f86a86d34"
+    "stamp": "0360c67d3d0315df"
   },
   {
     "page": "/breadcrumbs",

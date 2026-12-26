@@ -11,3 +11,9 @@ builder.Services.AddSednaUi(o =>
     o.LangCookie = true;                      // the chosen language, readable while prerendering
     o.StoragePrefix = "orders.";              // only where two apps share one origin; data-prefix on the boot script too
 });
+
+// The shades a theme is drawn from, for something the stylesheet does not reach, such as an e-mail.
+// 50 is the lightest and 950 the darkest; white text is readable on 600 and darker.
+var ramp = SednaRamp.FromMain("#1d7fa8");
+var mailHeader = ramp[600];
+var mailBackground = ramp[50];

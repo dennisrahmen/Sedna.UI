@@ -84,7 +84,7 @@
       { "text": "A destructive confirmation the app asks for", "instead": "/modal#destructive-confirm" }
     ],
     "goals": [ "show-the-agents-reasoning", "check-the-tools-an-agent-ran", "approve-an-agent-action", "answer-an-agents-question", "follow-an-agents-plan", "ask-an-agent" ],
-    "stamp": "3c36e07390907fda"
+    "stamp": "5556d973720bb0d7"
   },
   {
     "page": "/agent-chat",
@@ -104,7 +104,7 @@
       { "text": "A spoken conversation", "instead": "/voice" }
     ],
     "goals": [ "highlight-what-the-agent-is-on", "show-an-answer-being-written", "show-context-usage", "ask-an-agent", "cite-sources", "rate-an-answer", "write-a-prompt", "choose-a-model", "suggest-the-rest", "act-on-selected-text", "restore-a-checkpoint" ],
-    "stamp": "5e4f1276f4a8f01b"
+    "stamp": "252445638cd888bc"
   },
   {
     "page": "/assistant-panels",
@@ -120,7 +120,7 @@
       { "text": "The conversation itself", "instead": "/agent-chat" }
     ],
     "goals": [ "dock-an-assistant", "keep-generated-work-open" ],
-    "stamp": "6e1810d1240e54ac"
+    "stamp": "c63f8e451fa14b0c"
   },
   {
     "page": "/voice",

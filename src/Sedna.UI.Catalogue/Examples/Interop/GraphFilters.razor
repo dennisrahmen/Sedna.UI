@@ -11,14 +11,23 @@
                 </label>
             }
             <label class="switch"><input role="switch" type="checkbox" @bind="_retired" @bind:after="Apply" /> <span>Retired</span></label>
+            <label class="switch"><input role="switch" type="checkbox" @bind="_signIn" @bind:after="Apply" /> <span>Sign-in calls</span></label>
         </div>
-        <select class="form-select form-select--sm sedna-w-fit" aria-label="Team"
-                @bind="_team" @bind:after="Apply">
-            <option value="">Every team</option>
-            <option value="checkout">Checkout</option>
-            <option value="catalogue">Catalogue</option>
-            <option value="fulfilment">Fulfilment</option>
-        </select>
+        <div class="sedna-row sedna-gap-8">
+            <select class="form-select form-select--sm sedna-w-fit" aria-label="Team"
+                    @bind="_team" @bind:after="Apply">
+                <option value="">Every team</option>
+                <option value="checkout">Checkout</option>
+                <option value="catalogue">Catalogue</option>
+                <option value="fulfilment">Fulfilment</option>
+            </select>
+            <select class="form-select form-select--sm sedna-w-fit" aria-label="Around the basket"
+                    @bind="_near" @bind:after="Apply">
+                <option value="0">Every service</option>
+                <option value="1">Linked to the basket</option>
+                <option value="2">Two links from the basket</option>
+            </select>
+        </div>
     </div>
     <div class="graph graph--sm" data-graph data-graph-deferred id="filtered-services" data-graph-layout="islands"
          aria-label="Services by team">
@@ -47,6 +56,8 @@
 
     private readonly Dictionary<string, bool> _kinds = Kinds.ToDictionary(k => k.Id, _ => true);
     private bool _retired = true;
+    private bool _signIn = true;
+    private int _near;
     private string _team = "";
     private SednaGraphStats? _stats;
 
@@ -66,7 +77,12 @@
         {
             ["kind"] = [.. Kinds.Where(k => !_kinds[k.Id]).Select(k => k.Id)],
         },
+        // The same switch for links: the services stay, the calls go.
+        EdgesExcept = _signIn ? null : new Dictionary<string, IReadOnlyList<string>> { ["kind"] = ["sign-in"] },
         Muted = _retired,
+        // One record and what is within so many links of it.
+        Focus = _near == 0 ? null : "basket",
+        Depth = Math.Max(1, _near),
     });
 
     private static readonly SednaGraphData Data = new(
@@ -88,7 +104,7 @@
         new("storefront", "basket"), new("basket", "payments"), new("basket", "orders-db"),
         new("storefront", "search"), new("search", "search-index"), new("search", "prices"),
         new("legacy-prices", "prices"), new("basket", "inventory"), new("inventory", "stock-db"),
-        new("inventory", "picking"), new("storefront", "identity"), new("payments", "identity"),
+        new("inventory", "picking"), new("storefront", "identity") { Kind = "sign-in" }, new("payments", "identity") { Kind = "sign-in" },
     ]);
 
     private static SednaGraphNode Service(string id, string label, string team) =>

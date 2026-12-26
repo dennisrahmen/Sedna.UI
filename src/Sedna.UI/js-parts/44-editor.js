@@ -31,7 +31,7 @@
         init: editors.init,
 
         /* The handle for an editor — an element, or its id — starting it if need be. Its
-           members are listed in docs/architecture.md. */
+           members are listed in docs/javascript.md. */
         get: editors.get,
 
         /* The ISednaEditors bridge. `method` is one of the handle's data-in, data-out

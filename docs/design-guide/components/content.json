@@ -188,7 +188,7 @@
       { "text": "An address the reader clicks", "instead": "/media#link-preview" }
     ],
     "goals": [ "show-a-qr-code", "download-a-qr-code" ],
-    "stamp": "a53a764185127308"
+    "stamp": "7d41299391f4dd7f"
   },
   {
     "page": "/barcode",
@@ -220,7 +220,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "e5070a4fb80f0519"
+    "stamp": "f2a01000a46fac72"
   },
   {
     "page": "/chat",
@@ -239,6 +239,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "cf548775b7b78e88"
+    "stamp": "7e8dd3bbede2444f"
   }
 ]

@@ -16,9 +16,9 @@ what it names.
 
 | Surface | Delivery | Reference | Stylesheet | Script | Engine | Catalogue |
 |---|---|---|---|---|---|---|
-| Toast | drawn | [architecture.md](architecture.md#javascript) | `38-toasts.css` | `js-parts/51-toast.js` | — | `/toast` |
-| Hover hint | drawn | [architecture.md](architecture.md#javascript) | `17-frame-hover-hints.css` | `js-parts/20-tips.js` | — | `/hover-hints` |
-| Markdown preview | drawn | [architecture.md](architecture.md#javascript) | `44-markdown.css` | `js-parts/30-markdown.js` | — | `/markdown` |
+| Toast | drawn | [javascript.md](javascript.md) | `38-toasts.css` | `js-parts/51-toast.js` | — | `/toast` |
+| Hover hint | drawn | [javascript.md](javascript.md) | `17-frame-hover-hints.css` | `js-parts/20-tips.js` | — | `/hover-hints` |
+| Markdown preview | drawn | [javascript.md](javascript.md) | `44-markdown.css` | `js-parts/30-markdown.js` | — | `/markdown` |
 | Graph | shipped | [graph.md](graph.md) | `54-graph.css` | `js-parts/43-graph.js`, `graph-parts/` | `wwwroot/lib/cytoscape/` | `/graph` |
 | Rich-text editor | shipped | [editor.md](editor.md) | `44-rich-text.css` | `js-parts/44-editor.js`, `editor-parts/` | `wwwroot/lib/quill/` | `/editor` |
 | Orb | drawn | [orb.md](orb.md) | `66-orb.css` | `js-parts/45-orb.js`, `orb-parts/` | — | `/orb` |

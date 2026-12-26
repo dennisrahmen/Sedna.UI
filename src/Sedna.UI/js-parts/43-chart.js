@@ -58,7 +58,7 @@
 
     ui.chart = {
         /* The chart's handle — an element, or its id — starting it if it has not
-           started. Its members are listed in docs/architecture.md. */
+           started. Its members are listed in docs/javascript.md. */
         get: charts.get,
 
         /* Starts every chart in `root` (the document by default) at once, rather than
