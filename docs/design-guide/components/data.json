@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "0dc973777f5dfc69"
+    "stamp": "37b3c3739c6f2539"
   },
   {
     "page": "/sparkline",
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "1da0eb6f59a5a94b"
+    "stamp": "958096f84e5c714c"
   },
   {
     "page": "/calendar",
@@ -224,7 +224,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "e0fd29449941391d"
+    "stamp": "65fdc2f81207fb0e"
   },
   {
     "page": "/graph",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "36a4ba7ff42adbfa"
+    "stamp": "3c83a7c6f7f84eb6"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "bf9069e8ba91ef4c"
+    "stamp": "7713af1165bec0a5"
   },
   {
     "page": "/graph-plugins",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "ae48dd3a35a39eed"
+    "stamp": "93db78ffeae92db4"
   },
   {
     "page": "/graph-blazor",

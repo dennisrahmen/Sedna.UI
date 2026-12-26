@@ -29,9 +29,9 @@ ResizeObserver, the text measurer and the warnings already given.
 | Range | What lives there |
 |---|---|
 | `1x` | the model — the app's table, its JSON or a call, read into one shape |
-| `2x` | numbers and scales — the format, nice ticks, a linear scale |
+| `2x` | numbers and scales — the format, nice ticks, a linear scale; `21` time |
 | `3x` | drawing in SVG — elements, labels, marker shapes, measuring text |
-| `4x` | the drawing — `40` the axes, `41` the marks of every type |
+| `4x` | the drawing — `40` the axes, `41` the marks of every type, `42` the targets and limits |
 | `5x` | what the reader works — the active point, the tooltip, the keyboard |
 | `60` | a chart: starting, watching, the handle, disposing |
 | `99` | the exports |

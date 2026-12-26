@@ -1,0 +1,36 @@
+<div class="card" data-chart-frame>
+    <div class="card-head">
+        <h3>Cold store temperature</h3>
+    </div>
+    <div class="card-body">
+        <div class="chart" data-chart="line" data-chart-time id="chart-cold-store"
+             data-chart-y-label="°C" aria-label="Cold store temperature over a day, with its limit" aria-roledescription="chart">
+            <table class="chart-data" data-chart-data>
+                <caption>Cold store temperature</caption>
+                <thead>
+                    <tr><th scope="col">Time</th><th scope="col">Temperature</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row"><time datetime="2026-03-02T06:00">2 March, 06:00</time></th><td data-value="4.1">4.1 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T06:30">2 March, 06:30</time></th><td data-value="4.4">4.4 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T07:10">2 March, 07:10</time></th><td data-value="5.2">5.2 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T07:20">2 March, 07:20</time></th><td data-value="6.9">6.9 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T07:30">2 March, 07:30</time></th><td data-value="7.4">7.4 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T07:45">2 March, 07:45</time></th><td data-value="6.1">6.1 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T09:00">2 March, 09:00</time></th><td data-value="4.8">4.8 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T12:00">2 March, 12:00</time></th><td data-value="4.5">4.5 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-02T18:00">2 March, 18:00</time></th><td data-value="4.3">4.3 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-03T02:00">3 March, 02:00</time></th><td data-value="4.0">4.0 °C</td></tr>
+                    <tr><th scope="row"><time datetime="2026-03-03T06:00">3 March, 06:00</time></th><td data-value="4.2">4.2 °C</td></tr>
+                </tbody>
+                <tfoot>
+                    <tr data-chart-limit data-tone="danger"><th scope="row">Limit</th><td data-value="7">7 °C</td></tr>
+                </tfoot>
+            </table>
+            <div class="chart-plot"></div>
+            <div class="chart-wait skeleton skeleton-block"></div>
+        </div>
+        <p class="visually-hidden" data-chart-live aria-live="polite"
+           data-chart-announce="{category}: {value}."></p>
+    </div>
+</div>
