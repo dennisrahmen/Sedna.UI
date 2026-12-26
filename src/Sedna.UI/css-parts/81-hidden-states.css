@@ -1,0 +1,59 @@
+/* ═══ Hidden by a state ═════════════════════════════════════════════════════
+   A state that puts the app's own elements away — a folded card, the actions of a narrow
+   row, the settings of an option that is off. The element is the app's, so it may carry any
+   class, a layout utility such as `.sedna-col` included, and a utility sets `display`. These
+   rules therefore stand in the utilities' layer, after them, and each is at least as
+   specific as one: whatever the element carries, the state hides it.
+
+   A part that hides an element of its own, by its own class, does so in its own part.
+   HiddenStateTests holds every rule here against every utility that sets a display, and
+   fails on a rule elsewhere that hides whatever element stands in a place.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* 30 — a folded card is its head. */
+.card.card--folded > :not(.card-head) { display: none; }
+
+/* 46 — a block that applies while its option is on, or off with `--off`. */
+:is(
+    :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
+    :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
+    :is(.form-check, .switch):has(> input:checked) + .choice-dependent--off,
+    :is(.form-check, .switch):has(> input:checked) + :is(.form-error, .form-warning) + .choice-dependent--off,
+    .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
+    .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
+).choice-dependent--hide { display: none; }
+
+/* 60 — the rows of a closed group. */
+[data-group-hidden] { display: none; }
+
+/* 68 — every step but the one at work keeps its head alone. */
+.workflow--focus .workflow-step:not([data-state="running"]):not([data-state="waiting"]) > .workflow-node > :not(.workflow-node-head) { display: none; }
+
+/* 55 — the actions a narrow row folds into its menu. */
+@container sedna-page-head (width < 40rem) {
+    .page-head-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
+}
+@container sedna-toolbar (width < 40rem) {
+    .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
+}
+
+/* 35 — what a stuck compact toolbar does not keep. */
+@media (max-width: 40rem) {
+    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
+}
+
+/* 59 — the controls that stand in for a stacked table's header. */
+@media (width > 40rem) {
+    .table-stack-only { display: none; }
+}
+
+/* 12, 19 — the app's own content in the sidebar and the header that only makes sense wide:
+   a status block, a hint. */
+.sidebar.collapsed .sidebar-wide { display: none; }
+@container style(--sedna-rail: forced) {
+    .layout--responsive .sidebar .sidebar-wide { display: none; }
+}
+@media (max-width: 35rem) {
+    .layout--responsive .topbar-wide,
+    .topbar--responsive .topbar-wide { display: none; }
+}

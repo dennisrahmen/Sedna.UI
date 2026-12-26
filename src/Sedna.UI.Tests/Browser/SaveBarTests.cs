@@ -201,6 +201,9 @@ public class SaveBarTests : ScriptTestBase
     [InlineData("bottombar--tint", false)]
     [InlineData("bottombar--icons", true)]
     [InlineData("bottombar--card", false)]
+    [InlineData("bottombar--labels", true)]
+    [InlineData("bottombar--card bottombar--labels", false)]
+    [InlineData("bottombar--tint bottombar--labels", false)]
     [InlineData("bottombar--card", true)]
     public async Task When_the_document_flows_the_row_stands_on_the_bottom_bar(string barClass, bool accessory)
     {

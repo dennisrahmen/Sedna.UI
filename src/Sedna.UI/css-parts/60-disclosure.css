@@ -1,0 +1,30 @@
+/* ── Disclosure ─────────────────────────────────────────────────────────────
+   A small fold in running content — "3 more", "Details" — with the library's caret before
+   its words. No box and no fill, in the size of the text around it:
+
+     <details class="disclosure">
+       <summary><span>3 more</span></summary>
+       <ul>…</ul>
+     </details>
+
+   The words are the target and not the whole line, so a tap beside them opens nothing. For
+   sections that stand under each other use `.accordion`, for a part of a form
+   `.form-section--box`. */
+.disclosure { min-inline-size: 0; }
+.disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    color: var(--fg-soft);
+    cursor: pointer;
+    list-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.disclosure > summary:hover { color: var(--fg); }
+.disclosure > summary:focus-visible { border-radius: var(--radius-small); }
+.disclosure > summary::before { content: ''; rotate: -90deg; }
+.disclosure[open] > summary::before { rotate: 0deg; }
+.disclosure[open] > summary { margin-block-end: var(--space-3); }

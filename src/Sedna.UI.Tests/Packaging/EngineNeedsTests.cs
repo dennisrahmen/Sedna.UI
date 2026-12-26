@@ -122,6 +122,8 @@ public class EngineNeedsTests
             "Range track, thumb and number spin buttons have only prefixed pseudo-elements in Chromium and WebKit."),
         new("59-table-extensions.css", "-webkit-outer-spin-button", "Both",
             "Range track, thumb and number spin buttons have only prefixed pseudo-elements in Chromium and WebKit."),
+        new("60-disclosure.css", "-webkit-user-select", "WebKit",
+            "WebKit reports user-select as supported and still selects the text; only the prefixed property stops it (UserSelectTests)."),
         new("60-listbox.css", "-webkit-user-select", "WebKit",
             "WebKit reports user-select as supported and still selects the text; only the prefixed property stops it (UserSelectTests)."),
         new("60-lists.css", "-webkit-box", "Both",

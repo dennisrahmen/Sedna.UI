@@ -18,7 +18,7 @@
       { "text": "Looking at one picture large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "confirm-before-it-happens", "answer-in-a-dialog", "keep-working-while-a-question-waits", "edit-in-a-dialog", "welcome-a-new-user", "save-a-view", "keep-unsaved-work", "warn-before-the-session-ends", "view-a-picture-large", "show-keyboard-shortcuts", "undo-an-action" ],
-    "stamp": "18a51755a986dd49"
+    "stamp": "c065172606df9ae4"
   },
   {
     "page": "/drawer",
@@ -39,7 +39,7 @@
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
     "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant", "keep-working-while-a-question-waits" ],
-    "stamp": "c6dc1180e9c9cd7c"
+    "stamp": "7ec6729863cb225d"
   },
   {
     "page": "/palette",
@@ -55,7 +55,7 @@
       { "text": "Moving between the app's pages with a pointer", "instead": "/nav" }
     ],
     "goals": [ "run-a-command-by-name", "find-a-record-from-the-keyboard" ],
-    "stamp": "0128f48a604f7dc5"
+    "stamp": "42aee096b9543e83"
   },
   {
     "page": "/spotlight",

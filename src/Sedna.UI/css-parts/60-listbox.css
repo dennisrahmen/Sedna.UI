@@ -32,12 +32,13 @@
    ─────────────────────────────────────────────────────────────────────────── */
 .listbox {
     --listbox-rows: 4;
+    --listbox-row: max(2.4em, var(--touch-row));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     width: 100%;
-    block-size: calc(var(--listbox-rows) * 2.4em + var(--space-1) * (var(--listbox-rows) - 1) + var(--space-2) * 2 + 2px);
+    block-size: calc(var(--listbox-rows) * var(--listbox-row) + var(--space-1) * (var(--listbox-rows) - 1) + var(--space-2) * 2 + 2px);
     padding: var(--space-2);
     overflow: auto;
     background: var(--bg);
@@ -64,7 +65,7 @@
     align-items: center;
     gap: var(--space-4);
     box-sizing: border-box;
-    min-block-size: 2.4em;
+    min-block-size: max(2.4em, var(--touch-row));
     padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-inner);
     color: var(--fg);

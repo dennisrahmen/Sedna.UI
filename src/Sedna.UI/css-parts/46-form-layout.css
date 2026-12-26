@@ -727,15 +727,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    the form.
 
    A section's body pairs with a `.form-check` or `.switch` in the section's legend the
-   same way — a checkable `.form-section--box`. */
-:is(
-    :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:checked) + .choice-dependent--off,
-    :is(.form-check, .switch):has(> input:checked) + :is(.form-error, .form-warning) + .choice-dependent--off,
-    .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
-    .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
-).choice-dependent--hide { display: none; }
+   same way — a checkable `.form-section--box`. `--hide` is in 81-hidden-states.css. */
 :is(
     :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
     :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),

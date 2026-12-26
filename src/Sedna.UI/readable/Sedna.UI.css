@@ -83,6 +83,7 @@
      58-gantt.css
      58-menu.css
      59-table-extensions.css
+     60-disclosure.css
      60-json-view.css
      60-listbox.css
      60-lists.css
@@ -136,6 +137,7 @@
      71-forced-colors.css
      72-print.css
      80-utilities.css
+     81-hidden-states.css
      90-density.css
      95-reduced-motion.css
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -1295,6 +1297,10 @@
     --row-height:        2rem;
     /* The hit area a small control grows to on a coarse pointer (69-touch.css). */
     --touch-target:      32px;
+    /* The least height of a row of text that stands right under the next — a nav link, a line of a
+       contents list, an accordion's head — where a hit area has no room to grow. Nothing by
+       itself; `data-touch="large"` sets it on a coarse pointer (90-density.css). */
+    --touch-row:         0px;
 
     /* What a pressed control lays over its own fill, whatever that is (69-states.css): a wash of
        the control's own ink, so a tint, a tone or a chosen look keeps its colour under it. */
@@ -2660,6 +2666,7 @@ dialog:focus-visible,
 .value-trigger::after,
 .accordion summary::after,
 .media-transcript > summary::after,
+.disclosure > summary::before,
 .output-details > summary::before,
 .output-frames-fold > summary::before,
 .test-suite > summary::before {
@@ -3067,8 +3074,8 @@ dialog:focus-visible,
 }
 .sidebar.collapsed .nav-link-ext { display: none; transition: display var(--motion-mid) allow-discrete; }
 /* The app's own content that only makes sense wide — a status block, a note at the
-   foot of the sidebar: it goes with the labels. */
-.sidebar.collapsed .sidebar-wide { display: none; transition: display var(--motion-mid) allow-discrete; }
+   foot of the sidebar: it goes with the labels (81-hidden-states.css). */
+.sidebar.collapsed .sidebar-wide { transition: display var(--motion-mid) allow-discrete; }
 .sidebar.collapsed .nav-count {
     position: absolute; top: 2px; inset-inline-end: var(--space-3); margin-inline-start: 0;
     min-width: 0.9375rem; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
@@ -4257,7 +4264,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
         clip-path: inset(50%);
     }
     .layout--responsive .sidebar .nav-link-ext { display: none; }
-    .layout--responsive .sidebar .sidebar-wide { display: none; }
     .layout--responsive .sidebar .nav-count {
         position: absolute; top: 2px; inset-inline-end: var(--space-3); margin-inline-start: 0;
         min-width: 0.9375rem; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
@@ -4311,9 +4317,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     .topbar--responsive .user-trigger { padding: 0 var(--space-6); }
     .layout--responsive .topbar-version,
     .topbar--responsive .topbar-version { display: none; }
-    /* The app's own header content that can go on a phone — a status strip, a hint. */
-    .layout--responsive .topbar-wide,
-    .topbar--responsive .topbar-wide { display: none; }
 }
 
 /* ── The document scrolls on a phone ─────────────────────────────────────────
@@ -5095,6 +5098,10 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
      .bottombar--card    floating, as a .card would: its border, radius and shadow
      .bottombar--icons   no label anywhere; a short brand mark under the current icon
 
+   .bottombar--labels names every item: the label under the icon, small, cut with an ellipsis
+   where it is long, and the count at the icon on every item. It stands alone or beside
+   --card or --tint, and the bar is a little higher.
+
    --bottombar-radius is how round the bar is, the surface radius by default. On --card it
    rounds both cards, and the current item's block and a set-apart cell's outer side follow
    it in by the card's padding, so the corners stay concentric; on --tint it rounds the
@@ -5117,6 +5124,7 @@ html {
     --bottombar-h-tint: 3.25rem;
     --bottombar-h-icons: 3rem;
     --bottombar-h-card: 3.125rem;
+    --bottombar-h-labels: 3.5rem;
     --bottombar-accessory-h: 2.375rem;
 }
 .bottombar {
@@ -5355,6 +5363,33 @@ html {
     background: var(--tab-indicator);
 }
 
+/* ── Every label ──
+   The current item is laid out as the others are, so nothing moves when the place changes. */
+.bottombar--labels { --bottombar-height: var(--bottombar-h-labels); }
+.bottombar--labels .bottombar-item,
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+}
+.bottombar--labels .bottombar-label,
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-label {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-width: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    clip-path: none;
+    font-size: var(--text-1);
+    line-height: round(1.4em, 2px);
+}
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-icon { display: inline-flex; }
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-count { position: absolute; box-shadow: 0 0 0 2px var(--bottombar-surface); }
+
 /* The frame's own bar is the anchor the toast stack and a .fab rise above. Only the
    bar in the documented place, as the last child of the shell's .content: a bar drawn
    inside a page — a demo, a preview — must not pull every toast up to it. */
@@ -5402,6 +5437,8 @@ html {
     .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(var(--bottombar-h-tint) + 1px); }
     .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(var(--bottombar-h-icons) + 1px); }
     .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(var(--bottombar-h-card) + var(--space-5)); }
+    .layout--flow:has(> .content > .bottombar--labels) { --bottombar-reach-items: calc(var(--bottombar-h-labels) + 1px); }
+    .layout--flow:has(> .content > .bottombar--card.bottombar--labels) { --bottombar-reach-items: calc(var(--bottombar-h-labels) + var(--space-5)); }
     .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: var(--bottombar-accessory-h); }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(var(--bottombar-accessory-h) + var(--space-3)); }
     /* Two lines of text take more than the accessory's height where the text is large. */
@@ -5602,8 +5639,8 @@ a.card.card--fill { display: flex; }
    A handle on `--card-max-height` instead makes the reader's height a ceiling: the card
    follows its content, and only a body taller than the ceiling scrolls — a short list
    does not leave a tall empty card. The app folds a card the reader drags below
-   `data-resize-fold` by toggling `.card--folded` from the `sedna-resize` event. */
-.card.card--folded > :not(.card-head) { display: none; }
+   `data-resize-fold` by toggling `.card--folded` from the `sedna-resize` event. What a
+   folded card hides is in 81-hidden-states.css. */
 .card.card--folded > .card-head { border-bottom: none; }
 .card--resizable {
     --card-height: auto;
@@ -7126,7 +7163,6 @@ textarea.form-input--grow.form-input--lg {
         margin-bottom: calc(var(--space-7) + var(--toolbar-sticky-height) - var(--control-height));
     }
     .toolbar--compact[data-stuck] :is(.toolbar-filters, .toolbar-actions) { flex-wrap: nowrap; min-width: 0; }
-    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
     :where(:not(:root)):has(> .toolbar--compact[data-stuck]) { --toolbar-sticky-reach: calc(var(--control-height) + 2 * var(--toolbar-sticky-pad)); }
 }
 
@@ -7528,7 +7564,7 @@ button.deck-dot {
 button.deck-dot::before {
     content: '';
     position: absolute;
-    inset-block: -9px;
+    inset-block: min(-9px, calc((var(--touch-row) - 100%) / -2));
     inset-inline: -10px;
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
@@ -9998,7 +10034,8 @@ fieldset.form-field > legend {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-4);
+    --check-list-gap: var(--space-4);
+    gap: var(--check-list-gap);
     min-inline-size: 0;
 }
 .form-check-list > .form-check:has(> .form-check-count) { align-self: stretch; }
@@ -10011,9 +10048,9 @@ fieldset.form-field > legend {
    popover; `--lg` a larger name with more room between, for a short list that is the
    whole of a page's question. The box and the gap after it stay as they are, so a
    `.choice-dependent` under an item still lines up with its label. */
-.form-check-list--sm { gap: var(--space-2); }
+.form-check-list--sm { --check-list-gap: var(--space-2); }
 .form-check-list--sm > .form-check { font-size: var(--text-3); }
-.form-check-list--lg { gap: var(--space-6); }
+.form-check-list--lg { --check-list-gap: var(--space-6); }
 .form-check-list--lg > .form-check { font-size: var(--text-5); }
 
 /* A long list held to a height, in a box of its own so the edge says there is more.
@@ -10033,7 +10070,7 @@ fieldset.form-field > legend {
    edge and the brand tint. */
 .form-check-list--cards {
     align-items: stretch;
-    gap: var(--space-3);
+    --check-list-gap: var(--space-3);
 }
 .form-check-list--cards > .form-check {
     display: flex;
@@ -10861,15 +10898,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
    the form.
 
    A section's body pairs with a `.form-check` or `.switch` in the section's legend the
-   same way — a checkable `.form-section--box`. */
-:is(
-    :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:checked) + .choice-dependent--off,
-    :is(.form-check, .switch):has(> input:checked) + :is(.form-error, .form-warning) + .choice-dependent--off,
-    .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
-    .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
-).choice-dependent--hide { display: none; }
+   same way — a checkable `.form-section--box`. `--hide` is in 81-hidden-states.css. */
 :is(
     :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
     :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
@@ -16273,18 +16302,16 @@ a.stat:hover .stat-value { color: var(--brand-text); }
    than the window's, so a head in a narrow column folds on a wide screen too. Two
    consequences of that: its width cannot come from its content, so inside a flex row
    it needs a width of its own; and the step is a fixed length, because a container
-   query cannot read a custom property. */
+   query cannot read a custom property. The buttons go in 81-hidden-states.css. */
 .page-head:has(> .page-head-actions--fold) { container: sedna-page-head / inline-size; }
 .toolbar:has(> .toolbar-actions--fold) { container: sedna-toolbar / inline-size; }
 
 :is(.page-head-actions--fold, .toolbar-actions--fold) > .actions-more { display: none; }
 
 @container sedna-page-head (width < 40rem) {
-    .page-head-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
     .page-head-actions--fold > .actions-more { display: inline-flex; }
 }
 @container sedna-toolbar (width < 40rem) {
-    .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
     .toolbar-actions--fold > .actions-more { display: inline-flex; }
 }
 }
@@ -19687,9 +19714,6 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
    Only geometry and a token-valued surface here — a layout query decides how much
    room there is, never what something looks like. A viewport query, because a table
    cannot be the container its own rows are measured against. */
-@media (width > 40rem) {
-    .table-stack-only { display: none; }
-}
 @media (max-width: 40rem) {
     .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .table--stack thead :is(a, button, input, select, textarea, [tabindex]) { visibility: hidden; }
@@ -19760,6 +19784,40 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     .card > .table--stack > tfoot { display: block; }
     .card > .table--stack > :is(tbody, tfoot):last-child > tr:last-child { margin-bottom: 0; }
 }
+}
+
+/* ── 60-disclosure.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── Disclosure ─────────────────────────────────────────────────────────────
+   A small fold in running content — "3 more", "Details" — with the library's caret before
+   its words. No box and no fill, in the size of the text around it:
+
+     <details class="disclosure">
+       <summary><span>3 more</span></summary>
+       <ul>…</ul>
+     </details>
+
+   The words are the target and not the whole line, so a tap beside them opens nothing. For
+   sections that stand under each other use `.accordion`, for a part of a form
+   `.form-section--box`. */
+.disclosure { min-inline-size: 0; }
+.disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    color: var(--fg-soft);
+    cursor: pointer;
+    list-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.disclosure > summary:hover { color: var(--fg); }
+.disclosure > summary:focus-visible { border-radius: var(--radius-small); }
+.disclosure > summary::before { content: ''; rotate: -90deg; }
+.disclosure[open] > summary::before { rotate: 0deg; }
+.disclosure[open] > summary { margin-block-end: var(--space-3); }
 }
 
 /* ── 60-json-view.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -19851,12 +19909,13 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
    ─────────────────────────────────────────────────────────────────────────── */
 .listbox {
     --listbox-rows: 4;
+    --listbox-row: max(2.4em, var(--touch-row));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     width: 100%;
-    block-size: calc(var(--listbox-rows) * 2.4em + var(--space-1) * (var(--listbox-rows) - 1) + var(--space-2) * 2 + 2px);
+    block-size: calc(var(--listbox-rows) * var(--listbox-row) + var(--space-1) * (var(--listbox-rows) - 1) + var(--space-2) * 2 + 2px);
     padding: var(--space-2);
     overflow: auto;
     background: var(--bg);
@@ -19883,7 +19942,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     align-items: center;
     gap: var(--space-4);
     box-sizing: border-box;
-    min-block-size: 2.4em;
+    min-block-size: max(2.4em, var(--touch-row));
     padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-inner);
     color: var(--fg);
@@ -20475,7 +20534,6 @@ html { --group-head-h: 2rem; }
 .sticky-group-toggle[aria-expanded="false"]:dir(rtl)::before { transform: rotate(135deg); }
 .sticky-group-toggle:hover { color: var(--fg); }
 .sticky-group-toggle:focus-visible { outline-offset: var(--focus-ring-inset); }
-[data-group-hidden] { display: none; }
 
 /* ── Accordion ──────────────────────────────────────────────────────────────
    Built on <details>/<summary>, which is the whole point: open and closed state,
@@ -20933,7 +20991,7 @@ html { --group-head-h: 2rem; }
 /* Three sizes, as the button has: the size is the height, and an icon-only one is as wide.
    A tone is a modifier too — .fab--go, --warn, --danger, --info, --secret — read in
    69-tone.css. */
-.fab--sm { --fab-size: 2.5rem; padding-inline: var(--space-7); font-size: var(--text-4); }
+.fab--sm { --fab-size: max(2.5rem, var(--touch-row)); padding-inline: var(--space-7); font-size: var(--text-4); }
 .fab--sm i { font-size: var(--text-7); }
 .fab--lg { --fab-size: 3.5rem; padding-inline: var(--space-9); }
 .fab--lg i { font-size: var(--text-9); }
@@ -30027,7 +30085,6 @@ button.inbox-item-title {
    work opens half again as wide with all of it — for a wall screen or a tablet in a
    room, where the run is shown rather than read. In `--fill` it takes a double share
    of the width instead. */
-.workflow--focus .workflow-step:not([data-state="running"]):not([data-state="waiting"]) > .workflow-node > :not(.workflow-node-head) { display: none; }
 .workflow--focus:not(.workflow--fill) .workflow-step:is([data-state="running"], [data-state="waiting"]) > .workflow-node { inline-size: calc(var(--workflow-node) * 1.5); }
 .workflow.workflow--focus.workflow--fill > :is([data-state="running"], [data-state="waiting"]) { flex-grow: 2; }
 
@@ -31676,19 +31733,21 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    pinned to a thumbnail's corner — keeps its own position; the pseudo-element hangs
    off whichever box it has. HitAreaScanTests measures every control on every page. */
 @media (pointer: coarse) {
-    :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.th-filter), :where(.modal-close),
+    :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.modal-close),
     :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark), :where(.status-bar-dismiss), :where(.badge-copy),
     :where(.code-block-copy), :where(.spotlight-tip-exit), :where(.drag-handle), :where(.form-combo-btn),
     :where(.btn--sm), :where(.tab-close), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
-    :where(.page-toc-title), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
-    :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
-    :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
+    :where(.th-filter), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
+    :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.agent-step > summary),
+    :where(.form-section > summary), :where(.reasoning > summary),
+    :where(.value-trigger), :where(.segmented-option), :where(a.topbar-version), :where(.sticky-group-toggle), :where(.code-block-expand),
+    :where(button.chat-reaction), :where(a.file-cell),
     :where(.md-editor .segmented-option),
     :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
     :where(.breadcrumb-item > a) { position: relative; }
 
     :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
-    :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
+    :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
     :where(button.cal-mark)::before, :where(.status-bar-dismiss)::before, :where(.badge-copy)::before, :where(.code-block-copy)::before,
     :where(.spotlight-tip-exit)::before, :where(.drag-handle)::before, :where(.form-combo-btn)::before {
         content: "";
@@ -31696,11 +31755,13 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         inset: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
     :where(.btn--sm)::before, :where(.tab-close)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
-    :where(button.chart-key)::before, :where(.back-link)::before, :where(.page-toc-title)::before, :where(.media-transcript-time)::before,
+    :where(button.chart-key)::before, :where(.back-link)::before, :where(.th-filter)::before, :where(.media-transcript-time)::before,
     :where(.form-check)::before, :where(.switch)::before, :where(.segmented--sm > .segmented-option)::before,
     :where(.md-editor .segmented-option)::before, :where(.cal-agenda-title)::before, :where(.chat-replies)::before, :where(.form-section-action)::before,
-    :where(.output-frame-loc)::before, :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
-    :where(.output-details > summary)::after, :where(.output-frames-fold > summary)::after, :where(.reasoning > summary)::after {
+    :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
+    :where(.reasoning > summary)::after,
+    :where(.value-trigger)::before, :where(.segmented-option)::before, :where(a.topbar-version)::before, :where(.sticky-group-toggle)::after,
+    :where(.code-block-expand)::before, :where(button.chat-reaction)::before, :where(a.file-cell)::before {
         content: "";
         position: absolute;
         inset-inline: min(0px, calc((24px - 100%) / -2));
@@ -31713,12 +31774,20 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         inset: min(0px, calc((24px - 100%) / -2));
     }
 
+    /* Alone on its line these have room above and below, and take it where large targets are asked for. */
+    :where(.btn-bare)::before, :where(button.badge-more)::after, :where(.swatch)::before { inset-block: min(0px, calc((max(24px, var(--touch-row)) - 100%) / -2)); }
+    :where(.bottombar--tint, .bottombar--card) :where(.bottombar-item)::after {
+        content: "";
+        position: absolute;
+        inset: min(0px, calc((var(--touch-row) - 100%) / -2)) 0;
+    }
+
     /* A trail's links stand in one row, and each clips what runs past its ends: they grow up and down only. */
     :where(.breadcrumb-item > a)::before {
         content: "";
         position: absolute;
         inset-inline: 0;
-        inset-block: min(0px, calc((24px - 100%) / -2));
+        inset-block: min(0px, calc((max(24px, var(--touch-row)) - 100%) / -2));
     }
 
     /* A box without words beside it, as in a table's cell, is narrower than a target. */
@@ -31726,6 +31795,45 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 
     /* The box on a tile's corner has free room on both sides. */
     :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }
+
+    /* Options under each other stand far enough apart for each to have its own target: what the
+       container's gap leaves missing is added, and nothing where it is enough. */
+    :where(.form-check) { --check-room: calc(var(--touch-target) - max(1lh, var(--touch-row))); }
+    .form-check-list:not(.form-check-list--inline, .form-check-list--cards) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--check-list-gap))); }
+    .form-check-list--inline > .form-check { margin-block: max(0px, calc((var(--check-room) - var(--check-list-gap)) / 2)); }
+    :where(.form-field) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-3))); }
+    :where(.form-section-body) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-7))); }
+    :where(.choice-dependent) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-6))); }
+    /* A large one is as tall as its target, whatever stands over or under it; in a table the row is. */
+    .form-check:not(:has(> .choice-text), :is(td, th) > *) { min-block-size: var(--touch-row); }
+
+    /* Rows of text under each other, and a column's heading over its first row: no room to grow into,
+       so the row itself is as tall as a large target. */
+    .nav-link,
+    a.nav-status-card,
+    .nav-group > summary,
+    .accordion summary,
+    .media-transcript > summary,
+    .test-suite > summary,
+    .palette-item,
+    .th-sort { min-block-size: var(--touch-row); }
+    .page-toc-link { min-block-size: var(--touch-row); align-content: center; }
+    /* Small folds stand a gap apart, each right over its own text. */
+    .disclosure > summary,
+    .page-toc-fold > .page-toc-title { min-block-size: var(--touch-target); }
+    /* Lines of a log: no more than the least a target may be, unless large ones are asked for. */
+    .output-details > summary,
+    .output-frames-fold > summary,
+    .output-frame-loc { min-block-size: max(1.5rem, var(--touch-row)); }
+    .sticky-group-head { --group-head-height: max(var(--group-head-h), var(--touch-row)); }
+
+    /* A pill's area reaches the line of pills under it and the thread's link. */
+    .chat-reactions { row-gap: max(var(--space-2), calc((var(--touch-row) - 1.5rem) / 2)); }
+    .chat-reactions + .chat-replies { margin-block-start: max(0px, calc((var(--touch-row) - 1.5rem) / 2)); }
+
+    /* The body beside it may be a link of its own. */
+    :is(a, button).toast-body ~ .toast-close::before { inset-inline-start: calc(var(--space-5) * -1); }
+    .agent-tool > summary { min-block-size: max(2.5rem, var(--touch-row)); }
 
     /* A range is as tall as the target; its track and thumb are drawn as they were. */
     .form-range { block-size: var(--touch-target); }
@@ -31785,6 +31893,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 [dir="rtl"] .drawer { transform: translateX(-100%); }
 /* 67 — a closed fold's caret points along the line, toward the inline end. */
 [dir="rtl"] .output-frames-fold:not([open]) > summary::before,
+[dir="rtl"] .disclosure:not([open]) > summary::before,
 [dir="rtl"] .test-suite:not([open]) > summary::before { rotate: 90deg; }
 /* 54 — a meter's mark label is centred on its mark by a translate. */
 [dir="rtl"] .meter-mark-label { transform: translateX(50%); }
@@ -32977,6 +33086,69 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 .text-secret { color: var(--secret-fg); }
 }
 
+/* ── 81-hidden-states.css → @layer sedna.utilities ──────────────────────────────────────────────── */
+@layer sedna.utilities {
+/* ═══ Hidden by a state ═════════════════════════════════════════════════════
+   A state that puts the app's own elements away — a folded card, the actions of a narrow
+   row, the settings of an option that is off. The element is the app's, so it may carry any
+   class, a layout utility such as `.sedna-col` included, and a utility sets `display`. These
+   rules therefore stand in the utilities' layer, after them, and each is at least as
+   specific as one: whatever the element carries, the state hides it.
+
+   A part that hides an element of its own, by its own class, does so in its own part.
+   HiddenStateTests holds every rule here against every utility that sets a display, and
+   fails on a rule elsewhere that hides whatever element stands in a place.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* 30 — a folded card is its head. */
+.card.card--folded > :not(.card-head) { display: none; }
+
+/* 46 — a block that applies while its option is on, or off with `--off`. */
+:is(
+    :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
+    :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
+    :is(.form-check, .switch):has(> input:checked) + .choice-dependent--off,
+    :is(.form-check, .switch):has(> input:checked) + :is(.form-error, .form-warning) + .choice-dependent--off,
+    .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
+    .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
+).choice-dependent--hide { display: none; }
+
+/* 60 — the rows of a closed group. */
+[data-group-hidden] { display: none; }
+
+/* 68 — every step but the one at work keeps its head alone. */
+.workflow--focus .workflow-step:not([data-state="running"]):not([data-state="waiting"]) > .workflow-node > :not(.workflow-node-head) { display: none; }
+
+/* 55 — the actions a narrow row folds into its menu. */
+@container sedna-page-head (width < 40rem) {
+    .page-head-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
+}
+@container sedna-toolbar (width < 40rem) {
+    .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
+}
+
+/* 35 — what a stuck compact toolbar does not keep. */
+@media (max-width: 40rem) {
+    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
+}
+
+/* 59 — the controls that stand in for a stacked table's header. */
+@media (width > 40rem) {
+    .table-stack-only { display: none; }
+}
+
+/* 12, 19 — the app's own content in the sidebar and the header that only makes sense wide:
+   a status block, a hint. */
+.sidebar.collapsed .sidebar-wide { display: none; }
+@container style(--sedna-rail: forced) {
+    .layout--responsive .sidebar .sidebar-wide { display: none; }
+}
+@media (max-width: 35rem) {
+    .layout--responsive .topbar-wide,
+    .topbar--responsive .topbar-wide { display: none; }
+}
+}
+
 /* ── 90-density.css → @layer sedna.overrides ──────────────────────────────────────────────── */
 @layer sedna.overrides {
 /* ═══ Density ═══════════════════════════════════════════════════════════════
@@ -33058,6 +33230,25 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     --control-height: 2.25rem;
     --control-height-lg: max(44px, 2.75rem);
     --row-height: 2rem;
+}
+
+/* ═══ Large touch targets ═══════════════════════════════════════════════════
+   [data-touch="large"] on <html>, or on any element for what is inside it: under a finger
+   every control is a 44px target, and with a mouse nothing changes. It sets the control
+   heights and leaves every spacing token to the density, whichever one is set, also on a
+   part inside. The small tier is 44px as well: a field cannot grow a hit area round itself.
+   What is drawn smaller grows one through --touch-target (69-touch.css), and rows of text
+   under each other are as tall as --touch-row. */
+@media (pointer: coarse) {
+    :root :where([data-touch="large"], [data-touch="large"] [data-density]),
+    :root[data-touch="large"] {
+        --touch-target: max(44px, 2.75rem);
+        --touch-row: max(44px, 2.75rem);
+        --control-height-sm: max(44px, 2.75rem);
+        --control-height: max(44px, 2.75rem);
+        --control-height-lg: max(52px, 3.25rem);
+        --row-height: max(44px, 2.75rem);
+    }
 }
 
 /* ═══ A coarse pointer ══════════════════════════════════════════════════════

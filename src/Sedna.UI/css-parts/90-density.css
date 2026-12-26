@@ -79,6 +79,25 @@
     --row-height: 2rem;
 }
 
+/* ═══ Large touch targets ═══════════════════════════════════════════════════
+   [data-touch="large"] on <html>, or on any element for what is inside it: under a finger
+   every control is a 44px target, and with a mouse nothing changes. It sets the control
+   heights and leaves every spacing token to the density, whichever one is set, also on a
+   part inside. The small tier is 44px as well: a field cannot grow a hit area round itself.
+   What is drawn smaller grows one through --touch-target (69-touch.css), and rows of text
+   under each other are as tall as --touch-row. */
+@media (pointer: coarse) {
+    :root :where([data-touch="large"], [data-touch="large"] [data-density]),
+    :root[data-touch="large"] {
+        --touch-target: max(44px, 2.75rem);
+        --touch-row: max(44px, 2.75rem);
+        --control-height-sm: max(44px, 2.75rem);
+        --control-height: max(44px, 2.75rem);
+        --control-height-lg: max(52px, 3.25rem);
+        --row-height: max(44px, 2.75rem);
+    }
+}
+
 /* ═══ A coarse pointer ══════════════════════════════════════════════════════
    On a touch screen a field set under 16px makes Safari on iOS and iPadOS zoom the
    page when it takes focus, and the page stays zoomed. Every field a reader types

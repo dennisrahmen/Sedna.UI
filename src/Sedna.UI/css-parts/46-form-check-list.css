@@ -73,7 +73,8 @@ fieldset.form-field > legend {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-4);
+    --check-list-gap: var(--space-4);
+    gap: var(--check-list-gap);
     min-inline-size: 0;
 }
 .form-check-list > .form-check:has(> .form-check-count) { align-self: stretch; }
@@ -86,9 +87,9 @@ fieldset.form-field > legend {
    popover; `--lg` a larger name with more room between, for a short list that is the
    whole of a page's question. The box and the gap after it stay as they are, so a
    `.choice-dependent` under an item still lines up with its label. */
-.form-check-list--sm { gap: var(--space-2); }
+.form-check-list--sm { --check-list-gap: var(--space-2); }
 .form-check-list--sm > .form-check { font-size: var(--text-3); }
-.form-check-list--lg { gap: var(--space-6); }
+.form-check-list--lg { --check-list-gap: var(--space-6); }
 .form-check-list--lg > .form-check { font-size: var(--text-5); }
 
 /* A long list held to a height, in a box of its own so the edge says there is more.
@@ -108,7 +109,7 @@ fieldset.form-field > legend {
    edge and the brand tint. */
 .form-check-list--cards {
     align-items: stretch;
-    gap: var(--space-3);
+    --check-list-gap: var(--space-3);
 }
 .form-check-list--cards > .form-check {
     display: flex;

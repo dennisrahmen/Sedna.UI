@@ -211,6 +211,8 @@ It never moves the type, which is the reader's own zoom.
 
 - **Choose density for the reader, not the page.** A dense operations console is compact; a tablet on
   a warehouse floor is touch. Offer it as a setting rather than fixing it per page.
+- **For large targets without more spacing**, set `data-touch="large"`: under a finger every control is
+  44px, and with a mouse nothing changes.
 - **Write nothing density-specific.** A part of the app's own that should tighten with the library
   reads the same tokens — `--card-pad-inline`, `--cell-pad-x` — and an app rule that sets padding on a
   library class stops density reaching it.

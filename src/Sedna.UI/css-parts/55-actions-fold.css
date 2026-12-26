@@ -22,17 +22,15 @@
    than the window's, so a head in a narrow column folds on a wide screen too. Two
    consequences of that: its width cannot come from its content, so inside a flex row
    it needs a width of its own; and the step is a fixed length, because a container
-   query cannot read a custom property. */
+   query cannot read a custom property. The buttons go in 81-hidden-states.css. */
 .page-head:has(> .page-head-actions--fold) { container: sedna-page-head / inline-size; }
 .toolbar:has(> .toolbar-actions--fold) { container: sedna-toolbar / inline-size; }
 
 :is(.page-head-actions--fold, .toolbar-actions--fold) > .actions-more { display: none; }
 
 @container sedna-page-head (width < 40rem) {
-    .page-head-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
     .page-head-actions--fold > .actions-more { display: inline-flex; }
 }
 @container sedna-toolbar (width < 40rem) {
-    .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
     .toolbar-actions--fold > .actions-more { display: inline-flex; }
 }

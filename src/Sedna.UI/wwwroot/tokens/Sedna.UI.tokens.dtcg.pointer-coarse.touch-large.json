@@ -1,0 +1,20 @@
+{
+  "$description": "Sedna.UI design tokens for :root[data-touch=\"large\"] inside @media (pointer: coarse). Load after the files in load.",
+  "$extensions": {
+    "com.sedna-ui": {
+      "selector": ":root[data-touch=\"large\"]",
+      "media": "(pointer: coarse)",
+      "load": [
+        "Sedna.UI.tokens.dtcg.json"
+      ],
+      "cssOnly": {
+        "control-height": "max(44px, 2.75rem)",
+        "control-height-lg": "max(52px, 3.25rem)",
+        "control-height-sm": "max(44px, 2.75rem)",
+        "row-height": "max(44px, 2.75rem)",
+        "touch-row": "max(44px, 2.75rem)",
+        "touch-target": "max(44px, 2.75rem)"
+      }
+    }
+  }
+}

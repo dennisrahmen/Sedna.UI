@@ -454,6 +454,7 @@
         "--control-height-lg": "max(44px, 2.75rem)",
         "--row-height": "2rem",
         "--touch-target": "32px",
+        "--touch-row": "0px",
         "--state-pressed": "color-mix(in srgb, currentColor 12%, transparent)",
         "--state-hover": "color-mix(in srgb, currentColor 7%, transparent)",
         "--btn-gap": "var(--space-4)",
@@ -1474,6 +1475,18 @@
         "--control-height": "2.25rem",
         "--control-height-lg": "max(44px, 2.75rem)",
         "--row-height": "2rem"
+      }
+    },
+    {
+      "media": "(pointer: coarse)",
+      "selector": ":root[data-touch=\"large\"]",
+      "tokens": {
+        "--touch-target": "max(44px, 2.75rem)",
+        "--touch-row": "max(44px, 2.75rem)",
+        "--control-height-sm": "max(44px, 2.75rem)",
+        "--control-height": "max(44px, 2.75rem)",
+        "--control-height-lg": "max(52px, 3.25rem)",
+        "--row-height": "max(44px, 2.75rem)"
       }
     }
   ]

@@ -669,6 +669,10 @@
     --row-height:        2rem;
     /* The hit area a small control grows to on a coarse pointer (69-touch.css). */
     --touch-target:      32px;
+    /* The least height of a row of text that stands right under the next — a nav link, a line of a
+       contents list, an accordion's head — where a hit area has no room to grow. Nothing by
+       itself; `data-touch="large"` sets it on a coarse pointer (90-density.css). */
+    --touch-row:         0px;
 
     /* What a pressed control lays over its own fill, whatever that is (69-states.css): a wash of
        the control's own ink, so a tint, a tone or a chosen look keeps its colour under it. */

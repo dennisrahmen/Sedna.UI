@@ -60,6 +60,7 @@ public class BottombarOverlayTests : ScriptTestBase
     [BrowserTheory]
     [InlineData("layout--bottombar", "bottombar--card")]
     [InlineData("layout--bottombar", "")]
+    [InlineData("layout--bottombar", "bottombar--card bottombar--labels")]
     [InlineData("layout--bottombar layout--flow", "bottombar--card")]
     public async Task On_a_phone_both_sit_above_the_bar(string layoutClass, string barClass)
     {

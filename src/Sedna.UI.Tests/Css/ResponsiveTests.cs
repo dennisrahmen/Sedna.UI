@@ -117,7 +117,8 @@ public class ResponsiveTests
         // width nobody develops at.
         // The rail of a collapsible group stands beside the group, in 20-frame-layouts.css.
         var rail = Assets.StripComments(Assets.CssPart("12-frame-collapsed-rail.css") + Assets.CssPart("20-frame-layouts.css"));
-        var responsive = Assets.StripComments(Assets.CssPart("19-frame-responsive.css"));
+        // What both hide of the app's own stands in 81-hidden-states.css.
+        var responsive = Assets.StripComments(Assets.CssPart("19-frame-responsive.css") + Assets.CssPart("81-hidden-states.css"));
 
         // The rail part has no wrapper; the responsive part's rail is the one
         // @container style(--sedna-rail: forced) block, so its rules are read out of it.

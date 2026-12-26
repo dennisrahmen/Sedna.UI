@@ -136,6 +136,8 @@ Two consequences to keep in mind while writing a rule:
   - *Size.* A control's height is a `--control-height*` token, a row's `--row-height`, a mark's `--choice-size`,
     `--tick-size` or `--dot-size`, so density reaches it. `--sm` and `--lg` come together (`SizeScaleTests`,
     `ControlHeightEveryDensityTests`).
+  - *Hidden by a state.* A rule that hides whatever element the app put in a place stands in `81-hidden-states.css`,
+    where no layout utility on that element can undo it (`HiddenStateTests`).
   - *Touch.* What is drawn smaller than `--touch-target` grows a hit area in `69-touch.css`; `HitAreaScanTests` measures
     every page and fails under 24 pixels.
   - *The caret* of a control that opens something is the shared one in `06-base-elements.css` (`CaretTests`).

@@ -571,6 +571,7 @@
     --control-height-lg: max(44px, 2.75rem);
     --row-height:        2rem;
     --touch-target:      32px;
+    --touch-row:         0px;
     --state-pressed: color-mix(in srgb, currentColor 12%, transparent);
     --state-hover:   color-mix(in srgb, currentColor 7%, transparent);
     --btn-gap: var(--space-4);
@@ -1413,6 +1414,7 @@ dialog:focus-visible,
 .value-trigger::after,
 .accordion summary::after,
 .media-transcript > summary::after,
+.disclosure > summary::before,
 .output-details > summary::before,
 .output-frames-fold > summary::before,
 .test-suite > summary::before {
@@ -1654,7 +1656,7 @@ dialog:focus-visible,
     transition: position var(--snap) allow-discrete, width var(--snap) allow-discrete, height var(--snap) allow-discrete, overflow var(--snap) allow-discrete, clip-path var(--snap) allow-discrete;
 }
 .sidebar.collapsed .nav-link-ext { display: none; transition: display var(--motion-mid) allow-discrete; }
-.sidebar.collapsed .sidebar-wide { display: none; transition: display var(--motion-mid) allow-discrete; }
+.sidebar.collapsed .sidebar-wide { transition: display var(--motion-mid) allow-discrete; }
 .sidebar.collapsed .nav-count {
     position: absolute; top: 2px; inset-inline-end: var(--space-3); margin-inline-start: 0;
     min-width: 0.9375rem; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
@@ -2267,7 +2269,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
         clip-path: inset(50%);
     }
     .layout--responsive .sidebar .nav-link-ext { display: none; }
-    .layout--responsive .sidebar .sidebar-wide { display: none; }
     .layout--responsive .sidebar .nav-count {
         position: absolute; top: 2px; inset-inline-end: var(--space-3); margin-inline-start: 0;
         min-width: 0.9375rem; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
@@ -2305,8 +2306,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     .topbar--responsive .user-trigger { padding: 0 var(--space-6); }
     .layout--responsive .topbar-version,
     .topbar--responsive .topbar-version { display: none; }
-    .layout--responsive .topbar-wide,
-    .topbar--responsive .topbar-wide { display: none; }
 }
 @media (max-width: 35rem) {
     .layout--flow {
@@ -2735,6 +2734,7 @@ html {
     --bottombar-h-tint: 3.25rem;
     --bottombar-h-icons: 3rem;
     --bottombar-h-card: 3.125rem;
+    --bottombar-h-labels: 3.5rem;
     --bottombar-accessory-h: 2.375rem;
 }
 .bottombar {
@@ -2938,6 +2938,30 @@ html {
     border-radius: 1px;
     background: var(--tab-indicator);
 }
+.bottombar--labels { --bottombar-height: var(--bottombar-h-labels); }
+.bottombar--labels .bottombar-item,
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+}
+.bottombar--labels .bottombar-label,
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-label {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-width: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    clip-path: none;
+    font-size: var(--text-1);
+    line-height: round(1.4em, 2px);
+}
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-icon { display: inline-flex; }
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-count { position: absolute; box-shadow: 0 0 0 2px var(--bottombar-surface); }
 .layout > .content > .bottombar { anchor-name: --sedna-bottombar; }
 .content:has(> .bottombar) > .page,
 .content:has(> .bottombar) > .full-layout--panes { padding-block-end: var(--space-9); }
@@ -2959,6 +2983,8 @@ html {
     .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(var(--bottombar-h-tint) + 1px); }
     .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(var(--bottombar-h-icons) + 1px); }
     .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(var(--bottombar-h-card) + var(--space-5)); }
+    .layout--flow:has(> .content > .bottombar--labels) { --bottombar-reach-items: calc(var(--bottombar-h-labels) + 1px); }
+    .layout--flow:has(> .content > .bottombar--card.bottombar--labels) { --bottombar-reach-items: calc(var(--bottombar-h-labels) + var(--space-5)); }
     .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: var(--bottombar-accessory-h); }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(var(--bottombar-accessory-h) + var(--space-3)); }
     .layout--flow:has(> .content > .bottombar > .bottombar-accessory--wrap) { --bottombar-reach-accessory: max(var(--bottombar-accessory-h), calc(2 * round(calc(var(--text-3) * 1.3), 2px))); }
@@ -3059,7 +3085,6 @@ a.card.card--fill { display: flex; }
 .card-head > h5,
 .card-head > h6,
 .card-head > strong { max-width: var(--card-title-max, none); }
-.card.card--folded > :not(.card-head) { display: none; }
 .card.card--folded > .card-head { border-bottom: none; }
 .card--resizable {
     --card-height: auto;
@@ -3904,7 +3929,6 @@ textarea.form-input--grow.form-input--lg {
         margin-bottom: calc(var(--space-7) + var(--toolbar-sticky-height) - var(--control-height));
     }
     .toolbar--compact[data-stuck] :is(.toolbar-filters, .toolbar-actions) { flex-wrap: nowrap; min-width: 0; }
-    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
     :where(:not(:root)):has(> .toolbar--compact[data-stuck]) { --toolbar-sticky-reach: calc(var(--control-height) + 2 * var(--toolbar-sticky-pad)); }
 }
 [role="toolbar"][aria-orientation="vertical"] { flex-flow: column nowrap; align-items: stretch; }
@@ -4120,7 +4144,7 @@ button.deck-dot {
 button.deck-dot::before {
     content: '';
     position: absolute;
-    inset-block: -9px;
+    inset-block: min(-9px, calc((var(--touch-row) - 100%) / -2));
     inset-inline: -10px;
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
@@ -5560,7 +5584,8 @@ fieldset.form-field > legend {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-4);
+    --check-list-gap: var(--space-4);
+    gap: var(--check-list-gap);
     min-inline-size: 0;
 }
 .form-check-list > .form-check:has(> .form-check-count) { align-self: stretch; }
@@ -5569,9 +5594,9 @@ fieldset.form-field > legend {
     flex-wrap: wrap;
     gap: var(--space-4) var(--space-7);
 }
-.form-check-list--sm { gap: var(--space-2); }
+.form-check-list--sm { --check-list-gap: var(--space-2); }
 .form-check-list--sm > .form-check { font-size: var(--text-3); }
-.form-check-list--lg { gap: var(--space-6); }
+.form-check-list--lg { --check-list-gap: var(--space-6); }
 .form-check-list--lg > .form-check { font-size: var(--text-5); }
 .form-check-list--scroll {
     --check-list-max: 16rem;
@@ -5584,7 +5609,7 @@ fieldset.form-field > legend {
 }
 .form-check-list--cards {
     align-items: stretch;
-    gap: var(--space-3);
+    --check-list-gap: var(--space-3);
 }
 .form-check-list--cards > .form-check {
     display: flex;
@@ -6069,14 +6094,6 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
 .form-check + :is(.form-error, .form-warning) + .choice-dependent { margin-inline-start: var(--choice-inset-check); }
 .switch + .choice-dependent,
 .switch + :is(.form-error, .form-warning) + .choice-dependent { margin-inline-start: var(--choice-inset-switch); }
-:is(
-    :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
-    :is(.form-check, .switch):has(> input:checked) + .choice-dependent--off,
-    :is(.form-check, .switch):has(> input:checked) + :is(.form-error, .form-warning) + .choice-dependent--off,
-    .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
-    .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
-).choice-dependent--hide { display: none; }
 :is(
     :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
     :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
@@ -9383,11 +9400,9 @@ a.stat:hover .stat-value { color: var(--brand-text); }
 .toolbar:has(> .toolbar-actions--fold) { container: sedna-toolbar / inline-size; }
 :is(.page-head-actions--fold, .toolbar-actions--fold) > .actions-more { display: none; }
 @container sedna-page-head (width < 40rem) {
-    .page-head-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
     .page-head-actions--fold > .actions-more { display: inline-flex; }
 }
 @container sedna-toolbar (width < 40rem) {
-    .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
     .toolbar-actions--fold > .actions-more { display: inline-flex; }
 }
 }
@@ -11358,9 +11373,6 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     font-weight: 600;
     color: var(--fg);
 }
-@media (width > 40rem) {
-    .table-stack-only { display: none; }
-}
 @media (max-width: 40rem) {
     .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .table--stack thead :is(a, button, input, select, textarea, [tabindex]) { visibility: hidden; }
@@ -11408,6 +11420,26 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 }
 }
 @layer sedna.paint {
+.disclosure { min-inline-size: 0; }
+.disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    color: var(--fg-soft);
+    cursor: pointer;
+    list-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.disclosure > summary:hover { color: var(--fg); }
+.disclosure > summary:focus-visible { border-radius: var(--radius-small); }
+.disclosure > summary::before { content: ''; rotate: -90deg; }
+.disclosure[open] > summary::before { rotate: 0deg; }
+.disclosure[open] > summary { margin-block-end: var(--space-3); }
+}
+@layer sedna.paint {
 .json-view {
     --json-key: var(--fg);
     --json-string: var(--badge-teal-fg);
@@ -11446,12 +11478,13 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 @layer sedna.paint {
 .listbox {
     --listbox-rows: 4;
+    --listbox-row: max(2.4em, var(--touch-row));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     width: 100%;
-    block-size: calc(var(--listbox-rows) * 2.4em + var(--space-1) * (var(--listbox-rows) - 1) + var(--space-2) * 2 + 2px);
+    block-size: calc(var(--listbox-rows) * var(--listbox-row) + var(--space-1) * (var(--listbox-rows) - 1) + var(--space-2) * 2 + 2px);
     padding: var(--space-2);
     overflow: auto;
     background: var(--bg);
@@ -11477,7 +11510,7 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     align-items: center;
     gap: var(--space-4);
     box-sizing: border-box;
-    min-block-size: 2.4em;
+    min-block-size: max(2.4em, var(--touch-row));
     padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-inner);
     color: var(--fg);
@@ -11829,7 +11862,6 @@ html { --group-head-h: 2rem; }
 .sticky-group-toggle[aria-expanded="false"]:dir(rtl)::before { transform: rotate(135deg); }
 .sticky-group-toggle:hover { color: var(--fg); }
 .sticky-group-toggle:focus-visible { outline-offset: var(--focus-ring-inset); }
-[data-group-hidden] { display: none; }
 .accordion { border: 1px solid var(--border); border-radius: var(--radius-surface); overflow: hidden; }
 .accordion--flush { border: none; border-radius: 0; }
 .accordion > details + details { border-top: 1px solid var(--border); }
@@ -12095,7 +12127,7 @@ html { --group-head-h: 2rem; }
 .fab:hover { background: var(--brand-hover); }
 .fab:active { background: var(--brand-active); }
 .fab--icon { width: var(--fab-size); padding: 0; }
-.fab--sm { --fab-size: 2.5rem; padding-inline: var(--space-7); font-size: var(--text-4); }
+.fab--sm { --fab-size: max(2.5rem, var(--touch-row)); padding-inline: var(--space-7); font-size: var(--text-4); }
 .fab--sm i { font-size: var(--text-7); }
 .fab--lg { --fab-size: 3.5rem; padding-inline: var(--space-9); }
 .fab--lg i { font-size: var(--text-9); }
@@ -17921,7 +17953,6 @@ button.inbox-item-title {
 .workflow--xl .workflow-loop-count { padding-inline: var(--space-6); font-size: var(--text-4); }
 .workflow--xl .workflow-end { padding-inline: var(--space-8); font-size: var(--text-6); }
 .workflow > [data-workflow-away] { content-visibility: auto; }
-.workflow--focus .workflow-step:not([data-state="running"]):not([data-state="waiting"]) > .workflow-node > :not(.workflow-node-head) { display: none; }
 .workflow--focus:not(.workflow--fill) .workflow-step:is([data-state="running"], [data-state="waiting"]) > .workflow-node { inline-size: calc(var(--workflow-node) * 1.5); }
 .workflow.workflow--focus.workflow--fill > :is([data-state="running"], [data-state="waiting"]) { flex-grow: 2; }
 .workflow--down {
@@ -19005,18 +19036,20 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 }
 @layer sedna.paint {
 @media (pointer: coarse) {
-    :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.th-filter), :where(.modal-close),
+    :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.modal-close),
     :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark), :where(.status-bar-dismiss), :where(.badge-copy),
     :where(.code-block-copy), :where(.spotlight-tip-exit), :where(.drag-handle), :where(.form-combo-btn),
     :where(.btn--sm), :where(.tab-close), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
-    :where(.page-toc-title), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
-    :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
-    :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
+    :where(.th-filter), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
+    :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.agent-step > summary),
+    :where(.form-section > summary), :where(.reasoning > summary),
+    :where(.value-trigger), :where(.segmented-option), :where(a.topbar-version), :where(.sticky-group-toggle), :where(.code-block-expand),
+    :where(button.chat-reaction), :where(a.file-cell),
     :where(.md-editor .segmented-option),
     :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
     :where(.breadcrumb-item > a) { position: relative; }
     :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
-    :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
+    :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
     :where(button.cal-mark)::before, :where(.status-bar-dismiss)::before, :where(.badge-copy)::before, :where(.code-block-copy)::before,
     :where(.spotlight-tip-exit)::before, :where(.drag-handle)::before, :where(.form-combo-btn)::before {
         content: "";
@@ -19024,11 +19057,13 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         inset: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
     :where(.btn--sm)::before, :where(.tab-close)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
-    :where(button.chart-key)::before, :where(.back-link)::before, :where(.page-toc-title)::before, :where(.media-transcript-time)::before,
+    :where(button.chart-key)::before, :where(.back-link)::before, :where(.th-filter)::before, :where(.media-transcript-time)::before,
     :where(.form-check)::before, :where(.switch)::before, :where(.segmented--sm > .segmented-option)::before,
     :where(.md-editor .segmented-option)::before, :where(.cal-agenda-title)::before, :where(.chat-replies)::before, :where(.form-section-action)::before,
-    :where(.output-frame-loc)::before, :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
-    :where(.output-details > summary)::after, :where(.output-frames-fold > summary)::after, :where(.reasoning > summary)::after {
+    :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
+    :where(.reasoning > summary)::after,
+    :where(.value-trigger)::before, :where(.segmented-option)::before, :where(a.topbar-version)::before, :where(.sticky-group-toggle)::after,
+    :where(.code-block-expand)::before, :where(button.chat-reaction)::before, :where(a.file-cell)::before {
         content: "";
         position: absolute;
         inset-inline: min(0px, calc((24px - 100%) / -2));
@@ -19040,14 +19075,46 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         position: absolute;
         inset: min(0px, calc((24px - 100%) / -2));
     }
+    :where(.btn-bare)::before, :where(button.badge-more)::after, :where(.swatch)::before { inset-block: min(0px, calc((max(24px, var(--touch-row)) - 100%) / -2)); }
+    :where(.bottombar--tint, .bottombar--card) :where(.bottombar-item)::after {
+        content: "";
+        position: absolute;
+        inset: min(0px, calc((var(--touch-row) - 100%) / -2)) 0;
+    }
     :where(.breadcrumb-item > a)::before {
         content: "";
         position: absolute;
         inset-inline: 0;
-        inset-block: min(0px, calc((24px - 100%) / -2));
+        inset-block: min(0px, calc((max(24px, var(--touch-row)) - 100%) / -2));
     }
     :where(.form-check)::before { inset-inline: min(0px, calc((24px - 100%) / -2)); }
     :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }
+    :where(.form-check) { --check-room: calc(var(--touch-target) - max(1lh, var(--touch-row))); }
+    .form-check-list:not(.form-check-list--inline, .form-check-list--cards) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--check-list-gap))); }
+    .form-check-list--inline > .form-check { margin-block: max(0px, calc((var(--check-room) - var(--check-list-gap)) / 2)); }
+    :where(.form-field) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-3))); }
+    :where(.form-section-body) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-7))); }
+    :where(.choice-dependent) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-6))); }
+    .form-check:not(:has(> .choice-text), :is(td, th) > *) { min-block-size: var(--touch-row); }
+    .nav-link,
+    a.nav-status-card,
+    .nav-group > summary,
+    .accordion summary,
+    .media-transcript > summary,
+    .test-suite > summary,
+    .palette-item,
+    .th-sort { min-block-size: var(--touch-row); }
+    .page-toc-link { min-block-size: var(--touch-row); align-content: center; }
+    .disclosure > summary,
+    .page-toc-fold > .page-toc-title { min-block-size: var(--touch-target); }
+    .output-details > summary,
+    .output-frames-fold > summary,
+    .output-frame-loc { min-block-size: max(1.5rem, var(--touch-row)); }
+    .sticky-group-head { --group-head-height: max(var(--group-head-h), var(--touch-row)); }
+    .chat-reactions { row-gap: max(var(--space-2), calc((var(--touch-row) - 1.5rem) / 2)); }
+    .chat-reactions + .chat-replies { margin-block-start: max(0px, calc((var(--touch-row) - 1.5rem) / 2)); }
+    :is(a, button).toast-body ~ .toast-close::before { inset-inline-start: calc(var(--space-5) * -1); }
+    .agent-tool > summary { min-block-size: max(2.5rem, var(--touch-row)); }
     .form-range { block-size: var(--touch-target); }
     .cal-month,
     .cal-timeline { --cal-event-height: 1.5rem; }
@@ -19062,6 +19129,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 [dir="rtl"] .switch input[type="checkbox"]:checked::after { transform: translateX(calc(-1 * var(--choice-size))); }
 [dir="rtl"] .drawer { transform: translateX(-100%); }
 [dir="rtl"] .output-frames-fold:not([open]) > summary::before,
+[dir="rtl"] .disclosure:not([open]) > summary::before,
 [dir="rtl"] .test-suite:not([open]) > summary::before { rotate: 90deg; }
 [dir="rtl"] .meter-mark-label { transform: translateX(50%); }
 [dir="rtl"] .stack-bar-label { translate: 50% 0; }
@@ -19714,6 +19782,39 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 .text-info   { color: var(--info-fg); }
 .text-secret { color: var(--secret-fg); }
 }
+@layer sedna.utilities {
+.card.card--folded > :not(.card-head) { display: none; }
+:is(
+    :is(.form-check, .switch):has(> input:not(:checked)) + .choice-dependent:not(.choice-dependent--off),
+    :is(.form-check, .switch):has(> input:not(:checked)) + :is(.form-error, .form-warning) + .choice-dependent:not(.choice-dependent--off),
+    :is(.form-check, .switch):has(> input:checked) + .choice-dependent--off,
+    :is(.form-check, .switch):has(> input:checked) + :is(.form-error, .form-warning) + .choice-dependent--off,
+    .form-section > legend:has(> :is(.form-check, .switch) > input:not(:checked)) ~ .choice-dependent:not(.choice-dependent--off),
+    .form-section > legend:has(> :is(.form-check, .switch) > input:checked) ~ .choice-dependent--off
+).choice-dependent--hide { display: none; }
+[data-group-hidden] { display: none; }
+.workflow--focus .workflow-step:not([data-state="running"]):not([data-state="waiting"]) > .workflow-node > :not(.workflow-node-head) { display: none; }
+@container sedna-page-head (width < 40rem) {
+    .page-head-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
+}
+@container sedna-toolbar (width < 40rem) {
+    .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
+}
+@media (max-width: 40rem) {
+    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
+}
+@media (width > 40rem) {
+    .table-stack-only { display: none; }
+}
+.sidebar.collapsed .sidebar-wide { display: none; }
+@container style(--sedna-rail: forced) {
+    .layout--responsive .sidebar .sidebar-wide { display: none; }
+}
+@media (max-width: 35rem) {
+    .layout--responsive .topbar-wide,
+    .topbar--responsive .topbar-wide { display: none; }
+}
+}
 @layer sedna.overrides {
 :root :where([data-density="compact"]),
 :root[data-density="compact"] {
@@ -19764,6 +19865,17 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     --control-height: 2.25rem;
     --control-height-lg: max(44px, 2.75rem);
     --row-height: 2rem;
+}
+@media (pointer: coarse) {
+    :root :where([data-touch="large"], [data-touch="large"] [data-density]),
+    :root[data-touch="large"] {
+        --touch-target: max(44px, 2.75rem);
+        --touch-row: max(44px, 2.75rem);
+        --control-height-sm: max(44px, 2.75rem);
+        --control-height: max(44px, 2.75rem);
+        --control-height-lg: max(52px, 3.25rem);
+        --row-height: max(44px, 2.75rem);
+    }
 }
 @media (pointer: coarse) {
     :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"],

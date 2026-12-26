@@ -531,7 +531,6 @@ html { --group-head-h: 2rem; }
 .sticky-group-toggle[aria-expanded="false"]:dir(rtl)::before { transform: rotate(135deg); }
 .sticky-group-toggle:hover { color: var(--fg); }
 .sticky-group-toggle:focus-visible { outline-offset: var(--focus-ring-inset); }
-[data-group-hidden] { display: none; }
 
 /* ── Accordion ──────────────────────────────────────────────────────────────
    Built on <details>/<summary>, which is the whole point: open and closed state,
