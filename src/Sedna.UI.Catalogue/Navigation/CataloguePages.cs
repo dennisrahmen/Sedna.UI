@@ -342,6 +342,11 @@ internal static class CataloguePages
             "chart charts data-chart line area column bar pie donut scatter stacked stack axis axes ticks gridlines legend tooltip series colour shape marker keyboard screen reader accessible table text alternative svg chart-data chart-plot chart-tip chart-legend chart-key chart-swatch chart-total chart-wait chart-empty sedna-chart-select data-chart-toggle data-chart-format intl number format compact currency percent rtl reduced motion",
             Section: Charts),
 
+        new("/gantt", Data, "Gantt chart", "ri-bar-chart-horizontal-line",
+            "A plan of tasks as bars over days, with links, milestones and progress, to read or to edit.",
+            "gantt chart plan project schedule task tasks bar dependency dependencies link milestone progress group today day week month scale move resize drag keyboard gantt data-gantt data-gantt-task data-gantt-start data-gantt-end data-gantt-progress data-gantt-after data-gantt-kind data-gantt-tone data-gantt-locked data-gantt-edit data-gantt-scale data-gantt-today data-gantt-off data-gantt-action data-gantt-frame data-gantt-announce sedna-gantt-change sedna-gantt-link sedna-gantt-select --gantt-day --gantt-bar --gantt-height",
+            Section: Charts),
+
         new("/graph", Data, "Graph", "ri-share-circle-line",
             "Records and the links between them on a canvas: the markup, the frame, and how a reader moves through it.",
             "graph network node edge link relationship diagram canvas cytoscape data-graph graph-canvas graph-data graph-tools graph-wait graph-empty graph-frame tone shape icon dot box keyboard screen reader accessible full screen sizes",

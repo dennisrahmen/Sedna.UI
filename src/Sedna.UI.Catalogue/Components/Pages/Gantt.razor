@@ -1,0 +1,45 @@
+@page "/gantt"
+
+<CatHead Title="Gantt chart" Tier="@CatHead.Tier3">
+    A plan: tasks as bars over days, with what waits for what. You write the tasks as a table; the library
+    draws the chart beside it, and your user can move and resize the bars and link them.
+</CatHead>
+
+<div class="callout callout--info">
+    <i class="ri-bar-chart-horizontal-line"></i>
+    <div class="callout-body">
+        <span class="callout-title">Nothing goes in the host page</span>
+        <code>Sedna.UI.js</code> finds every <code>[data-gantt]</code> and imports the chart the first time one
+        comes within a screen of the viewport. Every attribute, key, event and token is in
+        <CatLink Href="@CatalogueLinks.Docs("gantt.md")">docs/gantt.md</CatLink>. For bookings of rooms or
+        vehicles, use a <a href="/calendar#resource-timeline">resource timeline</a>.
+    </div>
+</div>
+
+<CatExample TExample="Examples.Gantt.Plan" Title="Plan to read" Demo="ex-demo--block" Width="wide">
+    <p>
+        Each <code>&lt;tr&gt;</code> with a <code>data-gantt-task</code> is a task. <code>data-gantt-start</code> and
+        <code>data-gantt-end</code> are its first and last day, <code>data-gantt-progress</code> is how much is
+        done, and <code>data-gantt-after</code> names the tasks it waits for. <code>data-gantt-kind</code> makes a
+        row a <code>milestone</code> or a <code>group</code>.
+    </p>
+    <p>
+        A link is drawn in the danger colour when a task starts before the one it waits for has ended. In a
+        narrow place the table keeps its first column. Without the script the table alone shows.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Interop.GanttPlan" Title="Plan to edit" Demo="ex-demo--block" Width="wide">
+    <p>
+        With <code>data-gantt-edit</code> your user drags a bar to other days, its ends to make it longer or
+        shorter, and the round handle under it to say how much is done. The ring after a bar is dragged to the task
+        that waits for it; doing that again takes the link away.
+    </p>
+    <p>
+        <strong>Your app saves.</strong> <code>sedna-gantt-change</code> and <code>sedna-gantt-link</code> say what
+        was done, and the plan shows what you render. The arrow keys do the same: up and down go to another task,
+        left and right move it, with Shift they change its end, <code>+</code> and <code>-</code> its progress, and
+        <code>L</code> starts a link. So do buttons with <code>data-gantt-action</code> inside the
+        <code>data-gantt-frame</code>, for a finger or a single click.
+    </p>
+</CatExample>

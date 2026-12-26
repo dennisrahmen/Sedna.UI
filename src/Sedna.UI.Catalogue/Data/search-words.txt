@@ -198,7 +198,6 @@ modals = modal
 pop up, popups = popup
 treeviews = treeview
 recurrence, recurring, repeats weekly, serientermin = recurring event
-gantt chart = gantt
 mud data grid = data grid
 mud button = button
 mud dialog = dialog
@@ -208,7 +207,6 @@ radzen data grid = data grid
 
 # ── What the library has no part for ────────────────────────────────────────────────────────
 !map | Map | /list | maps, map with locations, geographic map, google maps, leaflet, map pins, landkarte | There is no map: it needs a map engine and its tiles. Put the engine's element in a .card, with the places beside it in a .list.
-!gantt | Gantt chart | /timeline | gantt, gantt diagram, project schedule, task dependencies chart, gantt with dependencies | There is no Gantt chart. A run with its steps in order is /workflow-run, events in order are /timeline, and dates in a month are /calendar.
 !pivot-table | Pivot table | /table | pivot, pivot grid, cross table | There is no pivot table: summarise the data in the app and show the result as a table with totals.
 !barcode-scanner | Barcode scanner | /barcode | scan a barcode, barcode scanner, read a barcode, camera scanner | The library draws barcodes and QR codes and reads none. A handheld scanner types into a focused field.
 !code-editor | Code editor | /code-blocks | monaco, code mirror, edit source code, json editor, sql editor | There is no code editor. Code is shown with /code-blocks, JSON with /json-view, formatted text is written with /editor.

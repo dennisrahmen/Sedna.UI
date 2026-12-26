@@ -42,7 +42,7 @@ public class BusyStateTests
         "lightbox-next", "code-block-copy", "code-block-expand", "file-tile",
         "link-preview", "source-card", "gallery", "chat-reaction", "chat-emoji", "chat-jump",
         "cal-event", "cal-block", "cal-pick", "cal-day", "cal-weeknum", "datepicker-title",
-        "graph", "stat",
+        "graph", "stat", "gantt-bar",
         "form-combo-group-action",
         "choice-tile",                          // a choice, read-only not busy
         "cal-mark",                             // opens a list; nothing of its own runs

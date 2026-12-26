@@ -154,6 +154,9 @@
     .qr,
     .barcode { break-inside: avoid; }
 
+    /* A plan prints in its full height, and as much of its days as the paper is wide. */
+    .gantt { max-block-size: none; overflow: clip; min-inline-size: 0; }
+
     /* Headings should not be the last line on a page. */
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
 }
@@ -171,4 +174,8 @@
 .cal-day--marked::after,
 .workflow-node-icon,
 .chart-swatch,
+.gantt-bar,
+.gantt-done,
+.gantt-off,
+.gantt-today,
 .graph-swatch { print-color-adjust: exact; }

@@ -347,6 +347,10 @@
     .chart-svg,
     .chart-swatch,
     .chart-tip-swatch { forced-color-adjust: none; }
+    /* A Gantt chart's bar is a fill, and what is done is another. */
+    .gantt-bar,
+    .gantt-today,
+    .gantt-links { forced-color-adjust: none; }
 
     /* A heatmap cell keeps its step from the remap above, and an outline in the
        user's muted ink, so an empty cell is still a cell and not a hole in the grid. */

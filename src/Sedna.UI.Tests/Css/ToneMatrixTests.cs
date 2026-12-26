@@ -16,7 +16,7 @@ public class ToneMatrixTests
 {
     private static readonly string[] Semantic = ["brand", "go", "warn", "danger", "info", "secret"];
     private static readonly string[] Categorical = ["cyan", "orange", "teal"];
-    private static readonly string[] Labels = ["badge", "chip", "cal-event"];
+    private static readonly string[] Labels = ["badge", "chip", "cal-event", "gantt-bar"];
     private static readonly string[] CornerMarks = ["ribbon", "count-badge"];
     private static readonly string[] Emphasised = ["btn", "badge", "alert"];
 

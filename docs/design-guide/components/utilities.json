@@ -15,7 +15,7 @@
       { "text": "Filters and actions above a list", "instead": "/toolbar#filters-and-actions" }
     ],
     "goals": [ "line-up-items-in-a-row" ],
-    "stamp": "82ffa090ef109647"
+    "stamp": "e87e6a6b37a011d5"
   },
   {
     "page": "/utility-spacing",
@@ -30,7 +30,7 @@
       { "text": "Columns of a layout", "instead": "/grid#tracks-of-a-set-width" }
     ],
     "goals": [ "line-up-items-in-a-row", "set-the-space-between-items" ],
-    "stamp": "41059957b594fefc"
+    "stamp": "23d59b12e17ea5f2"
   },
   {
     "page": "/utility-text",
@@ -80,7 +80,7 @@
       { "text": "Thousands of rows", "instead": "/table-large#virtualized-rows" }
     ],
     "goals": [ "scroll-inside-a-region", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "9415dd3b52d2b89d"
+    "stamp": "ffc4ef774339bd2a"
   },
   {
     "page": "/utility-safe-area",

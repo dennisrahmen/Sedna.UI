@@ -23,6 +23,7 @@ paths-ignore:
   - src/Sedna.UI/signature-parts
   - src/Sedna.UI/crop-parts
   - src/Sedna.UI/json-view-parts
+  - src/Sedna.UI/gantt-parts
   - src/Sedna.UI/barcode-parts
   - src/Sedna.UI/qr-parts
 

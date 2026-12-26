@@ -11,6 +11,7 @@
 #   src/Sedna.UI/crop-parts/    → wwwroot/js/Sedna.UI.crop.js    the ES module a picture crop imports on demand
 #   src/Sedna.UI/barcode-parts/ → wwwroot/js/Sedna.UI.barcode.js the ES module a barcode imports on demand
 #   src/Sedna.UI/json-view-parts/ → wwwroot/js/Sedna.UI.json-view.js the ES module a JSON viewer imports on demand
+#   src/Sedna.UI/gantt-parts/   → wwwroot/js/Sedna.UI.gantt.js  the ES module a Gantt chart imports on demand
 #   src/Sedna.UI/qr-parts/      → wwwroot/js/Sedna.UI.qr.js      the ES module a QR code imports on demand
 #
 # Mirrors build/bundle-css.sh: the parts are DISCOVERED, never listed anywhere, so
@@ -24,10 +25,10 @@
 #     2x  behaviour attached to the document (hover hints, menus, tabs, …)
 #     3x  the Markdown editor
 #     4x  interop helpers and presenters, the surface loader, and the chart's, the
-#         graph's, the editor's, the orb's, the signature pad's, the picture crop's, the barcode's, the JSON viewer's and the QR code's front doors
+#         graph's, the editor's, the orb's, the signature pad's, the picture crop's, the barcode's, the JSON viewer's, the Gantt chart's and the QR code's front doors
 #     5x  notifications and the audio ping
 #
-#   graph-parts/, editor-parts/, orb-parts/, chart-parts/, signature-parts/, crop-parts/, barcode-parts/, json-view-parts/, qr-parts/  — see the CLAUDE.md in each
+#   graph-parts/, editor-parts/, orb-parts/, chart-parts/, signature-parts/, crop-parts/, barcode-parts/, json-view-parts/, gantt-parts/, qr-parts/  — see the CLAUDE.md in each
 #     00  the imports, and nothing else
 #     1x–8x  the surface, one concern a file
 #     99  the exports, and nothing else
@@ -181,6 +182,7 @@ bundle "$ROOT/src/Sedna.UI/signature-parts" "$ROOT/src/Sedna.UI/wwwroot/js/Sedna
 bundle "$ROOT/src/Sedna.UI/crop-parts" "$ROOT/src/Sedna.UI/wwwroot/js/Sedna.UI.crop.js" module
 bundle "$ROOT/src/Sedna.UI/barcode-parts" "$ROOT/src/Sedna.UI/wwwroot/js/Sedna.UI.barcode.js" module
 bundle "$ROOT/src/Sedna.UI/json-view-parts" "$ROOT/src/Sedna.UI/wwwroot/js/Sedna.UI.json-view.js" module
+bundle "$ROOT/src/Sedna.UI/gantt-parts" "$ROOT/src/Sedna.UI/wwwroot/js/Sedna.UI.gantt.js" module
 bundle "$ROOT/src/Sedna.UI/qr-parts" "$ROOT/src/Sedna.UI/wwwroot/js/Sedna.UI.qr.js" module
 
 exit "$failed"
