@@ -624,23 +624,12 @@ function sweep() {
     }
 }
 const MIN_RATIO = 4;
-let sampler = null;
+const probe = document.createElement('span');
+probe.style.forcedColorAdjust = 'none';
 function channels(css) {
-    try {
-        if (!sampler) {
-            const canvas = document.createElement('canvas');
-            canvas.width = canvas.height = 1;
-            sampler = canvas.getContext('2d', { willReadFrequently: true });
-        }
-        sampler.clearRect(0, 0, 1, 1);
-        sampler.fillStyle = 'transparent';
-        sampler.fillStyle = css;
-        sampler.fillRect(0, 0, 1, 1);
-        const p = sampler.getImageData(0, 0, 1, 1).data;
-        return p[3] ? [p[0], p[1], p[2], p[3] / 255] : null;
-    } catch (e) {
-        return null;
-    }
+    if (!probe.isConnected) document.head.append(probe);
+    const c = window.sednaUi._.channelsOf(css, probe);
+    return c && c[3] ? c : null;
 }
 function luminance(c) {
     const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };

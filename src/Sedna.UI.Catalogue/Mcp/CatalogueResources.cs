@@ -49,7 +49,7 @@ internal sealed class CatalogueResources(CatalogueIndex index, VersionEnvelope v
     [McpServerResource(UriTemplate = "sednaui://docs/{name}", Name = "docs",
         MimeType = "text/markdown")]
     [Description("Any documentation file in the repository's docs/, by name without .md — getting-started, " +
-        "architecture, CLAUDE.consuming-app, graph, editor, surfaces, BRANDING, accessibility and the rest. " +
+        "architecture, javascript, CLAUDE.consuming-app, graph, editor, surfaces, BRANDING, accessibility and the rest. " +
         "A wrong name is answered with the list.")]
     public string Doc(string name)
     {

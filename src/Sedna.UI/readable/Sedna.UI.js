@@ -609,7 +609,23 @@ window.sednaUi = window.sednaUi || {};
         });
     }
 
-    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    /* A CSS colour as [r, g, b, a], the channels 0 to 255 and the alpha 0 to 1, or null where the
+       browser cannot read it. Mixed with itself in sRGB, a colour in any notation computes to
+       `color(srgb r g b / a)`, so its numbers are read and no canvas is, which a browser may answer
+       with nothing or with noise to protect the reader's privacy.
+       `probe` is an element of the caller's, where the colour's tokens are declared, that takes it. */
+    function channelsOf(css, probe) {
+        probe.style.color = '';
+        probe.style.color = 'color-mix(in srgb, ' + css + ', ' + css + ')';
+        var taken = probe.style.color !== '';
+        var found = taken && /^color\(srgb ([^)]+)\)$/.exec(getComputedStyle(probe).color);
+        if (!found) return null;
+        var n = found[1].split(/[\s/]+/).map(function (v) { return parseFloat(v) || 0; });
+        var byte = function (v) { return Math.round(Math.max(0, Math.min(1, v)) * 255); };
+        return [byte(n[0]), byte(n[1]), byte(n[2]), n.length > 3 ? n[3] : 1];
+    }
+
+    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, channelsOf: channelsOf, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -18198,7 +18214,7 @@ window.sednaUi = window.sednaUi || {};
 
     ui.chart = {
         /* The chart's handle — an element, or its id — starting it if it has not
-           started. Its members are listed in docs/architecture.md. */
+           started. Its members are listed in docs/javascript.md. */
         get: charts.get,
 
         /* Starts every chart in `root` (the document by default) at once, rather than
@@ -18296,7 +18312,7 @@ window.sednaUi = window.sednaUi || {};
         init: graphs.init,
 
         /* The engine's handle for a graph — an element, or its id — starting it if it
-           has not started. The handle's members are listed in docs/architecture.md. */
+           has not started. The handle's members are listed in docs/javascript.md. */
         get: graphs.get,
 
         /* The ISednaGraphs bridge. `method` is one of the handle's data-in, data-out
@@ -18374,7 +18390,7 @@ window.sednaUi = window.sednaUi || {};
         init: editors.init,
 
         /* The handle for an editor — an element, or its id — starting it if need be. Its
-           members are listed in docs/architecture.md. */
+           members are listed in docs/javascript.md. */
         get: editors.get,
 
         /* The ISednaEditors bridge. `method` is one of the handle's data-in, data-out
@@ -18592,7 +18608,7 @@ window.sednaUi = window.sednaUi || {};
 
     ui.qr = {
         /* The code's handle — an element, or its id — starting it if it has not started.
-           Its members are listed in docs/architecture.md. */
+           Its members are listed in docs/javascript.md. */
         get: codes.get,
 
         /* Saves a code as a file: `{ format: 'svg' | 'png', size: pixels, name }`. A promise

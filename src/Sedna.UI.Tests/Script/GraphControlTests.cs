@@ -633,6 +633,22 @@ public class GraphControlTests : GraphTestBase
     }
 
     [BrowserFact]
+    public async Task A_neighbourhood_follows_only_the_links_on_screen_and_a_null_focus_ends_it()
+    {
+        var page = await OpenGraph(Framed(""));
+        await Ready(page);
+        async Task<string[]> Filtered(string spec) => await Eval<string[]>(page, $$"""
+            async () => { const g = await sednaUi.graph.get('g'); await g.filter({{spec}});
+                          return [...cyOf('g').nodes().not('.hidden').map(n => n.id()).sort()]; }
+            """);
+
+        Assert.Equal(["api", "db", "queue", "runner", "web"], await Filtered("{ focus: 'db', depth: 2 }"));
+        Assert.Equal(["api", "db", "queue", "web"], await Filtered("{ focus: 'db', depth: 2, edgesExcept: { kind: ['deploys'] } }"));
+        Assert.Equal(7, (await Filtered("{ focus: null }")).Length);
+        AssertQuiet();
+    }
+
+    [BrowserFact]
     public async Task Hide_takes_its_value_else_the_selection_and_show_all_brings_them_back()
     {
         var page = await OpenGraph(Framed("""

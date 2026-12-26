@@ -21,7 +21,7 @@ internal static class IntegrationGuide
     {
         ["host-page"] = new("getting-started.md", ["Install", "Host page", "Content Security Policy"]),
         ["branding"] = new("getting-started.md", ["Branding", "Text size"]),
-        ["javascript"] = new("architecture.md"),
+        ["javascript"] = new("javascript.md"),
         // Every rule binds on every page, so none is left for a second call.
         ["rules"] = new("CLAUDE.consuming-app.md", Whole: true),
         ["accessibility"] = new("accessibility.md"),

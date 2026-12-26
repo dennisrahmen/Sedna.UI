@@ -108,12 +108,12 @@ public class InteropDocsTests
 
 /// <summary>
 /// Every member the script puts on <c>sednaUi</c> has a row in the JavaScript table of
-/// <c>docs/architecture.md</c>, which is where an app finds what it may call.
+/// <c>docs/javascript.md</c>, which is where an app finds what it may call.
 /// </summary>
 public class ScriptMemberDocsTests
 {
     [Fact]
-    public void Every_public_script_member_has_a_row_in_the_architecture_table()
+    public void Every_public_script_member_has_a_row_in_the_script_table()
     {
         var parts = Directory.GetFiles(Path.Combine(Assets.ProjectDir, "js-parts"), "*.js");
         var members = parts
@@ -123,9 +123,9 @@ public class ScriptMemberDocsTests
             .ToHashSet(StringComparer.Ordinal);
         Assert.NotEmpty(members);
 
-        var doc = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "architecture.md"));
+        var doc = File.ReadAllText(Path.Combine(Assets.RepoRoot, "docs", "javascript.md"));
         var missing = members.Where(m => !Regex.IsMatch(doc, $@"^\|[^|\n]*`{m}[`(.]", RegexOptions.Multiline)).Order(StringComparer.Ordinal).ToList();
         Assert.True(missing.Count == 0,
-            "These sednaUi members have no row in docs/architecture.md's JavaScript table: " + string.Join(", ", missing));
+            "These sednaUi members have no row in docs/javascript.md's JavaScript table: " + string.Join(", ", missing));
     }
 }

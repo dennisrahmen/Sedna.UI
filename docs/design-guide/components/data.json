@@ -224,7 +224,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "65fdc2f81207fb0e"
+    "stamp": "8212e24d7957ffa7"
   },
   {
     "page": "/graph",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "3c83a7c6f7f84eb6"
+    "stamp": "6ef41264d0c7a6ea"
   },
   {
     "page": "/graph-layouts",
@@ -257,7 +257,7 @@
       { "text": "A strict parent and child hierarchy read in order", "instead": "/tree" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart" ],
-    "stamp": "aab900e832ec8745"
+    "stamp": "98cfc2dbc3705e79"
   },
   {
     "page": "/graph-exploring",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "7713af1165bec0a5"
+    "stamp": "a92e52a4be794bd5"
   },
   {
     "page": "/graph-plugins",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "93db78ffeae92db4"
+    "stamp": "23f84a2fe21e59c0"
   },
   {
     "page": "/graph-blazor",
@@ -318,7 +318,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "8c96ab299cdea6b7"
+    "stamp": "a54d9b502c14386e"
   },
   {
     "page": "/workflow",
@@ -336,7 +336,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "76cc9f0e036b3d5e"
+    "stamp": "2beee9eeef7a77a0"
   },
   {
     "page": "/workflow-run",
@@ -351,6 +351,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "f5f39cbc71772ca9"
+    "stamp": "59dae0402c6bf709"
   }
 ]

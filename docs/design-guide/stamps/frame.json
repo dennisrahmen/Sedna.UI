@@ -209,7 +209,7 @@
     "src/Sedna.UI/js-parts/40-scroll-to.js": "d676b559f61ab717",
     "src/Sedna.UI/js-parts/42-modal.js": "428542ddaec890c0",
     "src/Sedna.UI/js-parts/42-surfaces.js": "bb4362eb6cf754ca",
-    "src/Sedna.UI/js-parts/43-chart.js": "59a73ef374299eec"
+    "src/Sedna.UI/js-parts/43-chart.js": "b275e8c8b085ab70"
   },
   "/search": {
     "src/Sedna.UI.Catalogue/Components/Pages/Search.razor": "b4b23fc8bfc2daf0",

@@ -1,9 +1,8 @@
 /* ── Colour, from the tokens ──────────────────────────────────────────────────
    A canvas cannot paint `var(--viz-2)`. A probe element can resolve it: the browser
    works the token out through every layer of the theme — variant, colour vision,
-   contrast, forced colours, an app's own brand file — and a one-pixel canvas turns
-   whatever it serialises as (`rgb()`, `color(srgb …)` for a color-mix() token) into the
-   rgba() cytoscape parses. Cached per token until the theme changes.
+   contrast, forced colours, an app's own brand file — and ui._.channelsOf answers it as
+   the channels of the rgba() cytoscape parses. Cached per token until the theme changes.
 
    The background a label is outlined against is not a token at all: it is whatever
    the graph actually sits on, read from the nearest ancestor that paints one. A graph
@@ -16,9 +15,6 @@ function colourReader(host) {
     probe.setAttribute('aria-hidden', 'true');
     probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;forced-color-adjust:none';
     host.appendChild(probe);
-    const pixel = document.createElement('canvas');
-    pixel.width = pixel.height = 1;
-    const ctx = pixel.getContext('2d', { willReadFrequently: true });
     const cache = new Map();
     const forced = matchMedia('(forced-colors: active)');
 
@@ -29,27 +25,19 @@ function colourReader(host) {
         ? `color-mix(in oklab, var(${name}) 55%, CanvasText)`
         : `var(${name})`;
 
-    // Whatever the browser serialised, as rgba() — by painting it and reading it back.
-    function rgba(value, fallback) {
-        if (!value || value === 'transparent') return fallback;
-        if (/^rgba?\(/.test(value) && !/\//.test(value)) return value;
-        // A value the canvas cannot parse would leave the previous fill in place; it is
-        // painted as transparent instead, which reads back as the fallback.
-        ctx.clearRect(0, 0, 1, 1);
-        ctx.fillStyle = CSS.supports('color', value) ? value : 'transparent';
-        ctx.fillRect(0, 0, 1, 1);
-        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-        if (a === 0) return fallback;
-        return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+    // As the rgb() or rgba() the engine parses; nothing where the colour is unreadable or clear.
+    function rgba(css, fallback) {
+        const c = window.sednaUi._.channelsOf(css, probe);
+        if (!c || c[3] === 0) return fallback;
+        const [r, g, b, a] = c;
+        return a === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
     }
 
     return {
         token(name, fallback) {
             if (!name) return fallback;
             if (!cache.has(name)) {
-                probe.style.color = '';
-                probe.style.color = inkOf(name);
-                cache.set(name, rgba(getComputedStyle(probe).color, null));
+                cache.set(name, rgba(inkOf(name), null));
             }
             return cache.get(name) ?? fallback;
         },

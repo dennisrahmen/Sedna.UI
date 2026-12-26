@@ -52,13 +52,15 @@ public class ChartPageTests(CatalogueAppFixture app)
         var page = await Open(errors);
         var chart = page.Locator("#chart-returns");
         await chart.ScrollIntoViewIfNeededAsync();
-        await page.WaitForFunctionAsync("() => document.querySelectorAll('#chart-returns .chart-bar').length === 4");
+        await page.WaitForFunctionAsync("() => document.querySelectorAll('#chart-returns .chart-bar').length === 8");
 
-        await page.Locator("#chart-returns .chart-bar").Nth(1).ClickAsync();
-        await Assertions.Expect(page.Locator("#chart-returns-chosen")).ToContainTextAsync("Week 42: 44 returns.");
+        await page.Locator("#chart-returns .chart-bar.series-1").Nth(1).ClickAsync();
+        await Assertions.Expect(page.Locator("#chart-returns-chosen")).ToContainTextAsync("Week 42: 44 returns. Open the week's return list from here.");
+        await page.Locator("#chart-returns .chart-bar.series-2").Nth(1).ClickAsync();
+        await Assertions.Expect(page.Locator("#chart-returns-chosen")).ToContainTextAsync("Week 42: 9 exchanges. Open the week's exchange list from here.");
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Add a week" }).ClickAsync();
-        await page.WaitForFunctionAsync("() => document.querySelectorAll('#chart-returns .chart-bar').length === 5");
+        await page.WaitForFunctionAsync("() => document.querySelectorAll('#chart-returns .chart-bar').length === 10");
         Assert.Empty(errors);
     }
 }

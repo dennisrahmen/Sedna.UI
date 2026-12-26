@@ -890,26 +890,16 @@ function sweep() {
    document, and the browser's own light and dark.
    ─────────────────────────────────────────────────────────────────────────── */
 const MIN_RATIO = 4;
-let sampler = null;
 
-/* A CSS colour as [r, g, b, a], whatever notation the browser resolved it to. */
+/* A CSS colour as [r, g, b, a], or null where there is none to judge by. What is asked about is
+   already resolved, so one probe outside the page's content serves every code. */
+const probe = document.createElement('span');
+probe.style.forcedColorAdjust = 'none';
+
 function channels(css) {
-    try {
-        if (!sampler) {
-            const canvas = document.createElement('canvas');
-            canvas.width = canvas.height = 1;
-            sampler = canvas.getContext('2d', { willReadFrequently: true });
-        }
-        sampler.clearRect(0, 0, 1, 1);
-        sampler.fillStyle = 'transparent';
-        sampler.fillStyle = css;
-        sampler.fillRect(0, 0, 1, 1);
-        const p = sampler.getImageData(0, 0, 1, 1).data;
-        // Premultiplied by the canvas; an opaque colour is what is asked for here.
-        return p[3] ? [p[0], p[1], p[2], p[3] / 255] : null;
-    } catch (e) {
-        return null;
-    }
+    if (!probe.isConnected) document.head.append(probe);
+    const c = window.sednaUi._.channelsOf(css, probe);
+    return c && c[3] ? c : null;
 }
 
 function luminance(c) {
@@ -936,7 +926,7 @@ function judge(q) {
     q.ink = ink;
     q.paper = paper;
     if (!ink || !paper) {
-        // A colour the canvas cannot read is nothing to judge by: leave the app's.
+        // A colour that cannot be read is nothing to judge by: leave the app's.
         el.setAttribute('data-qr-contrast', 'ok');
         return;
     }

@@ -16,6 +16,13 @@ const step = sednaUi.spotlight.follow('#hole', '[data-live]', {
     },
 });
 
+// The same from C#: the handle's DisposeAsync ends the step and releases the lock.
+_step = await Ui.FollowSpotlightAsync("#hole", "[data-live]", new SpotlightOptions
+{
+    Tip = "#tip",
+    Lock = new SpotlightLock { Interactive = true, Allow = "#components-reconnect-modal" },
+});
+
 // What stays usable, always: the bubble, whatever carries `.spotlight-allowed`
 // (follow() puts it on the anchor when `interactive` is set, and re-applies it on
 // every placement because a re-render drops it), and Blazor's reconnect UI — a

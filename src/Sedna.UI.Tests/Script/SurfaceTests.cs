@@ -30,7 +30,7 @@ public class SurfaceTests : ScriptTestBase
 
         Assert.True(missing.Length == 0,
             "These documented members of sednaUi are gone. Removing or renaming one is a Major "
-            + $"change, and docs/architecture.md lists it: {string.Join(", ", missing)}");
+            + $"change, and docs/javascript.md lists it: {string.Join(", ", missing)}");
 
         // The sub-objects are contracts too, not just present-ness.
         var shape = await page.EvaluateAsync<string[]>("""
@@ -60,7 +60,7 @@ public class SurfaceTests : ScriptTestBase
 
     /// <summary>What an app may call on a member is in that member's row of the table, not only the member.</summary>
     [BrowserFact]
-    public async Task Every_function_of_a_member_is_named_in_its_row_of_the_architecture_table()
+    public async Task Every_function_of_a_member_is_named_in_its_row_of_the_script_table()
     {
         var page = await Open("<div></div>");
         var functions = await page.EvaluateAsync<string[]>("""
@@ -71,13 +71,13 @@ public class SurfaceTests : ScriptTestBase
         // `release` is the Blazor initializer's call, not the app's.
         functions = functions.Where(f => !f.EndsWith(".release", StringComparison.Ordinal)).ToArray();
 
-        var rows = File.ReadLines(Path.Combine(Assets.RepoRoot, "docs", "architecture.md")).Where(l => l.StartsWith('|')).ToList();
+        var rows = File.ReadLines(Path.Combine(Assets.RepoRoot, "docs", "javascript.md")).Where(l => l.StartsWith('|')).ToList();
         var missing = functions.Where(f =>
         {
             var (member, function) = (f.Split('.')[0], f.Split('.')[1]);
             return !rows.Any(r => Regex.IsMatch(r.Split('|')[1], $"`{member}[`(]") && Regex.IsMatch(r, $@"(?<![A-Za-z]){function}(?![A-Za-z])"));
         }).ToList();
-        Assert.True(missing.Count == 0, "These functions are not in their member's row in docs/architecture.md: " + string.Join(", ", missing));
+        Assert.True(missing.Count == 0, "These functions are not in their member's row in docs/javascript.md: " + string.Join(", ", missing));
     }
 
     // ── toast ───────────────────────────────────────────────────────────────

@@ -78,23 +78,10 @@ function edgesFor(n, pts) {
     return out;
 }
 const ROLES = ['body', 'dot', 'trail'];
-let pixel = null;
-function channels(css) {
-    if (!pixel) {
-        pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-        pixel.canvas.width = pixel.canvas.height = 1;
-    }
-    pixel.clearRect(0, 0, 1, 1);
-    pixel.fillStyle = CSS.supports('color', css) ? css : 'transparent';
-    pixel.fillRect(0, 0, 1, 1);
-    const d = pixel.getImageData(0, 0, 1, 1).data;
-    return [d[0], d[1], d[2], d[3] / 255];
-}
 function readColours(o) {
-    const probe = o.probe, style = getComputedStyle(probe), out = {};
+    const probe = o.probe, out = {};
     for (const role of ROLES) {
-        probe.style.color = `var(--orb-${role})`;
-        const c = channels(style.color);
+        const c = window.sednaUi._.channelsOf(`var(--orb-${role})`, probe) || [0, 0, 0, 0];
         c.css = `rgb(${c[0]},${c[1]},${c[2]})`;
         out[role] = c;
     }

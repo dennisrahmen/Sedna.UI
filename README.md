@@ -61,6 +61,7 @@ always the app's.
 |---|---|
 | [Getting started](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/getting-started.md) | Install, host-page setup, rebranding, icon font |
 | [Architecture](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/architecture.md) | The three tiers, the token contract, theming, z-order |
+| [JavaScript](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/javascript.md) | Every member of the `sednaUi` global |
 | [Graph](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/graph.md) | Records and the links between them on a canvas: markup, controls, events, C# |
 | [Rich-text editor](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/editor.md) | Formatted text posted as HTML from a textarea: markup, toolbar, value, events, C# |
 | [Surfaces](https://github.com/dennisrahmen/Sedna.UI/blob/main/docs/surfaces.md) | Tier 3: what the library draws, and the contract each surface meets |

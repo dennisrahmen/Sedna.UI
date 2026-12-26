@@ -424,8 +424,7 @@ public sealed record SednaGraphFilter
     /// <summary>Shows records with no visible link. On by default.</summary>
     public bool Isolated { get; init; } = true;
 
-    /// <summary>Shows only this record and its neighbourhood.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    /// <summary>Shows only this record and its neighbourhood. Null, the default, shows everything again.</summary>
     public string? Focus { get; init; }
 
     /// <summary>How many hops of <see cref="Focus"/>'s neighbourhood are shown, 1 to 6.</summary>

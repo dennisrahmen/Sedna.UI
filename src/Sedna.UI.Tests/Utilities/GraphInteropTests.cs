@@ -59,7 +59,7 @@ public class GraphInteropTests : BunitContext
             {
                 Nodes = new Dictionary<string, IReadOnlyList<string>> { ["kind"] = ["service"] },
             }), "filter",
-            """[{"nodes":{"kind":["service"]},"muted":true,"isolated":true,"depth":1}]"""),
+            """[{"nodes":{"kind":["service"]},"muted":true,"isolated":true,"focus":null,"depth":1}]"""),
         new("SearchAsync", g => g.SearchAsync(Id, "orders api"), "search", """["orders api"]"""),
         // Null clears the marks: the script reads "" as no words, and null would be "null".
         new("SearchAsync, cleared", g => g.SearchAsync(Id, null), "search", """[""]"""),
@@ -518,8 +518,9 @@ public class GraphInteropTests : BunitContext
         var json = SentFilter(new SednaGraphFilter());
 
         // The two switches are written even at their defaults, which are the script's own
-        // (`s.muted !== false`), so neither side can drift into hiding records by omission.
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"muted":true,"isolated":true,"depth":1}"""), json));
+        // (`s.muted !== false`), so neither side can drift into hiding records by omission. The focus is
+        // written as none, because a filter that does not name one keeps the one the graph has.
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{"muted":true,"isolated":true,"focus":null,"depth":1}"""), json));
     }
 
     [Fact]

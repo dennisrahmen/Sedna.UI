@@ -245,31 +245,22 @@ function colourReader(host) {
     probe.setAttribute('aria-hidden', 'true');
     probe.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;forced-color-adjust:none';
     host.appendChild(probe);
-    const pixel = document.createElement('canvas');
-    pixel.width = pixel.height = 1;
-    const ctx = pixel.getContext('2d', { willReadFrequently: true });
     const cache = new Map();
     const forced = matchMedia('(forced-colors: active)');
     const inkOf = name => forced.matches && /^--viz-\d$/.test(name)
         ? `color-mix(in oklab, var(${name}) 55%, CanvasText)`
         : `var(${name})`;
-    function rgba(value, fallback) {
-        if (!value || value === 'transparent') return fallback;
-        if (/^rgba?\(/.test(value) && !/\//.test(value)) return value;
-        ctx.clearRect(0, 0, 1, 1);
-        ctx.fillStyle = CSS.supports('color', value) ? value : 'transparent';
-        ctx.fillRect(0, 0, 1, 1);
-        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-        if (a === 0) return fallback;
-        return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+    function rgba(css, fallback) {
+        const c = window.sednaUi._.channelsOf(css, probe);
+        if (!c || c[3] === 0) return fallback;
+        const [r, g, b, a] = c;
+        return a === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
     }
     return {
         token(name, fallback) {
             if (!name) return fallback;
             if (!cache.has(name)) {
-                probe.style.color = '';
-                probe.style.color = inkOf(name);
-                cache.set(name, rgba(getComputedStyle(probe).color, null));
+                cache.set(name, rgba(inkOf(name), null));
             }
             return cache.get(name) ?? fallback;
         },
@@ -1750,7 +1741,10 @@ function applyFilter(g, spec) {
     const focused = focus && focus.nonempty() && shown(focus[0]) ? focus : cy.collection();
     if (focused.nonempty()) {
         let reach = focused;
-        for (let i = 0; i < f.depth; i++) reach = reach.union(reach.neighborhood().filter(shown));
+        for (let i = 0; i < f.depth; i++) {
+            const links = reach.connectedEdges().filter(shown);
+            reach = reach.union(links).union(links.connectedNodes().filter(shown));
+        }
         const keep = reach.union(reach.nodes().edgesWith(reach.nodes()).filter(shown)).union(reach.ancestors());
         cy.elements().forEach(e => { if (!keep.has(e)) hidden.add(e); });
     }

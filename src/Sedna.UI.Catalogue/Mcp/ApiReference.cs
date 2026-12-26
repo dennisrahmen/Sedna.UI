@@ -13,14 +13,14 @@ internal sealed record ApiMember(
     IReadOnlyDictionary<string, string> Parameters,
     string? Returns);
 
-/// <summary>One member of the <c>sednaUi</c> global, from the table in <c>docs/architecture.md</c>.</summary>
+/// <summary>One member of the <c>sednaUi</c> global, from the table in <c>docs/javascript.md</c>.</summary>
 internal sealed record ScriptMember(IReadOnlyList<string> Names, string Purpose);
 
 /// <summary>
 /// The library's public API, member by member: the C# surface read by reflection from the
 /// assembly the app references, with each member's documentation from the XML file the
 /// library's build writes beside it, and the <c>sednaUi</c> global from the member table in
-/// <c>docs/architecture.md</c>.
+/// <c>docs/javascript.md</c>.
 /// </summary>
 /// <remarks>
 /// Nothing is hand-listed. The C# names are the same set <see cref="CatalogueIndex.PublicApi"/>
@@ -37,7 +37,7 @@ internal sealed class ApiReference
         _docs = ReadXmlDocs();
         Types = typeof(ISednaUi).Assembly.GetExportedTypes()
             .OrderBy(t => t.Name, StringComparer.Ordinal).ToList();
-        Script = ReadScriptTable(Docs.Read("architecture.md"));
+        Script = ReadScriptTable(Docs.Read("javascript.md"));
     }
 
     /// <summary>The exported types.</summary>
@@ -284,12 +284,12 @@ internal sealed class ApiReference
     private static readonly Regex Row = new(@"^\|\s*(?<names>[^|]+?)\s*\|\s*(?<purpose>.+?)\s*\|\s*$", RegexOptions.Multiline);
     private static readonly Regex Code = new(@"`(?<name>[a-zA-Z][a-zA-Z]*)(\([^`]*\))?`");
 
-    internal static List<ScriptMember> ReadScriptTable(string architecture)
+    internal static List<ScriptMember> ReadScriptTable(string document)
     {
-        var start = architecture.IndexOf("exposes the global `sednaUi`", StringComparison.Ordinal);
+        var start = document.IndexOf("exposes the global `sednaUi`", StringComparison.Ordinal);
         if (start < 0) return [];
-        var end = architecture.IndexOf("\n\n", architecture.IndexOf("| Member |", start, StringComparison.Ordinal), StringComparison.Ordinal);
-        var table = architecture[start..(end < 0 ? architecture.Length : end)];
+        var end = document.IndexOf("\n\n", document.IndexOf("| Member |", start, StringComparison.Ordinal), StringComparison.Ordinal);
+        var table = document[start..(end < 0 ? document.Length : end)];
 
         var rows = new List<ScriptMember>();
         foreach (Match row in Row.Matches(table))

@@ -189,7 +189,7 @@ internal sealed partial class ReferenceTools(CatalogueIndex index, VersionEnvelo
                     name,
                     nearest = gone is null ? NearNames(name) : [],
                     note = gone is not null ? gone.Describe() : isScript
-                        ? "No member of the sednaUi global by that name. docs/architecture.md lists them all."
+                        ? "No member of the sednaUi global by that name. docs/javascript.md lists them all."
                         : "The library exports no type or member by that name.",
                 });
                 continue;
