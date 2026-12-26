@@ -151,7 +151,7 @@
       { "text": "Views the reader switches between", "instead": "/tabs" },
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
-    "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
+    "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps", "import-a-file" ],
     "stamp": "a6307ea791b8ca3c"
   },
   {
