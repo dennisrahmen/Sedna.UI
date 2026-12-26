@@ -1,0 +1,45 @@
+@page "/barcode"
+
+<CatHead Title="Barcodes" Tier="@CatHead.Tier3">
+    A parcel, shelf or product number as a barcode, for a scanner to read. You write one element with the
+    number and a name, and the number under it; the library's own encoder draws the bars.
+</CatHead>
+
+<div class="callout callout--info">
+    <i class="ri-barcode-line"></i>
+    <div class="callout-body">
+        <span class="callout-title">Nothing goes in the host page</span>
+        <code>Sedna.UI.js</code> finds every <code>[data-barcode]</code> and imports the encoder the first time one
+        comes within a screen of the viewport. Every attribute, type and token is in
+        <CatLink Href="@CatalogueLinks.Docs("barcode.md")">docs/barcode.md</CatLink>. For an address or a longer
+        text, use a <a href="/qr">QR code</a>.
+    </div>
+</div>
+
+<CatExample TExample="Examples.Barcode.Label" Title="Number on a label" Demo="ex-demo--block ex-demo--pad" Width="narrow">
+    <p>
+        <code>data-barcode</code> on a <code>.barcode</code> holds the text, and by default it is written as
+        Code 128, which takes any letters, digits and signs of a plain keyboard. The width follows from the text.
+        <strong>The name is yours:</strong> <code>aria-label</code> says what the barcode is of.
+    </p>
+    <p>
+        <code>.barcode-figure</code> stacks it over its <code>.barcode-caption</code>. Always write the number out:
+        it is what is typed in when the scanner fails.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Barcode.Product" Title="Product number" Demo="ex-demo--block ex-demo--pad">
+    <p>
+        <code>data-barcode-type="ean"</code> draws an EAN-13 or an EAN-8, by the number of digits. The last digit
+        checks the others: leave it out and it is worked out, write a wrong one and nothing is drawn, with
+        <code>data-barcode-state="invalid"</code> on the element.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Barcode.Sizes" Title="Barcode sizes" Demo="ex-demo--block ex-demo--pad">
+    <p>
+        <code>.barcode--sm</code> for a list, <code>.barcode--lg</code> to scan from further away.
+        <code>--barcode-module</code> is the width of the thinnest bar and <code>--barcode-height</code> the height.
+        A barcode never leaves its container: one that is too wide gets narrower, so give a long text room.
+    </p>
+</CatExample>

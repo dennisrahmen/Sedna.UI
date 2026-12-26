@@ -37,6 +37,7 @@ public class ShippedPathTests
     [InlineData("wwwroot/js/Sedna.UI.chart.js")]
     [InlineData("wwwroot/js/Sedna.UI.signature.js")]
     [InlineData("wwwroot/js/Sedna.UI.crop.js")]
+    [InlineData("wwwroot/js/Sedna.UI.barcode.js")]
     [InlineData("wwwroot/js/Sedna.UI.qr.js")]
     public void Shipped_asset_exists_at_its_documented_path(string relativePath)
     {

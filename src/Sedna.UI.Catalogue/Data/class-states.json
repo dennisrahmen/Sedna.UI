@@ -710,6 +710,25 @@
     "bar-previous": {
       "family": "bar-previous"
     },
+    "barcode": {
+      "family": "barcode",
+      "variants": [
+        "barcode--lg",
+        "barcode--sm"
+      ]
+    },
+    "barcode--lg": {
+      "family": "barcode"
+    },
+    "barcode--sm": {
+      "family": "barcode"
+    },
+    "barcode-caption": {
+      "family": "barcode-caption"
+    },
+    "barcode-figure": {
+      "family": "barcode-figure"
+    },
     "bare-brand": {
       "family": "bare-brand",
       "pseudoClasses": [

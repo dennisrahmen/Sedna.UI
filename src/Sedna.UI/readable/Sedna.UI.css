@@ -86,6 +86,7 @@
      60-lists.css
      60-tree.css
      61-buttons-extra.css
+     62-barcode.css
      62-carousel.css
      62-media-and-prose.css
      62-pdf.css
@@ -20653,6 +20654,73 @@ html { --group-head-h: 2rem; }
 }
 }
 
+/* ── 62-barcode.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── Barcode ──────────────────────────────────────────────────────────────────
+   A number or a short text as bars, for a scanner. A tier 3 surface (docs/surfaces.md,
+   docs/barcode.md): the app writes one element with its text and its name, and the
+   library's own encoder draws the bars as an SVG inside it.
+
+     <span class="barcode" data-barcode="PK-2026-004711" aria-label="Barcode of parcel PK-2026-004711"></span>
+
+   A scanner reads dark bars on light paper, so both colours stand in every variant, under
+   forced colours and on paper. `--barcode-module` is the width of the thinnest bar and
+   `--barcode-height` the height; the width follows from the text. `--barcode-quiet` is the
+   paper on either side in modules, which a scanner needs to find the ends.
+   ─────────────────────────────────────────────────────────────────────────── */
+.barcode {
+    --barcode-module: 2px;
+    --barcode-height: 4rem;
+    --barcode-quiet: 11;
+    --barcode-ink: var(--slate-900);
+    --barcode-paper: var(--white);
+    /* How many modules wide the bars are, written by the script. */
+    --barcode-modules: 95;
+    --barcode-margin: calc(4 * var(--barcode-module));
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: calc((var(--barcode-modules) + 2 * var(--barcode-quiet)) * var(--barcode-module));
+    max-inline-size: 100%;
+    block-size: calc(var(--barcode-height) + 2 * var(--barcode-margin));
+    vertical-align: middle;
+    background: var(--barcode-paper);
+    border-radius: var(--radius-small);
+}
+.barcode > svg {
+    /* The script writes the side and the gap once it knows the screen's pixels. */
+    --barcode-gap: calc(100% * var(--barcode-quiet) / (var(--barcode-modules) + 2 * var(--barcode-quiet)));
+    --barcode-side: calc(100% - 2 * var(--barcode-gap));
+    position: absolute;
+    inset-block: var(--barcode-margin);
+    inset-inline-start: var(--barcode-gap);
+    inline-size: var(--barcode-side);
+    block-size: var(--barcode-height);
+    fill: var(--barcode-ink);
+}
+.barcode--sm { --barcode-module: 1px; --barcode-height: 2.5rem; }
+.barcode--lg { --barcode-module: 3px; --barcode-height: 6rem; }
+
+/* A barcode with its caption: the number written out under it, for the reader whose scanner fails. */
+.barcode-figure {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    max-inline-size: 100%;
+    margin: 0;
+}
+.barcode-caption {
+    max-inline-size: 100%;
+    color: var(--fg-soft);
+    font-family: var(--font-mono);
+    font-size-adjust: 0.52;
+    font-size: var(--text-3);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+}
+
 /* ── 62-carousel.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Carousel ───────────────────────────────────────────────────────────────
@@ -31847,9 +31915,10 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-range--hue,
     .form-range--alpha,
     .form-color-preview { forced-color-adjust: none; }
-    /* A QR code is read by a camera, not the reader: it keeps its dark ink on light paper,
+    /* A QR code or a barcode is read by a camera, not the reader: it keeps its dark ink on light paper,
        as an image does, or a dark palette would invert it into a code few cameras read. */
-    .qr { forced-color-adjust: none; }
+    .qr,
+    .barcode { forced-color-adjust: none; }
     /* A solid fill and its label. A label on a fill is a pair, and forced colours paints the
        two on separate terms: the label keeps the system colour it names while the fill is
        taken for Canvas, so HighlightText lands on Canvas and the words are gone. Every rule
@@ -32098,12 +32167,13 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .code-block { break-inside: auto; }
     /* A PDF frame has nothing to print — the document prints from its own viewer. */
     .pdf-frame { display: none; }
-    /* A signature prints as signed and a crop as chosen, without what changed them; a QR code
+    /* A signature prints as signed and a crop as chosen, without what changed them; a code
        prints whole, never split across two pages. */
     .form-signature-actions,
     .form-crop-actions,
     .form-crop-handle { display: none; }
-    .qr { break-inside: avoid; }
+    .qr,
+    .barcode { break-inside: avoid; }
 
     /* Headings should not be the last line on a page. */
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }

@@ -11,6 +11,15 @@
     "src/Sedna.UI/css-parts/64-files.css": "c2a11d582ce790d9",
     "src/Sedna.UI/css-parts/64-media-player.css": "9e1d4c033e05f958"
   },
+  "/barcode": {
+    "src/Sedna.UI.Catalogue/Components/Pages/Barcode.razor": "fa81d433c3f4f861",
+    "src/Sedna.UI.Catalogue/Examples/Barcode/Label.razor": "6cffa6b9485b5e15",
+    "src/Sedna.UI.Catalogue/Examples/Barcode/Product.razor": "cfbead9a1504f51c",
+    "src/Sedna.UI.Catalogue/Examples/Barcode/Sizes.razor": "9196606f729cddbc",
+    "src/Sedna.UI/barcode-parts/50-barcode.js": "a65ea48ba56dab7a",
+    "src/Sedna.UI/css-parts/62-barcode.css": "5dc339810b435468",
+    "src/Sedna.UI/js-parts/49-barcode.js": "e0e0dde9c5f66c46"
+  },
   "/carousel": {
     "src/Sedna.UI.Catalogue/Components/Pages/Carousel.razor": "c136a7d5a98700ac",
     "src/Sedna.UI.Catalogue/Examples/Carousel/Peek.razor": "30bd425696601ae0",
@@ -60,7 +69,7 @@
     "src/Sedna.UI/css-parts/66-agent-activity.css": "66d05648a88922d3",
     "src/Sedna.UI/css-parts/66-chat.css": "15eb3e2cf5a662c4",
     "src/Sedna.UI/css-parts/67-agent-chat.css": "790812e48f068dfd",
-    "src/Sedna.UI/css-parts/71-forced-colors.css": "8241076e3017dba9",
+    "src/Sedna.UI/css-parts/71-forced-colors.css": "b39111caee1b0180",
     "src/Sedna.UI/css-parts/80-utilities.css": "0c46c9033b43743e",
     "src/Sedna.UI/js-parts/00-core.js": "55faf3998572f370",
     "src/Sedna.UI/js-parts/22-anchored.js": "2aebdf89153f98a1",
