@@ -310,7 +310,7 @@ phone number with country code | /form-text
 amount of money with currency | /form-text
 confirm in a popover beside the button | /popover | 2
 keyboard shortcuts overview | /kbd
-crop an image | /media
+crop an image | /form-crop
 cascading select | /form-combo, /form-choice
 vertical tabs | /tabs
 load more rows | /table-large
