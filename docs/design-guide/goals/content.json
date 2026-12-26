@@ -236,6 +236,16 @@
     "avoid": "Deciding whether to show the fallback from navigator.pdfViewerEnabled, which is wrong in both directions; write the fallback every time."
   },
   {
+    "id": "read-a-json-document",
+    "goal": "Let the user look through a JSON document",
+    "phrases": [ "json viewer", "show json", "inspect a payload", "webhook payload", "api response", "collapsible json" ],
+    "answer": [
+      { "page": "/json-view#payload-with-its-copy-button", "role": "primary" }
+    ],
+    "how": "A [data-json-view] with the text in a <pre>, inside a .code-block with the document's name, its copy button and the two buttons that open and close all of it.",
+    "avoid": "Formatting the document on the server first: the reader copies the text you wrote, so write the one that was received."
+  },
+  {
     "id": "show-a-qr-code",
     "goal": "Let the user scan a code with a phone camera to open an address",
     "phrases": [ "qr code", "qr code generator", "2d barcode", "scan to open", "pairing code" ],

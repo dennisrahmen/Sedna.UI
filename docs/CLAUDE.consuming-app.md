@@ -45,7 +45,7 @@ server is `{ "type": "http", "url": "https://www.sedna-ui.com/mcp" }`.
 | You need a colour, a size or a gap | `get_tokens` |
 | **You finished a page** | `check_markup` with the whole markup, and fix what it lists. |
 | You upgrade the package | `get_changes` with the version you come from. |
-| You need a manual | `get_integration_guide`: `host-page`, `branding`, `accessibility`, `charts`, `graph`, `editor`, `qr`, `barcode`, `signature`, `crop`, `orb`, `javascript`, `upgrade`. |
+| You need a manual | `get_integration_guide`: `host-page`, `branding`, `accessibility`, `charts`, `graph`, `editor`, `qr`, `barcode`, `json-view`, `signature`, `crop`, `orb`, `javascript`, `upgrade`. |
 
 - **Pass `installedVersion: "<VERSION>"`.** The site can be ahead of the pinned version. Do not copy anything whose `since`
   is newer, or `"unreleased"`.
@@ -150,6 +150,7 @@ The library has each of these. **Do not add a package for one, and do not import
   `[data-orb]` (`orb`).
 - **The part of a picture to keep** is `[data-crop]` (`crop`). Its field holds the area in the picture's own pixels; your
   server cuts the picture.
+- **A JSON document** is a `<pre>` inside `[data-json-view]` (`json-view`), in a `.code-block` for its head and copy button.
 - **A run through steps** is `ol.workflow`. `data-state` goes on each step, not on a wire, and the state is also said in words.
   See [Workflow](https://www.sedna-ui.com/workflow).
 - **Colour a record or a series by tone** (`data-tone`, `.series-*`), never by a hex value.

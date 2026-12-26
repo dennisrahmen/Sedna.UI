@@ -52,6 +52,7 @@ public class SurfaceLoadingTests : ScriptTestBase
             """,
         ["qr"] = """<span class="qr" data-qr="https://example.com/" data-qr-eager id="s" aria-label="Code"></span>""",
         ["barcode"] = """<span class="barcode" data-barcode="PK-4711" data-barcode-eager id="s" aria-label="Barcode"></span>""",
+        ["json-view"] = """<div class="json-view" data-json-view data-json-view-eager id="s" data-json-view-label="Order"><pre>{"a":1}</pre></div>""",
     };
 
     private static readonly string[] Names = Surfaces.All

@@ -91,7 +91,7 @@
 :where(.graph-frame:fullscreen), :where(.code-block pre), :where(pre.code-block), :where(.code-block--clamped pre), :where(.diff-body), :where(.page-toc),
 :where(.tr-detail-body), :where(.listbox), :where(.carousel-track), :where(.prose table), :where(.prose--foreign pre), :where(.drag-board),
 :where(.media-transcript > ol), :where(.palette-list), :where(.cal-week), :where(.chat-bubble pre), :where(.chat-pane > .chat),
-:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
+:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 
 /* A scroller that is a column keeps its children's height and scrolls. As flex items they would
    shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
@@ -101,7 +101,7 @@
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .json-view-tree, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -164,7 +164,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 :where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
 :where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.md-preview), :where(.ql-editor), :where(.editor-body),
 :where(.form-check-list--scroll), :where(.tree), :where(.page-toc), :where(.drag-board), :where(.media-transcript > ol), :where(.cal-week),
-:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
+:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
 :where(.toolbar--sticky), :where(.form-actions--sticky), :where(.form-actions--save-bar), :where(.page-head--collapse), :where(.table--sticky thead),
 :where(.table--sticky tfoot), :where(.sticky-group-head), :where(.topbar--sticky), :where(.cal-agenda-head), :where(.cal-week-head), :where(.chat-day) {
     --sticky-reach-start: 0px;

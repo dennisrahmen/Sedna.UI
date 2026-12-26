@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "165b6a711731107a"
+    "stamp": "7f96c2e7f11e3e3c"
   },
   {
     "page": "/files",
@@ -97,7 +97,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "caa9404446200862"
+    "stamp": "ad46984f3778cb24"
   },
   {
     "page": "/markdown",
@@ -114,7 +114,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "cceb26784643d597"
+    "stamp": "00fb82d0d2b13166"
   },
   {
     "page": "/diff",
@@ -129,7 +129,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "ec94cffd27cf5ab1"
+    "stamp": "a84ae8e92c80b29e"
   },
   {
     "page": "/code-blocks",
@@ -145,7 +145,22 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "d0037c5be49fc59a"
+    "stamp": "e0c88b50d1c6ab93"
+  },
+  {
+    "page": "/json-view",
+    "useFor": "A JSON document the reader looks through — a payload, a webhook, an API's reply, a stored setting — as a tree coloured by type, with the text itself behind the copy button.",
+    "combineWith": [
+      { "page": "/code-blocks", "how": "The viewer sits in a .code-block, which gives it the head with the file's name and the copy button." },
+      { "page": "/drawer", "how": "The payload of one row of a log opens in a drawer, with --json-view-height left at none so the drawer scrolls." }
+    ],
+    "notFor": [
+      { "text": "Code or output that is not JSON", "instead": "/code-blocks" },
+      { "text": "Two versions compared", "instead": "/diff" },
+      { "text": "Structure the reader picks from", "instead": "/tree" }
+    ],
+    "goals": [ "read-a-json-document" ],
+    "stamp": "ddc81ff489c24c9d"
   },
   {
     "page": "/pdf",
@@ -205,7 +220,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "bcbfd8740f0f5ab6"
+    "stamp": "3bd4471613228591"
   },
   {
     "page": "/chat",
@@ -224,6 +239,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "e49e371b90151151"
+    "stamp": "8d65524956b48b3f"
   }
 ]

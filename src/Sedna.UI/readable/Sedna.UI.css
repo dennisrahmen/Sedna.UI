@@ -82,6 +82,7 @@
      57-navigation-aids.css
      58-menu.css
      59-table-extensions.css
+     60-json-view.css
      60-listbox.css
      60-lists.css
      60-tree.css
@@ -3538,7 +3539,7 @@ a.topbar-version--pre:hover {
 :where(.graph-frame:fullscreen), :where(.code-block pre), :where(pre.code-block), :where(.code-block--clamped pre), :where(.diff-body), :where(.page-toc),
 :where(.tr-detail-body), :where(.listbox), :where(.carousel-track), :where(.prose table), :where(.prose--foreign pre), :where(.drag-board),
 :where(.media-transcript > ol), :where(.palette-list), :where(.cal-week), :where(.chat-bubble pre), :where(.chat-pane > .chat),
-:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
+:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 
 /* A scroller that is a column keeps its children's height and scrolls. As flex items they would
    shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
@@ -3548,7 +3549,7 @@ a.topbar-version--pre:hover {
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .json-view-tree, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -3611,7 +3612,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 :where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
 :where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.md-preview), :where(.ql-editor), :where(.editor-body),
 :where(.form-check-list--scroll), :where(.tree), :where(.page-toc), :where(.drag-board), :where(.media-transcript > ol), :where(.cal-week),
-:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
+:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
 :where(.toolbar--sticky), :where(.form-actions--sticky), :where(.form-actions--save-bar), :where(.page-head--collapse), :where(.table--sticky thead),
 :where(.table--sticky tfoot), :where(.sticky-group-head), :where(.topbar--sticky), :where(.cal-agenda-head), :where(.cal-week-head), :where(.chat-day) {
     --sticky-reach-start: 0px;
@@ -19469,6 +19470,59 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
     .card > .table--stack > tfoot { display: block; }
     .card > .table--stack > :is(tbody, tfoot):last-child > tr:last-child { margin-bottom: 0; }
 }
+}
+
+/* ── 60-json-view.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── JSON viewer ──────────────────────────────────────────────────────────────
+   A JSON document as a tree the reader opens and closes. A tier 3 surface
+   (docs/surfaces.md, docs/json-view.md): the app writes the text in a `<pre>`, and the
+   library draws it as a `.tree` (60-tree.css) beside it.
+
+     <div class="json-view" data-json-view data-json-view-label="Order ORD-4209">
+       <pre>{ "number": "ORD-4209", "priority": 3 }</pre>
+     </div>
+
+   In a `.code-block` it takes the block's head and copy button. A value's type is told by
+   how it is written and by its colour: `--json-string`, `--json-number`, `--json-boolean`
+   and `--json-null`. `--json-view-height` bounds a long one, which then scrolls inside.
+   ─────────────────────────────────────────────────────────────────────────── */
+.json-view {
+    --json-key: var(--fg);
+    --json-string: var(--badge-teal-fg);
+    --json-number: var(--badge-orange-fg);
+    --json-boolean: var(--badge-cyan-fg);
+    --json-null: var(--muted);
+    --json-view-height: none;
+    /* Read from left to right in every language, as code is. */
+    direction: ltr;
+}
+.json-view[data-json-view-state="ready"] > pre { display: none; }
+.json-view > .json-view-tree {
+    display: none;
+    max-block-size: var(--json-view-height);
+    padding: var(--space-4) var(--space-5);
+    overflow: auto;
+}
+.json-view[data-json-view-state="ready"] > .json-view-tree { display: block; }
+.json-view-tree .tree-row {
+    align-items: baseline;
+    padding-block: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-3);
+    font-size-adjust: none;
+}
+.json-view-tree .tree-toggle { align-self: center; }
+.json-view-key { flex: none; max-inline-size: 60%; color: var(--json-key); }
+.json-view-key::after { content: ":" / ""; color: var(--muted); }
+.json-view-key[data-json-view-type="index"],
+.json-view-range { color: var(--muted); }
+/* A long text wraps, so it is read whole. */
+.json-view-value { min-inline-size: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+.json-view-value[data-json-view-type="string"] { color: var(--json-string); }
+.json-view-value[data-json-view-type="number"] { color: var(--json-number); }
+.json-view-value[data-json-view-type="boolean"] { color: var(--json-boolean); }
+.json-view-value[data-json-view-type="null"] { color: var(--json-null); }
 }
 
 /* ── 60-listbox.css → @layer sedna.paint ──────────────────────────────────────────────── */

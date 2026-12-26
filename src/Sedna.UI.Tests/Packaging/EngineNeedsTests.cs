@@ -346,6 +346,8 @@ public class EngineNeedsTests
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("qr-parts/70-export.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops.", 2),
+        new("json-view-parts/10-read.js", "catch", "Both",
+            "The app's text may not be JSON; it is then shown as it was written."),
         new("crop-parts/50-crop.js", "catch", "Both",
             "A call that fails on the reader's or the app's input in either engine (storage, URL, JSON, Intl options, pointer capture, popover state); caught so nothing else stops."),
         new("crop-parts/50-crop.js", "x.f ? x.f() : null", "Both",
