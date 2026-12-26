@@ -53,7 +53,7 @@
     .layout--responsive .sidebar .nav-section-label { display: none; }
     .layout--responsive .sidebar .nav-section { margin-bottom: var(--space-4); }
     .layout--responsive .sidebar .nav-link { justify-content: center; padding: var(--space-4) 0; gap: 0; position: relative; }
-    .layout--responsive .sidebar .nav-link > span:not(.nav-count) {
+    .layout--responsive .sidebar .nav-link > span:not(.nav-count, .count-host, .avatar) {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -62,7 +62,7 @@
     }
     .layout--responsive .sidebar .nav-link-ext { display: none; }
     .layout--responsive .sidebar .nav-count {
-        position: absolute; top: 2px; inset-inline-end: var(--space-3); margin-inline-start: 0;
+        position: absolute; top: 0; inset-inline-end: var(--space-1); margin-inline-start: 0;
         min-width: 0.9375rem; padding: var(--cap-gap) var(--space-2); font-size: var(--text-1); line-height: round(1.6em, 2px);
     }
     .layout--responsive .sidebar .nav-status-card { align-items: center; padding: var(--space-4) 0; position: relative; }
@@ -77,9 +77,9 @@
     .layout--responsive .sidebar .nav-status-dot { width: 9px; height: 9px; }
     .layout--responsive .sidebar .nav-tools-sep { margin: var(--space-3) var(--space-7); }
     .layout--responsive .sidebar .nav-filter { display: none; }
-    .layout--responsive .sidebar .nav-group > summary { justify-content: center; padding: var(--space-4) 0; gap: 0; }
+    .layout--responsive .sidebar .nav-group > summary { justify-content: center; padding: var(--space-4) 0; gap: 0; position: relative; }
     .layout--responsive .sidebar .nav-group > summary::after { display: none; }
-    .layout--responsive .sidebar .nav-group > summary > span {
+    .layout--responsive .sidebar .nav-group > summary > span:not(.nav-count, .count-host, .avatar) {
         position: absolute;
         width: 1px;
         height: 1px;

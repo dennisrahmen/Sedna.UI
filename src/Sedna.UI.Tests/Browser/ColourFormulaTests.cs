@@ -26,21 +26,17 @@ public class ColourFormulaTests : ScriptTestBase
           if (state.contrast) root.setAttribute('data-contrast', 'more'); else root.removeAttribute('data-contrast');
 
           const probe = document.getElementById('probe');
-          const canvas = document.createElement('canvas');
-          canvas.width = canvas.height = 1;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
           const colour = n => { probe.style.color = ''; probe.style.color = 'var(' + n + ')'; return getComputedStyle(probe).color; };
-          const lay = (css) => { ctx.fillStyle = css; ctx.fillRect(0, 0, 1, 1); const d = ctx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
-          const clear = () => { ctx.fillStyle = '#000'; ctx.globalCompositeOperation = 'copy'; ctx.fillRect(0, 0, 1, 1); ctx.globalCompositeOperation = 'source-over'; };
+          // Laid over the ground by arithmetic: a canvas for every reading is one an engine short of memory leaves blank.
+          const lay = (css, ground) => { const [r, g, b, a] = sednaColour.rgba(css); return [r, g, b].map((v, i) => Math.round(v * a + ground[i] * (1 - a))); };
+          const black = [0, 0, 0];
 
           const pair = (fg, bg, under) => {
-            clear(); lay(colour(under));
-            const ground = lay(colour(bg));
-            const ink = lay(colour(fg));
-            return { ground, ink };
+            const ground = lay(colour(bg), lay(colour(under), black));
+            return { ground, ink: lay(colour(fg), ground) };
           };
           const out = { pairs: pairs.map(p => pair(p[0], p[1], p[2])), tokens: {} };
-          for (const n of tokens) { clear(); out.tokens[n] = lay(colour(n)); }
+          for (const n of tokens) out.tokens[n] = lay(colour(n), black);
           return out;
         }
         """;

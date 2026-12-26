@@ -144,6 +144,8 @@
     content: '';
     margin-inline-start: auto;
 }
+/* A count on the group itself stands beside the caret. */
+.nav-group > summary:has(> .nav-count)::after { margin-inline-start: 0; }
 .nav-group[open] > summary::after { rotate: -180deg; }
 /* Sub-items indent to sit under the parent's label rather than its icon: the
    group's own depth plus the width of its icon and the gap after it. Written as that
@@ -154,10 +156,10 @@
     padding-inline-start: calc(var(--nav-indent) + var(--text-7) + var(--space-4));
     font-size: var(--text-3);
 }
-.sidebar.collapsed .nav-group > summary { justify-content: center; padding: var(--space-4) 0; gap: 0; }
+.sidebar.collapsed .nav-group > summary { justify-content: center; padding: var(--space-4) 0; gap: 0; position: relative; }
 .sidebar.collapsed .nav-group > summary::after { display: none; }
 /* Clipped, not display:none — the group still needs its name in the rail. */
-.sidebar.collapsed .nav-group > summary > span {
+.sidebar.collapsed .nav-group > summary > span:not(.nav-count, .count-host, .avatar) {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -203,7 +203,7 @@
    vertical dividers rather than one leading edge. It cannot go on the <tr>: a
    row's box is not painted when the table's borders are collapsed. */
 .table:not(.table--pin-start) tbody tr[aria-selected="true"] > td:first-child,
-.table:not(.table--pin-start) tbody tr[aria-selected="true"] > th:first-child { position: relative; }
+.table:not(.table--pin-start) tbody tr[aria-selected="true"] > th:first-child { position: var(--row-first-cell, relative); }
 /* Drawn over the lines above and below the row, as the detail row's rule is, so the bar
    fills the row from line to line and two selected rows read as one bar. The
    stacked layout has no bar: a row there is a card, and takes a card's ring. */

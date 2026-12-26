@@ -15,7 +15,10 @@
    :where() keeps this at zero specificity, so a control an app or a component has
    already positioned — the clear button absolutely inside the search box, a dismiss
    pinned to a thumbnail's corner — keeps its own position; the pseudo-element hangs
-   off whichever box it has. HitAreaScanTests measures every control on every page. */
+   off whichever box it has. HitAreaScanTests measures every control on every page.
+
+   A fold that draws a caret keeps that pseudo-element for it: `.disclosure` its ::before, so a summary
+   grows through ::after, and an `.accordion` its ::after, whose rows are tall enough as they are. */
 @media (pointer: coarse) {
     :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.modal-close),
     :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark), :where(.status-bar-dismiss), :where(.badge-copy),
@@ -25,7 +28,7 @@
     :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.agent-step > summary),
     :where(.form-section > summary), :where(.reasoning > summary),
     :where(.value-trigger), :where(.segmented-option), :where(a.topbar-version), :where(.sticky-group-toggle), :where(.code-block-expand),
-    :where(button.chat-reaction), :where(a.file-cell),
+    :where(button.chat-reaction), :where(a.file-cell), :where(.tr-title:not(.tr-clickable *)),
     :where(.md-editor .segmented-option),
     :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
     :where(.breadcrumb-item > a) { position: relative; }
@@ -42,10 +45,10 @@
     :where(button.chart-key)::before, :where(.back-link)::before, :where(.th-filter)::before, :where(.media-transcript-time)::before,
     :where(.form-check)::before, :where(.switch)::before, :where(.segmented--sm > .segmented-option)::before,
     :where(.md-editor .segmented-option)::before, :where(.cal-agenda-title)::before, :where(.chat-replies)::before, :where(.form-section-action)::before,
-    :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
-    :where(.reasoning > summary)::after,
+    :where(.agent-step > summary:not(.accordion *))::after, :where(.form-section > summary:not(.accordion *))::after,
+    :where(.reasoning > summary:not(.accordion *))::after,
     :where(.value-trigger)::before, :where(.segmented-option)::before, :where(a.topbar-version)::before, :where(.sticky-group-toggle)::after,
-    :where(.code-block-expand)::before, :where(button.chat-reaction)::before, :where(a.file-cell)::before {
+    :where(.code-block-expand)::before, :where(button.chat-reaction)::before, :where(a.file-cell)::before, :where(.tr-title:not(.tr-clickable *))::before {
         content: "";
         position: absolute;
         inset-inline: min(0px, calc((24px - 100%) / -2));
@@ -101,6 +104,7 @@
     .test-suite > summary,
     .palette-item,
     .th-sort { min-block-size: var(--touch-row); }
+    a.list-title { padding-block: max(0px, calc((var(--touch-row) - 1lh) / 2)); }
     .page-toc-link,
     .media-transcript li { min-block-size: var(--touch-row); align-content: center; }
     /* Small folds stand a gap apart, each right over its own text. */

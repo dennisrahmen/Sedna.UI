@@ -87,6 +87,30 @@ public class SaveBarTests : ScriptTestBase
     private static Task ScrollPage(IPage page, string to) =>
         Js.Run(page, "to => { const p = document.getElementById('page'); p.scrollTop = to === 'end' ? p.scrollHeight : Number(to); }", to);
 
+    /// <summary>A clean form's bar adds nothing to the page's height, in any frame, at the end of the page or not.</summary>
+    [BrowserTheory]
+    [InlineData("", false, 1100)]
+    [InlineData("", false, 390)]
+    [InlineData("", true, 390)]
+    [InlineData("layout--bottombar", true, 1100)]
+    [InlineData("layout--responsive layout--flow", false, 390)]
+    [InlineData("layout--responsive layout--flow", true, 390)]
+    public async Task While_the_form_is_clean_the_bar_adds_nothing_to_what_scrolls(string layout, bool bar, int width)
+    {
+        const string Clean = """
+            <form><div style="height:40px">Notes</div><div class="form-actions form-actions--save-bar" id="row">
+            <p class="form-actions-status" role="status"><span>Unsaved changes</span></p><button class="btn" type="submit">Save</button></div></form>
+            """;
+        var (page, errors) = await OpenStyled(Notched + Shell(layout, Clean, bar ? Bar() : ""));
+        await page.SetViewportSizeAsync(width, 700);
+        await Js.Settle(page);
+        const string Heights = "() => [document.getElementById('page').scrollHeight, document.documentElement.scrollHeight]";
+        var with = await page.EvaluateAsync<double[]>(Heights);
+        await Js.Run(page, "() => { document.getElementById('row').style.display = 'none'; }");
+        Assert.Equal(await page.EvaluateAsync<double[]>(Heights), with);
+        Assert.Empty(errors);
+    }
+
     [BrowserTheory]
     [InlineData("form-actions--save-bar")]
     [InlineData("form-actions--sticky")]

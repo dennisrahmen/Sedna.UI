@@ -432,18 +432,18 @@
    padding in 16-frame-page-scroll.css and 24-frame-bottombar.css. A row in a
    scroller inside the page sticks to that scroller instead, so give a scroller of
    the app's own `.sedna-scroll`, which is how the rule knows it is one. */
-.page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+.page :is(.form-actions--sticky, .form-actions--save-bar:where([data-dirty] *)):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
     inset-block-end: calc(-1 * (var(--page-pad) + var(--safe-block-end)));
     padding-block-end: calc(var(--space-5) + var(--safe-block-end));
 }
 .content:has(> .bottombar) > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
-.content:has(> .bottombar) > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+.content:has(> .bottombar) > .page .form-actions--save-bar:where([data-dirty] *):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
     inset-block-end: calc(-1 * var(--space-9));
     padding-block-end: var(--space-5);
 }
 @media (width > 35rem) {
     .layout--bottombar .content:has(> .bottombar) > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *),
-    .layout--bottombar .content:has(> .bottombar) > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
+    .layout--bottombar .content:has(> .bottombar) > .page .form-actions--save-bar:where([data-dirty] *):not(:is(.sedna-scroll, .modal-body, .drawer-body) *) {
         inset-block-end: calc(-1 * (var(--space-9) + var(--safe-block-end)));
         padding-block-end: calc(var(--space-5) + var(--safe-block-end));
     }
@@ -451,9 +451,9 @@
 /* A flowing page is not a scroller: the viewport is, and it has no padding. A page drawn inside it, a
    preview of a whole frame, scrolls by itself and keeps the rule above. */
 @media (max-width: 35rem) {
-    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) { inset-block-end: 0; }
+    .layout--flow > .content > .page :is(.form-actions--sticky, .form-actions--save-bar:where([data-dirty] *)):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) { inset-block-end: 0; }
     .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--sticky:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)),
-    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) {
+    .layout--flow:has(> .content > .bottombar) > .content > .page .form-actions--save-bar:where([data-dirty] *):not(:is(.sedna-scroll, .modal-body, .drawer-body) *):not(:where(.page .page *)) {
         inset-block-end: var(--bottombar-reach);
     }
 }
@@ -471,6 +471,8 @@
     clip-path: inset(50%);
     pointer-events: none;
 }
+/* Nor does it add to what scrolls: inside the page's edge, and nothing of its own round the 1px. */
+.form-actions--save-bar:where(:not([data-dirty] *)) { inset-block-end: 0; padding-block: 0; border-block-start: 0; }
 .form-actions--save-bar > :not(.form-actions-status),
 .form-actions--save-bar .form-actions-status > * { visibility: hidden; }
 [data-dirty] .form-actions--save-bar {
