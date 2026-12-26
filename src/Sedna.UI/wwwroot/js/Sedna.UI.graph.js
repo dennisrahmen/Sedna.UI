@@ -2275,7 +2275,7 @@ function keyboard(g) {
         if (handled) e.preventDefault();
     }
     function onFocus() {
-        if (!g.keyed && !g.pressing && el.matches(':focus-visible')) key(start());
+        if (!g.keyed && !g.pressing && window.sednaUi._.keyboardFocus(el)) key(start());
     }
     function onBlur(e) {
         if (e.relatedTarget && el.contains(e.relatedTarget)) return;

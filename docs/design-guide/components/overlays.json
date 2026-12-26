@@ -39,7 +39,7 @@
       { "text": "An assistant docked beside the page", "instead": "/assistant-panels#assistant-beside-the-page" }
     ],
     "goals": [ "open-a-record-beside-the-list", "pull-up-a-bottom-sheet", "choose-from-an-action-sheet", "narrow-a-long-list", "navigate-on-a-phone", "dock-an-assistant", "keep-working-while-a-question-waits" ],
-    "stamp": "ec19303ba8118daa"
+    "stamp": "c6dc1180e9c9cd7c"
   },
   {
     "page": "/palette",
@@ -55,7 +55,7 @@
       { "text": "Moving between the app's pages with a pointer", "instead": "/nav" }
     ],
     "goals": [ "run-a-command-by-name", "find-a-record-from-the-keyboard" ],
-    "stamp": "321bb1bcd00d7546"
+    "stamp": "0128f48a604f7dc5"
   },
   {
     "page": "/spotlight",

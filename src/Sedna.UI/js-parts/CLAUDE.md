@@ -46,7 +46,7 @@ loader also owns `ui._.onTheme(fn)`, the one way a module hears that its colours
 
 | Range | What lives there |
 |---|---|
-| `00` | core — the global, `config`, the shared internals, `configure()` — and `00-layer.js`, the top layer |
+| `00` | core — the global, `config`, the shared internals, `configure()` — `00-layer.js`, the top layer, and `00-pointer.js`, whether a pointer or the keyboard is in use |
 | `1x` | settings (theme, colour-blind palette, density, language) |
 | `2x` | behaviour delegated from `document` — hover hints, copy, menus, tabs; accordion, drawer and palette land here too |
 | `3x` | the Markdown editor |
@@ -74,6 +74,8 @@ may change in a patch release. Everything an app may touch is a named member on 
 - **A container closes on Escape through `ui._.layer.onEscape`**, never with its own listener: a key that
   something inside it has answered (`preventDefault`) is not its. Closers are asked in load order, so an
   inner container's part loads before an outer one's.
+- **Ask `ui._.keyboardFocus(el)`, never `:focus-visible` alone**: after a tap the browser calls any focus a
+  script moves the keyboard's.
 - **Generic UI behaviour only.** App-specific interop stays in the app's own script. If it knows about
   incidents, approvals or tours, it does not belong here.
 - **The public API is a contract.** `sednaUi` is a pinned global that consuming apps call into.

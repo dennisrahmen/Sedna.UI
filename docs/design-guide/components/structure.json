@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "0360c67d3d0315df"
+    "stamp": "defaae9248baa8f3"
   },
   {
     "page": "/breadcrumbs",
@@ -73,7 +73,7 @@
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
     "goals": [ "tell-small-parts-apart", "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers", "work-in-panes-side-by-side", "mark-a-card-as-new" ],
-    "stamp": "e6ec5a859c0eec0e"
+    "stamp": "fac6bf0ba1f40f00"
   },
   {
     "page": "/grid",
@@ -134,7 +134,7 @@
       { "text": "A list of files", "instead": "/files#file-list" }
     ],
     "goals": [ "open-an-item-from-a-list", "group-a-list-under-headings", "choose-from-an-action-sheet", "list-running-jobs", "explain-an-empty-view", "finish-parts-in-any-order", "show-a-score", "work-through-records", "list-people", "pick-a-conversation" ],
-    "stamp": "fd3fba3064bd2b92"
+    "stamp": "cebfe12b08d955dd"
   },
   {
     "page": "/collections",
@@ -152,7 +152,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps", "import-a-file" ],
-    "stamp": "a6307ea791b8ca3c"
+    "stamp": "d564fee241863f57"
   },
   {
     "page": "/tree",
@@ -169,7 +169,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "ff2212e232a585b5"
+    "stamp": "cb14ca1844bebe45"
   },
   {
     "page": "/timeline",
@@ -208,6 +208,6 @@
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything", "work-on-several-documents" ],
-    "stamp": "ec776296c1b8d40f"
+    "stamp": "d3a26fb0316432fd"
   }
 ]

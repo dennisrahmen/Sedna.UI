@@ -211,21 +211,26 @@ Every focus ring in the library is one `outline`, `--focus-ring-width` wide in `
 that is typed or picked into rings on its own edge in `--field-ring`. Forced colours paint an outline, so
 nothing is restated for them.
 
-Two rules in `06-base-elements.css` decide when a ring appears at all:
+The ring says where the keyboard is, so these rules in `06-base-elements.css` decide when it appears at all:
 
 - `:focus:not(:focus-visible)` drops the outline for pointer focus and for focus restored on reload.
 - `[tabindex="-1"]:not(a, area, button, input, select, textarea, summary, [contenteditable], [role])`
   drops it for `:focus-visible` too. `tabindex="-1"` takes an element out of the tab order, so nothing
   carrying it is reachable by Tab and nothing carrying it needs a ring to say where the keyboard is.
+- A box with a role that is no control — an alert, a region, a tab panel — is treated the same, and so is a
+  `<dialog>` or a popover that takes the focus itself, such as a drawer with `autofocus` on the `<dialog>`.
+- `:root[data-input="pointer"]` drops it for whatever is focused after a press, until a key is pressed. Browsers
+  count a focus that a script or a closing dialog moves after a tap as the keyboard's. The script writes the
+  attribute (`00-pointer.js`); an app never does. A field that is typed into keeps its ring.
 
-The second rule exists for `FocusOnNavigate`, the Blazor Web App template's own component: it puts
+The rule for `tabindex="-1"` exists for `FocusOnNavigate`, the Blazor Web App template's own component: it puts
 `tabindex="-1"` on the page's `<h1>` and focuses it after every route change, and Chromium's
 `:focus-visible` heuristic reads that as keyboard focus, so the heading arrives wearing the UA outline.
 Keep `FocusOnNavigate` — it is what announces a client-side navigation to a screen reader.
 
 A **roving-tabindex** widget is the exception the exclusions carve out: a `.tab`, a menu item or a
 listbox option sits at `tabindex="-1"` and *is* reached, by arrow key. Every one of those is a control,
-so an interactive tag or any ARIA role keeps its ring.
+so an interactive tag or a control's ARIA role keeps its ring.
 
 A **skip-link target** — `<main class="page" id="main" tabindex="-1">` — loses its ring, deliberately: it is a
 viewport-sized box that says nothing, `<main>` is not keyboard-operable, and the skip link itself keeps
@@ -242,7 +247,7 @@ or a C# helper drives a widget, it writes the attribute itself; everywhere else 
 | State | Selector the library styles | Written by |
 |---|---|---|
 | Hover | `:hover` | The browser. Not gated behind `@media (hover: hover)`: a touch browser applies it on tap and drops it on the next tap elsewhere, so a hover style never carries what is not also shown another way |
-| Keyboard focus | `:focus-visible`, as a ring — see [Focus rings](#focus-rings) | The browser. `:focus:not(:focus-visible)` drops the ring for pointer focus |
+| Keyboard focus | `:focus-visible`, as a ring — see [Focus rings](#focus-rings) | The browser. `:focus:not(:focus-visible)` and `<html data-input="pointer">` drop the ring for pointer focus |
 | Focus inside | `:focus-within`, on a field's or composer's frame | The browser |
 | Pressed (a toggle) | `[aria-pressed="true"]` — toggle buttons, segmented choices, swatches | The app; the script for a `data-reveal` and a `data-fullscreen` button |
 | Selected | `[aria-selected="true"]` — tabs, listbox options, the palette's and the search's rows, grid and tree rows | The script for `data-tabs`, the combo field, the palette, the header search, the grid, the tree and drag selection; the app elsewhere |

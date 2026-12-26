@@ -386,6 +386,23 @@ window.sednaUi = window.sednaUi || {};
     };
 })(window.sednaUi);
 (function (ui) {
+    var root = document.documentElement;
+    function pointer(yes) {
+        if (yes === (root.getAttribute('data-input') === 'pointer')) return;
+        if (yes) root.setAttribute('data-input', 'pointer');
+        else root.removeAttribute('data-input');
+    }
+    if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) pointer(true);
+    document.addEventListener('pointerdown', function () { pointer(true); }, true);
+    document.addEventListener('keydown', function (e) {
+        if (!ui._.composing(e) && ['Shift', 'Control', 'Alt', 'Meta'].indexOf(e.key) < 0) pointer(false);
+    }, true);
+    document.addEventListener('keyup', function (e) { if (e.key === 'Tab') pointer(false); }, true);
+    ui._.keyboardFocus = function (el) {
+        return el.matches(':focus-visible') && root.getAttribute('data-input') !== 'pointer';
+    };
+})(window.sednaUi);
+(function (ui) {
     var core = ui._;
     var config = core.config, key = core.key, readRaw = core.readRaw;
     function systemPrefersLight() {
@@ -705,7 +722,7 @@ window.sednaUi = window.sednaUi || {};
         });
         document.addEventListener('focusin', function (e) {
             var el = trigger(e.target);
-            if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
+            if (el && ui._.keyboardFocus(el)) { current = el; place(el); }   // no delay for keyboard focus
         });
         function owned(node) { return !!owner && node instanceof Node && owner.contains(node); }
         document.addEventListener('focusout', function (e) {
@@ -9048,7 +9065,7 @@ window.sednaUi = window.sednaUi || {};
         return false;
     }
     function clear(el) {
-        if (!el.isConnected || !el.matches(':focus-visible')) return;
+        if (!el.isConnected || !ui._.keyboardFocus(el)) return;
         var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
         var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
         var left = (parseFloat(style.scrollMarginLeft) || 0) * zoom, right = (parseFloat(style.scrollMarginRight) || 0) * zoom;

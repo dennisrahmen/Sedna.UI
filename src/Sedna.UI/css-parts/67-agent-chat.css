@@ -161,7 +161,7 @@
     background: var(--surface-raised-2);
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
+.chat-composer--prompt:has(:is(input, textarea, [contenteditable]):focus) { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
 .chat-composer--prompt .chat-composer-row > .form-input,
 .chat-composer--prompt .chat-composer-row > .form-input:focus,
 .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input,

@@ -200,6 +200,25 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 [tabindex="-1"]:not(a, area, button, input, select, textarea, summary, [contenteditable], [role]):focus-visible {
     outline: none;
 }
+/* The same for a box that has a role and is no control: a message, a panel, a heading an app
+   moves the focus to. And for a dialog or a popover that takes the focus itself, with
+   `autofocus` on it or with nothing inside to give it to: a ring round the whole box says
+   nothing, and a drawer at the edge of the window shows one side of it. */
+[tabindex="-1"]:is([role="alert"], [role="alertdialog"], [role="banner"], [role="complementary"], [role="contentinfo"],
+    [role="dialog"], [role="document"], [role="form"], [role="group"], [role="heading"], [role="log"], [role="main"],
+    [role="navigation"], [role="note"], [role="region"], [role="search"], [role="status"], [role="tabpanel"]):focus-visible,
+dialog:focus-visible,
+[popover]:not([tabindex]):focus-visible {
+    outline: none;
+}
+/* A focus that follows a press, on whatever a script or a closing dialog moves it to: the
+   browser cannot tell it from the keyboard's. 00-pointer.js writes the attribute and takes it
+   off at the first key, so the ring is there from that key on. A field typed into keeps its
+   ring; one a component draws itself is in 69-pointer-focus.css. */
+:root[data-input="pointer"] :focus-visible:not(textarea, select, [contenteditable],
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"])) {
+    outline: none;
+}
 
 /* sedna-spin is NOT here: it is declared beside its only consumer in
    39-spinner.css. Two identical @keyframes of the same name is a silent-drift

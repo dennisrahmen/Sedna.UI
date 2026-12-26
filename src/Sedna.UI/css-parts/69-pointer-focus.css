@@ -1,0 +1,28 @@
+/* ── No ring for a pointer's focus, where a component draws its own ──────────
+   `<html data-input="pointer">` is written by 00-pointer.js from a press until a key is
+   pressed. 06-base-elements.css takes the shared ring away under it; the rings here are
+   drawn on another element than the focused one, or restated, so they are named.
+   PointerFocusTests fails for a ring that is in neither place.
+
+   A field's ring stays: it says where the text goes. So does the active cell of a grid. */
+:root[data-input="pointer"] .form-file > input:focus-visible ~ .btn,
+:root[data-input="pointer"] .dropzone:has(> input:focus-visible),
+:root[data-input="pointer"] .choice-tile:has(> input:focus-visible),
+:root[data-input="pointer"] .rating-star:has(> input:focus-visible),
+:root[data-input="pointer"] .rating-half:has(> input:focus-visible),
+:root[data-input="pointer"] .segmented-option:has(input:focus-visible),
+:root[data-input="pointer"] .form-section--box > summary:focus-visible > .form-section-legend,
+:root[data-input="pointer"] .listbox:focus-visible [role="option"][data-active],
+:root[data-input="pointer"] .tree [role="treeitem"]:focus-visible > .tree-row,
+:root[data-input="pointer"] .file-tile:has(.file-tile-open:focus-visible),
+:root[data-input="pointer"] .file-tile:focus-visible,
+:root[data-input="pointer"] .inbox-item:has(.inbox-item-title:focus-visible),
+:root[data-input="pointer"] .gallery > *:focus-visible .media-frame,
+:root[data-input="pointer"] .gantt-bar:focus-visible:not([data-gantt-over], [data-gantt-source]),
+:root[data-input="pointer"] .chart:focus-visible::after,
+:root[data-input="pointer"] .graph:focus-visible::after { outline: none; }
+/* A button that looks like a field and opens a picker takes no text. */
+:root[data-input="pointer"] button:is(.form-input, .form-select):focus,
+:root[data-input="pointer"] .input-group:has(> button:focus) { outline: none; }
+/* Its thumb draws the ring, and reads the colour from the field. */
+:root[data-input="pointer"] .form-range:focus-visible { --focus-ring: transparent; }

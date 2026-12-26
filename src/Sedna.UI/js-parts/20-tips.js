@@ -223,7 +223,7 @@
             var el = trigger(e.target);
             // Only the keyboard's focus: a click focuses its button too, and would show
             // the hint the press is about to dismiss.
-            if (el && el.matches(':focus-visible')) { current = el; place(el); }   // no delay for keyboard focus
+            if (el && ui._.keyboardFocus(el)) { current = el; place(el); }   // no delay for keyboard focus
         });
         // A hint placed with `at` stays while the focus or the press is its owner's: a tap on a
         // chart shows the hint first, and the browser sends its mousedown and moves the focus after.

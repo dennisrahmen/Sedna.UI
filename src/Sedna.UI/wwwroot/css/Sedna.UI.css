@@ -1393,6 +1393,17 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
 [tabindex="-1"]:not(a, area, button, input, select, textarea, summary, [contenteditable], [role]):focus-visible {
     outline: none;
 }
+[tabindex="-1"]:is([role="alert"], [role="alertdialog"], [role="banner"], [role="complementary"], [role="contentinfo"],
+    [role="dialog"], [role="document"], [role="form"], [role="group"], [role="heading"], [role="log"], [role="main"],
+    [role="navigation"], [role="note"], [role="region"], [role="search"], [role="status"], [role="tabpanel"]):focus-visible,
+dialog:focus-visible,
+[popover]:not([tabindex]):focus-visible {
+    outline: none;
+}
+:root[data-input="pointer"] :focus-visible:not(textarea, select, [contenteditable],
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"])) {
+    outline: none;
+}
 @keyframes sedna-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 :where([class^="ri-"], [class*=" ri-"]) { line-height: 1; }
 .nav-group > summary::after,
@@ -5751,7 +5762,7 @@ fieldset.form-field > legend {
 .input-group--lg .btn,
 .input-group--lg .input-affix { padding-inline: var(--space-7); font-size: var(--text-5); }
 .input-group--lg .input-affix i { font-size: var(--text-8); }
-.input-group:focus-within {
+.input-group:has(:is(input, textarea, select, .form-input, .form-select):focus) {
     border-color: var(--field-border-focus);
     outline: var(--focus-ring-width) solid var(--field-ring);
     outline-offset: 0;
@@ -6341,7 +6352,7 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     color: var(--brand-text);
     --dropzone-icon: var(--brand-soft);
 }
-.dropzone:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.dropzone:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 .dropzone:has(input[type="file"]:disabled):is(*, :hover, .dropzone--over) {
     background: var(--disabled-bg);
     border-color: var(--disabled-border);
@@ -16158,7 +16169,7 @@ button.inbox-item-title {
     background: var(--surface-raised-2);
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
+.chat-composer--prompt:has(:is(input, textarea, [contenteditable]):focus) { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
 .chat-composer--prompt .chat-composer-row > .form-input,
 .chat-composer--prompt .chat-composer-row > .form-input:focus,
 .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input,
@@ -18364,6 +18375,27 @@ button.inbox-item-title {
     background: var(--row-hover-accent);
     pointer-events: none;
 }
+}
+@layer sedna.paint {
+:root[data-input="pointer"] .form-file > input:focus-visible ~ .btn,
+:root[data-input="pointer"] .dropzone:has(> input:focus-visible),
+:root[data-input="pointer"] .choice-tile:has(> input:focus-visible),
+:root[data-input="pointer"] .rating-star:has(> input:focus-visible),
+:root[data-input="pointer"] .rating-half:has(> input:focus-visible),
+:root[data-input="pointer"] .segmented-option:has(input:focus-visible),
+:root[data-input="pointer"] .form-section--box > summary:focus-visible > .form-section-legend,
+:root[data-input="pointer"] .listbox:focus-visible [role="option"][data-active],
+:root[data-input="pointer"] .tree [role="treeitem"]:focus-visible > .tree-row,
+:root[data-input="pointer"] .file-tile:has(.file-tile-open:focus-visible),
+:root[data-input="pointer"] .file-tile:focus-visible,
+:root[data-input="pointer"] .inbox-item:has(.inbox-item-title:focus-visible),
+:root[data-input="pointer"] .gallery > *:focus-visible .media-frame,
+:root[data-input="pointer"] .gantt-bar:focus-visible:not([data-gantt-over], [data-gantt-source]),
+:root[data-input="pointer"] .chart:focus-visible::after,
+:root[data-input="pointer"] .graph:focus-visible::after { outline: none; }
+:root[data-input="pointer"] button:is(.form-input, .form-select):focus,
+:root[data-input="pointer"] .input-group:has(> button:focus) { outline: none; }
+:root[data-input="pointer"] .form-range:focus-visible { --focus-ring: transparent; }
 }
 @layer sedna.paint {
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"]),

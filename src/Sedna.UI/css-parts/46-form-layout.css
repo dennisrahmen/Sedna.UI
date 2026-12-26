@@ -130,8 +130,9 @@
 
    The affixes are real siblings rather than padding plus a background trick, so a
    button stays clickable and a unit stays selectable. The ring moves out to the
-   group with :focus-within and the inner control gives up its own border and
-   ring — otherwise the group draws two of each, nested. */
+   group while its field has the focus, and the inner control gives up its own border
+   and ring — otherwise the group draws two of each, nested. A button in the group rings
+   by itself. */
 /* The GROUP owns the height, and its children give theirs up. The group draws the
    border, so a child still holding min-height: var(--control-height) makes the group
    that height PLUS its own two border pixels. */
@@ -163,7 +164,7 @@
 .input-group--lg .btn,
 .input-group--lg .input-affix { padding-inline: var(--space-7); font-size: var(--text-5); }
 .input-group--lg .input-affix i { font-size: var(--text-8); }
-.input-group:focus-within {
+.input-group:has(:is(input, textarea, select, .form-input, .form-select):focus) {
     border-color: var(--field-border-focus);
     outline: var(--focus-ring-width) solid var(--field-ring);
     outline-offset: 0;

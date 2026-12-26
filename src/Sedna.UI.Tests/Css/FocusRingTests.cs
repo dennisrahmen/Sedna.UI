@@ -51,6 +51,8 @@ public class FocusRingTests
         // The pointer, and a region that only a script focuses.
         [":focus:not(:focus-visible)"] = ":focus-visible",
         ["[tabindex=\"-1\"]:not(a, area, button, input, select, textarea, summary, [contenteditable], [role]):focus-visible"] = ":focus-visible",
+        // A box that is no control, and whatever a press or the script after it focused.
+        ["[tabindex=\"-1\"]:is([role=\"alert\"], [role=\"alertdialog\"], [role=\"banner\"], [role=\"complementary\"], [role=\"contentinfo\"], [role=\"dialog\"], [role=\"document\"], [role=\"form\"], [role=\"group\"], [role=\"heading\"], [role=\"log\"], [role=\"main\"], [role=\"navigation\"], [role=\"note\"], [role=\"region\"], [role=\"search\"], [role=\"status\"], [role=\"tabpanel\"]):focus-visible, dialog:focus-visible, [popover]:not([tabindex]):focus-visible"] = ":focus-visible",
         // The box round the input rings.
         [".search-input"] = ".search-input:focus",
         [".editor-body [contenteditable]:focus, .editor-body[contenteditable]:focus"] = ".editor:focus-within",
@@ -76,7 +78,8 @@ public class FocusRingTests
     public void An_outline_that_is_taken_away_is_drawn_somewhere_else()
     {
         var rules = Rules();
-        var removed = rules.Where(r => Regex.IsMatch(r.Body, @"(?<![-\w])outline\s*:\s*(?:none|0)\b")).Select(r => r.Selector).ToList();
+        var removed = rules.Where(r => Regex.IsMatch(r.Body, @"(?<![-\w])outline\s*:\s*(?:none|0)\b"))
+            .Select(r => r.Selector).Where(s => !s.StartsWith(PointerFocusTests.Root, StringComparison.Ordinal)).ToList();
         Assert.NotEmpty(removed);
 
         var unexplained = removed.Where(s => !RungInstead.ContainsKey(s)).ToList();
