@@ -290,7 +290,7 @@ internal static class CataloguePages
             Section: MoreInputs),
         new("/form-crop", Forms, "Picture crop", "ri-crop-line",
             "The part of a picture that is kept, chosen with a frame over it and posted as numbers.",
-            "crop picture image photo avatar profile cut trim area frame handles resize move ratio square round circle form-crop form-crop--round form-crop-stage form-crop-frame form-crop-actions data-crop data-crop-ratio data-crop-min data-crop-value data-crop-action",
+            "crop picture image photo avatar profile cut trim area frame handles resize move ratio square round circle form-crop form-crop--round form-crop-stage form-crop-frame form-crop-actions data-crop data-crop-ratio data-crop-min data-crop-value data-crop-action form-crop-shade form-crop-handle",
             Section: MoreInputs),
 
         new("/table", Data, "Tables", "ri-table-line",
