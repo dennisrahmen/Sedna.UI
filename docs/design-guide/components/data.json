@@ -19,7 +19,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "recover-from-a-failed-load", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls", "import-a-file" ],
-    "stamp": "1bbcc45155f1d56f"
+    "stamp": "810115757b2d77b9"
   },
   {
     "page": "/table-editing",
@@ -88,7 +88,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "f807478cf08f8015"
+    "stamp": "c1d46d02b60b540e"
   },
   {
     "page": "/stat",
@@ -172,7 +172,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "58b76e6ec71a34d0"
+    "stamp": "fda8708708cc1d3b"
   },
   {
     "page": "/calendar-agenda",
@@ -189,7 +189,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "31523149d015e322"
+    "stamp": "92f26c828ca9292e"
   },
   {
     "page": "/pager",
@@ -240,7 +240,7 @@
       { "text": "The steps of a run", "instead": "/workflow-run" }
     ],
     "goals": [ "plan-tasks-over-time" ],
-    "stamp": "cfde067a25ee683a"
+    "stamp": "3336444e6b310d7f"
   },
   {
     "page": "/graph",

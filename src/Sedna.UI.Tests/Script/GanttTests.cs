@@ -145,13 +145,49 @@ public class GanttTests : ScriptTestBase
 
         await Drag(page, Bar(page, "Test").Locator("[data-gantt-edge=end]"), 2 * side);
         await Drag(page, Bar(page, "Test").Locator("[data-gantt-edge=start]"), 9 * side);
-        Assert.Equal([Change("c", "2026-03-10", "2026-03-15", null), Change("c", "2026-03-15", "2026-03-15", null)], await Log(page));
+        Assert.Equal([Change("c", "2026-03-10", "2026-03-15", null), Change("c", "2026-03-15", "2026-03-15", 0)], await Log(page));
 
         await Bar(page, "Count").HoverAsync();
         await Drag(page, Bar(page, "Count").Locator(".gantt-knob"), side);
         Assert.Equal([Change("a", "2026-03-02", "2026-03-05", 75)], await Log(page));
         await Drag(page, Bar(page, "All"), 3 * side);
         Assert.Equal(["select {\"task\":\"all\"}"], await Log(page));
+    }
+
+    [BrowserTheory]
+    [InlineData("ltr", "1.5")]
+    [InlineData("rtl", "1.5")]
+    [InlineData("ltr", "0.8")]
+    public async Task Under_a_css_zoom_a_bar_is_level_with_its_row_and_follows_the_pointer(string dir, string zoom)
+    {
+        var page = await OpenPlan($"data-gantt-edit style='zoom: {zoom}'", dir: dir);
+
+        Assert.Equal("03-02 03-05", await Days(page, "Count"));
+        var off = await page.EvaluateAsync<double[]>("""
+            () => [...document.querySelectorAll('.gantt-bar')].map((b, i) => {
+              const row = document.querySelectorAll('#g tr[data-gantt-task]')[i].getBoundingClientRect(), bar = b.getBoundingClientRect();
+              return Math.abs((row.top + row.bottom) / 2 - (bar.top + bar.bottom) / 2);
+            })
+            """);
+        Assert.All(off, d => Assert.True(d < 1.5, $"{Engine}: a bar is {d:0.0}px off its row."));
+
+        await Drag(page, Bar(page, "Move"), dir == "rtl" ? -3 : 3);
+        Assert.Equal([Change("b", "2026-03-12", "2026-03-15", 0)], await Log(page));
+    }
+
+    [BrowserFact]
+    public async Task A_second_finger_does_not_end_the_drag_of_the_first()
+    {
+        var page = await OpenPlan();
+        await Drag(page, Bar(page, "Move"), 3, drop: false);
+        await Js.Run(page, """
+            () => { const bar = document.querySelector('.gantt-bar[data-gantt-held]');
+                    ['pointerup', 'pointercancel'].forEach(t => bar.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 4242 }))); }
+            """);
+        Assert.Equal("Mar 12 – Mar 15", await page.InnerTextAsync(".gantt-tip"));
+        await page.Mouse.UpAsync();
+
+        Assert.Equal([Change("b", "2026-03-12", "2026-03-15", 0)], await Log(page));
     }
 
     [BrowserFact]

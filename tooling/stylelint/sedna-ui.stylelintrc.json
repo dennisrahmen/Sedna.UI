@@ -746,6 +746,7 @@
         "/\\.gallery(?![\\w-])/",
         "/\\.gallery--tight(?![\\w-])/",
         "/\\.gantt(?![\\w-])/",
+        "/\\.gantt--flush(?![\\w-])/",
         "/\\.gantt-arrow(?![\\w-])/",
         "/\\.gantt-bar(?![\\w-])/",
         "/\\.gantt-bar--brand(?![\\w-])/",

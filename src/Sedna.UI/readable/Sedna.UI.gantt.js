@@ -158,6 +158,13 @@ function along(el, start, size) {
     if (size !== undefined) el.style.inlineSize = `${size}px`;
 }
 
+/* An element's box in the plan's own pixels, which its styles are written in. Under a CSS zoom,
+   as in a kiosk frame, those are not the viewport's. */
+function boxOf(g, el) {
+    const r = el.getBoundingClientRect(), z = g.zoom;
+    return { left: r.left / z, right: r.right / z, top: r.top / z, width: r.width / z, height: r.height / z };
+}
+
 function scaleOf(g) {
     const s = g.el.getAttribute('data-gantt-scale');
     return Object.hasOwn(SCALES, s) ? s : 'week';
@@ -262,6 +269,7 @@ function nameOf(row) {
 
 function draw(g) {
     const { el, chart, table } = g, scale = scaleOf(g);
+    g.zoom = window.sednaUi._.zoomOf(el);
     const seen = g.day ? { day: g.from + Math.abs(el.scrollLeft) / g.day, scale: g.scale } : null;
     g.tasks = readTasks(g);
     el.setAttribute('data-gantt-state', g.tasks.size ? 'ready' : 'empty');
@@ -277,14 +285,14 @@ function draw(g) {
     [g.from, g.to] = rangeOf(g, g.tasks, scale);
     // How wide a day is comes from the stylesheet, in whatever unit it is written.
     chart.style.inlineSize = 'calc(var(--gantt-day) * 100)';
-    g.day = chart.getBoundingClientRect().width / 100;
+    g.day = boxOf(g, chart).width / 100;
     g.scale = scale;
-    const list = table.getBoundingClientRect();
+    const list = boxOf(g, table);
     el.style.setProperty('--gantt-list-size', `${list.width}px`);
     g.to = Math.max(g.to, g.from + Math.ceil((el.clientWidth - list.width) / g.day) - 1);
     chart.style.inlineSize = `${(g.to - g.from + 1) * g.day}px`;
     chart.style.blockSize = `${list.height}px`;
-    chart.style.setProperty('--gantt-head-size', `${table.tHead ? table.tHead.getBoundingClientRect().height : 0}px`);
+    chart.style.setProperty('--gantt-head-size', `${table.tHead ? boxOf(g, table.tHead).height : 0}px`);
     g.mark = parseFloat(getComputedStyle(chart).getPropertyValue('font-size')) || 16;
 
     const head = drawHead(g, scale), grid = drawGrid(g, scale);
@@ -302,7 +310,7 @@ function draw(g) {
         // Moved only when it is out of its order, so the focus stays on it.
         if (before.nextElementSibling !== b.line) before.after(b.line);
         before = b.line;
-        const box = t.row.getBoundingClientRect();
+        const box = boxOf(g, t.row);
         b.top = box.top - list.top;
         b.bottom = b.top + box.height;
         b.middle = Math.round(b.top + box.height / 2);
@@ -331,7 +339,7 @@ function sideOf(g) { return getComputedStyle(g.el).direction === 'rtl' ? -1 : 1;
 
 /* Scrolls until a day is a quarter of the way in, or `at` of it. */
 function showDay(g, day, behavior, at) {
-    const room = g.el.clientWidth - g.table.getBoundingClientRect().width;
+    const room = g.el.clientWidth - boxOf(g, g.table).width;
     g.el.scrollTo({ left: sideOf(g) * Math.max(0, (day - g.from) * g.day - room * (at ?? 0.25)), behavior });
 }
 
@@ -494,14 +502,15 @@ function down(g, e) {
     if (!mode) return;
     bar.focus({ preventScroll: true });
     e.preventDefault();
+    g.zoom = window.sednaUi._.zoomOf(g.el);
     try { bar.setPointerCapture(e.pointerId); } catch (x) { /* followed without capture */ }
-    g.drag = { id: e.pointerId, bar, mode, before: { ...t }, values: null, x: e.clientX, y: e.clientY, from: e.clientX, scroll: g.el.scrollLeft, moved: false, frame: 0, over: null };
+    g.drag = { id: e.pointerId, bar, mode, before: { ...t }, values: null, x: e.clientX / g.zoom, y: e.clientY / g.zoom, from: e.clientX / g.zoom, scroll: g.el.scrollLeft, moved: false, frame: 0, over: null };
 }
 
 function move(g, e) {
     const d = g.drag;
     if (!d || e.pointerId !== d.id) return;
-    [d.x, d.y] = [e.clientX, e.clientY];
+    [d.x, d.y] = [e.clientX / g.zoom, e.clientY / g.zoom];
     if (!d.moved) {
         if (Math.abs(d.x - d.from) < 4 && d.mode !== 'link') return;
         d.moved = true;
@@ -518,7 +527,7 @@ function follow(g) {
     if (d.mode === 'link') { aim(g); return; }
     const px = side * (d.x - d.from + g.el.scrollLeft - d.scroll);
     if (d.mode === 'progress') {
-        const [x, size] = placeOf(g, d.before), box = g.chart.getBoundingClientRect();
+        const [x, size] = placeOf(g, d.before), box = boxOf(g, g.chart);
         const at = side > 0 ? d.x - box.left : box.right - d.x;
         d.values = changed(d.before, { progress: Math.round((at - x) / size * 20) * 5 });
     } else {
@@ -542,7 +551,7 @@ function follow(g) {
 
 /* A link on its way to the task under the pointer. */
 function aim(g) {
-    const d = g.drag, box = g.chart.getBoundingClientRect(), from = d.before;
+    const d = g.drag, box = boxOf(g, g.chart), from = d.before;
     const [x, size] = placeOf(g, from), y = g.bars.get(from.id).middle;
     const at = sideOf(g) > 0 ? d.x - box.left : box.right - d.x;
     if (!d.line) {
@@ -551,7 +560,7 @@ function aim(g) {
         g.links.append(d.line);
     }
     d.line.setAttribute('d', `M${x + size} ${y}L${at} ${d.y - box.top}`);
-    const under = document.elementFromPoint(d.x, d.y), row = under && under.closest('.gantt-row');
+    const under = document.elementFromPoint(d.x * g.zoom, d.y * g.zoom), row = under && under.closest('.gantt-row');
     const bar = row && g.chart.contains(row) ? row.querySelector('.gantt-bar') : null;
     const over = bar && canLink(g, from.id, bar.__sednaGanttTask) ? bar : null;
     if (over === d.over) return;
@@ -565,7 +574,7 @@ function roll(g) {
     const d = g.drag;
     if (!d) return;
     d.frame = requestAnimationFrame(() => roll(g));
-    const box = g.el.getBoundingClientRect(), list = g.table.getBoundingClientRect().width, ltr = sideOf(g) > 0;
+    const box = boxOf(g, g.el), list = boxOf(g, g.table).width, ltr = sideOf(g) > 0;
     const left = box.left + (ltr ? list : 0), right = box.right - (ltr ? 0 : list), before = g.el.scrollLeft;
     if (d.x > right - 24) g.el.scrollLeft += 8;
     else if (d.x < left + 24) g.el.scrollLeft -= 8;
@@ -658,7 +667,7 @@ function attach(el) {
     links.setAttribute('class', 'gantt-links');
     const g = {
         el, table, chart, links, tasks: new Map(), bars: new Map(), held: new Map(), current: null, linkFrom: null,
-        drag: null, day: 0, cleanups: [], disposed: false,
+        drag: null, day: 0, zoom: 1, cleanups: [], disposed: false,
         handle: {
             element: el,
             /** Scrolls to today, when the plan reaches it. */
@@ -673,7 +682,7 @@ function attach(el) {
     on(chart, 'pointerdown', down);
     on(chart, 'pointermove', move);
     on(chart, 'pointerup', up);
-    on(chart, 'pointercancel', () => { if (g.drag) cancel(g); });
+    on(chart, 'pointercancel', (c, e) => { if (c.drag && e.pointerId === c.drag.id) cancel(c); });
     on(chart, 'click', click);
     // A screen reader puts the focus on any bar, not only the one Tab reaches.
     on(chart, 'focusin', (c, e) => { const bar = e.target.closest('.gantt-bar'); if (bar) setCurrent(c, bar.__sednaGanttTask, false); });

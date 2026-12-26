@@ -19,6 +19,13 @@ function along(el, start, size) {
     if (size !== undefined) el.style.inlineSize = `${size}px`;
 }
 
+/* An element's box in the plan's own pixels, which its styles are written in. Under a CSS zoom,
+   as in a kiosk frame, those are not the viewport's. */
+function boxOf(g, el) {
+    const r = el.getBoundingClientRect(), z = g.zoom;
+    return { left: r.left / z, right: r.right / z, top: r.top / z, width: r.width / z, height: r.height / z };
+}
+
 function scaleOf(g) {
     const s = g.el.getAttribute('data-gantt-scale');
     return Object.hasOwn(SCALES, s) ? s : 'week';
@@ -123,6 +130,7 @@ function nameOf(row) {
 
 function draw(g) {
     const { el, chart, table } = g, scale = scaleOf(g);
+    g.zoom = window.sednaUi._.zoomOf(el);
     const seen = g.day ? { day: g.from + Math.abs(el.scrollLeft) / g.day, scale: g.scale } : null;
     g.tasks = readTasks(g);
     el.setAttribute('data-gantt-state', g.tasks.size ? 'ready' : 'empty');
@@ -138,14 +146,14 @@ function draw(g) {
     [g.from, g.to] = rangeOf(g, g.tasks, scale);
     // How wide a day is comes from the stylesheet, in whatever unit it is written.
     chart.style.inlineSize = 'calc(var(--gantt-day) * 100)';
-    g.day = chart.getBoundingClientRect().width / 100;
+    g.day = boxOf(g, chart).width / 100;
     g.scale = scale;
-    const list = table.getBoundingClientRect();
+    const list = boxOf(g, table);
     el.style.setProperty('--gantt-list-size', `${list.width}px`);
     g.to = Math.max(g.to, g.from + Math.ceil((el.clientWidth - list.width) / g.day) - 1);
     chart.style.inlineSize = `${(g.to - g.from + 1) * g.day}px`;
     chart.style.blockSize = `${list.height}px`;
-    chart.style.setProperty('--gantt-head-size', `${table.tHead ? table.tHead.getBoundingClientRect().height : 0}px`);
+    chart.style.setProperty('--gantt-head-size', `${table.tHead ? boxOf(g, table.tHead).height : 0}px`);
     g.mark = parseFloat(getComputedStyle(chart).getPropertyValue('font-size')) || 16;
 
     const head = drawHead(g, scale), grid = drawGrid(g, scale);
@@ -163,7 +171,7 @@ function draw(g) {
         // Moved only when it is out of its order, so the focus stays on it.
         if (before.nextElementSibling !== b.line) before.after(b.line);
         before = b.line;
-        const box = t.row.getBoundingClientRect();
+        const box = boxOf(g, t.row);
         b.top = box.top - list.top;
         b.bottom = b.top + box.height;
         b.middle = Math.round(b.top + box.height / 2);
@@ -192,6 +200,6 @@ function sideOf(g) { return getComputedStyle(g.el).direction === 'rtl' ? -1 : 1;
 
 /* Scrolls until a day is a quarter of the way in, or `at` of it. */
 function showDay(g, day, behavior, at) {
-    const room = g.el.clientWidth - g.table.getBoundingClientRect().width;
+    const room = g.el.clientWidth - boxOf(g, g.table).width;
     g.el.scrollTo({ left: sideOf(g) * Math.max(0, (day - g.from) * g.day - room * (at ?? 0.25)), behavior });
 }

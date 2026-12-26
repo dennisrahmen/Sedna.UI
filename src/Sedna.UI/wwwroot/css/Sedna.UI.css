@@ -10233,6 +10233,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     scroll-padding-block: var(--gantt-head) var(--space-4);
     scroll-padding-inline: calc(var(--gantt-list-size) + var(--space-4)) var(--space-4);
 }
+.gantt--flush { border: none; border-radius: 0; }
 .gantt[data-gantt-scale="day"] { --gantt-day: 2.25rem; }
 .gantt[data-gantt-scale="month"] { --gantt-day: 0.3125rem; }
 .gantt[data-gantt-state="ready"] { display: grid; grid-template-columns: max-content max-content; align-items: start; }
@@ -10339,6 +10340,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 .gantt-bar:not([data-gantt-measured]) { background: var(--gantt-bar); }
 .gantt-bar:hover { box-shadow: var(--shadow-tip); }
+.gantt-bar:active { box-shadow: var(--shadow-float); }
 .gantt-bar:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
 .gantt-bar:not([data-gantt-fixed]) { cursor: grab; }
 .gantt[data-gantt-edit] .gantt-bar:focus { touch-action: none; }
@@ -18946,7 +18948,7 @@ button.cal-mark,
 .page-banner:is(.page-banner--brand, .page-banner--go, .page-banner--warn, .page-banner--danger, .page-banner--info, .page-banner--secret) { background: var(--tone-bg); border-block-end-color: var(--tone-border); }
 .page-banner:is(.page-banner--brand, .page-banner--go, .page-banner--warn, .page-banner--danger, .page-banner--info, .page-banner--secret) .page-banner-body a:not(:is(.btn, .btn-bare)) { color: inherit; text-decoration: underline; }
 .chip:is(.chip--brand, .chip--go, .chip--warn, .chip--danger, .chip--info, .chip--secret, .chip--cyan, .chip--orange, .chip--teal) { background: var(--tone-bg); border-color: var(--tone-fg); color: var(--tone-fg); }
-.gantt-bar:is(.gantt-bar--brand, .gantt-bar--go, .gantt-bar--warn, .gantt-bar--danger, .gantt-bar--info, .gantt-bar--secret, .gantt-bar--cyan, .gantt-bar--orange, .gantt-bar--teal) { --gantt-bar: var(--tone-solid); --gantt-bar-tint: var(--tone-bg); --gantt-bar-edge: var(--tone-solid-edge); }
+.gantt-bar:is(.gantt-bar--brand, .gantt-bar--go, .gantt-bar--warn, .gantt-bar--danger, .gantt-bar--info, .gantt-bar--secret, .gantt-bar--cyan, .gantt-bar--orange, .gantt-bar--teal) { --gantt-bar: var(--tone-solid); --gantt-bar-tint: var(--tone-bg); --gantt-bar-edge: var(--tone-fg); }
 .ribbon:is(.ribbon--brand, .ribbon--go, .ribbon--warn, .ribbon--danger, .ribbon--info, .ribbon--secret, .ribbon--cyan, .ribbon--orange, .ribbon--teal, .ribbon--muted) { --ribbon-bg: var(--tone-solid); color: var(--tone-on-solid); }
 .count-badge:is(.count-badge--brand, .count-badge--go, .count-badge--warn, .count-badge--danger, .count-badge--info, .count-badge--secret, .count-badge--cyan, .count-badge--orange, .count-badge--teal, .count-badge--muted) { background: var(--tone-solid); color: var(--tone-on-solid); }
 .stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .stat--secret) { background: var(--tone-bg); border-color: var(--tone-border); }

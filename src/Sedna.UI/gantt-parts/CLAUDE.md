@@ -27,5 +27,6 @@ exports.
 - **The table is the plan.** Nothing is written to a row: a change is an event, and the app's render is the truth.
 - **A date is a whole day**, a number since 1970. No local time but to find today.
 - **What a pointer does, a key does and a button does**, through `act` and `press`.
+- **A box is measured with `boxOf` and a pointer is divided by `g.zoom`**, so a plan under a CSS zoom is exact.
 - **A place along the axis is `inset-inline-start`**, and a pointer's or a scroll's way goes through `sideOf`.
 - **No word of text** but the table's own and dates written by `Intl`; `textContent` only.

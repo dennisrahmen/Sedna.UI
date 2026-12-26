@@ -13,6 +13,7 @@
        </table>
      </div>
 
+   `.gantt--flush` in a card's body, whose frame it is then in.
    In a narrow place the table keeps its first column. A bar takes a tone from its row's
    `data-gantt-tone`: --brand --go --warn --danger --info --secret --cyan --orange --teal.
 
@@ -45,6 +46,8 @@
     scroll-padding-block: var(--gantt-head) var(--space-4);
     scroll-padding-inline: calc(var(--gantt-list-size) + var(--space-4)) var(--space-4);
 }
+/* In a card of its own, the card is the frame. */
+.gantt--flush { border: none; border-radius: 0; }
 .gantt[data-gantt-scale="day"] { --gantt-day: 2.25rem; }
 .gantt[data-gantt-scale="month"] { --gantt-day: 0.3125rem; }
 .gantt[data-gantt-state="ready"] { display: grid; grid-template-columns: max-content max-content; align-items: start; }
@@ -163,6 +166,7 @@
 }
 .gantt-bar:not([data-gantt-measured]) { background: var(--gantt-bar); }
 .gantt-bar:hover { box-shadow: var(--shadow-tip); }
+.gantt-bar:active { box-shadow: var(--shadow-float); }
 .gantt-bar:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
 .gantt-bar:not([data-gantt-fixed]) { cursor: grab; }
 .gantt[data-gantt-edit] .gantt-bar:focus { touch-action: none; }

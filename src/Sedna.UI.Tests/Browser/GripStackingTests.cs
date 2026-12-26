@@ -77,7 +77,7 @@ public class GripStackingTests : ScriptTestBase
 
     // A grip that is a tier 3 surface's own, ordered inside that surface's frame by its own
     // documented values, is not one an app positions anything beside.
-    private static readonly string[] Surfaces = ["graph-minimap"];
+    private static readonly string[] Surfaces = ["graph-minimap", "gantt-grip", "gantt-knob"];
 
     /// <summary>
     /// Every class the stylesheet gives a resize or a grab cursor: what the reader takes hold of.

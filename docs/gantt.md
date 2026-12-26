@@ -93,4 +93,6 @@ bar move: write the sentence with `{task}`, `{start}`, `{end}` and `{progress}`.
 | `--gantt-bar`, `--gantt-bar-tint`, `--gantt-bar-edge` | A bar without a tone: what is done, what is left, and its edge |
 | `--gantt-height` | The most the plan is high before it scrolls inside; `none` by default |
 
+`.gantt--flush` takes the plan's own frame away, for one that fills a card.
+
 On a page written from right to left the days run from right to left. Months are written in the page's language.

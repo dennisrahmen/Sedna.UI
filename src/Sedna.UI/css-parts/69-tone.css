@@ -255,8 +255,8 @@
 /* A chip is a control, so its edge is its ink, as a toned button's is. */
 .chip:is(.chip--brand, .chip--go, .chip--warn, .chip--danger, .chip--info, .chip--secret, .chip--cyan, .chip--orange, .chip--teal) { background: var(--tone-bg); border-color: var(--tone-fg); color: var(--tone-fg); }
 
-/* A Gantt chart's bar: what is done in the solid, the rest in the tint (58-gantt.css). */
-.gantt-bar:is(.gantt-bar--brand, .gantt-bar--go, .gantt-bar--warn, .gantt-bar--danger, .gantt-bar--info, .gantt-bar--secret, .gantt-bar--cyan, .gantt-bar--orange, .gantt-bar--teal) { --gantt-bar: var(--tone-solid); --gantt-bar-tint: var(--tone-bg); --gantt-bar-edge: var(--tone-solid-edge); }
+/* A Gantt chart's bar: what is done in the solid, the rest in the tint, the edge in the ink (58-gantt.css). */
+.gantt-bar:is(.gantt-bar--brand, .gantt-bar--go, .gantt-bar--warn, .gantt-bar--danger, .gantt-bar--info, .gantt-bar--secret, .gantt-bar--cyan, .gantt-bar--orange, .gantt-bar--teal) { --gantt-bar: var(--tone-solid); --gantt-bar-tint: var(--tone-bg); --gantt-bar-edge: var(--tone-fg); }
 
 /* A corner ribbon and a corner count are filled by nature, as a toast's edge is its tone's solid:
    the tone modifier alone gives the fill, and they take no emphasis modifier. */

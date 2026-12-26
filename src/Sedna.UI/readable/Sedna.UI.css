@@ -17643,6 +17643,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
        </table>
      </div>
 
+   `.gantt--flush` in a card's body, whose frame it is then in.
    In a narrow place the table keeps its first column. A bar takes a tone from its row's
    `data-gantt-tone`: --brand --go --warn --danger --info --secret --cyan --orange --teal.
 
@@ -17675,6 +17676,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     scroll-padding-block: var(--gantt-head) var(--space-4);
     scroll-padding-inline: calc(var(--gantt-list-size) + var(--space-4)) var(--space-4);
 }
+/* In a card of its own, the card is the frame. */
+.gantt--flush { border: none; border-radius: 0; }
 .gantt[data-gantt-scale="day"] { --gantt-day: 2.25rem; }
 .gantt[data-gantt-scale="month"] { --gantt-day: 0.3125rem; }
 .gantt[data-gantt-state="ready"] { display: grid; grid-template-columns: max-content max-content; align-items: start; }
@@ -17793,6 +17796,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 .gantt-bar:not([data-gantt-measured]) { background: var(--gantt-bar); }
 .gantt-bar:hover { box-shadow: var(--shadow-tip); }
+.gantt-bar:active { box-shadow: var(--shadow-float); }
 .gantt-bar:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
 .gantt-bar:not([data-gantt-fixed]) { cursor: grab; }
 .gantt[data-gantt-edit] .gantt-bar:focus { touch-action: none; }
@@ -31555,8 +31559,8 @@ button.cal-mark,
 /* A chip is a control, so its edge is its ink, as a toned button's is. */
 .chip:is(.chip--brand, .chip--go, .chip--warn, .chip--danger, .chip--info, .chip--secret, .chip--cyan, .chip--orange, .chip--teal) { background: var(--tone-bg); border-color: var(--tone-fg); color: var(--tone-fg); }
 
-/* A Gantt chart's bar: what is done in the solid, the rest in the tint (58-gantt.css). */
-.gantt-bar:is(.gantt-bar--brand, .gantt-bar--go, .gantt-bar--warn, .gantt-bar--danger, .gantt-bar--info, .gantt-bar--secret, .gantt-bar--cyan, .gantt-bar--orange, .gantt-bar--teal) { --gantt-bar: var(--tone-solid); --gantt-bar-tint: var(--tone-bg); --gantt-bar-edge: var(--tone-solid-edge); }
+/* A Gantt chart's bar: what is done in the solid, the rest in the tint, the edge in the ink (58-gantt.css). */
+.gantt-bar:is(.gantt-bar--brand, .gantt-bar--go, .gantt-bar--warn, .gantt-bar--danger, .gantt-bar--info, .gantt-bar--secret, .gantt-bar--cyan, .gantt-bar--orange, .gantt-bar--teal) { --gantt-bar: var(--tone-solid); --gantt-bar-tint: var(--tone-bg); --gantt-bar-edge: var(--tone-fg); }
 
 /* A corner ribbon and a corner count are filled by nature, as a toast's edge is its tone's solid:
    the tone modifier alone gives the fill, and they take no emphasis modifier. */

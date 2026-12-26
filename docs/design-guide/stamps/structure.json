@@ -156,7 +156,7 @@
     "src/Sedna.UI/css-parts/55-actions-fold.css": "d0cb5ef6aff7f429",
     "src/Sedna.UI/css-parts/55-page-structure.css": "c480910b0e55a712",
     "src/Sedna.UI/css-parts/56-page-head-hero.css": "4f55132e035250ec",
-    "src/Sedna.UI/css-parts/69-tone.css": "8c762dfbcb51e3f6",
+    "src/Sedna.UI/css-parts/69-tone.css": "018befe31a52bf93",
     "src/Sedna.UI/js-parts/10-settings.js": "546c57a1ea1a2840",
     "src/Sedna.UI/js-parts/42-surfaces.js": "bb4362eb6cf754ca"
   },
@@ -197,7 +197,7 @@
     "src/Sedna.UI/css-parts/52-avatar.css": "4b1c21cf4c1fbce5",
     "src/Sedna.UI/css-parts/60-lists.css": "b472c2fd9b34ae75",
     "src/Sedna.UI/css-parts/69-timeline.css": "57bab1ef164fcc22",
-    "src/Sedna.UI/css-parts/69-tone.css": "8c762dfbcb51e3f6"
+    "src/Sedna.UI/css-parts/69-tone.css": "018befe31a52bf93"
   },
   "/tree": {
     "src/Sedna.UI.Catalogue/Components/Pages/Tree.razor": "6f5ddf947ac944b6",

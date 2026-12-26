@@ -156,14 +156,15 @@ function down(g, e) {
     if (!mode) return;
     bar.focus({ preventScroll: true });
     e.preventDefault();
+    g.zoom = window.sednaUi._.zoomOf(g.el);
     try { bar.setPointerCapture(e.pointerId); } catch (x) { /* followed without capture */ }
-    g.drag = { id: e.pointerId, bar, mode, before: { ...t }, values: null, x: e.clientX, y: e.clientY, from: e.clientX, scroll: g.el.scrollLeft, moved: false, frame: 0, over: null };
+    g.drag = { id: e.pointerId, bar, mode, before: { ...t }, values: null, x: e.clientX / g.zoom, y: e.clientY / g.zoom, from: e.clientX / g.zoom, scroll: g.el.scrollLeft, moved: false, frame: 0, over: null };
 }
 
 function move(g, e) {
     const d = g.drag;
     if (!d || e.pointerId !== d.id) return;
-    [d.x, d.y] = [e.clientX, e.clientY];
+    [d.x, d.y] = [e.clientX / g.zoom, e.clientY / g.zoom];
     if (!d.moved) {
         if (Math.abs(d.x - d.from) < 4 && d.mode !== 'link') return;
         d.moved = true;
@@ -180,7 +181,7 @@ function follow(g) {
     if (d.mode === 'link') { aim(g); return; }
     const px = side * (d.x - d.from + g.el.scrollLeft - d.scroll);
     if (d.mode === 'progress') {
-        const [x, size] = placeOf(g, d.before), box = g.chart.getBoundingClientRect();
+        const [x, size] = placeOf(g, d.before), box = boxOf(g, g.chart);
         const at = side > 0 ? d.x - box.left : box.right - d.x;
         d.values = changed(d.before, { progress: Math.round((at - x) / size * 20) * 5 });
     } else {
@@ -204,7 +205,7 @@ function follow(g) {
 
 /* A link on its way to the task under the pointer. */
 function aim(g) {
-    const d = g.drag, box = g.chart.getBoundingClientRect(), from = d.before;
+    const d = g.drag, box = boxOf(g, g.chart), from = d.before;
     const [x, size] = placeOf(g, from), y = g.bars.get(from.id).middle;
     const at = sideOf(g) > 0 ? d.x - box.left : box.right - d.x;
     if (!d.line) {
@@ -213,7 +214,7 @@ function aim(g) {
         g.links.append(d.line);
     }
     d.line.setAttribute('d', `M${x + size} ${y}L${at} ${d.y - box.top}`);
-    const under = document.elementFromPoint(d.x, d.y), row = under && under.closest('.gantt-row');
+    const under = document.elementFromPoint(d.x * g.zoom, d.y * g.zoom), row = under && under.closest('.gantt-row');
     const bar = row && g.chart.contains(row) ? row.querySelector('.gantt-bar') : null;
     const over = bar && canLink(g, from.id, bar.__sednaGanttTask) ? bar : null;
     if (over === d.over) return;
@@ -227,7 +228,7 @@ function roll(g) {
     const d = g.drag;
     if (!d) return;
     d.frame = requestAnimationFrame(() => roll(g));
-    const box = g.el.getBoundingClientRect(), list = g.table.getBoundingClientRect().width, ltr = sideOf(g) > 0;
+    const box = boxOf(g, g.el), list = boxOf(g, g.table).width, ltr = sideOf(g) > 0;
     const left = box.left + (ltr ? list : 0), right = box.right - (ltr ? 0 : list), before = g.el.scrollLeft;
     if (d.x > right - 24) g.el.scrollLeft += 8;
     else if (d.x < left + 24) g.el.scrollLeft -= 8;

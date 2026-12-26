@@ -4238,6 +4238,9 @@
     },
     "gantt": {
       "family": "gantt",
+      "variants": [
+        "gantt--flush"
+      ],
       "attributes": [
         ":not([data-gantt-state=\"ready\"])",
         "[data-gantt-dragging=\"link\"]",
@@ -4251,6 +4254,9 @@
       "combinedWith": [
         "sedna-col"
       ]
+    },
+    "gantt--flush": {
+      "family": "gantt"
     },
     "gantt-arrow": {
       "family": "gantt-arrow",
@@ -4286,6 +4292,7 @@
         "[data-gantt-source]"
       ],
       "pseudoClasses": [
+        ":active",
         ":focus",
         ":focus-visible",
         ":hover"

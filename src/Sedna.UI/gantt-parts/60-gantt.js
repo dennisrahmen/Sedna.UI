@@ -45,7 +45,7 @@ function attach(el) {
     links.setAttribute('class', 'gantt-links');
     const g = {
         el, table, chart, links, tasks: new Map(), bars: new Map(), held: new Map(), current: null, linkFrom: null,
-        drag: null, day: 0, cleanups: [], disposed: false,
+        drag: null, day: 0, zoom: 1, cleanups: [], disposed: false,
         handle: {
             element: el,
             /** Scrolls to today, when the plan reaches it. */
@@ -60,7 +60,7 @@ function attach(el) {
     on(chart, 'pointerdown', down);
     on(chart, 'pointermove', move);
     on(chart, 'pointerup', up);
-    on(chart, 'pointercancel', () => { if (g.drag) cancel(g); });
+    on(chart, 'pointercancel', (c, e) => { if (c.drag && e.pointerId === c.drag.id) cancel(c); });
     on(chart, 'click', click);
     // A screen reader puts the focus on any bar, not only the one Tab reaches.
     on(chart, 'focusin', (c, e) => { const bar = e.target.closest('.gantt-bar'); if (bar) setCurrent(c, bar.__sednaGanttTask, false); });
