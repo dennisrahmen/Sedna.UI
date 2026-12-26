@@ -288,6 +288,10 @@ internal static class CataloguePages
             "A signature drawn with a mouse, pen or finger, posted from the app's field, beside a typed name.",
             "signature sign pad canvas draw ink stroke pen touch handwriting e-signature form-signature form-signature-pad form-signature-hint form-signature-actions data-signature undo clear svg path proof of delivery typed name",
             Section: MoreInputs),
+        new("/form-crop", Forms, "Picture crop", "ri-crop-line",
+            "The part of a picture that is kept, chosen with a frame over it and posted as numbers.",
+            "crop picture image photo avatar profile cut trim area frame handles resize move ratio square round circle form-crop form-crop--round form-crop-stage form-crop-frame form-crop-actions data-crop data-crop-ratio data-crop-min data-crop-value data-crop-action form-crop-shade form-crop-handle",
+            Section: MoreInputs),
 
         new("/table", Data, "Tables", "ri-table-line",
             "One class on the table, plus sticky headers, sorting, pinned columns and a stacked layout.",

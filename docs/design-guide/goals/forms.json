@@ -550,5 +550,17 @@
     ],
     "how": "A .form-signature frame with data-signature: the pad, the app's hint, undo and clear buttons, and an input[data-signature-value] the form posts as SVG path data. A typed full name beside it signs as well, for every reader who cannot draw.",
     "avoid": "A pad as the only way to sign, which nobody using a keyboard, a screen reader or voice control can use."
+  },
+  {
+    "id": "crop-a-picture",
+    "goal": "Let the user choose which part of a picture is kept",
+    "phrases": [ "crop an image", "image cropper", "crop a profile picture", "avatar crop", "select an area of a picture" ],
+    "answer": [
+      { "page": "/form-crop#picture-for-a-profile", "role": "primary" },
+      { "page": "/form-crop#area-in-blazor", "role": "part" },
+      { "page": "/form-file#dropzone-and-file-list", "role": "part" }
+    ],
+    "how": "A .form-crop with data-crop around the picture and its .form-crop-frame, data-crop-ratio for a fixed shape, and an input[data-crop-value] that posts x,y,width,height in the picture's own pixels. The app checks the numbers and cuts the file.",
+    "avoid": "A frame that can only be dragged: write the data-crop-action buttons too, for a reader who cannot drag."
   }
 ]

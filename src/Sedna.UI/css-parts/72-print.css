@@ -146,9 +146,11 @@
     .code-block { break-inside: auto; }
     /* A PDF frame has nothing to print — the document prints from its own viewer. */
     .pdf-frame { display: none; }
-    /* A signature prints as signed, without the buttons that changed it; a QR code
+    /* A signature prints as signed and a crop as chosen, without what changed them; a QR code
        prints whole, never split across two pages. */
-    .form-signature-actions { display: none; }
+    .form-signature-actions,
+    .form-crop-actions,
+    .form-crop-handle { display: none; }
     .qr { break-inside: avoid; }
 
     /* Headings should not be the last line on a page. */

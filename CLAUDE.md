@@ -122,7 +122,7 @@ Edit `src/Sedna.UI/css-parts/*.css`, `js-parts/*.js` or a surface's `<name>-part
 `build/bundle-css.sh` / `build/bundle-js.sh`. Never edit `wwwroot/css/Sedna.UI.css`,
 `wwwroot/js/Sedna.UI.js` or a surface's module under `wwwroot/js/` — `Sedna.UI.graph.js`,
 `Sedna.UI.editor.js`, `Sedna.UI.orb.js`, `Sedna.UI.chart.js`, `Sedna.UI.qr.js`,
-`Sedna.UI.signature.js` — nor anything under `readable/`. All are generated, and a test fails if a
+`Sedna.UI.signature.js`, `Sedna.UI.crop.js` — nor anything under `readable/`. All are generated, and a test fails if a
 bundle and its parts disagree.
 
 Each bundler writes two copies: `src/Sedna.UI/readable/<name>`, every comment kept, which ships in the
@@ -302,7 +302,7 @@ client honouring the read-only hint calls these without prompting. Its rules are
   committed**. Run it after cloning and after fetching a tag.
 - **A directory's own `CLAUDE.md` holds the rules that apply only inside it.** Read it before adding a file
   there: `css-parts/`, `js-parts/`, `graph-parts/`, `editor-parts/`, `chart-parts/`, `orb-parts/`, `qr-parts/`,
-  `signature-parts/` and `src/Sedna.UI.Catalogue/`.
+  `signature-parts/`, `crop-parts/` and `src/Sedna.UI.Catalogue/`.
 
 Keep `README.md` short — hero, badges, the three-tier summary, versioning, licence, links into `docs/`.
 Detail belongs in `docs/`.
@@ -365,7 +365,7 @@ one. What it means while editing:
   gone. A new shipped surface registers with it; it does not write a second one.
 
 Each surface has a reference in `docs/` — `graph.md`, `charts.md`, `editor.md`, `orb.md`, `qr.md`,
-`signature.md` — and a guide in its `<name>-parts/CLAUDE.md`. In all of them **the keyboard is not
+`signature.md`, `crop.md` — and a guide in its `<name>-parts/CLAUDE.md`. In all of them **the keyboard is not
 optional**: a change that leaves something unreachable without a pointer is a regression.
 
 ## Naming

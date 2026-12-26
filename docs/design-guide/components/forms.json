@@ -17,7 +17,7 @@
       { "text": "The fields of one record, only read", "instead": "/card#key-value-rows" }
     ],
     "goals": [ "fill-in-a-form", "group-settings-in-boxes", "keep-save-in-reach", "enter-a-short-text", "write-a-longer-text", "take-the-main-action", "create-or-edit-a-record", "change-settings", "edit-in-a-dialog", "write-formatted-text" ],
-    "stamp": "6d18fb876a632e63"
+    "stamp": "e410adffa4f851ae"
   },
   {
     "page": "/form-validation",
@@ -69,7 +69,7 @@
       { "text": "Saving the cells edited in a table", "instead": "/table-editing" }
     ],
     "goals": [ "keep-unsaved-work", "keep-save-in-reach", "edit-cells-in-place", "create-or-edit-a-record", "change-settings" ],
-    "stamp": "32463d67277791b7"
+    "stamp": "2237a414506c7562"
   },
   {
     "page": "/form-text",
@@ -257,8 +257,8 @@
       { "text": "Files already stored, to open or download", "instead": "/files#file-list" },
       { "text": "Reordering items by dragging", "instead": "/drag-drop" }
     ],
-    "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads", "import-a-file" ],
-    "stamp": "3c04be846efcbada"
+    "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads", "crop-a-picture", "import-a-file" ],
+    "stamp": "7b4d8a9f812060a5"
   },
   {
     "page": "/form-numeric",
@@ -304,5 +304,20 @@
     ],
     "goals": [ "sign-by-hand" ],
     "stamp": "15c2af4c469f9bd6"
+  },
+  {
+    "page": "/form-crop",
+    "useFor": "Choosing the part of a picture that is kept, with a frame that is moved and resized over it, and posting it as numbers the app cuts by.",
+    "combineWith": [
+      { "page": "/form-file#dropzone-and-file-list", "how": "The dropzone takes the picture; the crop shows once it has arrived." },
+      { "page": "/modal", "how": "In a dialog over the settings page, with Cancel and Use this picture in its footer." },
+      { "page": "/avatar", "how": "The round frame shows the circle the avatar will be." }
+    ],
+    "notFor": [
+      { "text": "Showing a picture in a fixed shape", "instead": "/media" },
+      { "text": "Uploading the picture", "instead": "/form-file" }
+    ],
+    "goals": [ "crop-a-picture" ],
+    "stamp": "ffdca66996464ae4"
   }
 ]

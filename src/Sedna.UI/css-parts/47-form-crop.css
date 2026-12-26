@@ -1,0 +1,143 @@
+/* ── Picture crop ─────────────────────────────────────────────────────────────
+   Choosing the part of a picture that is kept. A tier 3 surface (docs/surfaces.md,
+   docs/crop.md): the app writes the picture, the frame and its name, the buttons and the
+   field; the library's module draws the shade and the handles, and writes the area to the
+   field in the picture's own pixels.
+
+     <div class="form-crop" data-crop data-crop-ratio="1">
+       <div class="form-crop-stage" data-crop-stage>
+         <img src="…" alt="The picture you chose">
+         <div class="form-crop-frame" data-crop-frame aria-label="Part of the picture that is kept"></div>
+       </div>
+       <input type="hidden" name="area" data-crop-value>
+       <div class="form-crop-actions">…the app's buttons…</div>
+     </div>
+
+   ── Variants ──
+   .form-crop--round   the frame is a circle: a picture shown round. The area is still its square
+
+   ── Tokens ──
+   --crop-height   the tallest the picture is shown
+   --crop-shade    what lies over the part that is not kept
+   --crop-line     the frame's line and handles
+
+   ── Without the script ──
+   The picture alone. The app keeps all of it when the field is empty.
+   ─────────────────────────────────────────────────────────────────────────── */
+.form-crop {
+    --crop-height: 26rem;
+    --crop-shade: var(--media-scrim);
+    --crop-line: var(--on-media);
+    --crop-handle: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+/* As large as the picture, whose left is left in every language. */
+.form-crop-stage {
+    /* Where the frame is, written by the script. */
+    --crop-x: 0%;
+    --crop-y: 0%;
+    --crop-w: 100%;
+    --crop-h: 100%;
+    direction: ltr;
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.form-crop-stage > img {
+    display: block;
+    /* Over the picture's own width and height attributes, or one limit would squeeze it. */
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    max-block-size: var(--crop-height);
+    border-radius: var(--radius-small);
+}
+
+.form-crop-shade {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    pointer-events: none;
+}
+.form-crop-shade::before,
+.form-crop-frame {
+    position: absolute;
+    inset-inline-start: var(--crop-x);
+    inset-block-start: var(--crop-y);
+    inline-size: var(--crop-w);
+    block-size: var(--crop-h);
+}
+.form-crop-shade::before {
+    content: "";
+    box-shadow: 0 0 0 100vmax var(--crop-shade);
+}
+
+/* Over the shade, which the script adds after it. */
+.form-crop-frame {
+    z-index: 1;
+    cursor: move;
+    touch-action: none;
+    outline-offset: var(--space-1);
+}
+.form-crop:not([data-crop-state="ready"]) .form-crop-frame { visibility: hidden; }
+/* A light line inside a dark one, so that it shows on any picture. */
+.form-crop-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--crop-line);
+    box-shadow: 0 0 0 1px var(--crop-shade), inset 0 0 0 1px var(--crop-shade);
+    pointer-events: none;
+}
+.form-crop--round .form-crop-shade::before,
+.form-crop--round .form-crop-frame::before { border-radius: 50%; }
+
+/* The handle is larger than its mark, which is a square on the frame's line. */
+.form-crop-handle {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: var(--crop-handle);
+    block-size: var(--crop-handle);
+    translate: -50% -50%;
+}
+.form-crop-handle::before {
+    content: "";
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background: var(--crop-line);
+    border-radius: var(--radius-small);
+    box-shadow: 0 0 0 1px var(--crop-shade);
+}
+.form-crop-handle[data-crop-edge*="n"] { inset-block-start: 0; }
+.form-crop-handle[data-crop-edge*="s"] { inset-block-start: 100%; }
+.form-crop-handle[data-crop-edge*="w"] { inset-inline-start: 0; }
+.form-crop-handle[data-crop-edge*="e"] { inset-inline-start: 100%; }
+.form-crop-handle:is([data-crop-edge="n"], [data-crop-edge="s"]) { inset-inline-start: 50%; cursor: ns-resize; }
+.form-crop-handle:is([data-crop-edge="e"], [data-crop-edge="w"]) { inset-block-start: 50%; cursor: ew-resize; }
+.form-crop-handle:is([data-crop-edge="nw"], [data-crop-edge="se"]) { cursor: nwse-resize; }
+.form-crop-handle:is([data-crop-edge="ne"], [data-crop-edge="sw"]) { cursor: nesw-resize; }
+/* A fixed shape is resized from its corners. */
+.form-crop[data-crop-ratio]:not([data-crop-ratio=""]) .form-crop-handle:is([data-crop-edge="n"], [data-crop-edge="e"], [data-crop-edge="s"], [data-crop-edge="w"]) { display: none; }
+
+@media (pointer: coarse) {
+    .form-crop { --crop-handle: 2rem; }
+}
+
+.form-crop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* Locked: the area is shown, a finger scrolls the page, and there is nothing to hold. */
+.form-crop-stage[data-crop-locked] .form-crop-frame { cursor: default; touch-action: auto; }
+.form-crop-stage[data-crop-locked] .form-crop-handle { display: none; }

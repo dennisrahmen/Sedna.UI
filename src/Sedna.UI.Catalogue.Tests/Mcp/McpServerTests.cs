@@ -136,6 +136,6 @@ public class McpServerTests(CatalogueAppFixture app)
         _ = new CatalogueIndex(environment);
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
-        Assert.True(allocated < 300_000_000, $"Building the index allocates {allocated:N0} bytes.");
+        Assert.True(allocated < 200_000_000, $"Building the index allocates {allocated:N0} bytes.");
     }
 }

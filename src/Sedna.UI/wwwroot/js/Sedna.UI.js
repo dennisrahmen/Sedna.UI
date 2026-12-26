@@ -11792,6 +11792,14 @@ window.sednaUi = window.sednaUi || {};
     });
 })(window.sednaUi);
 (function (ui) {
+    ui._.surface({
+        name: 'crop',
+        selector: '[data-crop]',
+        module: 'Sedna.UI.crop.js',
+        eager: 'data-crop-eager'
+    });
+})(window.sednaUi);
+(function (ui) {
     var config = ui._.config;
     ui.requestNotify = function () {
         try {
