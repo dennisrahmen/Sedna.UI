@@ -364,8 +364,10 @@ map with locations | absent:map
 gantt chart | absent:gantt
 gantt chart with dependencies | absent:gantt
 pivot table | absent:pivot-table
-barcode | absent:barcode
-scan a barcode | absent:barcode
+barcode | /barcode
+ean code | /barcode
+code 128 | /barcode
+scan a barcode | absent:barcode-scanner
 code editor | absent:code-editor
 watermark | absent:watermark
 radar chart | absent:other-charts

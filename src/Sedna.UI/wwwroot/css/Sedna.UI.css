@@ -11796,6 +11796,55 @@ html { --group-head-h: 2rem; }
 }
 }
 @layer sedna.paint {
+.barcode {
+    --barcode-module: 2px;
+    --barcode-height: 4rem;
+    --barcode-quiet: 11;
+    --barcode-ink: var(--slate-900);
+    --barcode-paper: var(--white);
+    --barcode-modules: 95;
+    --barcode-margin: calc(4 * var(--barcode-module));
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: calc((var(--barcode-modules) + 2 * var(--barcode-quiet)) * var(--barcode-module));
+    max-inline-size: 100%;
+    block-size: calc(var(--barcode-height) + 2 * var(--barcode-margin));
+    vertical-align: middle;
+    background: var(--barcode-paper);
+    border-radius: var(--radius-small);
+}
+.barcode > svg {
+    --barcode-gap: calc(100% * var(--barcode-quiet) / (var(--barcode-modules) + 2 * var(--barcode-quiet)));
+    --barcode-side: calc(100% - 2 * var(--barcode-gap));
+    position: absolute;
+    inset-block: var(--barcode-margin);
+    inset-inline-start: var(--barcode-gap);
+    inline-size: var(--barcode-side);
+    block-size: var(--barcode-height);
+    fill: var(--barcode-ink);
+}
+.barcode--sm { --barcode-module: 1px; --barcode-height: 2.5rem; }
+.barcode--lg { --barcode-module: 3px; --barcode-height: 6rem; }
+.barcode-figure {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    max-inline-size: 100%;
+    margin: 0;
+}
+.barcode-caption {
+    max-inline-size: 100%;
+    color: var(--fg-soft);
+    font-family: var(--font-mono);
+    font-size-adjust: 0.52;
+    font-size: var(--text-3);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+}
+@layer sedna.paint {
 .carousel {
     --carousel-per-view: 1;
     --carousel-peek: 0px;
@@ -18937,7 +18986,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-range--hue,
     .form-range--alpha,
     .form-color-preview { forced-color-adjust: none; }
-    .qr { forced-color-adjust: none; }
+    .qr,
+    .barcode { forced-color-adjust: none; }
     .btn.btn--solid,
     .fab,
     .badge.badge--solid,
@@ -19096,7 +19146,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-signature-actions,
     .form-crop-actions,
     .form-crop-handle { display: none; }
-    .qr { break-inside: avoid; }
+    .qr,
+    .barcode { break-inside: avoid; }
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
 }
 .progress,

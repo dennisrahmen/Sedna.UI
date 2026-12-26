@@ -11742,6 +11742,17 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     ui._.surface({
+        name: 'barcode',
+        selector: '[data-barcode]',
+        module: 'Sedna.UI.barcode.js',
+        eager: 'data-barcode-eager',
+        found: function (el) {
+            if (!el.hasAttribute('role')) el.setAttribute('role', 'img');
+        }
+    });
+})(window.sednaUi);
+(function (ui) {
+    ui._.surface({
         name: 'crop',
         selector: '[data-crop]',
         module: 'Sedna.UI.crop.js',

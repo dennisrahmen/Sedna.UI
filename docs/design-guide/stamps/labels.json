@@ -20,7 +20,7 @@
     "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7",
     "src/Sedna.UI/css-parts/60-lists.css": "b472c2fd9b34ae75",
     "src/Sedna.UI/css-parts/69-tone.css": "95e1c972c42676ef",
-    "src/Sedna.UI/css-parts/71-forced-colors.css": "65f689b013b05f55"
+    "src/Sedna.UI/css-parts/71-forced-colors.css": "29932b050920dba2"
   },
   "/badge": {
     "src/Sedna.UI.Catalogue/Components/Pages/Badge.razor": "d73f7dbbd55b7bbc",

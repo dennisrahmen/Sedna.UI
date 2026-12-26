@@ -13,8 +13,8 @@ public class ColourSourceTests
         @"var\(\s*--(?:(?:slate|coral|orbit|sky|navy|green|amber|crimson|violet|cyan|orange|teal|indigo)-\d+|base|brand|accent|info|go|warn|danger|secret|indigo|lum|spare|ink|(?:lift|sink|vivid)-[a-z0-9]+)(?:-in)?\s*[,)]",
         RegexOptions.Compiled);
 
-    /// <summary>The QR code's ink is a colour of its own, read from a ramp so a code stays dark on every theme.</summary>
-    private const string Exception = "62-qr.css";
+    /// <summary>A QR code's and a barcode's ink are colours of their own, read from a ramp so a code stays dark on every theme.</summary>
+    private static readonly string[] Exceptions = ["62-qr.css", "62-barcode.css"];
 
     [Fact]
     public void No_component_part_reads_a_palette_step_or_a_main_colour()
@@ -24,7 +24,7 @@ public class ColourSourceTests
         {
             var name = Path.GetFileName(file);
             // 00 to 04 are the palette and the tokens: where a role is worked out from a step.
-            if (name.Length < 2 || string.CompareOrdinal(name[..2], "05") < 0 || name == Exception) continue;
+            if (name.Length < 2 || string.CompareOrdinal(name[..2], "05") < 0 || Exceptions.Contains(name)) continue;
 
             var css = Assets.StripComments(File.ReadAllText(file));
             foreach (Match m in Palette.Matches(css))

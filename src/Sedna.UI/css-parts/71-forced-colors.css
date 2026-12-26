@@ -363,9 +363,10 @@
     .form-range--hue,
     .form-range--alpha,
     .form-color-preview { forced-color-adjust: none; }
-    /* A QR code is read by a camera, not the reader: it keeps its dark ink on light paper,
+    /* A QR code or a barcode is read by a camera, not the reader: it keeps its dark ink on light paper,
        as an image does, or a dark palette would invert it into a code few cameras read. */
-    .qr { forced-color-adjust: none; }
+    .qr,
+    .barcode { forced-color-adjust: none; }
     /* A solid fill and its label. A label on a fill is a pair, and forced colours paints the
        two on separate terms: the label keeps the system colour it names while the fill is
        taken for Canvas, so HighlightText lands on Canvas and the words are gone. Every rule

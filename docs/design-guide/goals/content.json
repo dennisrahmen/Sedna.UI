@@ -248,6 +248,17 @@
     "avoid": "A code with nothing beside it, which a reader without a camera or a screen reader cannot use at all."
   },
   {
+    "id": "show-a-barcode",
+    "goal": "Let the user scan a number from the screen or a printed label",
+    "phrases": [ "barcode", "barcode generator", "ean code", "code 128", "product barcode", "shipping label", "print a barcode" ],
+    "answer": [
+      { "page": "/barcode#number-on-a-label", "role": "primary" },
+      { "page": "/barcode#product-number", "role": "part" }
+    ],
+    "how": "A .barcode with the number in data-barcode and an aria-label saying what it is of, over a .barcode-caption with the number written out. A product's number takes data-barcode-type=\"ean\".",
+    "avoid": "A barcode with no number under it: when the scanner fails, there is nothing to type."
+  },
+  {
     "id": "download-a-qr-code",
     "goal": "Let the user save a scannable code from the page as a picture for a sign, a label or a document",
     "phrases": [ "download a qr", "save a qr as a picture", "qr png", "qr svg", "print a qr", "qr with a logo", "wifi qr", "vcard qr", "qr image" ],

@@ -45,7 +45,7 @@ server is `{ "type": "http", "url": "https://www.sedna-ui.com/mcp" }`.
 | You need a colour, a size or a gap | `get_tokens` |
 | **You finished a page** | `check_markup` with the whole markup, and fix what it lists. |
 | You upgrade the package | `get_changes` with the version you come from. |
-| You need a manual | `get_integration_guide`: `host-page`, `branding`, `accessibility`, `charts`, `graph`, `editor`, `qr`, `signature`, `crop`, `orb`, `javascript`, `upgrade`. |
+| You need a manual | `get_integration_guide`: `host-page`, `branding`, `accessibility`, `charts`, `graph`, `editor`, `qr`, `barcode`, `signature`, `crop`, `orb`, `javascript`, `upgrade`. |
 
 - **Pass `installedVersion: "<VERSION>"`.** The site can be ahead of the pinned version. Do not copy anything whose `since`
   is newer, or `"unreleased"`.
@@ -146,7 +146,7 @@ The library has each of these. **Do not add a package for one, and do not import
   A link the reader draws and a button on a link are events: change your data and render.
 - **A rich-text editor** is `[data-editor]` around a `textarea[data-editor-value]`, bound with `@bind` (`editor`). Sanitise the
   value on the server.
-- **A QR code** is `[data-qr]` (`qr`), **a signature** `[data-signature]` (`signature`), **the mark of an agent at work**
+- **A QR code** is `[data-qr]` (`qr`), **a barcode** `[data-barcode]` (`barcode`), **a signature** `[data-signature]` (`signature`), **the mark of an agent at work**
   `[data-orb]` (`orb`).
 - **The part of a picture to keep** is `[data-crop]` (`crop`). Its field holds the area in the picture's own pixels; your
   server cuts the picture.
