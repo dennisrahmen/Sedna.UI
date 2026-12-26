@@ -435,7 +435,7 @@ internal static class CataloguePages
             "A block of code or output to copy: one file, several files as tabs in a card, and a long one clamped.",
             "code-block code block pre copy clipboard snippet output files tabs clamp expand lip monospace",
             Section: Writing),
-        new("/json-view", Content, "JSON viewer", "ri-braces-line",
+        new("/json-view", Content, "JSON viewer", "ri-brackets-line",
             "A JSON document as a tree to open and close, coloured by type, with a copy button.",
             "json viewer payload tree object array key value collapse expand fold webhook api response json-view data-json-view data-json-view-label data-json-view-open data-json-view-action data-json-view-frame data-json-view-state --json-view-height --json-key --json-string --json-number --json-boolean --json-null json-view-tree json-view-key json-view-range json-view-value",
             Section: Writing),
