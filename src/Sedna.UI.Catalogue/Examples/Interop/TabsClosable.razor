@@ -1,0 +1,51 @@
+<div class="tabs-bar">
+    <div class="tabs" role="tablist" aria-label="Open orders" data-tabs="managed">
+        @foreach (var order in _open)
+        {
+            <span class="tab-item" role="presentation" @key="order">
+                <button class="tab" type="button" aria-keyshortcuts="Delete" @attributes="SednaTabs.Tab(order, _tab, Prefix)" @onclick="@(() => _tab = order)">
+                    <i class="ri-file-list-3-line"></i> <span class="text-truncate">@order</span>
+                </button>
+                <button class="tab-close" type="button" tabindex="-1" aria-hidden="true" @onclick="@(() => Close(order))">
+                    <i class="ri-close-line"></i>
+                </button>
+            </span>
+        }
+    </div>
+    <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Open another order" @onclick="Open">
+        <i class="ri-add-line"></i>
+    </button>
+</div>
+
+@foreach (var order in _open)
+{
+    <div class="tab-panel" @key="order" @attributes="SednaTabs.Panel(order, _tab, Prefix)">
+        <p>@order is waiting on a reservation.</p>
+        <button class="btn btn--sm" type="button" data-tab-close @onclick="@(() => Close(order))">Close @order</button>
+    </div>
+}
+@if (_open.Count == 0)
+{
+    <p class="lede">No order is open.</p>
+}
+
+@code {
+    private const string Prefix = "open-orders";
+
+    private readonly List<string> _open = ["ORD-4209", "ORD-4244", "ORD-4250"];
+    private string? _tab = "ORD-4209";
+    private int _next = 4251;
+
+    // Ask about unsaved changes here, and return without removing anything to keep the tab.
+    private void Close(string order)
+    {
+        _tab = SednaTabs.AfterClosing(_open, order, _tab);
+        _open.Remove(order);
+    }
+
+    private void Open()
+    {
+        _tab = $"ORD-{_next++}";
+        _open.Add(_tab);
+    }
+}

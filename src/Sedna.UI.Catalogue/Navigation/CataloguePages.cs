@@ -199,7 +199,7 @@ internal static class CataloguePages
             Section: Lists),
         new("/tabs", Structure, "Tabs", "ri-folder-2-line",
             "Swap a region of content in place, and a strip of links that only looks like one.",
-            "tab tablist panel tab-count data-tabs managed SednaTabs strip links"),
+            "tab tablist panel tab-count data-tabs managed SednaTabs strip links closable close document tabs-bar tab-item tab-close"),
 
         new("/button", Actions, "Buttons", "ri-cursor-line",
             "Six variants chosen by meaning, three sizes, plus icon-only, ghost and the FAB.",

@@ -164,7 +164,7 @@
     "src/Sedna.UI/graph-parts/55-controls.js": "6aebe9e75bc0b1e5",
     "src/Sedna.UI/graph-parts/70-graph.js": "0d3c35ac1a13db68",
     "src/Sedna.UI/js-parts/23-nav.js": "dbc35d9fe5f78bb3",
-    "src/Sedna.UI/js-parts/23-tabs.js": "0d66d4b9a9a4778e"
+    "src/Sedna.UI/js-parts/23-tabs.js": "1eea100b0c2ce940"
   },
   "/page-recipes": {
     "src/Sedna.UI.Catalogue/Components/Pages/PageRecipes.razor": "b8f82d1a673f4c99",

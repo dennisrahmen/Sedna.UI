@@ -27,7 +27,7 @@ internal sealed record ControlFamily(string Class, string Html, bool Disables = 
         new("bottombar-item", """<div class="layout layout--bottombar"><nav class="bottombar" style="display:flex"><a href="#x" class="bottombar-item" @>Text</a></nav></div>""", false), Link("app-switcher-item"),
         Icon("topbar-btn"), Icon("nav-link-tool"), Icon("user-signout"), Button("user-trigger"), Link("nav-status-card"),
         Icon("modal-close"), Icon("toast-close"), Icon("page-banner-dismiss"), Icon("status-bar-dismiss"), Button("status-bar-action"),
-        Icon("search-clear"), Icon("input-clear"), Icon("input-reveal"), Icon("chip-dismiss"), Icon("form-combo-btn"), Icon("md-tool"),
+        Icon("search-clear"), Icon("input-clear"), Icon("input-reveal"), Icon("chip-dismiss"), Icon("tab-close"), Icon("form-combo-btn"), Icon("md-tool"),
         Button("form-combo-more"), Button("form-combo-group-action"), Button("form-trigger"), Button("value-trigger"),
         new("th-sort", """<table class="table"><thead><tr><th><button type="button" class="th-sort" @>Text</button></th></tr></thead></table>"""),
         new("th-filter", """<table class="table"><thead><tr><th><button type="button" class="th-filter" aria-label="Filter" @><i class="ri-filter-line"></i></button></th></tr></thead></table>"""),
