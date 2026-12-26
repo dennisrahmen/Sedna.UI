@@ -52,7 +52,7 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "bf5df2bba70c3710"
+    "stamp": "9b120437106ad9f0"
   },
   {
     "page": "/bottombar",

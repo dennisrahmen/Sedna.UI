@@ -13089,7 +13089,7 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
     grid-auto-columns: minmax(min-content, 1fr);
 }
 .tabs--fill > .tab,
-.tabs--fill > .menu-anchor > .tab {
+.tabs--fill > :is(.menu-anchor, .tab-item) > .tab {
     justify-content: center;
     text-align: center;
     white-space: normal;
@@ -13101,7 +13101,8 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
    weighted by content, and a tab's padding would then count where an anchor's does not.
    Every filling row treats an anchored item so (FillModifierTests). */
 .tabs--fill > .menu-anchor { inline-size: auto; block-size: auto; }
-.tabs--fill > .menu-anchor > .tab { flex: 1 1 auto; }
+.tabs--fill > :is(.menu-anchor, .tab-item) > .tab { flex: 1 1 auto; }
+.tabs--fill > .tab-item { max-inline-size: none; }
 
 /* Filling on a phone only: `--fill-narrow` shares the row below the phone breakpoint and
    leaves the tabs their natural widths above it, where a strip of four stretched across a
@@ -13114,14 +13115,15 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
         grid-auto-columns: minmax(min-content, 1fr);
     }
     .tabs--fill-narrow > .tab,
-    .tabs--fill-narrow > .menu-anchor > .tab {
+    .tabs--fill-narrow > :is(.menu-anchor, .tab-item) > .tab {
         justify-content: center;
         text-align: center;
         white-space: normal;
         overflow-wrap: break-word;
     }
     .tabs--fill-narrow > .menu-anchor { inline-size: auto; block-size: auto; }
-    .tabs--fill-narrow > .menu-anchor > .tab { flex: 1 1 auto; }
+    .tabs--fill-narrow > :is(.menu-anchor, .tab-item) > .tab { flex: 1 1 auto; }
+    .tabs--fill-narrow > .tab-item { max-inline-size: none; }
 }
 
 /* ── Tabs down the side ─────────────────────────────────────────────────────
@@ -13137,7 +13139,8 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
     animation: none;
     mask-image: none;
 }
-.tabs[aria-orientation="vertical"] > .tab {
+.tabs[aria-orientation="vertical"] > .tab,
+.tabs[aria-orientation="vertical"] > .tab-item > .tab {
     margin-inline-start: -1px;
     border-bottom: none;
     border-inline-start: 2px solid transparent;
@@ -13150,8 +13153,75 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
 .tabs[aria-orientation="vertical"] ~ * > .tab-panel:not([hidden]) { padding-top: max(0px, calc((var(--row-height) - 1lh) / 2)); }
 .tabs[aria-orientation="vertical"] ~ .tab-panel > :first-child,
 .tabs[aria-orientation="vertical"] ~ * > .tab-panel > :first-child { margin-top: 0; }
-.tabs[aria-orientation="vertical"] > .tab:hover { border-inline-start-color: var(--control-border); }
-.tabs[aria-orientation="vertical"] > .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) { border-inline-start-color: var(--tab-indicator); }
+.tabs[aria-orientation="vertical"] > .tab:hover,
+.tabs[aria-orientation="vertical"] > .tab-item > .tab:hover { border-inline-start-color: var(--control-border); }
+.tabs[aria-orientation="vertical"] > .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+.tabs[aria-orientation="vertical"] > .tab-item > .tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) { border-inline-start-color: var(--tab-indicator); }
+
+.tabs[aria-orientation="vertical"] > .tab-item { max-inline-size: none; }
+
+/* ── Tabs that can be closed ────────────────────────────────────────────────
+   Open documents, records or queries, each a tab the reader closes and opens more of. The tab and
+   its `.tab-close` stand side by side in a `.tab-item`, because a control cannot sit inside a tab.
+   The button lies over the tab's end, so the tab's hover, indicator and focus ring span both.
+
+   The button is for a pointer: `tabindex="-1" aria-hidden="true"`. The keyboard presses Delete on
+   the tab, and 23-tabs.js presses the button. The app removes the tab. */
+.tab-item {
+    --tab-close-size: calc(var(--control-height-sm) - var(--space-4));
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    min-inline-size: 0;
+    /* A document's name can be any length; a longer one is cut. */
+    max-inline-size: 15rem;
+}
+.tab-item > .tab {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+}
+.tab-item:has(> .tab-close) > .tab { padding-inline-end: calc(var(--tab-close-size) + var(--space-4)); }
+.tab-close {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    margin-block: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--tab-close-size);
+    block-size: var(--tab-close-size);
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: var(--radius-small);
+    color: var(--muted);
+    font-size: var(--text-5);
+    line-height: 1;
+    cursor: pointer;
+}
+.tab-close:hover { background: var(--bg-hover); color: var(--fg); }
+.tab-close:focus-visible { outline-offset: var(--focus-ring-inset); }
+
+/* A strip with a control after it, such as the button that opens another tab. The control stays in
+   view while the tabs scroll, and it is outside the tablist, which holds tabs alone. The bar has
+   the line, so it runs under the control too. */
+.tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    background-image: linear-gradient(var(--border), var(--border));
+    background-size: 100% 1px;
+    background-position: bottom;
+    background-repeat: no-repeat;
+}
+.tabs-bar > .tabs { flex: 0 1 auto; min-inline-size: 0; margin-block-end: 0; background-image: none; }
+.tabs-bar > .btn { flex-shrink: 0; }
+.card-head--tabs > .tabs-bar { flex: 1; min-inline-size: 0; margin-block-end: -1px; }
+/* The strip's row leaves the control no room for a ring that stands off, and the card clips. */
+.card-head--tabs > .tabs-bar > .btn:focus-visible { outline-offset: 0; }
 
 /* A strip inside a card head is `.card-head--tabs`, declared beside `.card-head` in
    30-cards.css because it is that head's modifier. It drops the head's padding and
@@ -30139,6 +30209,7 @@ button.inbox-item-title {
 .input-clear:active,
 .input-reveal:active,
 .chip-dismiss:active,
+.tab-close:active,
 .search-item:active,
 .palette-item:active,
 .menu-item:active,
@@ -30222,6 +30293,7 @@ a.stat:active,
 .input-clear:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
 .input-reveal:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
 .chip-dismiss:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
+.tab-close:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
 .search-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
 .palette-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
 .menu-item:is(:disabled, [aria-disabled="true"]):is(*, :hover, :active),
@@ -30318,6 +30390,7 @@ button.cal-mark,
 .input-clear,
 .input-reveal,
 .chip-dismiss,
+.tab-close,
 .form-combo-btn,
 .md-tool,
 .value-trigger,
@@ -30992,7 +31065,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.th-filter), :where(.modal-close),
     :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark), :where(.status-bar-dismiss), :where(.badge-copy),
     :where(.code-block-copy), :where(.spotlight-tip-exit), :where(.drag-handle), :where(.form-combo-btn),
-    :where(.btn--sm), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
+    :where(.btn--sm), :where(.tab-close), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
     :where(.page-toc-title), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
     :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
     :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
@@ -31008,7 +31081,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         position: absolute;
         inset: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
-    :where(.btn--sm)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
+    :where(.btn--sm)::before, :where(.tab-close)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
     :where(button.chart-key)::before, :where(.back-link)::before, :where(.page-toc-title)::before, :where(.media-transcript-time)::before,
     :where(.form-check)::before, :where(.switch)::before, :where(.segmented--sm > .segmented-option)::before,
     :where(.md-editor .segmented-option)::before, :where(.cal-agenda-title)::before, :where(.chat-replies)::before, :where(.form-section-action)::before,
@@ -31438,8 +31511,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* On its own: an engine that does not know the pseudo-element drops the whole rule. */
     .form-select::picker-icon { forced-color-adjust: none; }
 
-    .tabs { forced-color-adjust: none; }
-    .tabs > * { forced-color-adjust: auto; }
+    .tabs, .tabs-bar { forced-color-adjust: none; }
+    .tabs > *, .tabs-bar > .btn { forced-color-adjust: auto; }
 
     /* Selected and current states are backgrounds, which are flattened away. An
        outline is what is left that the mode still paints. Each one steps aside for the focus

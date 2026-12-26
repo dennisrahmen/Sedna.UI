@@ -160,6 +160,7 @@ public class ExampleCopyTests
             from item in Elements()
             where item.Element.Name is "button" or "a" && !item.Element.HasContent && !item.Element.Open
                 && !Inside(item.Element, e => e.Name == "template")   // The script fills it in.
+                && !(item.Element["aria-hidden"] is "true" && item.Element["tabindex"] is "-1")   // For a pointer alone.
                 && string.IsNullOrWhiteSpace(item.Element["aria-label"]) && string.IsNullOrWhiteSpace(item.Element["aria-labelledby"])
             select item.At;
 

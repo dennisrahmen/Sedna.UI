@@ -462,7 +462,8 @@ internal sealed class MarkupTools(CatalogueIndex index, VersionEnvelope versions
         else if (element.InTemplate) return;
         else if (tag is "dialog" && !element.Open && !MarkupRules.IsNamed(element, labelled))
             findings.Problem("missing-name", element.Line, element.Describe(), "A dialog needs a name: aria-labelledby with the id of its heading, or aria-label.");
-        else if (tag is "button" or "a" && !element.HasContent && !element.Open && !MarkupRules.IsNamed(element, labelled)
+        // Hidden from assistive technology and out of the tab order, as a tab's close button is, there is nobody to name it for.
+        else if (tag is "button" or "a" && !(element["aria-hidden"] is "true" && element["tabindex"] is "-1") && !element.HasContent && !element.Open && !MarkupRules.IsNamed(element, labelled)
                  && (tag == "button" || element.Attributes.ContainsKey("href")))
             findings.Problem("missing-name", element.Line, element.Describe(), "It has no text, so it needs an aria-label that says what it does.");
         else if (tag is "input" or "select" or "textarea" && !element.Open && !Unlabelled.Contains(element["type"] ?? "text") && !MarkupRules.IsNamed(element, labelled))

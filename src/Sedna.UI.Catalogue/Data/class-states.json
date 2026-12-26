@@ -8253,8 +8253,23 @@
         ":not(:focus-visible)"
       ]
     },
+    "tab-close": {
+      "family": "tab-close",
+      "attributes": [
+        "[aria-disabled=\"true\"]"
+      ],
+      "pseudoClasses": [
+        ":active",
+        ":disabled",
+        ":focus-visible",
+        ":hover"
+      ]
+    },
     "tab-count": {
       "family": "tab-count"
+    },
+    "tab-item": {
+      "family": "tab-item"
     },
     "tab-panel": {
       "family": "tab-panel",
@@ -8357,6 +8372,9 @@
       "combinedWith": [
         "tabs"
       ]
+    },
+    "tabs-bar": {
+      "family": "tabs-bar"
     },
     "task-list-item": {
       "family": "task-list-item"

@@ -50,6 +50,24 @@
 </CatExample>
 
 
+<CatExample TExample="Examples.Interop.TabsClosable" Title="Tabs that can be closed" Demo="ex-demo--block">
+    <p>
+        <strong>Live &mdash; close a few and open more.</strong> For open documents, records or queries. Each tab
+        stands in a <code>.tab-item</code> with its <code>.tab-close</code>, and your click handler removes the tab,
+        or asks about unsaved changes first and keeps it. On the keyboard <kbd>Delete</kbd> or
+        <kbd>Backspace</kbd> on a tab presses that button, so the button itself is
+        <code>tabindex="-1" aria-hidden="true"</code>. A screen reader on a touch screen has no such key: give the
+        panel a button marked <code>data-tab-close</code> as well.
+    </p>
+    <p>
+        <code>SednaTabs.AfterClosing</code> names the tab to select next: the one after the closed tab, or the one
+        before it at the end. The focus follows to that tab, and with none left to the button after the strip.
+        <code>.tabs-bar</code> keeps that button in view while the tabs scroll, a tab opened as the selected one is
+        scrolled into view, and a long name is cut with <code>.text-truncate</code>. With plain
+        <code>data-tabs</code> the script selects the next tab, and your handler removes the
+        <code>.tab-item</code> and its panel.
+    </p>
+</CatExample>
 
 <CatExample TExample="Examples.Tabs.TabsInACard" Title="In a card head" Demo="ex-demo--block" Width="card">
     <p>
@@ -63,6 +81,8 @@
         and a panel of other content brings its own <code>.card-body</code>.
     </p>
 </CatExample>
+
+<CatGroup Title="Shared row">
 
 <CatExample TExample="Examples.Tabs.Fill" Title="Sharing the row" Demo="ex-demo--block" Width="phone">
     <p>
@@ -88,6 +108,8 @@
         it. <code>.segmented--fill</code> treats an option in a <code>.menu-anchor</code> the same way.
     </p>
 </CatExample>
+
+</CatGroup>
 
 <CatExample TExample="Examples.Tabs.Vertical" Title="Tabs down the side" Demo="ex-demo--block">
     <p>
