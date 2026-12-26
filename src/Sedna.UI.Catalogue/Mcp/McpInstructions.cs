@@ -32,7 +32,7 @@ internal static class McpInstructions
         Rules:
         - Never write a CSS rule for a library class. Set a token, else use a variant, else add a class with the app's own prefix.
         - A small dialog in the page's own markup is <dialog class="modal" id="..."> awaited with ISednaUi.ShowModalAsync(id). One with its own .razor file opens with ISednaOverlays.ShowAsync<TComponent, TResult> and one <SednaOverlayHost /> in the layout, never through a @ref.
-        - The library draws only its surfaces: toast, hover hint, Markdown preview, graph, rich-text editor, orb, chart, signature pad, picture crop, QR code, barcode. The controls, menus and legends around one are your markup.
+        - The library draws only its surfaces: toast, hover hint, Markdown preview, graph, rich-text editor, orb, chart, signature pad, picture crop, QR code, barcode, JSON viewer. The controls, menus and legends around one are your markup.
 
         get_guide "principles": how to compose a page. get_integration_guide "rules": every rule for an app.
         """;

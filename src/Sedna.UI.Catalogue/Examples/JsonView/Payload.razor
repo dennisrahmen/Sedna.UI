@@ -1,0 +1,28 @@
+<div class="code-block">
+    <div class="code-block-head">
+        <span>order.json</span>
+        <div class="sedna-row sedna-gap-8">
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-json-view-action="open" aria-label="Open all" data-tip="Open all"><i class="ri-expand-vertical-line"></i></button>
+            <button class="btn btn--ghost btn--icon btn--sm" type="button" data-json-view-action="close" aria-label="Close all" data-tip="Close all"><i class="ri-collapse-vertical-line"></i></button>
+            <button class="code-block-copy" type="button" data-copy-target data-copy-live="copy-say-json">
+                <i class="ri-file-copy-line" data-copied-hide></i><i class="ri-check-line" data-copied-show="ok"></i> <span>Copy</span>
+            </button>
+        </div>
+    </div>
+    <div class="json-view" data-json-view data-json-view-label="Order ORD-4209" data-json-view-open="2">
+        <pre>{
+  "number": "ORD-4209",
+  "trace": 90071992547409931234,
+  "priority": 3,
+  "express": true,
+  "note": null,
+  "customer": { "name": "Northwind Retail", "country": "DE" },
+  "lines": [
+    { "sku": "A-114", "count": 2, "weight": 1.25 },
+    { "sku": "B-020", "count": 1, "weight": 0.4 }
+  ],
+  "tags": ["fragile", "dock 3"]
+}</pre>
+    </div>
+</div>
+<span class="visually-hidden" id="copy-say-json" role="status" data-copy-say-ok="Copied" data-copy-say-failed="Copy failed"></span>

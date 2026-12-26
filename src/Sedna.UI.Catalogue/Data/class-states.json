@@ -4691,6 +4691,36 @@
         ":hover"
       ]
     },
+    "json-view": {
+      "family": "json-view",
+      "attributes": [
+        "[data-json-view-state=\"ready\"]"
+      ]
+    },
+    "json-view-key": {
+      "family": "json-view-key",
+      "attributes": [
+        "[data-json-view-type=\"index\"]"
+      ]
+    },
+    "json-view-range": {
+      "family": "json-view-range"
+    },
+    "json-view-tree": {
+      "family": "json-view-tree",
+      "combinedWith": [
+        "sedna-col"
+      ]
+    },
+    "json-view-value": {
+      "family": "json-view-value",
+      "attributes": [
+        "[data-json-view-type=\"boolean\"]",
+        "[data-json-view-type=\"null\"]",
+        "[data-json-view-type=\"number\"]",
+        "[data-json-view-type=\"string\"]"
+      ]
+    },
     "k": {
       "family": "k"
     },
@@ -6722,6 +6752,7 @@
         "graph",
         "graph-empty",
         "inbox-list",
+        "json-view-tree",
         "listbox",
         "menu",
         "nav-areas-list",

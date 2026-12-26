@@ -33,6 +33,7 @@ internal static class IntegrationGuide
         ["signature"] = new("signature.md"),
         ["crop"] = new("crop.md"),
         ["barcode"] = new("barcode.md"),
+        ["json-view"] = new("json-view.md"),
         ["upgrade"] = new(string.Empty),
     };
 

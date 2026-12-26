@@ -365,6 +365,8 @@ gantt chart | absent:gantt
 gantt chart with dependencies | absent:gantt
 pivot table | absent:pivot-table
 barcode | /barcode
+json viewer | /json-view
+show a json payload | /json-view
 ean code | /barcode
 code 128 | /barcode
 scan a barcode | absent:barcode-scanner

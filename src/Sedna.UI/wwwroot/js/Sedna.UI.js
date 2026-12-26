@@ -11760,6 +11760,14 @@ window.sednaUi = window.sednaUi || {};
     });
 })(window.sednaUi);
 (function (ui) {
+    ui._.surface({
+        name: 'json-view',
+        selector: '[data-json-view]',
+        module: 'Sedna.UI.json-view.js',
+        eager: 'data-json-view-eager'
+    });
+})(window.sednaUi);
+(function (ui) {
     var config = ui._.config;
     ui.requestNotify = function () {
         try {
