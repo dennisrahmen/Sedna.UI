@@ -2805,15 +2805,6 @@
       }
     }
   },
-  "icon": {
-    "icon-hero": {
-      "$type": "dimension",
-      "$value": {
-        "value": 2.25,
-        "unit": "rem"
-      }
-    }
-  },
   "indigo": {
     "indigo": {
       "$type": "color",
@@ -4125,6 +4116,17 @@
     "page-banner-pad-block": {
       "$type": "dimension",
       "$value": "{space.space-5}"
+    },
+    "page-head-icon-radius": {
+      "$type": "dimension",
+      "$value": "{radius.radius-panel}"
+    },
+    "page-head-icon-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4.5,
+        "unit": "rem"
+      }
     },
     "page-max": {
       "$type": "dimension",

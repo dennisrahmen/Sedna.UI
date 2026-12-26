@@ -1,0 +1,8 @@
+{
+  "release": "0.42.0",
+  "from": "0.41.0",
+  "about": "The icon tile of a page head has tokens of its own.",
+  "changes": [
+    { "kind": "token", "old": "--icon-hero", "removed": "Set --page-head-icon-size, the side of the tile: the glyph is half of it." }
+  ]
+}

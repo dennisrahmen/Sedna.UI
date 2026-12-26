@@ -208,6 +208,25 @@
 </CatGroup>
 
 <CatGroup Title="Data and drawing">
+    <CatExample TExample="Examples.Chart.Limits" Title="Targets and limits" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            A row in the table's foot marked <code>data-chart-limit</code> draws a line across the plot: its heading is
+            the name, its first cell the value and <code>data-tone</code> the colour. It stays in the table, so a screen
+            reader reads it with the numbers. The value axis takes it in, so a target nobody has reached yet is on the
+            chart. In a <code>bar</code> chart the line stands upright, and a pie draws none.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Chart.TimeAxis" Title="Time axis" Demo="ex-demo--block ex-demo--pad">
+        <p>
+            <code>data-chart-time</code> on a line, an area or a scatter places each row by its
+            <code>&lt;time datetime&gt;</code>, so readings taken at uneven times stand as far apart as they were. The
+            axis is labelled at whole hours, days, months or years, as there is room, in the page's language. A time
+            with an offset or <code>Z</code> is shown on the reader's clock, or on the one the attribute names:
+            <code>data-chart-time="Europe/Berlin"</code>.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Chart.FromJson" Title="Data as JSON" Demo="ex-demo--block ex-demo--pad">
         <p>
             For a series too long to read as a table, the data goes in <code>data-chart-json</code> on the chart's

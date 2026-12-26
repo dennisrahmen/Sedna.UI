@@ -268,7 +268,7 @@
   {
     "id": "plot-data",
     "goal": "Let the user read figures over time or across categories as a chart",
-    "phrases": [ "line chart", "bar chart", "column chart", "pie chart", "area chart", "scatter plot" ],
+    "phrases": [ "line chart", "bar chart", "column chart", "pie chart", "area chart", "scatter plot", "target line", "threshold line", "limit in a chart", "time series", "time axis", "readings at uneven times" ],
     "answer": [
       { "page": "/chart#lines-from-a-table", "role": "primary" },
       { "page": "/chart#columns-tooltip-and-legend", "role": "part" },

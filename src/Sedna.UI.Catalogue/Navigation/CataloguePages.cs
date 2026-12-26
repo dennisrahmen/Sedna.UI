@@ -199,7 +199,7 @@ internal static class CataloguePages
             Section: Lists),
         new("/tabs", Structure, "Tabs", "ri-folder-2-line",
             "Swap a region of content in place, and a strip of links that only looks like one.",
-            "tab tablist panel tab-count data-tabs managed SednaTabs strip links"),
+            "tab tablist panel tab-count data-tabs managed SednaTabs strip links closable close document tabs-bar tab-item tab-close"),
 
         new("/button", Actions, "Buttons", "ri-cursor-line",
             "Six variants chosen by meaning, three sizes, plus icon-only, ghost and the FAB.",
@@ -339,7 +339,7 @@ internal static class CataloguePages
 
         new("/chart", Data, "Charts", "ri-bar-chart-2-line",
             "Lines, areas, columns, bars, pies and scatters drawn from the app's own table, with a tooltip, a legend and the keyboard.",
-            "chart charts data-chart line area column bar pie donut scatter stacked stack axis axes ticks gridlines legend tooltip series colour shape marker keyboard screen reader accessible table text alternative svg chart-data chart-plot chart-tip chart-legend chart-key chart-swatch chart-total chart-wait chart-empty sedna-chart-select data-chart-toggle data-chart-format intl number format compact currency percent rtl reduced motion",
+            "chart charts data-chart line area column bar pie donut scatter stacked stack axis axes ticks gridlines legend tooltip series colour shape marker keyboard screen reader accessible table text alternative svg chart-data chart-plot chart-tip chart-legend chart-key chart-swatch chart-total chart-wait chart-empty sedna-chart-select data-chart-toggle data-chart-format intl number format compact currency percent rtl reduced motion chart-limits chart-limit chart-limit-name",
             Section: Charts),
 
         new("/graph", Data, "Graph", "ri-share-circle-line",
