@@ -26,6 +26,7 @@ internal sealed record MainColours(IReadOnlyDictionary<string, string> Chosen, s
 /// <param name="LightColours">The same for the light variant.</param>
 /// <param name="Checks">The contrast pairs, measured in both variants.</param>
 /// <param name="HueChecks">The brand's hue against each semantic family's.</param>
+/// <param name="SeriesChecks">The brand, the first chart series, against the other five.</param>
 internal sealed record ThemeResult(
     string Css,
     IReadOnlyList<KeyValuePair<string, string>> Root,
@@ -35,7 +36,8 @@ internal sealed record ThemeResult(
     IReadOnlyDictionary<string, Rgba> DarkColours,
     IReadOnlyDictionary<string, Rgba> LightColours,
     IReadOnlyList<ContrastCheck> Checks,
-    IReadOnlyList<HueCheck> HueChecks)
+    IReadOnlyList<HueCheck> HueChecks,
+    IReadOnlyList<SeriesCheck> SeriesChecks)
 {
     /// <summary>How many tokens the CSS changes, counting a token set in both blocks once.</summary>
     public int Changed => Root.Select(t => t.Key).Union(Light.Select(t => t.Key)).Count();
@@ -158,7 +160,8 @@ internal static class BrandCssBuilder
             Css(mains, root, lightBlock, restated, library),
             root, lightBlock, darkValues, lightValues, darkColours, lightColours,
             ThemeChecks.Contrast(darkColours, lightColours),
-            ThemeChecks.Hue(darkColours));
+            ThemeChecks.Hue(darkColours),
+            ThemeChecks.Series(darkColours, lightColours));
     }
 
     /// <summary>Why a value cannot go into the stylesheet, or null when it can.</summary>

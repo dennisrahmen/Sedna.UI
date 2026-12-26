@@ -304,6 +304,7 @@ If a theme's brand hue lands near a semantic family, §3.3's rule applies — mo
 
 **A teal, cyan or blue-green brand lands on series 2 or 4.** The brand is the first series, series 2 is
 cyan and series 4 is teal, and those two do not follow a main colour: two lines of one chart read as one.
+The [theme builder](https://www.sedna-ui.com/theme-builder#series) measures it for your brand.
 Give the two series the hue the brand left free, in the app's own stylesheet, once for each variant:
 
 ```css

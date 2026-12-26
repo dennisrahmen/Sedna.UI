@@ -229,6 +229,16 @@
     "avoid": "Using tabs to change a setting, which is a segmented control, or for sections the reader reads one after another."
   },
   {
+    "id": "work-on-several-documents",
+    "goal": "Let the user keep several documents or records open in tabs and close them",
+    "phrases": [ "closable tabs", "close a tab", "document tabs", "add a tab", "new tab button", "browser-like tabs", "open records in tabs", "editor tabs" ],
+    "answer": [
+      { "page": "/tabs#tabs-that-can-be-closed", "role": "primary" }
+    ],
+    "how": "A .tabs-bar holds the tablist and the button that opens another tab. Each tab stands in a .tab-item with its .tab-close, the click handler removes it, and SednaTabs.AfterClosing names the tab to select next; the script supplies the Delete key and moves the focus.",
+    "avoid": "Putting the close button inside the tab, or the add button inside the tablist: a tablist holds tabs alone."
+  },
+  {
     "id": "open-a-page-from-a-card",
     "goal": "Let the user open a page by pressing a whole card",
     "phrases": [ "clickable card", "card as a link", "link card", "card link", "whole tile is a link", "linked tile" ],

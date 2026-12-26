@@ -62,7 +62,7 @@
     "src/Sedna.UI/css-parts/20-frame-layouts.css": "54b281a3ee53f7b8",
     "src/Sedna.UI/css-parts/42-empty-state.css": "301fe33ebd1aa006",
     "src/Sedna.UI/css-parts/42-state-art.css": "666c604fb66e1230",
-    "src/Sedna.UI/css-parts/57-navigation-aids.css": "46d6c91d909a3b80",
+    "src/Sedna.UI/css-parts/57-navigation-aids.css": "68513be2349c50c2",
     "src/Sedna.UI/editor-parts/45-slash.js": "5a12b6403bb422ec",
     "src/Sedna.UI/editor-parts/65-mention.js": "a46da72667ac75db",
     "src/Sedna.UI/js-parts/21-copy.js": "d16e9c7eb14413a7",
@@ -160,11 +160,11 @@
     "src/Sedna.UI/css-parts/20-frame-layouts.css": "54b281a3ee53f7b8",
     "src/Sedna.UI/css-parts/22-frame-nav-areas.css": "605740889e697b9c",
     "src/Sedna.UI/css-parts/23-frame-topbar-nav.css": "91ad113664e4e5e9",
-    "src/Sedna.UI/css-parts/57-navigation-aids.css": "46d6c91d909a3b80",
+    "src/Sedna.UI/css-parts/57-navigation-aids.css": "68513be2349c50c2",
     "src/Sedna.UI/graph-parts/55-controls.js": "6aebe9e75bc0b1e5",
     "src/Sedna.UI/graph-parts/70-graph.js": "0d3c35ac1a13db68",
     "src/Sedna.UI/js-parts/23-nav.js": "dbc35d9fe5f78bb3",
-    "src/Sedna.UI/js-parts/23-tabs.js": "0d66d4b9a9a4778e"
+    "src/Sedna.UI/js-parts/23-tabs.js": "1eea100b0c2ce940"
   },
   "/page-recipes": {
     "src/Sedna.UI.Catalogue/Components/Pages/PageRecipes.razor": "b8f82d1a673f4c99",
