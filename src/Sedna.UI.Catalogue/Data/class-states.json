@@ -9184,6 +9184,7 @@
         ":not([aria-selected=\"true\"])"
       ],
       "pseudoClasses": [
+        ":has(:focus-visible)",
         ":hover"
       ]
     },
@@ -9219,6 +9220,13 @@
     },
     "tr-pinned": {
       "family": "tr-pinned"
+    },
+    "tr-title": {
+      "family": "tr-title",
+      "pseudoClasses": [
+        ":focus-visible",
+        ":hover"
+      ]
     },
     "tracker": {
       "family": "tracker",

@@ -56,5 +56,20 @@
 .tr-clickable:hover > td,
 .tr-clickable:hover > th,
 .tr-clickable:hover::after { background: var(--bg-hover); }
+/* The link that names its row: `<a class="tr-title">` in the cell with the record's name. Not
+   underlined at rest, since a column of names is no running text; it is on hover and focus.
+
+   In a `.tr-clickable` row it covers the row, so a press anywhere opens the record, and a middle
+   click or a long press does what it does on any link. The first cell gives up being the positioned box
+   (`--row-first-cell`) so that the row is, and the row's other controls stand above the link. A pinned cell is always its
+   own box, so in a `.table--pin-start` table the link covers the cell it is in. */
+.tr-title { display: inline-block; color: var(--accent-text); font-weight: 500; }
+.tr-title:is(:hover, :focus-visible) { text-decoration: underline; }
+.tr-clickable:has(.tr-title) { position: relative; --row-first-cell: static; }
+.table:not(.table--pin-start) .tr-clickable:has(.tr-title) { --row-control-layer: 1; }
+.tr-clickable .tr-title::after { content: ""; position: absolute; inset: 0; }
+:where(.tr-clickable) :where(a, button, input, select, textarea, label, summary):where(:not(.tr-title)) { position: relative; z-index: var(--row-control-layer, auto); }
+.tr-clickable .tr-title:focus-visible { outline: none; }
+.tr-clickable:has(.tr-title:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-inset); }
 .col-muted { color: var(--muted); font-size: var(--text-3); white-space: nowrap; }
 

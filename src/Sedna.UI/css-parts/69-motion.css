@@ -33,7 +33,8 @@
     from { opacity: 0; transform: translateY(4px); }
 }
 
-:where(.tr-clickable > :is(td, th):first-child, :is(a, button).list-row) { position: relative; }
+:where(:is(a, button).list-row) { position: relative; }
+:where(.tr-clickable > :is(td, th):first-child) { position: var(--row-first-cell, relative); }
 .tr-clickable:not([aria-selected="true"]):hover > :is(td, th):first-child::after,
 :is(a, button).list-row:not([aria-selected="true"], [aria-current="true"]):hover::after,
 .list-item:hover > :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-selected="true"], [aria-current="true"])::after {

@@ -59,6 +59,8 @@ public class FocusRingTests
         [".editor .ql-editor"] = ".editor:focus-within",
         [".form-code-input"] = ".form-code:has(> .form-code-input:focus)",
         [".form-combo-input"] = ".form-combo-box:focus-within",
+        // The row the link covers rings.
+        [".tr-clickable .tr-title:focus-visible"] = ".tr-clickable:has(.tr-title:focus-visible)",
         // A part of the control rings.
         [".form-section--box > summary:focus-visible"] = ".form-section--box > summary:focus-visible > .form-section-legend",
         [".form-range:focus-visible"] = ".form-range:focus-visible::-webkit-slider-thumb",

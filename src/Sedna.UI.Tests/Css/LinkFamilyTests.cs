@@ -25,7 +25,7 @@ public class LinkFamilyTests
     private static readonly string[] TextLinks =
     [
         "file-cell", "topbar-version", "topbar-version--pre", "cal-agenda-title",
-        "inbox-item-title", "toast-body", "chat-mention",
+        "inbox-item-title", "toast-body", "chat-mention", "list-title",
     ];
 
     private static readonly Regex Rule = new(@"(?<selector>[^{}]+)\{(?<body>[^{}]*)\}", RegexOptions.Compiled);
