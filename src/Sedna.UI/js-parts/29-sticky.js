@@ -296,7 +296,7 @@
     // between the parts for it: a click, a tap and an element taller than the free band are left
     // where they are.
     function clear(el) {
-        if (!el.isConnected || !el.matches(':focus-visible')) return;
+        if (!el.isConnected || !ui._.keyboardFocus(el)) return;
         var style = getComputedStyle(el), zoom = ui._.zoomOf(el);
         var top = (parseFloat(style.scrollMarginTop) || 0) * zoom, bottom = (parseFloat(style.scrollMarginBottom) || 0) * zoom;
         // Sideways a browser does not scroll at all for an element of which a small part shows.

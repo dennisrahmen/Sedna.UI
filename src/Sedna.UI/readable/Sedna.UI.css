@@ -126,6 +126,7 @@
      69-head-controls.css
      69-monospace-parts.css
      69-motion.css
+     69-pointer-focus.css
      69-selected-bar.css
      69-states.css
      69-timeline.css
@@ -2591,6 +2592,25 @@ p.lede { color: var(--muted); margin: 0 0 var(--space-7); }
    `main:focus-visible { outline: … }` in its own stylesheet, which is unlayered and
    beats this without a fight. */
 [tabindex="-1"]:not(a, area, button, input, select, textarea, summary, [contenteditable], [role]):focus-visible {
+    outline: none;
+}
+/* The same for a box that has a role and is no control: a message, a panel, a heading an app
+   moves the focus to. And for a dialog or a popover that takes the focus itself, with
+   `autofocus` on it or with nothing inside to give it to: a ring round the whole box says
+   nothing, and a drawer at the edge of the window shows one side of it. */
+[tabindex="-1"]:is([role="alert"], [role="alertdialog"], [role="banner"], [role="complementary"], [role="contentinfo"],
+    [role="dialog"], [role="document"], [role="form"], [role="group"], [role="heading"], [role="log"], [role="main"],
+    [role="navigation"], [role="note"], [role="region"], [role="search"], [role="status"], [role="tabpanel"]):focus-visible,
+dialog:focus-visible,
+[popover]:not([tabindex]):focus-visible {
+    outline: none;
+}
+/* A focus that follows a press, on whatever a script or a closing dialog moves it to: the
+   browser cannot tell it from the keyboard's. 00-pointer.js writes the attribute and takes it
+   off at the first key, so the ring is there from that key on. A field typed into keeps its
+   ring; one a component draws itself is in 69-pointer-focus.css. */
+:root[data-input="pointer"] :focus-visible:not(textarea, select, [contenteditable],
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"])) {
     outline: none;
 }
 
@@ -10244,8 +10264,9 @@ fieldset.form-field > legend {
 
    The affixes are real siblings rather than padding plus a background trick, so a
    button stays clickable and a unit stays selectable. The ring moves out to the
-   group with :focus-within and the inner control gives up its own border and
-   ring — otherwise the group draws two of each, nested. */
+   group while its field has the focus, and the inner control gives up its own border
+   and ring — otherwise the group draws two of each, nested. A button in the group rings
+   by itself. */
 /* The GROUP owns the height, and its children give theirs up. The group draws the
    border, so a child still holding min-height: var(--control-height) makes the group
    that height PLUS its own two border pixels. */
@@ -10277,7 +10298,7 @@ fieldset.form-field > legend {
 .input-group--lg .btn,
 .input-group--lg .input-affix { padding-inline: var(--space-7); font-size: var(--text-5); }
 .input-group--lg .input-affix i { font-size: var(--text-8); }
-.input-group:focus-within {
+.input-group:has(:is(input, textarea, select, .form-input, .form-select):focus) {
     border-color: var(--field-border-focus);
     outline: var(--focus-ring-width) solid var(--field-ring);
     outline-offset: 0;
@@ -11268,9 +11289,8 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     color: var(--brand-text);
     --dropzone-icon: var(--brand-soft);
 }
-/* :focus-within rather than :has(input:focus-visible): the zone IS the label, and
-   focus-within says exactly what is meant with less machinery. */
-.dropzone:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+/* The input fills the zone and is not seen, so the zone rings for it. */
+.dropzone:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 /* A zone whose input is disabled takes no file, dropped or chosen (26-dropzone.js), and
    looks it at rest and under the pointer. In forced colours the three tokens are the
    mode's own disabled ones. */
@@ -27338,7 +27358,7 @@ button.inbox-item-title {
     background: var(--surface-raised-2);
     transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
-.chat-composer--prompt:focus-within { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
+.chat-composer--prompt:has(:is(input, textarea, [contenteditable]):focus) { border-color: var(--field-border-focus); outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: 0; }
 .chat-composer--prompt .chat-composer-row > .form-input,
 .chat-composer--prompt .chat-composer-row > .form-input:focus,
 .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input,
@@ -30677,6 +30697,38 @@ button.inbox-item-title {
     background: var(--row-hover-accent);
     pointer-events: none;
 }
+}
+
+/* ── 69-pointer-focus.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── No ring for a pointer's focus, where a component draws its own ──────────
+   `<html data-input="pointer">` is written by 00-pointer.js from a press until a key is
+   pressed. 06-base-elements.css takes the shared ring away under it; the rings here are
+   drawn on another element than the focused one, or restated, so they are named.
+   PointerFocusTests fails for a ring that is in neither place.
+
+   A field's ring stays: it says where the text goes. So does the active cell of a grid. */
+:root[data-input="pointer"] .form-file > input:focus-visible ~ .btn,
+:root[data-input="pointer"] .dropzone:has(> input:focus-visible),
+:root[data-input="pointer"] .choice-tile:has(> input:focus-visible),
+:root[data-input="pointer"] .rating-star:has(> input:focus-visible),
+:root[data-input="pointer"] .rating-half:has(> input:focus-visible),
+:root[data-input="pointer"] .segmented-option:has(input:focus-visible),
+:root[data-input="pointer"] .form-section--box > summary:focus-visible > .form-section-legend,
+:root[data-input="pointer"] .listbox:focus-visible [role="option"][data-active],
+:root[data-input="pointer"] .tree [role="treeitem"]:focus-visible > .tree-row,
+:root[data-input="pointer"] .file-tile:has(.file-tile-open:focus-visible),
+:root[data-input="pointer"] .file-tile:focus-visible,
+:root[data-input="pointer"] .inbox-item:has(.inbox-item-title:focus-visible),
+:root[data-input="pointer"] .gallery > *:focus-visible .media-frame,
+:root[data-input="pointer"] .gantt-bar:focus-visible:not([data-gantt-over], [data-gantt-source]),
+:root[data-input="pointer"] .chart:focus-visible::after,
+:root[data-input="pointer"] .graph:focus-visible::after { outline: none; }
+/* A button that looks like a field and opens a picker takes no text. */
+:root[data-input="pointer"] button:is(.form-input, .form-select):focus,
+:root[data-input="pointer"] .input-group:has(> button:focus) { outline: none; }
+/* Its thumb draws the ring, and reads the colour from the field. */
+:root[data-input="pointer"] .form-range:focus-visible { --focus-ring: transparent; }
 }
 
 /* ── 69-selected-bar.css → @layer sedna.paint ──────────────────────────────────────────────── */

@@ -2142,7 +2142,10 @@
     "chat-composer--prompt": {
       "family": "chat-composer",
       "pseudoClasses": [
-        ":focus-within"
+        ":focus-within",
+        ":has(:focus)",
+        ":has(input:focus)",
+        ":has(textarea:focus)"
       ],
       "combinedWith": [
         "beam"
@@ -3045,8 +3048,8 @@
       ],
       "pseudoClasses": [
         ":active",
-        ":focus-within",
         ":has(input:disabled)",
+        ":has(input:focus-visible)",
         ":has(input[aria-invalid=\"true\"])",
         ":hover"
       ],
@@ -4879,8 +4882,13 @@
       "pseudoClasses": [
         ":focus-within",
         ":has(:disabled)",
+        ":has(:focus)",
         ":has([aria-invalid=\"true\"])",
         ":has([data-state=\"warn\"])",
+        ":has(button:focus)",
+        ":has(input:focus)",
+        ":has(select:focus)",
+        ":has(textarea:focus)",
         ":hover"
       ],
       "combinedWith": [
