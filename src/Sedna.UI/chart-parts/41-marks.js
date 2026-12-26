@@ -36,6 +36,11 @@ function roundedEnd(box, side, r) {
 }
 
 function drawCartesian(c, g) {
+    drawMarks(c, g);
+    drawLimits(c, g, c.layout);
+}
+
+function drawMarks(c, g) {
     const shown = shownSeries(c);
     const stacked = c.el.hasAttribute('data-chart-stack') && (c.type === 'column' || c.type === 'bar' || c.type === 'area');
     const L = layoutCartesian(c, shown, stacked);

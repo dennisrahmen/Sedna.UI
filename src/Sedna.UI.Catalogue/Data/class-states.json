@@ -1902,6 +1902,12 @@
     "chart-legend": {
       "family": "chart-legend"
     },
+    "chart-limit": {
+      "family": "chart-limit"
+    },
+    "chart-limit-name": {
+      "family": "chart-limit-name"
+    },
     "chart-line": {
       "family": "chart-line",
       "variants": [

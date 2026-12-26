@@ -8111,6 +8111,15 @@ a.chip:hover { border-color: var(--border-hover); text-decoration: none; }
 .chart-marker { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 1.5; }
 .chart-marker--active { stroke-width: 2; }
 .chart-slice { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 2; stroke-linejoin: round; }
+.chart-limit { stroke: var(--series-ink); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
+.chart-limit-name {
+    fill: var(--fg-soft);
+    paint-order: stroke;
+    stroke: var(--series-gap, var(--surface-here, var(--bg)));
+    stroke-width: 4;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
 .chart-ring {
     fill: none;
     stroke: var(--fg);

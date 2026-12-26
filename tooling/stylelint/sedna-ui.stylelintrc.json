@@ -330,6 +330,8 @@
         "/\\.chart-guide(?![\\w-])/",
         "/\\.chart-key(?![\\w-])/",
         "/\\.chart-legend(?![\\w-])/",
+        "/\\.chart-limit(?![\\w-])/",
+        "/\\.chart-limit-name(?![\\w-])/",
         "/\\.chart-line(?![\\w-])/",
         "/\\.chart-line--dashed(?![\\w-])/",
         "/\\.chart-line--dotted(?![\\w-])/",

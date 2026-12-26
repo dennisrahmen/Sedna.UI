@@ -14322,6 +14322,18 @@ a.chip:hover { border-color: var(--border-hover); text-decoration: none; }
 /* Slices are parted by the ground they sit on, so neighbours never touch. */
 .chart-slice { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 2; stroke-linejoin: round; }
 
+/* A target or a limit: a broken line over the marks, its name on a little of the ground so that it
+   reads over whatever it crosses. */
+.chart-limit { stroke: var(--series-ink); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
+.chart-limit-name {
+    fill: var(--fg-soft);
+    paint-order: stroke;
+    stroke: var(--series-gap, var(--surface-here, var(--bg)));
+    stroke-width: 4;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
 /* The point the reader is on: a ring, and its category marked under the marks. */
 .chart-ring {
     fill: none;
