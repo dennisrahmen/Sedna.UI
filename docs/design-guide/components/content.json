@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "eb9835ab56e044ef"
+    "stamp": "1540b3c0fe89a400"
   },
   {
     "page": "/video",
