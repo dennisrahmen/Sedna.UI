@@ -57,7 +57,7 @@ public class SiteHeadersTests(CatalogueAppFixture app)
             return RunOnStarting(context).StrictTransportSecurity.ToString() is { Length: > 0 } value ? value : null;
         }
 
-        Assert.Equal("max-age=3600", Hsts("https", "www.sedna-ui.com"));
+        Assert.Equal("max-age=86400", Hsts("https", "www.sedna-ui.com"));
         Assert.Null(Hsts("http", "www.sedna-ui.com"));
         Assert.Null(Hsts("https", "localhost"));
         Assert.Null(Hsts("https", "127.0.0.1"));

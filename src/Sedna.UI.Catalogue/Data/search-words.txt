@@ -213,4 +213,4 @@ radzen data grid = data grid
 !barcode-scanner | Barcode scanner | /barcode | scan a barcode, barcode scanner, read a barcode, camera scanner | The library draws barcodes and QR codes and reads none. A handheld scanner types into a focused field.
 !code-editor | Code editor | /code-blocks | monaco, code mirror, edit source code, json editor, sql editor | There is no code editor. Code is shown with /code-blocks, formatted text is written with /editor.
 !watermark | Watermark | /ribbon | water mark, page watermark, wasserzeichen | There is no watermark. A ribbon marks one card or page as a draft.
-!other-charts | Radar, funnel, waterfall and candlestick chart | /chart | radar chart, funnel chart, waterfall chart, candlestick chart, sankey diagram, treemap, bubble chart, polar chart | The library draws no chart of this kind. See /chart for the kinds it has; a bar chart usually answers the same question.
+!other-charts | Radar and candlestick chart | /chart | radar chart, candlestick chart, sankey diagram, treemap, bubble chart, polar chart | The library draws no chart of this kind. See /chart for the kinds it has; a bar chart usually answers the same question.

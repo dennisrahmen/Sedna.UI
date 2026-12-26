@@ -9,9 +9,12 @@
    Contents, in load order:
      10-model.js
      20-scale.js
+     21-time.js
      30-svg.js
      40-axes.js
      41-marks.js
+     42-limits.js
+     43-flow.js
      50-active.js
      51-tip.js
      52-keyboard.js
@@ -44,10 +47,12 @@
      data-chart-json='{ "categories": ["Jan", "Feb"],
        "series": [{ "name": "2026", "tone": "1", "values": [1240, 1310] }] }'
 
-   Every shape lands here as { categories: [{ label, x, tone }], series: [{ name, tone,
-   shape, line, values: [{ v, text }] }] }.
+   Every shape lands here as { categories: [{ label, x, at, total, tone }], series: [{ name, tone,
+   shape, line, values: [{ v, text }] }], limits: [{ name, v, text, tone }] }. `at` is the
+   category as it was written, which a time axis reads (21-time.js); the limits are 42-limits.js's, and
+   `total` is a waterfall's (43-flow.js).
    ─────────────────────────────────────────────────────────────────────────── */
-const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter'];
+const TYPES = ['line', 'area', 'column', 'bar', 'pie', 'donut', 'scatter', 'waterfall', 'funnel'];
 const TONES = new Set(['1', '2', '3', '4', '5', '6', 'go', 'warn', 'danger', 'info', 'muted', 'brand', 'secret']);
 
 /* A marker shape per series, so a series is told apart by its shape as well as its
@@ -113,9 +118,17 @@ function cellNumber(cell) {
     return plainNumber(cell.hasAttribute('data-value') ? cell.getAttribute('data-value') : cell.textContent);
 }
 
+/* A category's time as the app wrote it: the cell's value, a `<time>`'s, or the cell's text. */
+function cellTime(cell) {
+    const time = cell.querySelector('time[datetime]');
+    return cell.getAttribute('data-value') ?? (time ? time.getAttribute('datetime') : text(cell.textContent));
+}
+
+const nothing = () => ({ categories: [], series: [], limits: [] });
+
 function fromTable(table) {
     const head = table.tHead && table.tHead.rows.length ? table.tHead.rows[0] : table.rows[0];
-    if (!head) return { categories: [], series: [] };
+    if (!head) return nothing();
     const series = Array.from(head.cells).slice(1).map((th, i) => ({
         name: text(th.textContent),
         tone: toneOf(th.getAttribute('data-tone'), toneAt(i)),
@@ -132,6 +145,8 @@ function fromTable(table) {
         categories.push({
             label: text(cells[0].textContent),
             x: cellNumber(cells[0]),
+            at: cellTime(cells[0]),
+            total: row.hasAttribute('data-chart-total'),
             tone: row.hasAttribute('data-tone') ? toneOf(row.getAttribute('data-tone'), null) : null,
         });
         series.forEach((s, i) => {
@@ -139,17 +154,23 @@ function fromTable(table) {
             s.values.push(cell ? { v: cellNumber(cell), text: text(cell.textContent) } : { v: null, text: '' });
         });
     }
-    return { categories, series };
+    const limits = [];
+    for (const row of table.tFoot ? Array.from(table.tFoot.rows) : []) {
+        if (!row.hasAttribute('data-chart-limit') || row.cells.length < 2) continue;
+        const v = cellNumber(row.cells[1]);
+        if (v !== null) limits.push({ name: text(row.cells[0].textContent), v, text: text(row.cells[1].textContent), tone: toneOf(row.getAttribute('data-tone'), 'muted') });
+    }
+    return { categories, series, limits };
 }
 
 /* The JSON shape, and what `set(data)` takes. A category is a label or { label, x,
    tone }; a value is a number, null, or { value, text }. */
 function fromObject(data, format) {
-    if (!data || typeof data !== 'object') return { categories: [], series: [] };
+    if (!data || typeof data !== 'object') return nothing();
     const categories = (Array.isArray(data.categories) ? data.categories : []).map(c =>
         c !== null && typeof c === 'object'
-            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), tone: c.tone ? toneOf(c.tone, null) : null }
-            : { label: text(c), x: plainNumber(c), tone: null });
+            ? { label: text(c.label), x: plainNumber(c.x ?? c.label), at: c.x ?? c.label, bare: !text(c.label), total: c.total === true, tone: c.tone ? toneOf(c.tone, null) : null }
+            : { label: text(c), x: plainNumber(c), at: c, bare: true, tone: null });
     const series = (Array.isArray(data.series) ? data.series : []).map((s, i) => ({
         name: text(s && s.name),
         tone: toneOf(s && s.tone, toneAt(i)),
@@ -162,7 +183,11 @@ function fromObject(data, format) {
             return { v, text: said || (v === null ? '' : format.value(v)) };
         }),
     }));
-    return { categories, series };
+    const limits = (Array.isArray(data.limits) ? data.limits : []).map(l => ({
+        name: text(l && l.name), v: plainNumber(l && l.value), tone: toneOf(l && l.tone, 'muted'), text: text(l && l.text),
+    })).filter(l => l.v !== null);
+    for (const l of limits) if (!l.text) l.text = format.value(l.v);
+    return { categories, series, limits };
 }
 
 function readJson(raw) {
@@ -187,7 +212,7 @@ function dataOf(c) {
     if (c.given) return fromObject(c.given, c.format);
     if (c.el.hasAttribute('data-chart-json')) return fromObject(readJson(c.el.getAttribute('data-chart-json')), c.format);
     const table = c.el.querySelector('table[data-chart-data]');
-    return table ? fromTable(table) : { categories: [], series: [] };
+    return table ? fromTable(table) : nothing();
 }
 
 function typeOf(el) {
@@ -338,6 +363,173 @@ function linear(lo, hi, from, to) {
     const f = v => from + ((v - lo) / span) * (to - from);
     f.lo = lo; f.hi = hi; f.from = from; f.to = to;
     return f;
+}
+
+/* ── 21-time.js ──────────────────────────────────────────────── */
+/* ── Time ─────────────────────────────────────────────────────────────────────
+   `data-chart-time` on a line, an area or a scatter places each category by its time instead
+   of one after another: readings that came at uneven times stand as far apart as they were.
+
+     <div class="chart" data-chart="line" data-chart-time …>
+       … <th scope="row"><time datetime="2026-03-02T09:10">2 March, 09:10</time></th> …
+
+   A category's time is its cell's `data-value`, else the `datetime` of a `<time>` in it, else
+   its text; in JSON its `x`, else its label. ISO 8601: a day, or a day and a time. A category
+   that JSON gives as a time alone is named in the page's language.
+
+   A time with no offset is drawn as it is written. One with an offset, or `Z`, is a moment, and
+   the axis shows it on the clock of the zone the attribute names — `data-chart-time="Europe/Berlin"`
+   — or else on the reader's own. Moments are what is placed, so the hour a clock is put back is
+   an hour wide.
+
+   The axis is labelled at whole seconds, minutes, hours, days, weeks, months or years, the finest
+   of them there is room for. Among hours a midnight says its day, and among months a January its year.
+   ─────────────────────────────────────────────────────────────────────────── */
+const SECOND = 1000, MINUTE = 60 * SECOND, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
+
+const TIME_STEPS = [
+    ...[1, 5, 15, 30].map(n => ({ every: n * SECOND, words: 'second' })),
+    ...[1, 5, 15, 30].map(n => ({ every: n * MINUTE, words: 'time' })),
+    ...[1, 3, 6, 12].map(n => ({ every: n * HOUR, words: 'time' })),
+    { every: DAY, words: 'day' }, { every: 2 * DAY, words: 'day' },
+    { every: 7 * DAY, from: 4 * DAY, words: 'day' },    // 5 January 1970 was a Monday
+    ...[1, 3, 6].map(n => ({ months: n, words: 'month' })),
+    ...[1, 2, 5, 10, 20, 50, 100, 500, 1000].map(n => ({ months: 12 * n, words: 'year' })),
+];
+
+const WORDS = {
+    second: { hour: '2-digit', minute: '2-digit', second: '2-digit' },
+    time: { hour: '2-digit', minute: '2-digit' },
+    day: { day: 'numeric', month: 'short' },
+    month: { month: 'short' },
+    year: { year: 'numeric' },
+};
+
+const ISO = /^(\d{4})-(\d\d)(?:-(\d\d)(?:[T ](\d\d):(\d\d)(?::(\d\d)(?:[.,](\d+))?)?\s*(Z|[+-]\d\d(?::?\d\d)?)?)?)?$/i;
+
+/* A time as it was written: its reading on a clock, and the offset it named, if it did. */
+function readTime(raw) {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? { clock: raw, offset: 0 } : null;
+    const m = ISO.exec(text(raw));
+    if (!m) return null;
+    const clock = Date.UTC(+m[1], m[2] - 1, +(m[3] || 1), +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), +((m[7] || '') + '000').slice(0, 3));
+    // The thirtieth of February is no day.
+    if (new Date(clock).getUTCMonth() !== m[2] - 1) return null;
+    let offset = null;
+    if (m[8]) {
+        const z = m[8].toUpperCase();
+        const digits = z.replace(/\D/g, '').padEnd(4, '0');
+        offset = z === 'Z' ? 0 : (z[0] === '-' ? -1 : 1) * (digits.slice(0, 2) * HOUR + digits.slice(2) * MINUTE);
+    }
+    return { clock, offset, timed: !!m[4] };
+}
+
+/* A zone's clock: how far it is ahead of UTC at a moment, and the moment it reads a given time. */
+function clockOf(zone) {
+    if (zone === 'UTC') return { ahead: () => 0, moment: clock => clock };
+    const f = new Intl.DateTimeFormat('en-US', {
+        timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+    });
+    const ahead = at => {
+        const parts = f.formatToParts(at);
+        const read = type => +parts.find(p => p.type === type).value;
+        return Date.UTC(read('year'), read('month') - 1, read('day'), read('hour'), read('minute'), read('second')) - Math.floor(at / SECOND) * SECOND;
+    };
+    // Asked twice: the first answer may be the other side of a change of the clocks.
+    return { ahead, moment: clock => clock - ahead(clock - ahead(clock)) };
+}
+
+/* Whether the chart has a time axis, and the clock it is read on. Sets every category's `x`. */
+function readTimes(c) {
+    c.time = null;
+    if (!c.el.hasAttribute('data-chart-time')) return;
+    if (!['line', 'area', 'scatter'].includes(c.type)) {
+        warnOnce('time-type', `data-chart-time is for a line, an area or a scatter; a ${c.type} keeps its categories in a row.`);
+        return;
+    }
+    const read = c.data.categories.map(cat => readTime(cat.at));
+    let zone = text(c.el.getAttribute('data-chart-time')), clock = null;
+    if (zone === 'true') zone = '';
+    if (!zone) zone = read.some(t => t && t.offset !== null) ? undefined : 'UTC';
+    try { clock = clockOf(zone); }
+    catch (e) {
+        warnOnce('zone:' + zone, `"${zone}" is not a time zone. Use a name such as Europe/Berlin.`);
+        clock = clockOf(undefined);
+    }
+    const lang = c.format.lang, made = new Map();
+    // Written from the clock's own reading, so the formatter has nothing to shift.
+    const say = (at, options) => {
+        const key = JSON.stringify(options);
+        if (!made.has(key)) made.set(key, new Intl.DateTimeFormat(lang, Object.assign({ timeZone: 'UTC' }, options)));
+        return made.get(key).format(at);
+    };
+    c.time = { clock, say };
+
+    const timed = read.some(t => t && t.timed !== false);
+    let last = -Infinity, ordered = true;
+    c.data.categories.forEach((cat, j) => {
+        const t = read[j];
+        cat.x = !t ? null : t.offset === null ? clock.moment(t.clock) : t.clock - t.offset;
+        if (!t) { warnOnce('time:' + cat.at, `"${cat.at}" is not a time. Write ISO 8601, such as 2026-03-02T09:10.`); return; }
+        if (cat.x < last) ordered = false;
+        last = cat.x;
+        if (cat.bare) cat.label = say(cat.x + clock.ahead(cat.x), timed ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' });
+    });
+    if (!ordered && c.type !== 'scatter') warnOnce('time-order', 'the rows of a chart with a time axis are not in the order of their times, so its line runs back on itself.');
+}
+
+/* The labelled moments of one step between two others. */
+function timesBetween(time, step, lo, hi) {
+    const { ahead, moment } = time.clock;
+    const from = lo + ahead(lo), out = [];
+    let clock, k;
+    const at = i => {
+        if (!step.months) return i * step.every + (step.from || 0);
+        const d = new Date(0);
+        d.setUTCFullYear(Math.floor(i * step.months / 12), (i * step.months) % 12, 1);
+        return d.getTime();
+    };
+    if (step.months) {
+        const d = new Date(from);
+        k = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / step.months);
+    } else k = Math.floor((from - (step.from || 0)) / step.every);
+    for (let n = 0; n <= MOST_TICKS; k++, n++) {
+        clock = at(k);
+        const t = moment(clock);
+        if (t > hi) break;
+        // An hour the clock skips reads as the one after it.
+        if (t < lo || (out.length && t <= out[out.length - 1].t)) continue;
+        out.push({ t, clock });
+    }
+    return out;
+}
+
+/* The finest step whose labels stand clear of each other, each kept inside the drawing. Where the
+   next coarser one has none, as three hours have no midnight, every second or third is left. */
+function timeAxis(c, scale, lo, hi) {
+    const m = c.measure, w = c.size.w;
+    const words = (step, clock) => {
+        if ((step.words === 'second' || step.words === 'time') && clock % DAY === 0) return c.time.say(clock, WORDS.day);
+        if (step.words === 'month' && new Date(clock).getUTCMonth() === 0) return c.time.say(clock, WORDS.year);
+        return c.time.say(clock, WORDS[step.words]);
+    };
+    const place = (step, moments) => moments.map(({ t, clock }) => {
+        const said = words(step, clock), half = m.width(said) / 2;
+        return { t, said, half, at: Math.max(half, Math.min(w - half, scale(t))) };
+    });
+    const clear = some => some.every((p, i) => !i || Math.abs(p.at - some[i - 1].at) - p.half - some[i - 1].half >= 12);
+    let placed = [];
+    for (const step of TIME_STEPS) {
+        if ((hi - lo) / (step.every || step.months * 28 * DAY) > MOST_TICKS) continue;
+        const next = place(step, timesBetween(c.time, step, lo, hi));
+        if (!next.length) break;
+        placed = next;
+        if (clear(placed)) break;
+    }
+    // Less than a second in all.
+    if (!placed.length) placed = place(TIME_STEPS[0], [{ t: lo, clock: lo + c.time.clock.ahead(lo) }]);
+    for (let every = 2, all = placed; !clear(placed); every++) placed = all.filter((_, i) => i % every === 0);
+    return { scale, axis: { ticks: placed.map(p => p.t) }, text: placed.map(p => p.said), at: placed.map(p => p.at) };
 }
 
 /* ── 30-svg.js ──────────────────────────────────────────────── */
@@ -495,7 +687,12 @@ function shownSeries(c) {
 function valueExtent(c, shown, stacked) {
     let lo = Infinity, hi = -Infinity;
     const n = c.data.categories.length;
-    if (stacked) {
+    if (c.steps) {
+        for (const step of c.steps) if (step) {
+            lo = Math.min(lo, step.from, step.to);
+            hi = Math.max(hi, step.from, step.to);
+        }
+    } else if (stacked) {
         for (let j = 0; j < n; j++) {
             let up = 0, down = 0;
             for (const { s } of shown) {
@@ -531,6 +728,7 @@ function layoutCartesian(c, shown, stacked) {
     const fixed = { min: attrNumber(c.el, 'data-chart-min'), max: attrNumber(c.el, 'data-chart-max') };
     const auto = c.el.getAttribute('data-chart-min') === 'auto' && (c.type === 'line' || scatter);
     let { lo, hi } = valueExtent(c, shown, stacked);
+    for (const { v } of c.data.limits) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
     if (!auto && fixed.min === null) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     if (fixed.min !== null) lo = Math.min(fixed.min, hi);
     if (fixed.max !== null) hi = Math.max(fixed.max, lo);
@@ -542,7 +740,8 @@ function layoutCartesian(c, shown, stacked) {
     const catWidths = cats.map(cat => m.width(cat.label));
     const widest = catWidths.length ? Math.max(...catWidths) : 0;
 
-    let plot, values, catAt, band, xAxis = null;
+    let plot, values, catAt, band, xAxis = null, over = null;
+    const inside = axis => c.data.limits.filter(l => l.v >= axis.lo && l.v <= axis.hi);
     if (across) {
         const bottom = fs + 12 + named.x;
         const plotH = Math.max(10, h - top - bottom);
@@ -551,14 +750,14 @@ function layoutCartesian(c, shown, stacked) {
         const gutter = Math.ceil(Math.max(0, ...tickText.map(m.width))) + 10;
         const startPad = gutter;
         let endPad = pad, xAxisTicks, xAxisText;
-        if (scatter) {
+        if (scatter && !c.time) {
             // The last number is centred on the plot's end, so half of it needs room past it.
             const xs = cats.map(cat => cat.x).filter(x => x !== null);
             xAxisTicks = niceAxis(xs.length ? Math.min(...xs) : 0, xs.length ? Math.max(...xs) : 1,
                 Math.max(2, Math.floor((w - startPad - pad) / 90)), {});
             xAxisText = c.format.ticksOf(xAxisTicks);
             endPad = Math.max(pad, Math.ceil(m.width(xAxisText[xAxisText.length - 1] ?? '') / 2) + 2);
-        } else if (c.type === 'line' || c.type === 'area') {
+        } else if (!c.time && (c.type === 'line' || c.type === 'area')) {
             endPad = Math.max(pad, Math.ceil(Math.min(widest, 120) / 2));
         }
 
@@ -569,12 +768,22 @@ function layoutCartesian(c, shown, stacked) {
         values.axis = axis;
         values.text = tickText;
         const span = x1 - x0;
-        if (scatter) {
+        if (c.time) {
+            const xs = cats.map(cat => cat.x).filter(x => x !== null);
+            let first = xs.length ? xs.reduce((a, b) => Math.min(a, b)) : 0, last = xs.length ? xs.reduce((a, b) => Math.max(a, b)) : 0;
+            // One moment stands in the middle of its day.
+            if (first === last) { first -= DAY / 2; last += DAY / 2; }
+            const sx = c.rtl ? linear(first, last, x1 - pad, x0 + pad) : linear(first, last, x0 + pad, x1 - pad);
+            xAxis = timeAxis(c, sx, first, last);
+            catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
+            // The times are as far apart as they are, so the nearest one is the one meant.
+            band = span;
+        } else if (scatter) {
             const sx = c.rtl ? linear(xAxisTicks.lo, xAxisTicks.hi, x1, x0) : linear(xAxisTicks.lo, xAxisTicks.hi, x0, x1);
             xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
-        } else if (c.type === 'column') {
+        } else if (c.type === 'column' || c.steps) {
             band = span / Math.max(1, n);
             catAt = j => (c.rtl ? x1 - (j + 0.5) * band : x0 + (j + 0.5) * band);
         } else {
@@ -597,10 +806,12 @@ function layoutCartesian(c, shown, stacked) {
         values.axis = axisGuess;
         values.text = tickText;
         values.labelRoom = labelRoom;
+        over = placeOver(c, values, inside(axisGuess));
+        plot.y0 += over.length ? (1 + Math.max(...over.map(o => o.row))) * (fs + 4) : 0;
         band = (plot.y1 - plot.y0) / Math.max(1, n);
         catAt = j => plot.y0 + (j + 0.5) * band;
     }
-    return { plot, values, catAt, band, across, xAxis, catWidths, names };
+    return { plot, values, catAt, band, across, xAxis, catWidths, names, over, limits: inside(values.axis) };
 }
 
 function drawAxes(c, g, L) {
@@ -636,7 +847,7 @@ function drawAxes(c, g, L) {
         xAxis.axis.ticks.forEach((t, k) => {
             const p = round(xAxis.scale(t));
             node('line', { x1: p, x2: p, y1: plot.y0, y2: plot.y1 }, grid);
-            label(ticks, p, plot.y1 + fs + 4, xAxis.text[k], 'chart-tick', 'middle');
+            label(ticks, xAxis.at ? xAxis.at[k] : p, plot.y1 + fs + 4, xAxis.text[k], 'chart-tick', 'middle');
         });
         return;
     }
@@ -653,7 +864,7 @@ function drawAxes(c, g, L) {
             let anchor = 'middle';
             const x = L.catAt(j);
             // The first and the last label of a line keep inside the box.
-            if (c.type !== 'column') {
+            if (c.type !== 'column' && !c.steps) {
                 const halfW = Math.min(L.catWidths[j], room) / 2;
                 if (x - halfW < 0) anchor = 'start';
                 else if (x + halfW > c.size.w) anchor = 'end';
@@ -682,6 +893,7 @@ function drawAxes(c, g, L) {
      column    a bar per value, side by side in its category; stacked with data-chart-stack
      bar       the same, lying down: categories run down the side
      scatter   a marker per value, at the category's own number across and the value up
+     waterfall, funnel   one series, in 43-flow.js
      pie       one series, a slice per category; donut is the same with a hole
 
    A single series in a column or a bar chart may colour a category on its own:
@@ -710,6 +922,11 @@ function roundedEnd(box, side, r) {
 }
 
 function drawCartesian(c, g) {
+    drawMarks(c, g);
+    drawLimits(c, g, c.layout);
+}
+
+function drawMarks(c, g) {
     const shown = shownSeries(c);
     const stacked = c.el.hasAttribute('data-chart-stack') && (c.type === 'column' || c.type === 'bar' || c.type === 'area');
     const L = layoutCartesian(c, shown, stacked);
@@ -720,6 +937,7 @@ function drawCartesian(c, g) {
     const n = cats.length;
     const v = L.values;
 
+    if (c.steps) { drawSteps(c, marks, L); return; }
     if (c.type === 'column' || c.type === 'bar') {
         const across = L.across;
         const abreast = stacked ? 1 : Math.max(1, shown.length);
@@ -875,6 +1093,178 @@ function slicePath(cx, cy, r0, r, a0, a1) {
     return `M${pt(r, a0)} A${round(r)} ${round(r)} 0 ${large} 1 ${pt(r, a1)} L${pt(r0, a1)} A${round(r0)} ${round(r0)} 0 ${large} 0 ${pt(r0, a0)} Z`;
 }
 
+/* ── 42-limits.js ──────────────────────────────────────────────── */
+/* ── Targets and limits ───────────────────────────────────────────────────────
+   A line across the plot at one value: the target a figure has to reach, the limit it must not
+   pass. It is a row in the table's foot, so it is in the text alternative as well:
+
+     <tfoot>
+       <tr data-chart-limit data-tone="danger"><th scope="row">Limit</th><td colspan="2">1500</td></tr>
+     </tfoot>
+
+   The heading names it, the first cell is its value, read as every cell is, and `data-tone` colours
+   it, `muted` without one. In JSON it is `"limits": [{ "name": "Limit", "value": 1500, "tone": "danger" }]`.
+
+   The value axis takes it in, so a target nobody has reached yet is on the chart; past an end the
+   app fixed it is not drawn. It lies over the marks, dashed, with its name and value beside it: above
+   the line, or under it where another name stands already. On a bar chart it runs upright and its
+   name stands over the plot.
+   ─────────────────────────────────────────────────────────────────────────── */
+function limitWords(limit) {
+    return [limit.name, limit.text].filter(Boolean).join(' ');
+}
+
+/* The rows of names a bar chart needs over its plot, with each limit's place in them. */
+function placeOver(c, values, limits) {
+    const m = c.measure, ends = [];
+    return limits.map(limit => {
+        const words = fit(limitWords(limit), c.size.w, m.width);
+        const width = m.width(words), at = values(limit.v);
+        // From the line towards the reading's end, or back from it where that has no room.
+        const right = c.rtl ? at - width < 0 : at + width <= c.size.w;
+        const x0 = Math.max(0, right ? at : at - width);
+        let row = ends.findIndex(taken => taken.every(([a, b]) => x0 > b + 8 || x0 + width < a - 8));
+        if (row < 0) row = ends.push([]) - 1;
+        ends[row].push([x0, x0 + width]);
+        return { limit, words, x: x0, row };
+    });
+}
+
+function drawLimits(c, g, L) {
+    if (!L.limits.length) return;
+    const { plot, values, across } = L;
+    const fs = c.measure.size;
+    const layer = node('g', { class: 'chart-limits' }, g);
+    const line = (limit, a) => node('line', Object.assign({ class: 'chart-limit ' + toneClass(limit.tone) }, a), layer);
+    if (!across) {
+        for (const { limit, words, x, row } of L.over) {
+            const at = round(values(limit.v)), y = plot.y0 - 5 - row * (fs + 4);
+            line(limit, { x1: at, x2: at, y1: round(y + 2), y2: round(plot.y1) });
+            label(layer, x, y, words, 'chart-limit-name', 'start');
+        }
+        return;
+    }
+    const taken = [];
+    const free = y => y - fs >= 0 && y <= plot.y1 && taken.every(t => Math.abs(t - y) >= fs + 2);
+    for (const limit of L.limits) {
+        const at = round(values(limit.v));
+        line(limit, { x1: round(plot.x0), x2: round(plot.x1), y1: at, y2: at });
+        const above = at - 5, below = at + fs + 3;
+        const y = free(above) || !free(below) ? above : below;
+        taken.push(y);
+        label(layer, c.rtl ? plot.x0 : plot.x1, y, fit(limitWords(limit), plot.x1 - plot.x0, c.measure.width), 'chart-limit-name', c.rtl ? 'start' : 'end');
+    }
+}
+
+/* ── 43-flow.js ──────────────────────────────────────────────── */
+/* ── Waterfall and funnel ─────────────────────────────────────────────────────
+   Two charts of one series, the first shown.
+
+   Waterfall — how a figure came to be what it is. Every row is a change, and its column starts
+   where the one before ended; a thin line carries the level across. A row marked
+   `data-chart-total` stands on zero instead: its value is the level there, and with an empty
+   cell the level so far. A rise takes the series' own tone, a fall `2`, a total `muted`, and a
+   row's `data-tone` any other: only the app knows which way is good.
+
+   Funnel — how many are left at each stage. A bar per row, as long as its value, in the middle
+   of the plot, joined to the next one, with the stage's name before it and its value after it.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Where each category's column starts and ends, or null for one with no value. Fills in a total
+   the app left empty, so everything that reads the value reads the level. */
+function readSteps(c) {
+    c.steps = null;
+    if (c.type !== 'waterfall') return;
+    const series = firstShown(c);
+    if (!series) return;
+    let level = 0;
+    c.steps = c.data.categories.map((cat, j) => {
+        const cell = series.s.values[j] || (series.s.values[j] = { v: null, text: '' });
+        if (cat.total) {
+            if (cell.v === null) cell.v = level;
+            level = cell.v;
+            return { from: 0, to: level };
+        }
+        if (cell.v === null) return null;
+        const from = level;
+        // Tenths add up to a tail of digits nobody wrote.
+        level = Number((level + cell.v).toPrecision(12));
+        return { from, to: level };
+    });
+}
+
+function firstShown(c) {
+    return shownSeries(c)[0] || (c.data.series[0] ? { s: c.data.series[0], i: 0 } : null);
+}
+
+function drawSteps(c, marks, L) {
+    const series = firstShown(c), v = L.values, lines = node('g', { class: 'chart-joins' }, marks);
+    const width = Math.min(L.band * 0.62, WIDEST_BAR), forward = c.rtl ? -1 : 1;
+    let before = null;
+    c.steps.forEach((step, j) => {
+        if (!step) return;
+        const x = L.catAt(j), a = v(step.from), b = v(step.to);
+        if (before) {
+            const y = round(v(before.level));
+            node('line', { x1: round(before.x + forward * width / 2), x2: round(x - forward * width / 2), y1: y, y2: y, class: 'chart-join' }, lines);
+        }
+        before = { x, level: step.to };
+        const cat = c.data.categories[j], rise = step.to >= step.from;
+        const tone = cat.tone || (cat.total ? 'muted' : rise ? series.s.tone : '2');
+        const box = { x: x - width / 2, y: Math.min(a, b), w: Math.max(1, width), h: Math.max(1, Math.abs(b - a)) };
+        fillIn(c, node('rect', {
+            x: round(box.x), y: round(box.y), width: round(box.w), height: round(box.h), rx: round(Math.min(2, box.w / 2, box.h / 2)),
+            class: 'chart-mark chart-bar ' + toneClass(tone),
+        }, marks), tone);
+        c.points.push({ s: series.i, i: j, x, y: rise ? box.y : box.y + box.h, box, tone, shape: series.s.shape, total: step.to });
+    });
+}
+
+function drawFunnel(c, g) {
+    const series = firstShown(c), cats = c.data.categories, m = c.measure, { w, h } = c.size;
+    const stages = [];
+    // Clear of the focus outline, which is drawn inside the chart's edge.
+    const edge = 6;
+    cats.forEach((cat, j) => {
+        const cell = series.s.values[j];
+        if (cell && cell.v !== null && cell.v >= 0) stages.push({ j, cat, v: cell.v, text: cell.text || c.format.value(cell.v) });
+    });
+    const most = Math.max(...stages.map(s => s.v)), first = stages[0].v;
+    // The names before the bars and the values after them, each as wide as its widest up to a share of the plot.
+    const names = Math.min(Math.ceil(Math.max(...stages.map(s => m.width(s.cat.label)))), Math.floor(w * 0.35));
+    const figures = Math.min(Math.ceil(Math.max(...stages.map(s => m.width(s.text)))), Math.floor(w * 0.3));
+    const plot = { x0: (c.rtl ? figures : names) + edge + 10, x1: w - (c.rtl ? names : figures) - edge - 10, y0: 0, y1: h };
+    const band = h / stages.length, centre = (plot.x0 + plot.x1) / 2;
+    const widthOf = v => (most ? Math.max(2, (plot.x1 - plot.x0) * v / most) : 2);
+    const row = new Map(stages.map((s, k) => [s.j, (k + 0.5) * band]));
+    c.layout = { plot, band, across: false, catAt: j => row.get(j) ?? -Infinity };
+
+    const ticks = node('g', { class: 'chart-ticks' }, g), marks = node('g', { class: 'chart-marks' }, g);
+    const joins = node('g', { class: 'chart-joins' }, marks);
+    const thick = band * 0.66, start = c.rtl ? w - edge : edge, end = c.rtl ? edge : w - edge;
+    stages.forEach((s, k) => {
+        const y = row.get(s.j), wide = widthOf(s.v), tone = s.cat.tone || series.s.tone;
+        if (band >= m.size + 2) {
+            label(ticks, start, y, fit(s.cat.label, names, m.width), 'chart-tick chart-category', c.rtl ? 'end' : 'start', 'central');
+            label(ticks, end, y, fit(s.text, figures, m.width), 'chart-tick chart-figure', c.rtl ? 'start' : 'end', 'central');
+        }
+        const next = stages[k + 1];
+        if (next) {
+            const a = wide / 2, b = widthOf(next.v) / 2, y0 = round(y + thick / 2), y1 = round(y + band - thick / 2);
+            node('path', { d: `M${round(centre - a)} ${y0}L${round(centre + a)} ${y0}L${round(centre + b)} ${y1}L${round(centre - b)} ${y1}Z`, class: 'chart-mark chart-taper ' + toneClass(tone) }, joins);
+        }
+        const box = { x: centre - wide / 2, y: y - thick / 2, w: wide, h: thick };
+        fillIn(c, node('rect', {
+            x: round(box.x), y: round(box.y), width: round(box.w), height: round(box.h), rx: round(Math.min(2, box.w / 2, box.h / 2)),
+            class: 'chart-mark chart-bar ' + toneClass(tone),
+        }, marks), tone);
+        c.points.push({
+            s: series.i, i: s.j, x: centre, y: box.y, box, tone, shape: series.s.shape,
+            share: first ? s.v / first : NaN, step: k && stages[k - 1].v ? s.v / stages[k - 1].v : NaN, total: first,
+        });
+    });
+}
+
 /* ── 50-active.js ──────────────────────────────────────────────── */
 /* ── The point the reader is on ───────────────────────────────────────────────
    One point at a time is active: the one under the pointer, or the one the keyboard
@@ -889,8 +1279,10 @@ function slicePath(cx, cy, r0, r, a0, a1) {
      {category}  the category's label, its row heading
      {value}     the value as the app wrote it — the cell's text
      {number}    the bare number
-     {percent}   its share of the category's total — of the whole, in a pie
-     {total}     the category's total, in the format
+     {percent}   its share of the category's total — of the whole in a pie, of the first stage in a funnel
+     {total}     the category's total, in the format — in a waterfall the level after it, in a
+                 funnel the first stage
+     {step}      in a funnel, its share of the stage before
      {index}     which category, from 1;  {count}  how many there are
    ─────────────────────────────────────────────────────────────────────────── */
 
@@ -905,6 +1297,7 @@ function fields(c, p) {
         const o = other.values[p.i] && other.values[p.i].v;
         if (o !== null && o !== undefined) total += o;
     }
+    if (p.total !== undefined) total = p.total;
     const share = p.share ?? (total ? v / total : null);
     return {
         // The app's markup names the fields, so a name that is none is empty.
@@ -915,6 +1308,7 @@ function fields(c, p) {
         number: v === null ? '' : String(v),
         percent: share === null || !Number.isFinite(share) ? '' : c.format.percent(share),
         total: c.format.value(total),
+        step: Number.isFinite(p.step) ? c.format.percent(p.step) : '',
         index: String(p.i + 1),
         count: String(c.data.categories.length),
     };
@@ -931,6 +1325,9 @@ function fillTemplate(template, f) {
 function samePoint(a, b) {
     return !!a && !!b && a.s === b.s && a.i === b.i;
 }
+
+/* Whether its points are bars, each in a band of its category. */
+function barred(c) { return c.type === 'column' || c.type === 'bar' || c.type === 'waterfall' || c.type === 'funnel'; }
 
 /* The point under the pointer, by what is drawn there. */
 function pick(c, x, y) {
@@ -956,7 +1353,7 @@ function pick(c, x, y) {
         }
         return best;
     }
-    if (c.type === 'column' || c.type === 'bar') {
+    if (barred(c)) {
         const hit = pts.find(p => x >= p.box.x - 1 && x <= p.box.x + p.box.w + 1 && y >= p.box.y - 1 && y <= p.box.y + p.box.h + 1);
         if (hit) return hit;
     }
@@ -966,7 +1363,7 @@ function pick(c, x, y) {
     for (const p of pts) {
         const d = Math.abs((L.across ? p.x : p.y) - along);
         const centre = Math.abs(L.catAt(p.i) - along);
-        const dd = c.type === 'column' || c.type === 'bar' ? centre : d;
+        const dd = barred(c) ? centre : d;
         if (dd < jd) { jd = dd; j = p.i; }
     }
     if (j < 0 || jd > Math.max(L.band, 24)) return null;
@@ -994,7 +1391,7 @@ function drawActive(c) {
     }
     if (L && (c.type === 'line' || c.type === 'area')) {
         node('line', { x1: round(p.x), x2: round(p.x), y1: L.plot.y0, y2: L.plot.y1, class: 'chart-guide' }, under);
-    } else if (L && (c.type === 'column' || c.type === 'bar')) {
+    } else if (L && barred(c)) {
         const at = L.catAt(p.i);
         const half = L.band / 2;
         const band = L.across
@@ -1140,7 +1537,7 @@ function hideTip(c) {
                     so right is the next one in a left-to-right page and the previous
                     one in a right-to-left page
      ↑ ↓            the next / previous series at the same category
-                    (a bar chart lies down, so there ↑ ↓ move between categories and
+                    (a bar chart and a funnel lie down, so there ↑ ↓ move between categories and
                     ← → between series)
      Home / End     the first / last category
      Enter, Space   choose the point: `sedna-chart-select`
@@ -1232,7 +1629,7 @@ function onKey(c, e) {
     if (e.target !== c.el || e.altKey || e.ctrlKey || e.metaKey) return;
     c.el.removeAttribute('data-chart-pointer');
     const from = c.active;
-    const lying = c.type === 'bar';
+    const lying = c.type === 'bar' || c.type === 'funnel';
     const forward = c.rtl ? -1 : 1;
     let next = undefined;
     // A pie is one ring of slices: down and right are clockwise, up and left back.
@@ -1305,7 +1702,7 @@ function choose(c, p) {
        read again and drawn again, the point the reader was on kept where it still exists;
      * its options — `data-chart`, `data-chart-stack`, `data-chart-min`,
        `data-chart-max`, `data-chart-format`, `data-chart-x-label`, `data-chart-y-label`,
-       `data-chart-patterns` — and its direction and language;
+       `data-chart-patterns`, `data-chart-time` — and its direction and language;
      * its size — a ResizeObserver on the plot, so the chart follows its container;
      * a series switched off or on by a legend button (`data-chart-toggle`, in the
        front door) — redrawn without it, the axis fitted to what is left.
@@ -1321,7 +1718,7 @@ function choose(c, p) {
    ─────────────────────────────────────────────────────────────────────────── */
 const charts = new Set();
 const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format',
-    'data-chart-x-label', 'data-chart-y-label', 'data-chart-patterns', 'dir', 'lang'];
+    'data-chart-x-label', 'data-chart-y-label', 'data-chart-patterns', 'data-chart-time', 'dir', 'lang'];
 
 function plotOf(el) {
     const plot = el.querySelector('.chart-plot');
@@ -1338,9 +1735,12 @@ function hasValues(data) {
    and a value past a fixed end stands nowhere. What is drawn from one value to another is cut at
    the end instead: a bar from the baseline, a line to the next value, an area by both. */
 function hasPlace(c) {
-    if (c.type === 'pie' || c.type === 'donut' || c.el.hasAttribute('data-chart-stack')) return true;
+    if (c.type === 'pie' || c.type === 'donut' || c.type === 'waterfall') return true;
+    if (c.type === 'funnel') return firstShown(c).s.values.some(p => p.v !== null && p.v >= 0);
+    if (c.el.hasAttribute('data-chart-stack') && !c.time) return true;
     const scatter = c.type === 'scatter';
     const min = attrNumber(c.el, 'data-chart-min') ?? -Infinity, max = attrNumber(c.el, 'data-chart-max') ?? Infinity;
+    if (c.time && c.data.categories.every(cat => cat.x === null)) return false;
     if (scatter && c.data.categories.every(cat => cat.x === null)) {
         warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
         return false;
@@ -1350,6 +1750,7 @@ function hasPlace(c) {
     const crosses = (a, b) => Math.min(a, b) < max && Math.max(a, b) > min;
     const placed = c.data.series.some(s => s.values.some((p, j) => {
         if (p.v === null) return false;
+        if (c.time && c.data.categories[j].x === null) return false;
         if (p.v >= min && p.v <= max) return !scatter || c.data.categories[j].x !== null;
         if (scatter) return false;
         if (bars) return crosses(base, p.v);
@@ -1365,6 +1766,8 @@ function render(c) {
     c.type = typeOf(c.el);
     c.format = formatter(c.el);
     c.data = readData(c);
+    readTimes(c);
+    readSteps(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
     const drawable = hasValues(c.data) && hasPlace(c);
     c.el.setAttribute('data-chart-state', drawable ? 'ready' : 'empty');
@@ -1391,6 +1794,7 @@ function render(c) {
     c.underLayer = node('g', { class: 'chart-under' }, svg);
     const body = node('g', null, svg);
     if (c.type === 'pie' || c.type === 'donut') drawPie(c, body);
+    else if (c.type === 'funnel') drawFunnel(c, body);
     else drawCartesian(c, body);
     // The guide and the band go over the axes and under the marks.
     const marks = body.querySelector('.chart-marks');
@@ -1460,7 +1864,7 @@ function attach(el) {
     plot.appendChild(svg);
     const c = {
         el, plot, svg,
-        type: 'line', data: { categories: [], series: [] }, given: null,
+        type: 'line', data: nothing(), given: null, time: null, steps: null,
         hidden: new Set(), points: [], active: null, keyed: false,
         size: null, drawn: false, queued: false, saying: 0, patterns: null,
         // Where the legend is as well: its swatches wear the drawing's patterns.
@@ -1530,6 +1934,7 @@ function attach(el) {
             return {
                 categories: c.data.categories.map(cat => cat.label),
                 series: c.data.series.map(s => ({ name: s.name, tone: s.tone, hidden: c.hidden.has(s.name), values: s.values.map(v => v.v) })),
+                limits: c.data.limits.map(l => ({ name: l.name, tone: l.tone, value: l.v })),
             };
         },
         /** Draws this data instead of the markup's, until `reset()`. */

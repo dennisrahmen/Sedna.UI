@@ -257,7 +257,7 @@
       { "text": "Files already stored, to open or download", "instead": "/files#file-list" },
       { "text": "Reordering items by dragging", "instead": "/drag-drop" }
     ],
-    "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads", "crop-a-picture" ],
+    "goals": [ "upload-files", "drop-files-anywhere", "follow-uploads", "crop-a-picture", "import-a-file" ],
     "stamp": "7b4d8a9f812060a5"
   },
   {

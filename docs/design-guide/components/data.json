@@ -18,7 +18,7 @@
       { "text": "More rows than one page should hold", "instead": "/table-large" },
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
-    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "recover-from-a-failed-load", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls" ],
+    "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "recover-from-a-failed-load", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls", "import-a-file" ],
     "stamp": "3663af74906f0294"
   },
   {
@@ -122,7 +122,7 @@
       { "text": "Which way a figure is going", "instead": "/sparkline" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "show-usage-against-a-limit", "compare-with-last-period", "show-test-results", "show-a-password" ],
-    "stamp": "0dc973777f5dfc69"
+    "stamp": "5796b31cbb297a3d"
   },
   {
     "page": "/sparkline",
@@ -153,7 +153,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "1da0eb6f59a5a94b"
+    "stamp": "0a77cd01d8ced210"
   },
   {
     "page": "/calendar",
@@ -206,11 +206,11 @@
       { "text": "Saying where a page sits in a hierarchy", "instead": "/breadcrumbs" }
     ],
     "goals": [ "compare-records", "page-through-results", "find-a-record-on-a-list-page", "search-everything" ],
-    "stamp": "d37219336363ccdc"
+    "stamp": "fe76cd97c359213b"
   },
   {
     "page": "/chart",
-    "useFor": "Figures over time or across categories — lines, areas, columns, bars, pies, donuts and scatters — drawn from a table the app writes.",
+    "useFor": "Figures over time or across categories — lines, areas, columns, bars, pies, donuts, scatters, waterfalls and funnels — drawn from a table the app writes.",
     "combineWith": [
       { "page": "/card#head-body-and-foot", "how": "A chart is the body of a card titled with what it shows; the legend and its toggles sit in the card head or foot." },
       { "page": "/skeleton#skeleton-of-a-chart", "how": "The chart's own wait covers it until the drawing is there." },
@@ -223,8 +223,8 @@
       { "text": "Records and the links between them", "instead": "/graph" },
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
-    "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load" ],
-    "stamp": "e0fd29449941391d"
+    "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load", "explain-a-change-in-a-figure", "see-where-people-drop-out" ],
+    "stamp": "47c999c0d6cd594f"
   },
   {
     "page": "/graph",
@@ -242,7 +242,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "36a4ba7ff42adbfa"
+    "stamp": "e330b960151f7ac0"
   },
   {
     "page": "/graph-layouts",
@@ -273,7 +273,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "bf9069e8ba91ef4c"
+    "stamp": "cf45012bf9dcd635"
   },
   {
     "page": "/graph-plugins",
@@ -303,7 +303,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "ae48dd3a35a39eed"
+    "stamp": "382dcd93a2a38a8b"
   },
   {
     "page": "/graph-blazor",

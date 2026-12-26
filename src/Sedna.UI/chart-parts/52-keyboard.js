@@ -5,7 +5,7 @@
                     so right is the next one in a left-to-right page and the previous
                     one in a right-to-left page
      ↑ ↓            the next / previous series at the same category
-                    (a bar chart lies down, so there ↑ ↓ move between categories and
+                    (a bar chart and a funnel lie down, so there ↑ ↓ move between categories and
                     ← → between series)
      Home / End     the first / last category
      Enter, Space   choose the point: `sedna-chart-select`
@@ -97,7 +97,7 @@ function onKey(c, e) {
     if (e.target !== c.el || e.altKey || e.ctrlKey || e.metaKey) return;
     c.el.removeAttribute('data-chart-pointer');
     const from = c.active;
-    const lying = c.type === 'bar';
+    const lying = c.type === 'bar' || c.type === 'funnel';
     const forward = c.rtl ? -1 : 1;
     let next = undefined;
     // A pie is one ring of slices: down and right are clockwise, up and left back.

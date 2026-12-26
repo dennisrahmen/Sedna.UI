@@ -6,7 +6,7 @@
        read again and drawn again, the point the reader was on kept where it still exists;
      * its options — `data-chart`, `data-chart-stack`, `data-chart-min`,
        `data-chart-max`, `data-chart-format`, `data-chart-x-label`, `data-chart-y-label`,
-       `data-chart-patterns` — and its direction and language;
+       `data-chart-patterns`, `data-chart-time` — and its direction and language;
      * its size — a ResizeObserver on the plot, so the chart follows its container;
      * a series switched off or on by a legend button (`data-chart-toggle`, in the
        front door) — redrawn without it, the axis fitted to what is left.
@@ -22,7 +22,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 const charts = new Set();
 const OPTIONS = ['data-chart', 'data-chart-json', 'data-chart-stack', 'data-chart-min', 'data-chart-max', 'data-chart-format',
-    'data-chart-x-label', 'data-chart-y-label', 'data-chart-patterns', 'dir', 'lang'];
+    'data-chart-x-label', 'data-chart-y-label', 'data-chart-patterns', 'data-chart-time', 'dir', 'lang'];
 
 function plotOf(el) {
     const plot = el.querySelector('.chart-plot');
@@ -39,9 +39,12 @@ function hasValues(data) {
    and a value past a fixed end stands nowhere. What is drawn from one value to another is cut at
    the end instead: a bar from the baseline, a line to the next value, an area by both. */
 function hasPlace(c) {
-    if (c.type === 'pie' || c.type === 'donut' || c.el.hasAttribute('data-chart-stack')) return true;
+    if (c.type === 'pie' || c.type === 'donut' || c.type === 'waterfall') return true;
+    if (c.type === 'funnel') return firstShown(c).s.values.some(p => p.v !== null && p.v >= 0);
+    if (c.el.hasAttribute('data-chart-stack') && !c.time) return true;
     const scatter = c.type === 'scatter';
     const min = attrNumber(c.el, 'data-chart-min') ?? -Infinity, max = attrNumber(c.el, 'data-chart-max') ?? Infinity;
+    if (c.time && c.data.categories.every(cat => cat.x === null)) return false;
     if (scatter && c.data.categories.every(cat => cat.x === null)) {
         warnOnce('scatter', 'a scatter places its points by number, and no category here is one. Write the number as the row heading, or as its data-value.');
         return false;
@@ -51,6 +54,7 @@ function hasPlace(c) {
     const crosses = (a, b) => Math.min(a, b) < max && Math.max(a, b) > min;
     const placed = c.data.series.some(s => s.values.some((p, j) => {
         if (p.v === null) return false;
+        if (c.time && c.data.categories[j].x === null) return false;
         if (p.v >= min && p.v <= max) return !scatter || c.data.categories[j].x !== null;
         if (scatter) return false;
         if (bars) return crosses(base, p.v);
@@ -66,6 +70,8 @@ function render(c) {
     c.type = typeOf(c.el);
     c.format = formatter(c.el);
     c.data = readData(c);
+    readTimes(c);
+    readSteps(c);
     c.rtl = getComputedStyle(c.el).direction === 'rtl';
     const drawable = hasValues(c.data) && hasPlace(c);
     c.el.setAttribute('data-chart-state', drawable ? 'ready' : 'empty');
@@ -92,6 +98,7 @@ function render(c) {
     c.underLayer = node('g', { class: 'chart-under' }, svg);
     const body = node('g', null, svg);
     if (c.type === 'pie' || c.type === 'donut') drawPie(c, body);
+    else if (c.type === 'funnel') drawFunnel(c, body);
     else drawCartesian(c, body);
     // The guide and the band go over the axes and under the marks.
     const marks = body.querySelector('.chart-marks');
@@ -161,7 +168,7 @@ function attach(el) {
     plot.appendChild(svg);
     const c = {
         el, plot, svg,
-        type: 'line', data: { categories: [], series: [] }, given: null,
+        type: 'line', data: nothing(), given: null, time: null, steps: null,
         hidden: new Set(), points: [], active: null, keyed: false,
         size: null, drawn: false, queued: false, saying: 0, patterns: null,
         // Where the legend is as well: its swatches wear the drawing's patterns.
@@ -231,6 +238,7 @@ function attach(el) {
             return {
                 categories: c.data.categories.map(cat => cat.label),
                 series: c.data.series.map(s => ({ name: s.name, tone: s.tone, hidden: c.hidden.has(s.name), values: s.values.map(v => v.v) })),
+                limits: c.data.limits.map(l => ({ name: l.name, tone: l.tone, value: l.v })),
             };
         },
         /** Draws this data instead of the markup's, until `reset()`. */
