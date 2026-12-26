@@ -1274,7 +1274,6 @@
    work opens half again as wide with all of it — for a wall screen or a tablet in a
    room, where the run is shown rather than read. In `--fill` it takes a double share
    of the width instead. */
-.workflow--focus .workflow-step:not([data-state="running"]):not([data-state="waiting"]) > .workflow-node > :not(.workflow-node-head) { display: none; }
 .workflow--focus:not(.workflow--fill) .workflow-step:is([data-state="running"], [data-state="waiting"]) > .workflow-node { inline-size: calc(var(--workflow-node) * 1.5); }
 .workflow.workflow--focus.workflow--fill > :is([data-state="running"], [data-state="waiting"]) { flex-grow: 2; }
 

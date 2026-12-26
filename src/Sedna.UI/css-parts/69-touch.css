@@ -17,19 +17,21 @@
    pinned to a thumbnail's corner — keeps its own position; the pseudo-element hangs
    off whichever box it has. HitAreaScanTests measures every control on every page. */
 @media (pointer: coarse) {
-    :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.th-filter), :where(.modal-close),
+    :where(.chip-dismiss), :where(.input-clear), :where(.input-reveal), :where(.search-clear), :where(.modal-close),
     :where(.toast-close), :where(.page-banner-dismiss), :where(button.cal-mark), :where(.status-bar-dismiss), :where(.badge-copy),
     :where(.code-block-copy), :where(.spotlight-tip-exit), :where(.drag-handle), :where(.form-combo-btn),
     :where(.btn--sm), :where(.tab-close), :where(:is(a, button).chip), :where(.md-tool), :where(.status-bar-action), :where(button.chart-key), :where(.back-link),
-    :where(.page-toc-title), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
-    :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.output-frame-loc), :where(.agent-step > summary),
-    :where(.form-section > summary), :where(.output-details > summary), :where(.output-frames-fold > summary), :where(.reasoning > summary),
+    :where(.th-filter), :where(.media-transcript-time), :where(.form-check), :where(.switch), :where(.segmented--sm > .segmented-option),
+    :where(.cal-agenda-title), :where(.chat-replies), :where(.form-section-action), :where(.agent-step > summary),
+    :where(.form-section > summary), :where(.reasoning > summary),
+    :where(.value-trigger), :where(.segmented-option), :where(a.topbar-version), :where(.sticky-group-toggle), :where(.code-block-expand),
+    :where(button.chat-reaction), :where(a.file-cell),
     :where(.md-editor .segmented-option),
     :where(.btn-bare), :where(:is(a, button).citation), :where(button.badge), :where(.swatch), :where(:is(a, button).chat-mention),
     :where(.breadcrumb-item > a) { position: relative; }
 
     :where(.chip-dismiss)::before, :where(.input-clear)::before, :where(.input-reveal)::before, :where(.search-clear)::before,
-    :where(.th-filter)::before, :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
+    :where(.modal-close)::before, :where(.toast-close)::before, :where(.page-banner-dismiss)::before,
     :where(button.cal-mark)::before, :where(.status-bar-dismiss)::before, :where(.badge-copy)::before, :where(.code-block-copy)::before,
     :where(.spotlight-tip-exit)::before, :where(.drag-handle)::before, :where(.form-combo-btn)::before {
         content: "";
@@ -37,11 +39,13 @@
         inset: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
     :where(.btn--sm)::before, :where(.tab-close)::before, :where(:is(a, button).chip)::before, :where(.md-tool)::before, :where(.status-bar-action)::before,
-    :where(button.chart-key)::before, :where(.back-link)::before, :where(.page-toc-title)::before, :where(.media-transcript-time)::before,
+    :where(button.chart-key)::before, :where(.back-link)::before, :where(.th-filter)::before, :where(.media-transcript-time)::before,
     :where(.form-check)::before, :where(.switch)::before, :where(.segmented--sm > .segmented-option)::before,
     :where(.md-editor .segmented-option)::before, :where(.cal-agenda-title)::before, :where(.chat-replies)::before, :where(.form-section-action)::before,
-    :where(.output-frame-loc)::before, :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
-    :where(.output-details > summary)::after, :where(.output-frames-fold > summary)::after, :where(.reasoning > summary)::after {
+    :where(.agent-step > summary)::after, :where(.form-section > summary)::before,
+    :where(.reasoning > summary)::after,
+    :where(.value-trigger)::before, :where(.segmented-option)::before, :where(a.topbar-version)::before, :where(.sticky-group-toggle)::after,
+    :where(.code-block-expand)::before, :where(button.chat-reaction)::before, :where(a.file-cell)::before {
         content: "";
         position: absolute;
         inset-inline: min(0px, calc((24px - 100%) / -2));
@@ -54,12 +58,20 @@
         inset: min(0px, calc((24px - 100%) / -2));
     }
 
+    /* Alone on its line these have room above and below, and take it where large targets are asked for. */
+    :where(.btn-bare)::before, :where(button.badge-more)::after, :where(.swatch)::before { inset-block: min(0px, calc((max(24px, var(--touch-row)) - 100%) / -2)); }
+    :where(.bottombar--tint, .bottombar--card) :where(.bottombar-item)::after {
+        content: "";
+        position: absolute;
+        inset: min(0px, calc((var(--touch-row) - 100%) / -2)) 0;
+    }
+
     /* A trail's links stand in one row, and each clips what runs past its ends: they grow up and down only. */
     :where(.breadcrumb-item > a)::before {
         content: "";
         position: absolute;
         inset-inline: 0;
-        inset-block: min(0px, calc((24px - 100%) / -2));
+        inset-block: min(0px, calc((max(24px, var(--touch-row)) - 100%) / -2));
     }
 
     /* A box without words beside it, as in a table's cell, is narrower than a target. */
@@ -67,6 +79,46 @@
 
     /* The box on a tile's corner has free room on both sides. */
     :where(.file-tile-check)::before { inset-inline: min(0px, calc((var(--touch-target) - 100%) / -2)); }
+
+    /* Options under each other stand far enough apart for each to have its own target: what the
+       container's gap leaves missing is added, and nothing where it is enough. */
+    :where(.form-check) { --check-room: calc(var(--touch-target) - max(1lh, var(--touch-row))); }
+    .form-check-list:not(.form-check-list--inline, .form-check-list--cards) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--check-list-gap))); }
+    .form-check-list--inline > .form-check { margin-block: max(0px, calc((var(--check-room) - var(--check-list-gap)) / 2)); }
+    :where(.form-field) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-3))); }
+    :where(.form-section-body) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-7))); }
+    :where(.choice-dependent) > .form-check + .form-check { margin-block-start: max(0px, calc(var(--check-room) - var(--space-6))); }
+    /* A large one is as tall as its target, whatever stands over or under it; in a table the row is. */
+    .form-check:not(:has(> .choice-text), :is(td, th) > *) { min-block-size: var(--touch-row); }
+
+    /* Rows of text under each other, and a column's heading over its first row: no room to grow into,
+       so the row itself is as tall as a large target. */
+    .nav-link,
+    a.nav-status-card,
+    .nav-group > summary,
+    .accordion summary,
+    .media-transcript > summary,
+    .test-suite > summary,
+    .palette-item,
+    .th-sort { min-block-size: var(--touch-row); }
+    .page-toc-link,
+    .media-transcript li { min-block-size: var(--touch-row); align-content: center; }
+    /* Small folds stand a gap apart, each right over its own text. */
+    .disclosure > summary,
+    .page-toc-fold > .page-toc-title { min-block-size: var(--touch-target); }
+    /* Lines of a log: no more than the least a target may be, unless large ones are asked for. */
+    .output-details > summary,
+    .output-frames-fold > summary,
+    .output-frame-loc { min-block-size: max(1.5rem, var(--touch-row)); }
+    .sticky-group-head { --group-head-height: max(var(--group-head-h), var(--touch-row)); }
+
+    /* A pill's area reaches the line of pills under it and the thread's link. */
+    .chat-reactions { row-gap: max(var(--space-2), calc((var(--touch-row) - 1.5rem) / 2)); }
+    .chat-reactions + .chat-replies { margin-block-start: max(0px, calc((var(--touch-row) - 1.5rem) / 2)); }
+
+    /* The body beside it may be a link of its own. */
+    :is(a, button).toast-body ~ .toast-close::before { inset-inline-start: calc(var(--space-5) * -1); }
+    .agent-tool > summary { min-block-size: max(2.5rem, var(--touch-row)); }
 
     /* A range is as tall as the target; its track and thumb are drawn as they were. */
     .form-range { block-size: var(--touch-target); }

@@ -303,4 +303,14 @@
             <code>data-density="comfortable"</code> gives a part of a compact page the default back.
         </div>
     </div>
+
+    <h3 id="touch-targets">Touch targets <CatAnchor Id="touch-targets" /></h3>
+    <p>
+        On a touch screen a small control's hit area grows to <code>--touch-target</code>, 32px, and
+        nothing drawn changes. <code>data-touch="large"</code> on <code>&lt;html&gt;</code>, or on any
+        element for what is inside it, makes the target 44px under a finger: controls, tabs, menu rows
+        and nav links are drawn 44px high, and what is smaller grows its hit area to that. Spacing
+        stays with the density, and with a mouse the attribute changes nothing. A control in a line of
+        text keeps the text's height.
+    </p>
 </CatGroup>

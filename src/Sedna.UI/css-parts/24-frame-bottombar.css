@@ -39,6 +39,10 @@
      .bottombar--card    floating, as a .card would: its border, radius and shadow
      .bottombar--icons   no label anywhere; a short brand mark under the current icon
 
+   .bottombar--labels names every item: the label under the icon, small, cut with an ellipsis
+   where it is long, and the count at the icon on every item. It stands alone or beside
+   --card or --tint, and the bar is a little higher.
+
    --bottombar-radius is how round the bar is, the surface radius by default. On --card it
    rounds both cards, and the current item's block and a set-apart cell's outer side follow
    it in by the card's padding, so the corners stay concentric; on --tint it rounds the
@@ -61,6 +65,7 @@ html {
     --bottombar-h-tint: 3.25rem;
     --bottombar-h-icons: 3rem;
     --bottombar-h-card: 3.125rem;
+    --bottombar-h-labels: 3.5rem;
     --bottombar-accessory-h: 2.375rem;
 }
 .bottombar {
@@ -299,6 +304,33 @@ html {
     background: var(--tab-indicator);
 }
 
+/* ── Every label ──
+   The current item is laid out as the others are, so nothing moves when the place changes. */
+.bottombar--labels { --bottombar-height: var(--bottombar-h-labels); }
+.bottombar--labels .bottombar-item,
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+}
+.bottombar--labels .bottombar-label,
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-label {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-width: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    clip-path: none;
+    font-size: var(--text-1);
+    line-height: round(1.4em, 2px);
+}
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-icon { display: inline-flex; }
+.bottombar--labels .bottombar-item[aria-current]:not([aria-current="false"]) .bottombar-count { position: absolute; box-shadow: 0 0 0 2px var(--bottombar-surface); }
+
 /* The frame's own bar is the anchor the toast stack and a .fab rise above. Only the
    bar in the documented place, as the last child of the shell's .content: a bar drawn
    inside a page — a demo, a preview — must not pull every toast up to it. */
@@ -346,6 +378,8 @@ html {
     .layout--flow:has(> .content > .bottombar--tint)  { --bottombar-reach-items: calc(var(--bottombar-h-tint) + 1px); }
     .layout--flow:has(> .content > .bottombar--icons) { --bottombar-reach-items: calc(var(--bottombar-h-icons) + 1px); }
     .layout--flow:has(> .content > .bottombar--card)  { --bottombar-reach-items: calc(var(--bottombar-h-card) + var(--space-5)); }
+    .layout--flow:has(> .content > .bottombar--labels) { --bottombar-reach-items: calc(var(--bottombar-h-labels) + 1px); }
+    .layout--flow:has(> .content > .bottombar--card.bottombar--labels) { --bottombar-reach-items: calc(var(--bottombar-h-labels) + var(--space-5)); }
     .layout--flow:has(> .content > .bottombar > .bottombar-accessory) { --bottombar-reach-accessory: var(--bottombar-accessory-h); }
     .layout--flow:has(> .content > .bottombar--card > .bottombar-accessory) { --bottombar-reach-accessory: calc(var(--bottombar-accessory-h) + var(--space-3)); }
     /* Two lines of text take more than the accessory's height where the text is large. */

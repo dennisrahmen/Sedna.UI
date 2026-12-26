@@ -86,6 +86,14 @@
           ]
         },
         {
+          "file": "Sedna.UI.tokens.dtcg.pointer-coarse.touch-large.json",
+          "selector": ":root[data-touch=\"large\"]",
+          "media": "(pointer: coarse)",
+          "load": [
+            "Sedna.UI.tokens.dtcg.json"
+          ]
+        },
+        {
           "file": "Sedna.UI.tokens.dtcg.variant-light.cvd-1.json",
           "selector": ":root[data-variant=\"light\"][data-cvd=\"1\"]",
           "media": null,
@@ -5928,6 +5936,13 @@
     }
   },
   "touch": {
+    "touch-row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
     "touch-target": {
       "$type": "dimension",
       "$value": {

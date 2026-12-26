@@ -183,8 +183,8 @@ a.card.card--fill { display: flex; }
    A handle on `--card-max-height` instead makes the reader's height a ceiling: the card
    follows its content, and only a body taller than the ceiling scrolls — a short list
    does not leave a tall empty card. The app folds a card the reader drags below
-   `data-resize-fold` by toggling `.card--folded` from the `sedna-resize` event. */
-.card.card--folded > :not(.card-head) { display: none; }
+   `data-resize-fold` by toggling `.card--folded` from the `sedna-resize` event. What a
+   folded card hides is in 81-hidden-states.css. */
 .card.card--folded > .card-head { border-bottom: none; }
 .card--resizable {
     --card-height: auto;

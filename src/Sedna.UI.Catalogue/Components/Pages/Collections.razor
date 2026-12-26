@@ -2,7 +2,7 @@
 
 <CatHead Title="Collections">
     A set the reader follows or expands: an order with an end (<code>.steps</code>), and detail
-    that unfolds (<code>.accordion</code>). Nested structure the reader walks and picks from is a
+    that unfolds (<code>.accordion</code>, or a small <code>.disclosure</code>). Nested structure the reader walks and picks from is a
     <a href="/tree">tree</a>. Rows the reader opens are a
     <a href="/list">list</a>, values compared down a column are a <a href="/table">table</a>, and
     a record of what happened, with when, is a <a href="/timeline">timeline</a>.
@@ -39,5 +39,14 @@
     <p>
         Straight under a card's head, <code>.accordion--flush</code> gives up the accordion's own
         border and corners, so the card's are the only frame and the sections run edge to edge.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Collections.Disclosure" Title="Small fold" Demo="ex-demo--block" Width="card">
+    <p>
+        <code>.disclosure</code> on a <code>&lt;details&gt;</code> is a quiet fold in running content
+        &mdash; &ldquo;3 more&rdquo;, &ldquo;Details&rdquo;: the library's caret before the words, no box
+        and no fill, in the size of the text around it. Only the words open it, not the whole line.
+        Sections that stand under each other are an <code>.accordion</code>.
     </p>
 </CatExample>

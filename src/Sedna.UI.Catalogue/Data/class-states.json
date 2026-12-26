@@ -762,6 +762,7 @@
       "variants": [
         "bottombar--card",
         "bottombar--icons",
+        "bottombar--labels",
         "bottombar--tint"
       ],
       "attributes": [
@@ -775,6 +776,9 @@
       ]
     },
     "bottombar--icons": {
+      "family": "bottombar"
+    },
+    "bottombar--labels": {
       "family": "bottombar"
     },
     "bottombar--tint": {
@@ -2934,6 +2938,13 @@
     },
     "diff-table": {
       "family": "diff-table"
+    },
+    "disclosure": {
+      "family": "disclosure",
+      "attributes": [
+        ":not([open])",
+        "[open]"
+      ]
     },
     "divider": {
       "family": "divider"

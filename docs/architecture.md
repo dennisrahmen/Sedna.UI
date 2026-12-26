@@ -520,6 +520,12 @@ rhythm and padding (`--page-rhythm`, `--page-pad`) and the three control heights
 `--cell-pad-x` — and the rows of a check-answers list, `.kv` rows beside a `.kv-action`, through `--cell-pad-y` too — and every card part — `.card-head`, `.card-body`, `.card-foot` — through `--card-pad-block` / `--card-pad-inline`, and every `.list-row` — in a card or not — through `--list-pad-block` / `--list-pad-inline`, with `--list-gap` between the cards of a `.list--cards`. An app's own component tightens with them by reading
 the same tokens; page-specific components with other spacing are the app's to tighten.
 
+`data-touch="large"`, on `<html>` or on any element for what is inside it, puts every control at 44px on a
+coarse pointer and changes nothing with a mouse. It remaps `--touch-target`, the three control heights,
+`--row-height` and `--touch-row`, and no spacing, so it composes with every density. What is drawn smaller grows its
+hit area to `--touch-target` (`69-touch.css`), and rows of text under each other, such as nav links, are as tall as
+`--touch-row`. A control in a line of text keeps 24px, and a calendar's or a Gantt chart's bar the height of its lane.
+
 On a coarse pointer every text field — `input` of a typed kind, `select`, `textarea`, the library's and
 an app's own — is set at `max(16px, 1rem)`, whatever the density, because Safari on iOS and iPadOS zooms the page
 when a smaller field takes focus: it is never under 16 CSS pixels and grows with a larger root size.

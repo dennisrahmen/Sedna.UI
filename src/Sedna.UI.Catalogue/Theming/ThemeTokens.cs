@@ -124,8 +124,10 @@ internal sealed class ThemeTokens
 
         foreach (var block in export.RootElement.GetProperty("blocks").EnumerateArray())
         {
-            // What a variant, the colour-blind palette, contrast or forced colours remap.
+            // What a variant, the colour-blind palette, contrast or forced colours remap. A size for a
+            // finger is not one of them: it is the same in every variant.
             var selector = block.GetProperty("selector").GetString() ?? string.Empty;
+            if (selector.Contains("data-touch", StringComparison.Ordinal)) continue;
             if (block.GetProperty("media").ValueKind != JsonValueKind.Null
                 || (selector != ":root" && System.Text.RegularExpressions.Regex.IsMatch(selector, @"data-(variant|cvd|contrast)=")))
                 foreach (var token in block.GetProperty("tokens").EnumerateObject()) remapped.Add(token.Name);

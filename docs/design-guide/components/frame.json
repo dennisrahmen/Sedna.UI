@@ -17,7 +17,7 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "work-in-panes-side-by-side", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired", "set-the-space-between-items" ],
-    "stamp": "0721f17996e1564f"
+    "stamp": "fb78dfbc19f2b3e2"
   },
   {
     "page": "/nav",
@@ -35,7 +35,7 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "d21a2c5dad723d45"
+    "stamp": "278426932d1a9476"
   },
   {
     "page": "/nav-layouts",
@@ -52,11 +52,11 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "b18ac3d69db9a852"
+    "stamp": "370b5b516daead32"
   },
   {
     "page": "/bottombar",
-    "useFor": "Moving between the few places used most, or acting on the record in view, with a thumb on a phone.",
+    "useFor": "Moving between the few places used most, or acting on the record in view, with a thumb on a phone; the current item is named, or every one with .bottombar--labels.",
     "combineWith": [
       { "page": "/frame#document-scrolling-on-phones", "how": "With .layout--flow the document scrolls on a phone and the bar sticks to the bottom of the viewport." },
       { "page": "/drawer", "how": "The --start cell opens every page in a sheet that holds an ordinary .nav." },
@@ -71,7 +71,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "614d91c72323c829"
+    "stamp": "c9219f73e668f55f"
   },
   {
     "page": "/topbar",
@@ -92,7 +92,7 @@
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
     "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
-    "stamp": "2d317103d458d7e8"
+    "stamp": "4ab33ac087c6d56b"
   },
   {
     "page": "/search",
@@ -108,7 +108,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-the-whole-app", "find-a-record-from-the-keyboard", "say-a-page-was-not-found" ],
-    "stamp": "5c66fbac95063887"
+    "stamp": "506e111757edc29b"
   },
   {
     "page": "/status-bar",
@@ -124,7 +124,7 @@
       { "text": "The state of one live feed on a page", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "show-connection-state" ],
-    "stamp": "81d98ac82b78f45f"
+    "stamp": "16a50f032b565c80"
   },
   {
     "page": "/banner",
@@ -141,7 +141,7 @@
       { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance-page" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
-    "stamp": "326aba948086e3b7"
+    "stamp": "ce0509a8c62108da"
   },
   {
     "page": "/hover-hints",
@@ -200,6 +200,6 @@
       { "text": "A dashboard of panels the reader arranges", "instead": "/panel-grid#panels-the-reader-reorders" }
     ],
     "goals": [ "search-the-whole-app", "see-who-is-signed-in", "sign-in", "see-how-things-stand", "find-a-record-on-a-list-page", "read-a-record", "create-or-edit-a-record", "do-a-task-in-steps", "import-a-file", "work-through-records", "search-everything", "change-settings", "manage-their-account", "ask-if-a-page-helped", "show-content-loading", "explain-an-empty-view", "group-settings-in-boxes", "answer-one-question-at-a-time", "jump-to-a-section", "see-the-step-they-are-on", "see-what-a-site-offers", "keep-a-list-searchable-while-it-scrolls", "change-the-appearance" ],
-    "stamp": "4d3bdf91a69854bc"
+    "stamp": "342c931b1fa595ad"
   }
 ]

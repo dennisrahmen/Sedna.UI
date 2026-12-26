@@ -126,7 +126,6 @@
         margin-bottom: calc(var(--space-7) + var(--toolbar-sticky-height) - var(--control-height));
     }
     .toolbar--compact[data-stuck] :is(.toolbar-filters, .toolbar-actions) { flex-wrap: nowrap; min-width: 0; }
-    .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }
     :where(:not(:root)):has(> .toolbar--compact[data-stuck]) { --toolbar-sticky-reach: calc(var(--control-height) + 2 * var(--toolbar-sticky-pad)); }
 }
 

@@ -134,14 +134,16 @@ function layoutCartesian(c, shown, stacked) {
         }
     } else {
         const bottom = fs + 12 + named.x;
-        const labelRoom = Math.min(Math.ceil(widest), Math.floor(w * 0.35)) + 10;
+        let labelRoom = Math.min(Math.ceil(widest), Math.floor(w * 0.35)) + 10;
         const x0 = c.rtl ? pad : labelRoom;
         const x1 = w - (c.rtl ? labelRoom : pad);
-        // The number at the far end needs half its width inside the box.
+        // The number at either end needs half its width inside the box.
         const axisGuess = niceAxis(lo, hi, Math.max(2, Math.floor((x1 - x0) / 80)), fixed);
         const tickText = c.format.ticksOf(axisGuess);
         const half = Math.ceil(Math.max(0, ...tickText.map(m.width)) / 2);
-        plot = { x0: c.rtl ? x0 + half : x0, x1: c.rtl ? x1 : x1 - half, y0: pad + named.y, y1: h - bottom };
+        const more = Math.max(0, half - labelRoom);
+        labelRoom += more;
+        plot = { x0: c.rtl ? x0 + half : x0 + more, x1: c.rtl ? x1 - more : x1 - half, y0: pad + named.y, y1: h - bottom };
         values = c.rtl ? linear(axisGuess.lo, axisGuess.hi, plot.x1, plot.x0) : linear(axisGuess.lo, axisGuess.hi, plot.x0, plot.x1);
         values.axis = axisGuess;
         values.text = tickText;
@@ -152,6 +154,19 @@ function layoutCartesian(c, shown, stacked) {
         catAt = j => plot.y0 + (j + 0.5) * band;
     }
     return { plot, values, catAt, band, across, xAxis, catWidths, names, over, limits: inside(values.axis) };
+}
+
+/* A line of centred labels, each { at, words }: every one is whole inside the drawing, and where two would
+   touch, only every second, third… is left, counted from the one at `from`. */
+function lineUp(c, all, from = 0) {
+    const placed = all.map(({ at, words }) => {
+        const half = c.measure.width(words) / 2;
+        return { words, half, at: Math.max(half, Math.min(c.size.w - half, at)) };
+    });
+    for (let every = 1; ; every++) {
+        const some = placed.filter((_, i) => i % every === from % every);
+        if (every >= placed.length || some.every((p, i) => !i || Math.abs(p.at - some[i - 1].at) - p.half - some[i - 1].half >= 4)) return some;
+    }
 }
 
 function drawAxes(c, g, L) {
@@ -169,9 +184,11 @@ function drawAxes(c, g, L) {
             label(ticks, c.rtl ? plot.x1 + 8 : plot.x0 - 8, p, values.text[k], 'chart-tick', c.rtl ? 'start' : 'end', 'central');
         } else {
             node('line', { x1: p, x2: p, y1: plot.y0, y2: plot.y1 }, grid);
-            label(ticks, p, plot.y1 + fs + 4, values.text[k], 'chart-tick', 'middle');
         }
     });
+    const under = (labels, cls) => { for (const p of labels) label(ticks, round(p.at), plot.y1 + fs + 4, p.words, cls, 'middle'); };
+    // Zero keeps its number whichever are left out.
+    if (!across) under(lineUp(c, values.axis.ticks.map((t, k) => ({ at: values(t), words: values.text[k] })), Math.max(0, values.axis.ticks.indexOf(0))), 'chart-tick');
 
     // Zero, where the values cross it; else the axis the values stand on.
     const zero = values.axis.lo <= 0 && values.axis.hi >= 0 ? 0 : values.axis.lo;
@@ -187,8 +204,8 @@ function drawAxes(c, g, L) {
         xAxis.axis.ticks.forEach((t, k) => {
             const p = round(xAxis.scale(t));
             node('line', { x1: p, x2: p, y1: plot.y0, y2: plot.y1 }, grid);
-            label(ticks, xAxis.at ? xAxis.at[k] : p, plot.y1 + fs + 4, xAxis.text[k], 'chart-tick', 'middle');
         });
+        under(lineUp(c, xAxis.axis.ticks.map((t, k) => ({ at: xAxis.at ? xAxis.at[k] : xAxis.scale(t), words: xAxis.text[k] }))), 'chart-tick');
         return;
     }
 
@@ -200,18 +217,9 @@ function drawAxes(c, g, L) {
         const widest = Math.max(...L.catWidths);
         const every = Math.max(1, Math.ceil((widest + 12) / Math.max(0.01, spacing)));
         const room = Math.max(24, every * spacing - 8);
-        for (let j = 0; j < n; j += every) {
-            let anchor = 'middle';
-            const x = L.catAt(j);
-            // The first and the last label of a line keep inside the box.
-            if (c.type !== 'column' && !c.steps) {
-                const halfW = Math.min(L.catWidths[j], room) / 2;
-                if (x - halfW < 0) anchor = 'start';
-                else if (x + halfW > c.size.w) anchor = 'end';
-            }
-            label(ticks, anchor === 'start' ? 0 : anchor === 'end' ? c.size.w : x, plot.y1 + fs + 4,
-                fit(cats[j].label, room, m.width), 'chart-tick chart-category', anchor);
-        }
+        const some = [];
+        for (let j = 0; j < n; j += every) some.push({ at: L.catAt(j), words: fit(cats[j].label, room, m.width) });
+        under(lineUp(c, some), 'chart-tick chart-category');
     } else {
         const every = Math.max(1, Math.ceil((fs + 4) / Math.max(0.01, L.band)));
         const room = values.labelRoom - 10;

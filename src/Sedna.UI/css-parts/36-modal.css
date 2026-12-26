@@ -388,7 +388,7 @@ button.deck-dot {
 button.deck-dot::before {
     content: '';
     position: absolute;
-    inset-block: -9px;
+    inset-block: min(-9px, calc((var(--touch-row) - 100%) / -2));
     inset-inline: -10px;
 }
 .deck-dots:has(> button.deck-dot) { gap: var(--space-8); }
