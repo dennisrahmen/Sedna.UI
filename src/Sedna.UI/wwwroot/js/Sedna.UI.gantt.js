@@ -360,7 +360,7 @@ function press(g, id) {
 }
 function down(g, e) {
     const bar = e.target.closest('.gantt-bar');
-    if (!bar || g.drag || !e.isPrimary || e.button !== 0) return;
+    if (!bar || !bar.isConnected || g.drag || !e.isPrimary || e.button !== 0) return;
     const id = bar.__sednaGanttTask, t = g.tasks.get(id), focused = document.activeElement === bar;
     g.pressed = null;
     setCurrent(g, id, false);
@@ -471,7 +471,7 @@ function up(g, e) {
 function click(g, e) {
     const bar = e.target.closest('.gantt-bar'), dragged = g.pressed;
     g.pressed = null;
-    if (!bar || dragged) return;
+    if (!bar || dragged || !g.tasks.has(bar.__sednaGanttTask)) return;
     setCurrent(g, bar.__sednaGanttTask, true);
     if (!e.target.classList.contains('gantt-port')) press(g, bar.__sednaGanttTask);
     else act(g, 'link');
@@ -488,6 +488,13 @@ function redraw(g) {
         draw(g);
     });
 }
+function catchUp(g) {
+    if (!g.queued || g.drag) return;
+    cancelAnimationFrame(g.queued);
+    g.queued = 0;
+    g.stale = false;
+    draw(g);
+}
 let delegated = false;
 function delegate() {
     if (delegated) return;
@@ -497,6 +504,7 @@ function delegate() {
         const frame = button && button.closest('[data-gantt-frame]'), el = frame && frame.querySelector('[data-gantt]');
         const g = el && el.__sednaGantt;
         if (!g || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+        catchUp(g);
         if (act(g, button.getAttribute('data-gantt-action')) && g.linkFrom !== null) setCurrent(g, g.current, true);
     });
 }
@@ -523,13 +531,14 @@ function attach(el) {
     charts.add(g);
     draw(g);
     const on = (target, type, fn) => target.addEventListener(type, e => fn(g, e));
-    on(chart, 'pointerdown', down);
+    const step = fn => (c, e) => { catchUp(c); fn(c, e); };
+    on(chart, 'pointerdown', step(down));
     on(chart, 'pointermove', move);
     on(chart, 'pointerup', up);
     on(chart, 'pointercancel', (c, e) => { if (c.drag && e.pointerId === c.drag.id) cancel(c); });
-    on(chart, 'click', click);
+    on(chart, 'click', step(click));
     on(chart, 'focusin', (c, e) => { const bar = e.target.closest('.gantt-bar'); if (bar) setCurrent(c, bar.__sednaGanttTask, false); });
-    on(chart, 'keydown', key);
+    on(chart, 'keydown', step(key));
     const rows = new MutationObserver(() => redraw(g));
     rows.observe(table, { childList: true, subtree: true, characterData: true, attributes: true });
     rows.observe(el, { attributes: true, attributeFilter: FOLLOWED });

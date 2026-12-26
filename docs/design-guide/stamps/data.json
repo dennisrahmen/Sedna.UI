@@ -155,8 +155,8 @@
     "src/Sedna.UI/css-parts/58-gantt.css": "c236b22daec3389b",
     "src/Sedna.UI/gantt-parts/20-plan.js": "38f9c86f36937f5d",
     "src/Sedna.UI/gantt-parts/30-draw.js": "8f0feb49952a41dc",
-    "src/Sedna.UI/gantt-parts/50-edit.js": "8f31551c80347f6f",
-    "src/Sedna.UI/gantt-parts/60-gantt.js": "8e9a7c8c5df87935",
+    "src/Sedna.UI/gantt-parts/50-edit.js": "4f873415a77348d9",
+    "src/Sedna.UI/gantt-parts/60-gantt.js": "a5ac9920ee26aee8",
     "src/Sedna.UI/js-parts/49-gantt.js": "7090403f266ed3b7"
   },
   "/graph": {

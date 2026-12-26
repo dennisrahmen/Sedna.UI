@@ -138,7 +138,7 @@ public class GanttTests : ScriptTestBase
     public async Task A_bar_is_dragged_to_other_days_and_by_its_ends(string dir)
     {
         var page = await OpenPlan(dir: dir);
-        var side = dir == "ltr" ? 1 : -1;
+        var side = dir == "ltr" ? 1d : -1d;
         await Drag(page, Bar(page, "Move"), 3 * side);
         Assert.Equal([Change("b", "2026-03-12", "2026-03-15", 0)], await Log(page));
         Assert.Equal("03-12 03-15", await Days(page, "Move"));
@@ -173,6 +173,25 @@ public class GanttTests : ScriptTestBase
 
         await Drag(page, Bar(page, "Move"), dir == "rtl" ? -3 : 3);
         Assert.Equal([Change("b", "2026-03-12", "2026-03-15", 0)], await Log(page));
+    }
+
+    [BrowserFact]
+    public async Task A_step_right_after_a_render_acts_on_what_was_rendered()
+    {
+        var page = await OpenPlan();
+        await Js.Run(page, """
+            async () => {
+              const press = (name, key) => { const bar = document.querySelector(`.gantt-bar[aria-label^='${name}']`); bar.focus(); bar.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); };
+              const link = () => { press('Count', 'l'); press('Move', 'Enter'); };
+              link();
+              // The app renders the row without the link, and the reader goes on before the next frame.
+              document.querySelector("tr[data-gantt-task='b']").setAttribute('data-gantt-after', '');
+              await Promise.resolve();
+              link();
+            }
+            """);
+
+        Assert.Equal(["link {\"from\":\"a\",\"to\":\"b\",\"linked\":false}", "link {\"from\":\"a\",\"to\":\"b\",\"linked\":true}"], await Log(page));
     }
 
     [BrowserFact]

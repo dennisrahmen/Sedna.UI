@@ -142,7 +142,7 @@ function press(g, id) {
 
 function down(g, e) {
     const bar = e.target.closest('.gantt-bar');
-    if (!bar || g.drag || !e.isPrimary || e.button !== 0) return;
+    if (!bar || !bar.isConnected || g.drag || !e.isPrimary || e.button !== 0) return;
     const id = bar.__sednaGanttTask, t = g.tasks.get(id), focused = document.activeElement === bar;
     g.pressed = null;
     setCurrent(g, id, false);
@@ -267,7 +267,7 @@ function up(g, e) {
 function click(g, e) {
     const bar = e.target.closest('.gantt-bar'), dragged = g.pressed;
     g.pressed = null;
-    if (!bar || dragged) return;
+    if (!bar || dragged || !g.tasks.has(bar.__sednaGanttTask)) return;
     setCurrent(g, bar.__sednaGanttTask, true);
     if (!e.target.classList.contains('gantt-port')) press(g, bar.__sednaGanttTask);
     else act(g, 'link');
