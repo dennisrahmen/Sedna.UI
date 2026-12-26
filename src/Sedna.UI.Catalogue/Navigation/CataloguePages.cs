@@ -290,7 +290,7 @@ internal static class CataloguePages
             Section: MoreInputs),
         new("/form-crop", Forms, "Picture crop", "ri-crop-line",
             "The part of a picture that is kept, chosen with a frame over it and posted as numbers.",
-            "crop picture image photo avatar profile cut trim area frame handles resize move ratio square round circle form-crop form-crop--round form-crop-stage form-crop-frame form-crop-actions data-crop data-crop-ratio data-crop-min data-crop-value data-crop-action",
+            "crop picture image photo avatar profile cut trim area frame handles resize move ratio square round circle form-crop form-crop--round form-crop-stage form-crop-frame form-crop-actions data-crop data-crop-ratio data-crop-min data-crop-value data-crop-action form-crop-shade form-crop-handle",
             Section: MoreInputs),
 
         new("/table", Data, "Tables", "ri-table-line",
@@ -437,7 +437,7 @@ internal static class CataloguePages
             Section: Writing),
         new("/json-view", Content, "JSON viewer", "ri-braces-line",
             "A JSON document as a tree to open and close, coloured by type, with a copy button.",
-            "json viewer payload tree object array key value collapse expand fold webhook api response json-view data-json-view data-json-view-label data-json-view-open data-json-view-action data-json-view-frame data-json-view-state --json-view-height --json-key --json-string --json-number --json-boolean --json-null",
+            "json viewer payload tree object array key value collapse expand fold webhook api response json-view data-json-view data-json-view-label data-json-view-open data-json-view-action data-json-view-frame data-json-view-state --json-view-height --json-key --json-string --json-number --json-boolean --json-null json-view-tree json-view-key json-view-range json-view-value",
             Section: Writing),
         new("/pdf", Content, "PDF documents", "ri-file-pdf-2-line",
             "A PDF in the page through the browser's own viewer, with a bar and a fallback to download it.",
