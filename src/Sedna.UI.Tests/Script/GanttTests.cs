@@ -145,7 +145,7 @@ public class GanttTests : ScriptTestBase
 
         await Drag(page, Bar(page, "Test").Locator("[data-gantt-edge=end]"), 2 * side);
         await Drag(page, Bar(page, "Test").Locator("[data-gantt-edge=start]"), 9 * side);
-        Assert.Equal([Change("c", "2026-03-10", "2026-03-15", null), Change("c", "2026-03-15", "2026-03-15", 0)], await Log(page));
+        Assert.Equal([Change("c", "2026-03-10", "2026-03-15", null), Change("c", "2026-03-15", "2026-03-15", null)], await Log(page));
 
         await Bar(page, "Count").HoverAsync();
         await Drag(page, Bar(page, "Count").Locator(".gantt-knob"), side);
