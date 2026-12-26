@@ -51,7 +51,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "62c6ef82dbf03663"
+    "stamp": "1fdf0c2e37118b4f"
   },
   {
     "page": "/video",
@@ -239,6 +239,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "38d4d90905391d4a"
+    "stamp": "28596ec63ef1034b"
   }
 ]

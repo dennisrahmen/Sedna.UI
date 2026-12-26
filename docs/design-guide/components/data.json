@@ -69,7 +69,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "9018c7323d682bd6"
+    "stamp": "1cb172f164e12e3f"
   },
   {
     "page": "/filtering",

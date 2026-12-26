@@ -396,9 +396,11 @@ public class GanttTests : ScriptTestBase
         foreach (var name in new[] { "Open", "Count", "Move" })
         {
             await Bar(page, name).FocusAsync();
-            Assert.True(await page.EvaluateAsync<bool>("""
-                () => document.activeElement.getBoundingClientRect().left >= document.querySelector('#g table').getBoundingClientRect().right - 1
-                """), $"{name} is behind the table.");
+            // WebKit scrolls to what took the focus up to a frame after focus() has returned. A bar left behind the table times out here.
+            await page.WaitForFunctionAsync("""
+                name => document.activeElement.getAttribute('aria-label').startsWith(name)
+                    && document.activeElement.getBoundingClientRect().left >= document.querySelector('#g table').getBoundingClientRect().right - 1
+                """, name);
         }
         await page.ClickAsync("[data-gantt-action=today]");
         Assert.True(await page.EvaluateAsync<bool>("""

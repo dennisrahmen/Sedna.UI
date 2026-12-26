@@ -19104,7 +19104,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .test-suite > summary,
     .palette-item,
     .th-sort { min-block-size: var(--touch-row); }
-    .page-toc-link { min-block-size: var(--touch-row); align-content: center; }
+    .page-toc-link,
+    .media-transcript li { min-block-size: var(--touch-row); align-content: center; }
     .disclosure > summary,
     .page-toc-fold > .page-toc-title { min-block-size: var(--touch-target); }
     .output-details > summary,
