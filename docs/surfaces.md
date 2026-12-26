@@ -26,13 +26,16 @@ what it names.
 | Signature pad | drawn | [signature.md](signature.md) | `47-form-signature.css` | `js-parts/47-signature.js`, `signature-parts/` | — | `/form-signature` |
 | Picture crop | drawn | [crop.md](crop.md) | `47-form-crop.css` | `js-parts/49-crop.js`, `crop-parts/` | — | `/form-crop` |
 | QR code | drawn | [qr.md](qr.md) | `62-qr.css` | `js-parts/48-qr.js`, `qr-parts/` | — | `/qr` |
+| Barcode | drawn | [barcode.md](barcode.md) | `62-barcode.css` | `js-parts/49-barcode.js`, `barcode-parts/` | — | `/barcode` |
+| JSON viewer | drawn | [json-view.md](json-view.md) | `60-json-view.css` | `js-parts/49-json-view.js`, `json-view-parts/` | — | `/json-view` |
+| Gantt chart | drawn | [gantt.md](gantt.md) | `58-gantt.css` | `js-parts/49-gantt.js`, `gantt-parts/` | — | `/gantt` |
 
 **Delivery** is how the surface reaches a page:
 
 - **drawn** — the library's own script draws it, with no engine behind it. When the drawing is more
   than a page could afford to carry on the chance it shows one, it is its own ES module — generated from
   `<name>-parts/` — loaded on demand through `js-parts/42-surfaces.js` exactly as a shipped surface's is;
-  the orb, the chart, the signature pad, the picture crop and the QR code are drawn this way.
+  the orb, the chart, the signature pad, the picture crop, the QR code, the barcode, the JSON viewer and the Gantt chart are drawn this way.
 - **shipped** — the library ships an engine, vendored under `wwwroot/lib/` by a `build/vendor-*.sh`
   script, and loads it on demand through its own ES module — generated from `<name>-parts/` — which
   the shared loader in `js-parts/42-surfaces.js` imports the first time a page shows one.

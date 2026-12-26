@@ -32,7 +32,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "165b6a711731107a"
+    "stamp": "4a29cfa4752adcdc"
   },
   {
     "page": "/files",
@@ -97,7 +97,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "caa9404446200862"
+    "stamp": "aa7ecc876dc1535c"
   },
   {
     "page": "/markdown",
@@ -114,7 +114,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "cceb26784643d597"
+    "stamp": "79edbbfe8fed607e"
   },
   {
     "page": "/diff",
@@ -129,7 +129,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "ec94cffd27cf5ab1"
+    "stamp": "dbcd8faf99ca321f"
   },
   {
     "page": "/code-blocks",
@@ -145,7 +145,22 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "d0037c5be49fc59a"
+    "stamp": "517c1c228f915f7b"
+  },
+  {
+    "page": "/json-view",
+    "useFor": "A JSON document the reader looks through — a payload, a webhook, an API's reply, a stored setting — as a tree coloured by type, with the text itself behind the copy button.",
+    "combineWith": [
+      { "page": "/code-blocks", "how": "The viewer sits in a .code-block, which gives it the head with the file's name and the copy button." },
+      { "page": "/drawer", "how": "The payload of one row of a log opens in a drawer, with --json-view-height left at none so the drawer scrolls." }
+    ],
+    "notFor": [
+      { "text": "Code or output that is not JSON", "instead": "/code-blocks" },
+      { "text": "Two versions compared", "instead": "/diff" },
+      { "text": "Structure the reader picks from", "instead": "/tree" }
+    ],
+    "goals": [ "read-a-json-document" ],
+    "stamp": "d2c4b855efe27f8f"
   },
   {
     "page": "/pdf",
@@ -174,6 +189,19 @@
     ],
     "goals": [ "show-a-qr-code", "download-a-qr-code" ],
     "stamp": "7d41299391f4dd7f"
+  },
+  {
+    "page": "/barcode",
+    "useFor": "A parcel, order, shelf, serial or product number as a barcode a scanner reads, on the page or on a printed label, with the number written under it.",
+    "combineWith": [
+      { "page": "/card", "how": "A label sits in a card body: what it is for in words, the barcode with its caption under them." },
+      { "page": "/table", "how": "A .barcode--sm in a cell of a pick list, so a row can be scanned from the screen or the printed list." }
+    ],
+    "notFor": [
+      { "text": "An address, or a text for a phone's camera", "instead": "/qr" }
+    ],
+    "goals": [ "show-a-barcode" ],
+    "stamp": "bdaf52297c783fea"
   },
   {
     "page": "/editor",

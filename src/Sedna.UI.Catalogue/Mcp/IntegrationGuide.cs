@@ -32,6 +32,9 @@ internal static class IntegrationGuide
         ["qr"] = new("qr.md"),
         ["signature"] = new("signature.md"),
         ["crop"] = new("crop.md"),
+        ["barcode"] = new("barcode.md"),
+        ["json-view"] = new("json-view.md"),
+        ["gantt"] = new("gantt.md"),
         ["upgrade"] = new(string.Empty),
     };
 

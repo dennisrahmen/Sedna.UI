@@ -11803,10 +11803,37 @@ window.sednaUi = window.sednaUi || {};
 })(window.sednaUi);
 (function (ui) {
     ui._.surface({
+        name: 'barcode',
+        selector: '[data-barcode]',
+        module: 'Sedna.UI.barcode.js',
+        eager: 'data-barcode-eager',
+        found: function (el) {
+            if (!el.hasAttribute('role')) el.setAttribute('role', 'img');
+        }
+    });
+})(window.sednaUi);
+(function (ui) {
+    ui._.surface({
         name: 'crop',
         selector: '[data-crop]',
         module: 'Sedna.UI.crop.js',
         eager: 'data-crop-eager'
+    });
+})(window.sednaUi);
+(function (ui) {
+    ui._.surface({
+        name: 'gantt',
+        selector: '[data-gantt]',
+        module: 'Sedna.UI.gantt.js',
+        eager: 'data-gantt-eager'
+    });
+})(window.sednaUi);
+(function (ui) {
+    ui._.surface({
+        name: 'json-view',
+        selector: '[data-json-view]',
+        module: 'Sedna.UI.json-view.js',
+        eager: 'data-json-view-eager'
     });
 })(window.sednaUi);
 (function (ui) {

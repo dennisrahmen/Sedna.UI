@@ -47,7 +47,7 @@
         inset-inline: min(0px, calc((24px - 100%) / -2));
         inset-block: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
-    :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before,
+    :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before, :where(.gantt-bar)::before,
     :where(:is(a, button).chat-mention)::before {
         content: "";
         position: absolute;

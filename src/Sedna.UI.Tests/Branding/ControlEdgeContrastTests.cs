@@ -71,7 +71,9 @@ public class ControlEdgeContrastTests
 
     private static bool Allowed(string token) =>
         NeutralEdges.Contains(token) || token.StartsWith("--tone-", StringComparison.Ordinal)
-        || token is "--brand-edge" or "--field-border-focus";
+        || token is "--brand-edge" or "--field-border-focus"
+        // A Gantt bar's own edge, which every tone sets to its ink, measured below.
+        or "--gantt-bar-edge";
 
     [Theory]
     [MemberData(nameof(TintedTextContrastTests.ThemesAndPalettes), MemberType = typeof(TintedTextContrastTests))]
@@ -89,9 +91,9 @@ public class ControlEdgeContrastTests
         Assert.True(failures.Count == 0, $"\"{theme.Name}\", {palette}:\n  " + string.Join("\n  ", failures));
     }
 
-    /// <summary>The toned families that are controls: a button and a chip.</summary>
+    /// <summary>The toned families that are controls: a button, a chip and a Gantt chart's bar.</summary>
     public static IEnumerable<object[]> TonesThemesAndPalettes() =>
-        from family in new[] { "btn", "chip" }
+        from family in new[] { "btn", "chip", "gantt-bar" }
         from tone in Tones.Families()[family]
         from row in TintedTextContrastTests.ThemesAndPalettes()
         select new[] { family + "--" + tone, row[0], row[1] };
@@ -100,11 +102,11 @@ public class ControlEdgeContrastTests
     public void A_toned_control_draws_its_edge_in_its_ink()
     {
         var css = Assets.StripComments(Assets.Css);
-        foreach (var family in new[] { "btn", "chip" })
+        foreach (var (family, edge) in new[] { ("btn", "border-color"), ("chip", "border-color"), ("gantt-bar", "--gantt-bar-edge") })
         {
             var rule = Regex.Match(css, $@"\.{family}:is\(\.{family}--brand[^)]*\)\s*\{{(?<body>[^{{}}]*)\}}");
             Assert.True(rule.Success, $"The toned .{family} rule is not declared.");
-            Assert.Matches(@"border-color\s*:\s*var\(\s*--tone-fg\s*\)", rule.Groups["body"].Value);
+            Assert.Matches($@"{edge}\s*:\s*var\(\s*--tone-fg\s*\)", rule.Groups["body"].Value);
         }
     }
 

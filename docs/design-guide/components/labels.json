@@ -18,7 +18,7 @@
       { "text": "Whether a connection or a feed is live", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "compare-records", "show-a-status", "label-a-category", "show-a-priority", "mark-ai-generated-values", "finish-parts-in-any-order", "show-a-service-phase", "read-a-record-s-fields", "open-an-item-from-a-list", "mark-ai-generated-content" ],
-    "stamp": "3fc0609a82aab3a4"
+    "stamp": "59d8c453852c4c16"
   },
   {
     "page": "/chip",
@@ -35,7 +35,7 @@
       { "text": "A choice between a few settings or layouts of one view", "instead": "/segmented#one-choice-of-a-few" }
     ],
     "goals": [ "narrow-a-long-list", "search-a-list", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "pick-several-as-chips", "find-a-record-on-a-list-page", "approve-an-agent-action" ],
-    "stamp": "8fd88b730bb7ff76"
+    "stamp": "387dddbb126fa8b9"
   },
   {
     "page": "/avatar",
@@ -53,7 +53,7 @@
       { "text": "What a person did, in order", "instead": "/timeline#avatar-markers" }
     ],
     "goals": [ "change-a-value-in-place", "show-who", "show-several-people", "show-presence", "show-acting-as", "list-people", "manage-their-account", "chat-with-people", "pick-a-conversation" ],
-    "stamp": "251c493de389a52a"
+    "stamp": "8bed50160663549a"
   },
   {
     "page": "/status-dot",
@@ -113,6 +113,6 @@
       { "text": "A condition that needs a sentence", "instead": "/alert#alert-tones" }
     ],
     "goals": [ "mark-a-card-as-new" ],
-    "stamp": "01f356b12f162c0e"
+    "stamp": "0d57d3b21970358a"
   }
 ]

@@ -236,6 +236,16 @@
     "avoid": "Deciding whether to show the fallback from navigator.pdfViewerEnabled, which is wrong in both directions; write the fallback every time."
   },
   {
+    "id": "read-a-json-document",
+    "goal": "Let the user look through a JSON document",
+    "phrases": [ "json viewer", "show json", "inspect a payload", "webhook payload", "api response", "collapsible json" ],
+    "answer": [
+      { "page": "/json-view#payload-with-its-copy-button", "role": "primary" }
+    ],
+    "how": "A [data-json-view] with the text in a <pre>, inside a .code-block with the document's name, its copy button and the two buttons that open and close all of it.",
+    "avoid": "Formatting the document on the server first: the reader copies the text you wrote, so write the one that was received."
+  },
+  {
     "id": "show-a-qr-code",
     "goal": "Let the user scan a code with a phone camera to open an address",
     "phrases": [ "qr code", "qr code generator", "2d barcode", "scan to open", "pairing code" ],
@@ -246,6 +256,17 @@
     ],
     "how": "A .qr with the text in data-qr and an aria-label saying what scanning it does, over a .qr-caption with the address written out, and a way to use it without a camera beside it. A printed code that may be scuffed takes a higher error-correction level.",
     "avoid": "A code with nothing beside it, which a reader without a camera or a screen reader cannot use at all."
+  },
+  {
+    "id": "show-a-barcode",
+    "goal": "Let the user scan a number from the screen or a printed label",
+    "phrases": [ "barcode", "barcode generator", "ean code", "code 128", "product barcode", "shipping label", "print a barcode" ],
+    "answer": [
+      { "page": "/barcode#number-on-a-label", "role": "primary" },
+      { "page": "/barcode#product-number", "role": "part" }
+    ],
+    "how": "A .barcode with the number in data-barcode and an aria-label saying what it is of, over a .barcode-caption with the number written out. A product's number takes data-barcode-type=\"ean\".",
+    "avoid": "A barcode with no number under it: when the scanner fails, there is nothing to type."
   },
   {
     "id": "download-a-qr-code",

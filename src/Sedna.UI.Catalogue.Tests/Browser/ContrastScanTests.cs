@@ -65,7 +65,7 @@ public class ContrastScanTests(CatalogueAppFixture app)
 
     /// <summary>Whether every surface with text of its own has started: its module writes a state on the element, and until then a locked pad looks like an open one.</summary>
     private const string SurfacesStarted = """
-        () => ['signature', 'crop', 'editor', 'qr', 'chart', 'graph'].every(name => [...document.querySelectorAll(`[data-${name}]`)]
+        () => ['signature', 'crop', 'editor', 'qr', 'barcode', 'json-view', 'gantt', 'chart', 'graph'].every(name => [...document.querySelectorAll(`[data-${name}]`)]
           .every(el => { const state = el.getAttribute(`data-${name}-state`); return state && (state !== 'loading' || name === 'graph'); }))
         """;
 

@@ -90,7 +90,7 @@ Combobox | /form-combo
 TreeView | /tree
 Splitter | /drag-drop, /panel-grid, /grid, /frame, /chat
 Kanban board | /drag-drop
-Gantt | absent:gantt
+Gantt | /gantt
 Speed dial | /button
 Floating action button | /button
 Slider | /form-numeric
@@ -361,15 +361,20 @@ repeat every week recurrence | /form-datetime
 ## What the library does not have
 
 map with locations | absent:map
-gantt chart | absent:gantt
-gantt chart with dependencies | absent:gantt
+gantt chart | /gantt
+gantt chart with dependencies | /gantt
+project schedule | /gantt
 pivot table | absent:pivot-table
-barcode | absent:barcode
-scan a barcode | absent:barcode
+barcode | /barcode
+json viewer | /json-view
+show a json payload | /json-view
+ean code | /barcode
+code 128 | /barcode
+scan a barcode | absent:barcode-scanner
 code editor | absent:code-editor
 watermark | absent:watermark
 radar chart | absent:other-charts
-funnel chart | absent:other-charts
-waterfall chart | absent:other-charts
+funnel chart | /chart
+waterfall chart | /chart
 xylophone quantum | none
 asdfghjk | none

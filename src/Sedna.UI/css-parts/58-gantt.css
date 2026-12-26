@@ -1,0 +1,265 @@
+/* ── Gantt chart ──────────────────────────────────────────────────────────────
+   A plan: tasks as bars over days, with what waits for what. A tier 3 surface
+   (docs/surfaces.md, docs/gantt.md): the app writes its tasks as a table, and the library's
+   module draws the chart beside it, each bar level with its row, both in one scroller.
+
+     <div class="gantt" data-gantt data-gantt-label="Warehouse move">
+       <table class="table">
+         <thead><tr><th scope="col">Task</th><th scope="col">Dates</th></tr></thead>
+         <tbody>
+           <tr data-gantt-task="pack" data-gantt-start="2026-03-02" data-gantt-end="2026-03-06"
+               data-gantt-progress="60"><th scope="row">Pack</th><td>2 to 6 March</td></tr>
+         </tbody>
+       </table>
+     </div>
+
+   `.gantt--flush` in a card's body, whose frame it is then in.
+   In a narrow place the table keeps its first column. A bar takes a tone from its row's
+   `data-gantt-tone`: --brand --go --warn --danger --info --secret --cyan --orange --teal.
+
+   ── Tokens ──
+   --gantt-day      how wide a day is; each scale has its own
+   --gantt-head     how high the head is
+   --gantt-bar      the colour of a bar, and of what is done; a tone sets it
+   --gantt-bar-tint, --gantt-bar-edge   what is left to do, and the edge
+   --gantt-height   the most the plan is high before it scrolls inside
+
+   ── Without the script ──
+   The table alone.
+   ─────────────────────────────────────────────────────────────────────────── */
+.gantt {
+    --gantt-day: 1rem;
+    --gantt-head: 3.5rem;
+    --gantt-bar: var(--info-solid);
+    --gantt-bar-tint: var(--info-bg);
+    --gantt-bar-edge: var(--info-fg);
+    --gantt-height: none;
+    --gantt-list-size: 0px;
+    container: gantt / inline-size;
+    position: relative;
+    max-block-size: var(--gantt-height);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    background: var(--card-bg);
+    /* A bar that takes the focus stops beside the table and under the head, not behind them. */
+    scroll-padding-block: var(--gantt-head) var(--space-4);
+    scroll-padding-inline: calc(var(--gantt-list-size) + var(--space-4)) var(--space-4);
+}
+/* In a card of its own, the card is the frame. */
+.gantt--flush { border: none; border-radius: 0; }
+.gantt[data-gantt-scale="day"] { --gantt-day: 2.25rem; }
+.gantt[data-gantt-scale="month"] { --gantt-day: 0.3125rem; }
+.gantt[data-gantt-state="ready"] { display: grid; grid-template-columns: max-content max-content; align-items: start; }
+
+/* The table has its size before the chart is drawn, so nothing in it moves when it is. */
+.gantt > .table {
+    inline-size: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.gantt > .table > thead th {
+    box-sizing: border-box;
+    block-size: var(--gantt-head);
+    vertical-align: bottom;
+}
+.gantt[data-gantt-state="ready"] > .table {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    max-inline-size: 60cqi;
+    border-inline-end: 1px solid var(--border);
+    background: var(--card-bg);
+}
+.gantt[data-gantt-state="ready"] > .table > thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--card-bg);
+}
+@container gantt (max-width: 40rem) {
+    .gantt[data-gantt-state="ready"] > .table > * > tr > :not(:first-child) { display: none; }
+    .gantt[data-gantt-state="ready"] > .table { max-inline-size: 42cqi; }
+}
+
+.gantt-chart {
+    position: relative;
+    /* Everything in it passes under the table. */
+    isolation: isolate;
+    --gantt-head-size: var(--gantt-head);
+    min-inline-size: 0;
+    overflow: clip;
+    font-size: 1rem;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.gantt:not([data-gantt-state="ready"]) > .gantt-chart { display: none; }
+
+/* ── The head: two rows of units ── */
+.gantt-head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    box-sizing: border-box;
+    block-size: var(--gantt-head-size);
+    border-block-end: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--muted);
+    font-size: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.gantt-spans,
+.gantt-units { position: relative; }
+.gantt-spans { color: var(--fg); font-weight: 600; }
+.gantt-unit {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border-inline-start: 1px solid var(--divider);
+}
+.gantt-unit:first-child { border-inline-start: none; }
+/* A month's name stays in sight while its days pass under the table. */
+.gantt-unit-name {
+    position: sticky;
+    inset-inline-start: var(--gantt-list-size);
+    min-inline-size: 0;
+    padding-inline: var(--space-3);
+    overflow: clip;
+}
+.gantt[data-gantt-scale="day"] .gantt-units > .gantt-unit { justify-content: center; }
+.gantt[data-gantt-scale="day"] .gantt-units .gantt-unit-name { position: static; padding: 0; }
+
+/* ── The days behind the bars ── */
+.gantt-grid,
+.gantt-links { position: absolute; inset: var(--gantt-head-size) 0 0; pointer-events: none; }
+.gantt-line,
+.gantt-off,
+.gantt-today { position: absolute; inset-block: 0; }
+.gantt-line { border-inline-start: 1px solid var(--divider); }
+.gantt-off { background: var(--surface-soft); }
+.gantt-today { inline-size: 2px; margin-inline-start: -1px; background: var(--danger-fg); }
+
+/* ── A row and its bar ── */
+.gantt-row {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border-block-end: 1px solid var(--divider);
+}
+.gantt-bar {
+    --gantt-progress: 0%;
+    position: absolute;
+    box-sizing: border-box;
+    block-size: 1.5rem;
+    border: 1px solid var(--gantt-bar-edge);
+    border-radius: var(--radius-small);
+    /* Over the card's own colour, so no line shows through. */
+    background: linear-gradient(var(--gantt-bar-tint)) var(--card-bg);
+    cursor: pointer;
+}
+.gantt-bar:not([data-gantt-measured]) { background: var(--gantt-bar); }
+.gantt-bar:hover { box-shadow: var(--shadow-tip); }
+.gantt-bar:active { box-shadow: var(--shadow-float); }
+.gantt-bar:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
+.gantt-bar:not([data-gantt-fixed]) { cursor: grab; }
+.gantt[data-gantt-edit] .gantt-bar:focus { touch-action: none; }
+.gantt-done {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--gantt-progress);
+    border-radius: inherit;
+    background: var(--gantt-bar);
+}
+.gantt-bar--group { block-size: 0.625rem; border-radius: 0; }
+/* A stretch over others is told from them by its colour as well, until it has a tone of its own. */
+.gantt-bar--group { --gantt-bar: var(--muted); --gantt-bar-edge: var(--muted); --gantt-bar-tint: var(--surface-soft); }
+.gantt-bar--milestone {
+    block-size: 1rem;
+    border-radius: 2px;
+    background: var(--gantt-bar);
+    rotate: 45deg;
+    scale: 0.8;
+}
+.gantt-bar--milestone > :is(.gantt-done, .gantt-grip, .gantt-knob) { display: none; }
+
+/* ── What a pointer holds ── */
+.gantt-grip,
+.gantt-knob,
+.gantt-port { position: absolute; display: none; }
+.gantt-bar:not([data-gantt-fixed]) > .gantt-grip { display: block; }
+.gantt-grip { inset-block: -1px; inline-size: 0.5rem; cursor: ew-resize; }
+.gantt-grip[data-gantt-edge="start"] { inset-inline-start: -2px; }
+.gantt-grip[data-gantt-edge="end"] { inset-inline-end: -2px; }
+.gantt-bar[data-gantt-small] > .gantt-grip { display: none; }
+.gantt-bar:is(:hover, :focus, [data-gantt-held]):not([data-gantt-fixed])[data-gantt-measured]:not([data-gantt-small]) > .gantt-knob,
+.gantt-bar[data-gantt-linkable]:is(:hover, :focus, [data-gantt-held]) > .gantt-port { display: block; }
+.gantt-knob {
+    inset-inline-start: calc(var(--gantt-progress) - 0.375rem);
+    inset-block-end: -0.5rem;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: 2px solid var(--card-bg);
+    border-radius: 50%;
+    background: var(--fg);
+    cursor: ew-resize;
+}
+.gantt-port {
+    inset-inline-start: calc(100% - 1px);
+    inset-block: 0;
+    inline-size: 1.25rem;
+    cursor: crosshair;
+}
+.gantt-port::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.375rem;
+    inset-block-start: calc(50% - 0.3125rem);
+    box-sizing: border-box;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 2px solid var(--fg);
+    border-radius: 50%;
+    background: var(--card-bg);
+}
+.gantt-bar--milestone > .gantt-port { inset-block: 0; rotate: -45deg; transform-origin: 0 50%; }
+
+.gantt[data-gantt-dragging],
+.gantt[data-gantt-dragging] .gantt-bar { cursor: grabbing; }
+.gantt[data-gantt-dragging="link"],
+.gantt[data-gantt-dragging="link"] .gantt-bar,
+.gantt[data-gantt-linking] .gantt-bar { cursor: crosshair; }
+.gantt-bar[data-gantt-held] { z-index: 1; box-shadow: var(--shadow-float); }
+.gantt-bar:is([data-gantt-over], [data-gantt-source]) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
+.gantt-bar[data-gantt-refused] { opacity: 0.4; cursor: not-allowed; }
+
+/* ── What waits for what ── */
+.gantt-links { inset-block-start: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.gantt-links:dir(rtl) { transform: scaleX(-1); }
+.gantt-link { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+.gantt-arrow { fill: var(--muted); }
+.gantt-link--drawn { stroke: var(--fg); stroke-dasharray: 4 3; }
+.gantt-link[data-gantt-late] { stroke: var(--danger-fg); }
+.gantt-arrow[data-gantt-late] { fill: var(--danger-fg); }
+
+/* The dates, or the share done, while a bar is held. */
+.gantt-tip {
+    position: absolute;
+    z-index: 3;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--card-bg);
+    color: var(--fg);
+    font-size: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+}

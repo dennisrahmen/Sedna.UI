@@ -834,7 +834,7 @@ Recorded so they are not re-opened from intuition.
 **A large surface is loaded on demand, not with the script.** The graph's engine alone is larger than
 `Sedna.UI.js`, and most pages show no graph. The main script and the stylesheet hold only the front door; a page
 that shows a graph fetches its script and the engine once, and each plugin when a graph first uses it. The editor,
-the chart, the QR code, the signature pad, the picture crop and the orb are loaded in the same way.
+the chart, the QR code, the signature pad, the picture crop, the barcode, the JSON viewer, the Gantt chart and the orb are loaded in the same way.
 
 **Comments stripped, nothing else.** The served stylesheet and scripts are the bundles with their
 comments taken out by `build/strip-comments.py`, and nothing renamed, reordered or collapsed, so

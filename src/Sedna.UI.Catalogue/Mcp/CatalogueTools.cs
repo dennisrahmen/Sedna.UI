@@ -626,7 +626,7 @@ internal sealed class CatalogueTools(
         """)]
     public object GetIntegrationGuide(
         [Description("host-page: install, host page, Content Security Policy. rules: every rule for an app's CLAUDE.md. Omit for host-page.")]
-        [AllowedValues("host-page", "branding", "javascript", "rules", "accessibility", "graph", "editor", "charts", "orb", "qr", "signature", "crop", "upgrade", null)]
+        [AllowedValues("host-page", "branding", "javascript", "rules", "accessibility", "graph", "editor", "charts", "orb", "qr", "barcode", "json-view", "gantt", "signature", "crop", "upgrade", null)]
         [MaxLength(McpLimits.Short)] string? section = null,
         [Description("One heading of the section's document, from headings in an answer before.")]
         [MaxLength(McpLimits.Name)] string? heading = null)

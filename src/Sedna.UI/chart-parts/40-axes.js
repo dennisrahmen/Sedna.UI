@@ -27,7 +27,12 @@ function shownSeries(c) {
 function valueExtent(c, shown, stacked) {
     let lo = Infinity, hi = -Infinity;
     const n = c.data.categories.length;
-    if (stacked) {
+    if (c.steps) {
+        for (const step of c.steps) if (step) {
+            lo = Math.min(lo, step.from, step.to);
+            hi = Math.max(hi, step.from, step.to);
+        }
+    } else if (stacked) {
         for (let j = 0; j < n; j++) {
             let up = 0, down = 0;
             for (const { s } of shown) {
@@ -118,7 +123,7 @@ function layoutCartesian(c, shown, stacked) {
             xAxis = { scale: sx, axis: xAxisTicks, text: xAxisText };
             catAt = j => (cats[j].x === null ? null : sx(cats[j].x));
             band = 0;
-        } else if (c.type === 'column') {
+        } else if (c.type === 'column' || c.steps) {
             band = span / Math.max(1, n);
             catAt = j => (c.rtl ? x1 - (j + 0.5) * band : x0 + (j + 0.5) * band);
         } else {
@@ -199,7 +204,7 @@ function drawAxes(c, g, L) {
             let anchor = 'middle';
             const x = L.catAt(j);
             // The first and the last label of a line keep inside the box.
-            if (c.type !== 'column') {
+            if (c.type !== 'column' && !c.steps) {
                 const halfW = Math.min(L.catWidths[j], room) / 2;
                 if (x - halfW < 0) anchor = 'start';
                 else if (x + halfW > c.size.w) anchor = 'end';

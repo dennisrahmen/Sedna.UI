@@ -347,6 +347,10 @@
     .chart-svg,
     .chart-swatch,
     .chart-tip-swatch { forced-color-adjust: none; }
+    /* A Gantt chart's bar is a fill, and what is done is another. */
+    .gantt-bar,
+    .gantt-today,
+    .gantt-links { forced-color-adjust: none; }
 
     /* A heatmap cell keeps its step from the remap above, and an outline in the
        user's muted ink, so an empty cell is still a cell and not a hole in the grid. */
@@ -363,9 +367,10 @@
     .form-range--hue,
     .form-range--alpha,
     .form-color-preview { forced-color-adjust: none; }
-    /* A QR code is read by a camera, not the reader: it keeps its dark ink on light paper,
+    /* A QR code or a barcode is read by a camera, not the reader: it keeps its dark ink on light paper,
        as an image does, or a dark palette would invert it into a code few cameras read. */
-    .qr { forced-color-adjust: none; }
+    .qr,
+    .barcode { forced-color-adjust: none; }
     /* A solid fill and its label. A label on a fill is a pair, and forced colours paints the
        two on separate terms: the label keeps the system colour it names while the fill is
        taken for Canvas, so HighlightText lands on Canvas and the words are gone. Every rule

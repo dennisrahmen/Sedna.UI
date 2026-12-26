@@ -21,6 +21,9 @@ scope = src/Sedna.UI/chart-parts/ .js
 scope = src/Sedna.UI/orb-parts/ .js
 scope = src/Sedna.UI/signature-parts/ .js
 scope = src/Sedna.UI/crop-parts/ .js
+scope = src/Sedna.UI/barcode-parts/ .js
+scope = src/Sedna.UI/json-view-parts/ .js
+scope = src/Sedna.UI/gantt-parts/ .js
 scope = src/Sedna.UI/qr-parts/ .js
 
 # A report that must be there. The gate fails when nothing was measured under one of these, so a

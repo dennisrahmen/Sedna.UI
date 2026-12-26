@@ -1,0 +1,38 @@
+@page "/json-view"
+
+<CatHead Title="JSON viewer" Tier="@CatHead.Tier3">
+    A JSON document as a tree the reader opens and closes, with every value coloured by its type. You write the
+    text in a <code>&lt;pre&gt;</code> with its frame and buttons; the library draws the rows.
+</CatHead>
+
+<div class="callout callout--info">
+    <i class="ri-braces-line"></i>
+    <div class="callout-body">
+        <span class="callout-title">Nothing goes in the host page</span>
+        <code>Sedna.UI.js</code> finds every <code>[data-json-view]</code> and imports the viewer the first time one
+        comes within a screen of the viewport. Every attribute and token is in
+        <CatLink Href="@CatalogueLinks.Docs("json-view.md")">docs/json-view.md</CatLink>. For code that is not JSON,
+        use a <a href="/code-blocks">code block</a>.
+    </div>
+</div>
+
+<CatExample TExample="Examples.JsonView.Payload" Title="Payload with its copy button" Demo="ex-demo--block ex-demo--pad">
+    <p>
+        A <code>.json-view</code> in a <code>.code-block</code> takes the block's head and its copy button, which
+        copies the text as you wrote it. <code>data-json-view-label</code> names the document for a screen reader.
+        <code>data-json-view-open</code> says how many levels start open, and a button with
+        <code>data-json-view-action</code> opens or closes all of them.
+    </p>
+    <p>
+        <strong>What you see is what was written:</strong> a long number keeps every digit, and the keys keep their
+        order. The arrow keys walk the tree, and a letter goes to the next key that starts with it. Set
+        <code>--json-view-height</code> to let a long document scroll inside.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.JsonView.Invalid" Title="Text that is not JSON" Demo="ex-demo--block ex-demo--pad">
+    <p>
+        It stays as it was written, and the element says <code>data-json-view-state="invalid"</code>. So a reply cut
+        off half way can still be read and copied.
+    </p>
+</CatExample>

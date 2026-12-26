@@ -266,6 +266,16 @@
     "avoid": "Colouring cells by hand: the steps are one hue moving away from the card, which keeps their order in every theme and in forced colours."
   },
   {
+    "id": "plan-tasks-over-time",
+    "goal": "Let the user plan tasks that depend on each other",
+    "phrases": [ "gantt", "gantt chart", "project plan", "project schedule", "task dependencies", "move tasks in time", "milestones" ],
+    "answer": [
+      { "page": "/gantt#plan-to-edit", "role": "primary" }
+    ],
+    "how": "A [data-gantt] around a table with a tr[data-gantt-task] for each task, and data-gantt-edit for a user who may change it. The app saves what sedna-gantt-change and sedna-gantt-link carry and renders the rows.",
+    "avoid": "Leaving out the buttons that move the chosen task: not everybody can drag."
+  },
+  {
     "id": "plot-data",
     "goal": "Let the user read figures over time or across categories as a chart",
     "phrases": [ "line chart", "bar chart", "column chart", "pie chart", "area chart", "scatter plot", "target line", "threshold line", "limit in a chart", "time series", "time axis", "readings at uneven times" ],
@@ -278,6 +288,26 @@
     ],
     "how": "A [data-chart] holding the app's own table of the figures, which is the data and the text alternative at once, with the app's legend and tooltip around the drawing. data-chart-patterns tells filled series apart without colour, and data-line=\"dotted\" on a column's heading draws planned values.",
     "avoid": "Reaching for a chart where a bar list, a meter or a sparkline would say it with no script."
+  },
+  {
+    "id": "explain-a-change-in-a-figure",
+    "goal": "Let the user see how a figure went from one value to another, step by step",
+    "phrases": [ "waterfall chart", "bridge chart", "what changed in a total", "profit bridge" ],
+    "answer": [
+      { "page": "/chart#waterfall", "role": "primary" }
+    ],
+    "how": "A [data-chart=\"waterfall\"] whose table lists the changes in order, with data-chart-total on the first and the last row.",
+    "avoid": "Red and green for down and up by habit: where a fall is good, data-tone says so."
+  },
+  {
+    "id": "see-where-people-drop-out",
+    "goal": "Let the user see how many are left at each stage of a process",
+    "phrases": [ "funnel chart", "conversion funnel", "sales funnel", "drop-off by stage", "conversion rate" ],
+    "answer": [
+      { "page": "/chart#funnel", "role": "primary" }
+    ],
+    "how": "A [data-chart=\"funnel\"] with a row per stage in order. The tooltip says the share of the first stage and of the stage before.",
+    "avoid": "A funnel for parts of a whole, which do not follow one another: those are bars or a donut."
   },
   {
     "id": "see-a-schedule",

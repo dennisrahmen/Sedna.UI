@@ -80,12 +80,15 @@
      56-diff.css
      56-page-head-hero.css
      57-navigation-aids.css
+     58-gantt.css
      58-menu.css
      59-table-extensions.css
+     60-json-view.css
      60-listbox.css
      60-lists.css
      60-tree.css
      61-buttons-extra.css
+     62-barcode.css
      62-carousel.css
      62-media-and-prose.css
      62-pdf.css
@@ -3537,7 +3540,7 @@ a.topbar-version--pre:hover {
 :where(.graph-frame:fullscreen), :where(.code-block pre), :where(pre.code-block), :where(.code-block--clamped pre), :where(.diff-body), :where(.page-toc),
 :where(.tr-detail-body), :where(.listbox), :where(.carousel-track), :where(.prose table), :where(.prose--foreign pre), :where(.drag-board),
 :where(.media-transcript > ol), :where(.palette-list), :where(.cal-week), :where(.chat-bubble pre), :where(.chat-pane > .chat),
-:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
+:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 
 /* A scroller that is a column keeps its children's height and scrolls. As flex items they would
    shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
@@ -3547,7 +3550,7 @@ a.topbar-version--pre:hover {
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .json-view-tree, .gantt, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -3610,7 +3613,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 :where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
 :where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.md-preview), :where(.ql-editor), :where(.editor-body),
 :where(.form-check-list--scroll), :where(.tree), :where(.page-toc), :where(.drag-board), :where(.media-transcript > ol), :where(.cal-week),
-:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
+:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
 :where(.toolbar--sticky), :where(.form-actions--sticky), :where(.form-actions--save-bar), :where(.page-head--collapse), :where(.table--sticky thead),
 :where(.table--sticky tfoot), :where(.sticky-group-head), :where(.topbar--sticky), :where(.cal-agenda-head), :where(.cal-week-head), :where(.chat-day) {
     --sticky-reach-start: 0px;
@@ -14327,7 +14330,7 @@ a.chip:hover { border-color: var(--border-hover); text-decoration: none; }
 /* ── 54-chart.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Chart ────────────────────────────────────────────────────────────────────
-   Lines, areas, columns, bars, pies, donuts and scatters, drawn in SVG from the app's
+   Lines, areas, columns, bars, pies, donuts, scatters, waterfalls and funnels, drawn in SVG from the app's
    own table. The drawing is a tier 3 surface (docs/surfaces.md, docs/charts.md); the
    frame around it — the legend, the tooltip, the wait, the empty state, the card it
    sits in — is the app's markup, and this file styles both:
@@ -14469,6 +14472,12 @@ a.chip:hover { border-color: var(--border-hover); text-decoration: none; }
 .chart-marker--active { stroke-width: 2; }
 /* Slices are parted by the ground they sit on, so neighbours never touch. */
 .chart-slice { stroke: var(--series-gap, var(--surface-here, var(--bg))); stroke-width: 2; stroke-linejoin: round; }
+
+/* Between a waterfall's columns the level, and between a funnel's bars the narrowing. */
+.chart-join { stroke: var(--fg-soft); stroke-width: 1; }
+.chart-taper { fill: var(--series-ink); fill-opacity: 0.18; }
+/* A funnel's values, down its far side. */
+.chart-figure { fill: var(--fg); font-variant-numeric: tabular-nums; }
 
 /* A target or a limit: a broken line over the marks, its name on a little of the ground so that it
    reads over whatever it crosses. */
@@ -17617,6 +17626,275 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
 }
 }
 
+/* ── 58-gantt.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── Gantt chart ──────────────────────────────────────────────────────────────
+   A plan: tasks as bars over days, with what waits for what. A tier 3 surface
+   (docs/surfaces.md, docs/gantt.md): the app writes its tasks as a table, and the library's
+   module draws the chart beside it, each bar level with its row, both in one scroller.
+
+     <div class="gantt" data-gantt data-gantt-label="Warehouse move">
+       <table class="table">
+         <thead><tr><th scope="col">Task</th><th scope="col">Dates</th></tr></thead>
+         <tbody>
+           <tr data-gantt-task="pack" data-gantt-start="2026-03-02" data-gantt-end="2026-03-06"
+               data-gantt-progress="60"><th scope="row">Pack</th><td>2 to 6 March</td></tr>
+         </tbody>
+       </table>
+     </div>
+
+   `.gantt--flush` in a card's body, whose frame it is then in.
+   In a narrow place the table keeps its first column. A bar takes a tone from its row's
+   `data-gantt-tone`: --brand --go --warn --danger --info --secret --cyan --orange --teal.
+
+   ── Tokens ──
+   --gantt-day      how wide a day is; each scale has its own
+   --gantt-head     how high the head is
+   --gantt-bar      the colour of a bar, and of what is done; a tone sets it
+   --gantt-bar-tint, --gantt-bar-edge   what is left to do, and the edge
+   --gantt-height   the most the plan is high before it scrolls inside
+
+   ── Without the script ──
+   The table alone.
+   ─────────────────────────────────────────────────────────────────────────── */
+.gantt {
+    --gantt-day: 1rem;
+    --gantt-head: 3.5rem;
+    --gantt-bar: var(--info-solid);
+    --gantt-bar-tint: var(--info-bg);
+    --gantt-bar-edge: var(--info-fg);
+    --gantt-height: none;
+    --gantt-list-size: 0px;
+    container: gantt / inline-size;
+    position: relative;
+    max-block-size: var(--gantt-height);
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    background: var(--card-bg);
+    /* A bar that takes the focus stops beside the table and under the head, not behind them. */
+    scroll-padding-block: var(--gantt-head) var(--space-4);
+    scroll-padding-inline: calc(var(--gantt-list-size) + var(--space-4)) var(--space-4);
+}
+/* In a card of its own, the card is the frame. */
+.gantt--flush { border: none; border-radius: 0; }
+.gantt[data-gantt-scale="day"] { --gantt-day: 2.25rem; }
+.gantt[data-gantt-scale="month"] { --gantt-day: 0.3125rem; }
+.gantt[data-gantt-state="ready"] { display: grid; grid-template-columns: max-content max-content; align-items: start; }
+
+/* The table has its size before the chart is drawn, so nothing in it moves when it is. */
+.gantt > .table {
+    inline-size: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.gantt > .table > thead th {
+    box-sizing: border-box;
+    block-size: var(--gantt-head);
+    vertical-align: bottom;
+}
+.gantt[data-gantt-state="ready"] > .table {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    max-inline-size: 60cqi;
+    border-inline-end: 1px solid var(--border);
+    background: var(--card-bg);
+}
+.gantt[data-gantt-state="ready"] > .table > thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--card-bg);
+}
+@container gantt (max-width: 40rem) {
+    .gantt[data-gantt-state="ready"] > .table > * > tr > :not(:first-child) { display: none; }
+    .gantt[data-gantt-state="ready"] > .table { max-inline-size: 42cqi; }
+}
+
+.gantt-chart {
+    position: relative;
+    /* Everything in it passes under the table. */
+    isolation: isolate;
+    --gantt-head-size: var(--gantt-head);
+    min-inline-size: 0;
+    overflow: clip;
+    font-size: 1rem;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.gantt:not([data-gantt-state="ready"]) > .gantt-chart { display: none; }
+
+/* ── The head: two rows of units ── */
+.gantt-head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    box-sizing: border-box;
+    block-size: var(--gantt-head-size);
+    border-block-end: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--muted);
+    font-size: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.gantt-spans,
+.gantt-units { position: relative; }
+.gantt-spans { color: var(--fg); font-weight: 600; }
+.gantt-unit {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border-inline-start: 1px solid var(--divider);
+}
+.gantt-unit:first-child { border-inline-start: none; }
+/* A month's name stays in sight while its days pass under the table. */
+.gantt-unit-name {
+    position: sticky;
+    inset-inline-start: var(--gantt-list-size);
+    min-inline-size: 0;
+    padding-inline: var(--space-3);
+    overflow: clip;
+}
+.gantt[data-gantt-scale="day"] .gantt-units > .gantt-unit { justify-content: center; }
+.gantt[data-gantt-scale="day"] .gantt-units .gantt-unit-name { position: static; padding: 0; }
+
+/* ── The days behind the bars ── */
+.gantt-grid,
+.gantt-links { position: absolute; inset: var(--gantt-head-size) 0 0; pointer-events: none; }
+.gantt-line,
+.gantt-off,
+.gantt-today { position: absolute; inset-block: 0; }
+.gantt-line { border-inline-start: 1px solid var(--divider); }
+.gantt-off { background: var(--surface-soft); }
+.gantt-today { inline-size: 2px; margin-inline-start: -1px; background: var(--danger-fg); }
+
+/* ── A row and its bar ── */
+.gantt-row {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border-block-end: 1px solid var(--divider);
+}
+.gantt-bar {
+    --gantt-progress: 0%;
+    position: absolute;
+    box-sizing: border-box;
+    block-size: 1.5rem;
+    border: 1px solid var(--gantt-bar-edge);
+    border-radius: var(--radius-small);
+    /* Over the card's own colour, so no line shows through. */
+    background: linear-gradient(var(--gantt-bar-tint)) var(--card-bg);
+    cursor: pointer;
+}
+.gantt-bar:not([data-gantt-measured]) { background: var(--gantt-bar); }
+.gantt-bar:hover { box-shadow: var(--shadow-tip); }
+.gantt-bar:active { box-shadow: var(--shadow-float); }
+.gantt-bar:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
+.gantt-bar:not([data-gantt-fixed]) { cursor: grab; }
+.gantt[data-gantt-edit] .gantt-bar:focus { touch-action: none; }
+.gantt-done {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--gantt-progress);
+    border-radius: inherit;
+    background: var(--gantt-bar);
+}
+.gantt-bar--group { block-size: 0.625rem; border-radius: 0; }
+/* A stretch over others is told from them by its colour as well, until it has a tone of its own. */
+.gantt-bar--group { --gantt-bar: var(--muted); --gantt-bar-edge: var(--muted); --gantt-bar-tint: var(--surface-soft); }
+.gantt-bar--milestone {
+    block-size: 1rem;
+    border-radius: 2px;
+    background: var(--gantt-bar);
+    rotate: 45deg;
+    scale: 0.8;
+}
+.gantt-bar--milestone > :is(.gantt-done, .gantt-grip, .gantt-knob) { display: none; }
+
+/* ── What a pointer holds ── */
+.gantt-grip,
+.gantt-knob,
+.gantt-port { position: absolute; display: none; }
+.gantt-bar:not([data-gantt-fixed]) > .gantt-grip { display: block; }
+.gantt-grip { inset-block: -1px; inline-size: 0.5rem; cursor: ew-resize; }
+.gantt-grip[data-gantt-edge="start"] { inset-inline-start: -2px; }
+.gantt-grip[data-gantt-edge="end"] { inset-inline-end: -2px; }
+.gantt-bar[data-gantt-small] > .gantt-grip { display: none; }
+.gantt-bar:is(:hover, :focus, [data-gantt-held]):not([data-gantt-fixed])[data-gantt-measured]:not([data-gantt-small]) > .gantt-knob,
+.gantt-bar[data-gantt-linkable]:is(:hover, :focus, [data-gantt-held]) > .gantt-port { display: block; }
+.gantt-knob {
+    inset-inline-start: calc(var(--gantt-progress) - 0.375rem);
+    inset-block-end: -0.5rem;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border: 2px solid var(--card-bg);
+    border-radius: 50%;
+    background: var(--fg);
+    cursor: ew-resize;
+}
+.gantt-port {
+    inset-inline-start: calc(100% - 1px);
+    inset-block: 0;
+    inline-size: 1.25rem;
+    cursor: crosshair;
+}
+.gantt-port::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.375rem;
+    inset-block-start: calc(50% - 0.3125rem);
+    box-sizing: border-box;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 2px solid var(--fg);
+    border-radius: 50%;
+    background: var(--card-bg);
+}
+.gantt-bar--milestone > .gantt-port { inset-block: 0; rotate: -45deg; transform-origin: 0 50%; }
+
+.gantt[data-gantt-dragging],
+.gantt[data-gantt-dragging] .gantt-bar { cursor: grabbing; }
+.gantt[data-gantt-dragging="link"],
+.gantt[data-gantt-dragging="link"] .gantt-bar,
+.gantt[data-gantt-linking] .gantt-bar { cursor: crosshair; }
+.gantt-bar[data-gantt-held] { z-index: 1; box-shadow: var(--shadow-float); }
+.gantt-bar:is([data-gantt-over], [data-gantt-source]) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
+.gantt-bar[data-gantt-refused] { opacity: 0.4; cursor: not-allowed; }
+
+/* ── What waits for what ── */
+.gantt-links { inset-block-start: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.gantt-links:dir(rtl) { transform: scaleX(-1); }
+.gantt-link { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+.gantt-arrow { fill: var(--muted); }
+.gantt-link--drawn { stroke: var(--fg); stroke-dasharray: 4 3; }
+.gantt-link[data-gantt-late] { stroke: var(--danger-fg); }
+.gantt-arrow[data-gantt-late] { fill: var(--danger-fg); }
+
+/* The dates, or the share done, while a bar is held. */
+.gantt-tip {
+    position: absolute;
+    z-index: 3;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--card-bg);
+    color: var(--fg);
+    font-size: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+}
+}
+
 /* ── 58-menu.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Menu / dropdown panel ──────────────────────────────────────────────────
@@ -19464,6 +19742,59 @@ tr[data-drag-zone] > [data-drop-edge="after"]::before { inset-inline-end: 0; }
 }
 }
 
+/* ── 60-json-view.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── JSON viewer ──────────────────────────────────────────────────────────────
+   A JSON document as a tree the reader opens and closes. A tier 3 surface
+   (docs/surfaces.md, docs/json-view.md): the app writes the text in a `<pre>`, and the
+   library draws it as a `.tree` (60-tree.css) beside it.
+
+     <div class="json-view" data-json-view data-json-view-label="Order ORD-4209">
+       <pre>{ "number": "ORD-4209", "priority": 3 }</pre>
+     </div>
+
+   In a `.code-block` it takes the block's head and copy button. A value's type is told by
+   how it is written and by its colour: `--json-string`, `--json-number`, `--json-boolean`
+   and `--json-null`. `--json-view-height` bounds a long one, which then scrolls inside.
+   ─────────────────────────────────────────────────────────────────────────── */
+.json-view {
+    --json-key: var(--fg);
+    --json-string: var(--badge-teal-fg);
+    --json-number: var(--badge-orange-fg);
+    --json-boolean: var(--badge-cyan-fg);
+    --json-null: var(--muted);
+    --json-view-height: none;
+    /* Read from left to right in every language, as code is. */
+    direction: ltr;
+}
+.json-view[data-json-view-state="ready"] > pre { display: none; }
+.json-view > .json-view-tree {
+    display: none;
+    max-block-size: var(--json-view-height);
+    padding: var(--space-4) var(--space-5);
+    overflow: auto;
+}
+.json-view[data-json-view-state="ready"] > .json-view-tree { display: block; }
+.json-view-tree .tree-row {
+    align-items: baseline;
+    padding-block: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-3);
+    font-size-adjust: none;
+}
+.json-view-tree .tree-toggle { align-self: center; }
+.json-view-key { flex: none; max-inline-size: 60%; color: var(--json-key); }
+.json-view-key::after { content: ":" / ""; color: var(--muted); }
+.json-view-key[data-json-view-type="index"],
+.json-view-range { color: var(--muted); }
+/* A long text wraps, so it is read whole. */
+.json-view-value { min-inline-size: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+.json-view-value[data-json-view-type="string"] { color: var(--json-string); }
+.json-view-value[data-json-view-type="number"] { color: var(--json-number); }
+.json-view-value[data-json-view-type="boolean"] { color: var(--json-boolean); }
+.json-view-value[data-json-view-type="null"] { color: var(--json-null); }
+}
+
 /* ── 60-listbox.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Listbox ────────────────────────────────────────────────────────────────
@@ -20644,6 +20975,73 @@ html { --group-head-h: 2rem; }
     display: inline-block;
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
+}
+}
+
+/* ── 62-barcode.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── Barcode ──────────────────────────────────────────────────────────────────
+   A number or a short text as bars, for a scanner. A tier 3 surface (docs/surfaces.md,
+   docs/barcode.md): the app writes one element with its text and its name, and the
+   library's own encoder draws the bars as an SVG inside it.
+
+     <span class="barcode" data-barcode="PK-2026-004711" aria-label="Barcode of parcel PK-2026-004711"></span>
+
+   A scanner reads dark bars on light paper, so both colours stand in every variant, under
+   forced colours and on paper. `--barcode-module` is the width of the thinnest bar and
+   `--barcode-height` the height; the width follows from the text. `--barcode-quiet` is the
+   paper on either side in modules, which a scanner needs to find the ends.
+   ─────────────────────────────────────────────────────────────────────────── */
+.barcode {
+    --barcode-module: 2px;
+    --barcode-height: 4rem;
+    --barcode-quiet: 11;
+    --barcode-ink: var(--slate-900);
+    --barcode-paper: var(--white);
+    /* How many modules wide the bars are, written by the script. */
+    --barcode-modules: 95;
+    --barcode-margin: calc(4 * var(--barcode-module));
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: calc((var(--barcode-modules) + 2 * var(--barcode-quiet)) * var(--barcode-module));
+    max-inline-size: 100%;
+    block-size: calc(var(--barcode-height) + 2 * var(--barcode-margin));
+    vertical-align: middle;
+    background: var(--barcode-paper);
+    border-radius: var(--radius-small);
+}
+.barcode > svg {
+    /* The script writes the side and the gap once it knows the screen's pixels. */
+    --barcode-gap: calc(100% * var(--barcode-quiet) / (var(--barcode-modules) + 2 * var(--barcode-quiet)));
+    --barcode-side: calc(100% - 2 * var(--barcode-gap));
+    position: absolute;
+    inset-block: var(--barcode-margin);
+    inset-inline-start: var(--barcode-gap);
+    inline-size: var(--barcode-side);
+    block-size: var(--barcode-height);
+    fill: var(--barcode-ink);
+}
+.barcode--sm { --barcode-module: 1px; --barcode-height: 2.5rem; }
+.barcode--lg { --barcode-module: 3px; --barcode-height: 6rem; }
+
+/* A barcode with its caption: the number written out under it, for the reader whose scanner fails. */
+.barcode-figure {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    max-inline-size: 100%;
+    margin: 0;
+}
+.barcode-caption {
+    max-inline-size: 100%;
+    color: var(--fg-soft);
+    font-family: var(--font-mono);
+    font-size-adjust: 0.52;
+    font-size: var(--text-3);
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 }
 
@@ -30916,7 +31314,7 @@ button.cal-mark,
      .btn--ghost                      no tone: the neutral ghost
 
    Tones: brand go warn danger info secret, and the three categorical hues cyan orange
-   teal on the families that label (badge, chip, cal-event) and on the two that mark a corner (ribbon,
+   teal on the families that label (badge, chip, cal-event), on the Gantt chart's bars (gantt-bar) and on the two that mark a corner (ribbon,
    count-badge), which also take muted. Families: btn badge alert callout toast chip stat,
    a table row (tr), the frame's page-banner, a calendar's events (a pill, a block and an agenda's
    row all take `.cal-event--*`), and the corner marks ribbon and count-badge.
@@ -30935,7 +31333,7 @@ button.cal-mark,
    on it is --bg, which flips with it (SolidToneContrastTests).
    ─────────────────────────────────────────────────────────────────────────── */
 
-.btn, .fab, .badge, .alert, .callout, .toast, .chip, .stat, tr, .page-banner, .ribbon, .count-badge, .cal-event, .cal-block, .cal-agenda-event {
+.btn, .fab, .badge, .alert, .callout, .toast, .chip, .stat, tr, .page-banner, .ribbon, .count-badge, .cal-event, .cal-block, .cal-agenda-event, .gantt-bar {
     --tone-fg: initial;
     --tone-bg: initial;
     --tone-bg-hover: initial;
@@ -30949,7 +31347,7 @@ button.cal-mark,
     --tone-on-solid: initial;
 }
 
-.btn--brand, .fab--brand, .badge--brand, .alert--brand, .callout--brand, .toast--brand, .chip--brand, .stat--brand, .tr--brand, .page-banner--brand, .ribbon--brand, .count-badge--brand, .cal-event--brand {
+.btn--brand, .fab--brand, .badge--brand, .alert--brand, .callout--brand, .toast--brand, .chip--brand, .stat--brand, .tr--brand, .page-banner--brand, .ribbon--brand, .count-badge--brand, .cal-event--brand, .gantt-bar--brand {
     --tone-fg: var(--brand-text);
     --tone-bg: var(--brand-tint);
     --tone-bg-hover: var(--brand-tint-strong);
@@ -30963,7 +31361,7 @@ button.cal-mark,
     --tone-on-solid: var(--on-solid);
 }
 
-.btn--go, .fab--go, .badge--go, .alert--go, .callout--go, .toast--go, .chip--go, .stat--go, .tr--go, .page-banner--go, .ribbon--go, .count-badge--go, .cal-event--go {
+.btn--go, .fab--go, .badge--go, .alert--go, .callout--go, .toast--go, .chip--go, .stat--go, .tr--go, .page-banner--go, .ribbon--go, .count-badge--go, .cal-event--go, .gantt-bar--go {
     --tone-fg: var(--go-fg);
     --tone-bg: var(--go-bg);
     --tone-bg-hover: var(--go-bg-hover);
@@ -30977,7 +31375,7 @@ button.cal-mark,
     --tone-on-solid: var(--go-on-solid);
 }
 
-.btn--warn, .fab--warn, .badge--warn, .alert--warn, .callout--warn, .toast--warn, .chip--warn, .stat--warn, .tr--warn, .page-banner--warn, .ribbon--warn, .count-badge--warn, .cal-event--warn {
+.btn--warn, .fab--warn, .badge--warn, .alert--warn, .callout--warn, .toast--warn, .chip--warn, .stat--warn, .tr--warn, .page-banner--warn, .ribbon--warn, .count-badge--warn, .cal-event--warn, .gantt-bar--warn {
     --tone-fg: var(--warn-fg);
     --tone-bg: var(--warn-bg);
     --tone-bg-hover: var(--warn-bg-hover);
@@ -30991,7 +31389,7 @@ button.cal-mark,
     --tone-on-solid: var(--warn-on-solid);
 }
 
-.btn--danger, .fab--danger, .badge--danger, .alert--danger, .callout--danger, .toast--danger, .chip--danger, .stat--danger, .tr--danger, .page-banner--danger, .ribbon--danger, .count-badge--danger, .cal-event--danger {
+.btn--danger, .fab--danger, .badge--danger, .alert--danger, .callout--danger, .toast--danger, .chip--danger, .stat--danger, .tr--danger, .page-banner--danger, .ribbon--danger, .count-badge--danger, .cal-event--danger, .gantt-bar--danger {
     --tone-fg: var(--danger-fg);
     --tone-bg: var(--danger-bg);
     --tone-bg-hover: var(--danger-bg-hover);
@@ -31005,7 +31403,7 @@ button.cal-mark,
     --tone-on-solid: var(--danger-on-solid);
 }
 
-.btn--info, .fab--info, .badge--info, .alert--info, .callout--info, .toast--info, .chip--info, .stat--info, .tr--info, .page-banner--info, .ribbon--info, .count-badge--info, .cal-event--info {
+.btn--info, .fab--info, .badge--info, .alert--info, .callout--info, .toast--info, .chip--info, .stat--info, .tr--info, .page-banner--info, .ribbon--info, .count-badge--info, .cal-event--info, .gantt-bar--info {
     --tone-fg: var(--info-fg);
     --tone-bg: var(--info-bg);
     --tone-bg-hover: var(--info-bg-hover);
@@ -31019,7 +31417,7 @@ button.cal-mark,
     --tone-on-solid: var(--info-on-solid);
 }
 
-.btn--secret, .fab--secret, .badge--secret, .alert--secret, .callout--secret, .toast--secret, .chip--secret, .stat--secret, .tr--secret, .page-banner--secret, .ribbon--secret, .count-badge--secret, .cal-event--secret {
+.btn--secret, .fab--secret, .badge--secret, .alert--secret, .callout--secret, .toast--secret, .chip--secret, .stat--secret, .tr--secret, .page-banner--secret, .ribbon--secret, .count-badge--secret, .cal-event--secret, .gantt-bar--secret {
     --tone-fg: var(--secret-fg);
     --tone-bg: var(--secret-bg);
     --tone-bg-hover: var(--secret-bg-hover);
@@ -31033,7 +31431,7 @@ button.cal-mark,
     --tone-on-solid: var(--secret-on-solid);
 }
 
-.badge--cyan, .chip--cyan, .ribbon--cyan, .count-badge--cyan, .cal-event--cyan {
+.badge--cyan, .chip--cyan, .ribbon--cyan, .count-badge--cyan, .cal-event--cyan, .gantt-bar--cyan {
     --tone-fg: var(--badge-cyan-fg);
     --tone-bg: var(--badge-cyan-bg);
     --tone-bg-hover: var(--badge-cyan-bg-hover);
@@ -31047,7 +31445,7 @@ button.cal-mark,
     --tone-on-solid: var(--bg);
 }
 
-.badge--orange, .chip--orange, .ribbon--orange, .count-badge--orange, .cal-event--orange {
+.badge--orange, .chip--orange, .ribbon--orange, .count-badge--orange, .cal-event--orange, .gantt-bar--orange {
     --tone-fg: var(--badge-orange-fg);
     --tone-bg: var(--badge-orange-bg);
     --tone-bg-hover: var(--badge-orange-bg-hover);
@@ -31061,7 +31459,7 @@ button.cal-mark,
     --tone-on-solid: var(--bg);
 }
 
-.badge--teal, .chip--teal, .ribbon--teal, .count-badge--teal, .cal-event--teal {
+.badge--teal, .chip--teal, .ribbon--teal, .count-badge--teal, .cal-event--teal, .gantt-bar--teal {
     --tone-fg: var(--badge-teal-fg);
     --tone-bg: var(--badge-teal-bg);
     --tone-bg-hover: var(--badge-teal-bg-hover);
@@ -31161,6 +31559,9 @@ button.cal-mark,
 /* A chip is a control, so its edge is its ink, as a toned button's is. */
 .chip:is(.chip--brand, .chip--go, .chip--warn, .chip--danger, .chip--info, .chip--secret, .chip--cyan, .chip--orange, .chip--teal) { background: var(--tone-bg); border-color: var(--tone-fg); color: var(--tone-fg); }
 
+/* A Gantt chart's bar: what is done in the solid, the rest in the tint, the edge in the ink (58-gantt.css). */
+.gantt-bar:is(.gantt-bar--brand, .gantt-bar--go, .gantt-bar--warn, .gantt-bar--danger, .gantt-bar--info, .gantt-bar--secret, .gantt-bar--cyan, .gantt-bar--orange, .gantt-bar--teal) { --gantt-bar: var(--tone-solid); --gantt-bar-tint: var(--tone-bg); --gantt-bar-edge: var(--tone-fg); }
+
 /* A corner ribbon and a corner count are filled by nature, as a toast's edge is its tone's solid:
    the tone modifier alone gives the fill, and they take no emphasis modifier. */
 .ribbon:is(.ribbon--brand, .ribbon--go, .ribbon--warn, .ribbon--danger, .ribbon--info, .ribbon--secret, .ribbon--cyan, .ribbon--orange, .ribbon--teal, .ribbon--muted) { --ribbon-bg: var(--tone-solid); color: var(--tone-on-solid); }
@@ -31253,7 +31654,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         inset-inline: min(0px, calc((24px - 100%) / -2));
         inset-block: min(0px, calc((var(--touch-target) - 100%) / -2));
     }
-    :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before,
+    :where(.btn-bare)::before, :where(:is(a, button).citation)::before, :where(button.badge)::after, :where(.swatch)::before, :where(.gantt-bar)::before,
     :where(:is(a, button).chat-mention)::before {
         content: "";
         position: absolute;
@@ -31825,6 +32226,10 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .chart-svg,
     .chart-swatch,
     .chart-tip-swatch { forced-color-adjust: none; }
+    /* A Gantt chart's bar is a fill, and what is done is another. */
+    .gantt-bar,
+    .gantt-today,
+    .gantt-links { forced-color-adjust: none; }
 
     /* A heatmap cell keeps its step from the remap above, and an outline in the
        user's muted ink, so an empty cell is still a cell and not a hole in the grid. */
@@ -31841,9 +32246,10 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .form-range--hue,
     .form-range--alpha,
     .form-color-preview { forced-color-adjust: none; }
-    /* A QR code is read by a camera, not the reader: it keeps its dark ink on light paper,
+    /* A QR code or a barcode is read by a camera, not the reader: it keeps its dark ink on light paper,
        as an image does, or a dark palette would invert it into a code few cameras read. */
-    .qr { forced-color-adjust: none; }
+    .qr,
+    .barcode { forced-color-adjust: none; }
     /* A solid fill and its label. A label on a fill is a pair, and forced colours paints the
        two on separate terms: the label keeps the system colour it names while the fill is
        taken for Canvas, so HighlightText lands on Canvas and the words are gone. Every rule
@@ -32092,12 +32498,16 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .code-block { break-inside: auto; }
     /* A PDF frame has nothing to print — the document prints from its own viewer. */
     .pdf-frame { display: none; }
-    /* A signature prints as signed and a crop as chosen, without what changed them; a QR code
+    /* A signature prints as signed and a crop as chosen, without what changed them; a code
        prints whole, never split across two pages. */
     .form-signature-actions,
     .form-crop-actions,
     .form-crop-handle { display: none; }
-    .qr { break-inside: avoid; }
+    .qr,
+    .barcode { break-inside: avoid; }
+
+    /* A plan prints in its full height, and as much of its days as the paper is wide. */
+    .gantt { max-block-size: none; overflow: clip; min-inline-size: 0; }
 
     /* Headings should not be the last line on a page. */
     h1, h2, h3, .card-head, .page-head { break-after: avoid; }
@@ -32116,6 +32526,10 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 .cal-day--marked::after,
 .workflow-node-icon,
 .chart-swatch,
+.gantt-bar,
+.gantt-done,
+.gantt-off,
+.gantt-today,
 .graph-swatch { print-color-adjust: exact; }
 }
 
