@@ -29,14 +29,13 @@ something, it is listed below and repeated in the class's own comment.
   [architecture](architecture.md#interaction-states).
 - **The colour-blind palette is a token remap**, so it composes with either theme and changes no
   layout. A browser test asserts that flipping it moves no geometry.
-- **Focus is always visible.** Every interactive class has a `:focus-visible` ring. Mouse focus does
-  not draw one; keyboard focus always does.
-- **Forced colours works.** Every focus ring in this library is a `box-shadow`, and **forced colours
-  does not paint `box-shadow` at all** — so each one is restated as an `outline`, which it does paint.
-  Without that the library would be unusable by keyboard for exactly the people most likely to be in
-  that mode. Selected and current states are restated as outlines for the same reason: they are
+- **The keyboard's focus is always visible.** Every interactive class has a `:focus-visible` ring. A
+  focus that follows a press draws none until a key is pressed, except in a field that is typed into; a
+  box that is no control draws none. The rules are in [architecture](architecture.md#focus-rings).
+- **Forced colours works.** Every focus ring is an `outline`, which the mode paints.
+  Selected and current states are restated as outlines there: they are
   backgrounds, and backgrounds are flattened away, and a selected item the keyboard stands on is rung
-  like any other. A ring drawn inside its control is restated inside it (`outline-offset: -2px`).
+  like any other.
   - **A solid fill and its label stay a pair.** The mode keeps the system colour a label names and takes
     the fill for Canvas, so every rule that sets the label of a solid opts out
     (`forced-color-adjust: none`) and paints its tokens: the brand a Highlight with HighlightText on it,

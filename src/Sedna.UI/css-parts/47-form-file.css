@@ -126,9 +126,8 @@
     color: var(--brand-text);
     --dropzone-icon: var(--brand-soft);
 }
-/* :focus-within rather than :has(input:focus-visible): the zone IS the label, and
-   focus-within says exactly what is meant with less machinery. */
-.dropzone:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+/* The input fills the zone and is not seen, so the zone rings for it. */
+.dropzone:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 /* A zone whose input is disabled takes no file, dropped or chosen (26-dropzone.js), and
    looks it at rest and under the pointer. In forced colours the three tokens are the
    mode's own disabled ones. */

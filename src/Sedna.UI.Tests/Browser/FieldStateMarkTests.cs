@@ -87,7 +87,9 @@ public class FieldStateMarkTests : ScriptTestBase
         foreach (System.Text.RegularExpressions.Match rule in System.Text.RegularExpressions.Regex.Matches(css, @"(?<sel>[^{}]+)\{(?<body>[^{}]*)\}"))
         {
             var body = rule.Groups["body"].Value;
-            foreach (var part in rule.Groups["sel"].Value.Split(','))
+            // A box that rings for the field in it says which fields: `:has(:is(…):focus)`.
+            var selector = System.Text.RegularExpressions.Regex.Replace(rule.Groups["sel"].Value, @":has\(:is\([^()]*\):focus\)", ":focus-within");
+            foreach (var part in selector.Split(','))
             {
                 var m = System.Text.RegularExpressions.Regex.Match(Assets.Squash(part),
                     @"\.(?<c>[a-z][a-z0-9-]*)(?:\[[^\]]*\])*:(?:focus|focus-within|focus-visible)(?![\w-])\)?\s*$");
