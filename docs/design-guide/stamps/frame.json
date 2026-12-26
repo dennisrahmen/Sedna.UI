@@ -167,7 +167,8 @@
     "src/Sedna.UI/js-parts/23-tabs.js": "0d66d4b9a9a4778e"
   },
   "/page-recipes": {
-    "src/Sedna.UI.Catalogue/Components/Pages/PageRecipes.razor": "b8f82d1a673f4c99",
+    "src/Sedna.UI.Catalogue/Components/Pages/PageRecipes.razor": "41e90297c6dd8d59",
+    "src/Sedna.UI.Catalogue/Examples/Interop/ImportFile.razor": "97b1ad23d3d36211",
     "src/Sedna.UI.Catalogue/Examples/Interop/SettingsPanelFromCsharp.razor": "fc513f15d3d05afc",
     "src/Sedna.UI.Catalogue/Examples/PageRecipes/AccountPage.razor": "e20ba0d12d54de0d",
     "src/Sedna.UI.Catalogue/Examples/PageRecipes/DetailPage.razor": "046cd15e7ece3a5b",
@@ -194,6 +195,7 @@
     "src/Sedna.UI/css-parts/42-empty-state.css": "301fe33ebd1aa006",
     "src/Sedna.UI/css-parts/43-content-grids.css": "c7111882883697fe",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
+    "src/Sedna.UI/css-parts/47-form-file.css": "f7024ba5f06b5d86",
     "src/Sedna.UI/css-parts/54-stat.css": "9cc8baeac07abca6",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7",
     "src/Sedna.UI/css-parts/60-lists.css": "b472c2fd9b34ae75",
@@ -201,6 +203,7 @@
     "src/Sedna.UI/js-parts/10-settings.js": "546c57a1ea1a2840",
     "src/Sedna.UI/js-parts/21-dependent.js": "720fe900b43a28ff",
     "src/Sedna.UI/js-parts/22-scroll-edge.js": "0849b58ca978189d",
+    "src/Sedna.UI/js-parts/26-dropzone.js": "3b05a26812178377",
     "src/Sedna.UI/js-parts/29-sticky.js": "b64f543594945829",
     "src/Sedna.UI/js-parts/40-interop.js": "99799e90b4830757",
     "src/Sedna.UI/js-parts/40-scroll-to.js": "d676b559f61ab717",
