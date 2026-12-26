@@ -13,7 +13,7 @@ public class ExampleSemanticsTests
 {
     /// <summary>Elements whose role the script writes when it finds them, so the markup need not.</summary>
     private static readonly Regex ScriptGivesTheRole = new(
-        @"\sdata-(graph|chart|qr|signature-pad|search-list|editor-mention|editor-slash)\b", RegexOptions.Compiled);
+        @"\sdata-(graph|chart|qr|signature-pad|crop-frame|search-list|editor-mention|editor-slash)\b", RegexOptions.Compiled);
 
     [Fact]
     public void A_picture_says_its_size_and_one_in_a_closed_container_waits_to_be_asked_for()

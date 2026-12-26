@@ -41,6 +41,15 @@ public class SurfaceLoadingTests : ScriptTestBase
               <input type="hidden" data-signature-value>
             </div>
             """,
+        ["crop"] = """
+            <div class="form-crop" data-crop data-crop-eager id="s">
+              <div class="form-crop-stage" data-crop-stage>
+                <img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'/%3E">
+                <div class="form-crop-frame" data-crop-frame aria-label="Area"></div>
+              </div>
+              <input type="hidden" data-crop-value>
+            </div>
+            """,
         ["qr"] = """<span class="qr" data-qr="https://example.com/" data-qr-eager id="s" aria-label="Code"></span>""",
     };
 

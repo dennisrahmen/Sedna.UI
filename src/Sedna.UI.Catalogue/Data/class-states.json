@@ -3834,6 +3834,55 @@
         ":not(:empty)"
       ]
     },
+    "form-crop": {
+      "family": "form-crop",
+      "variants": [
+        "form-crop--round"
+      ],
+      "attributes": [
+        ":not([data-crop-ratio=\"\"])",
+        ":not([data-crop-state=\"ready\"])",
+        "[data-crop-ratio]"
+      ]
+    },
+    "form-crop--round": {
+      "family": "form-crop"
+    },
+    "form-crop-actions": {
+      "family": "form-crop-actions",
+      "pseudoClasses": [
+        ":empty"
+      ]
+    },
+    "form-crop-frame": {
+      "family": "form-crop-frame"
+    },
+    "form-crop-handle": {
+      "family": "form-crop-handle",
+      "attributes": [
+        "[data-crop-edge*=\"e\"]",
+        "[data-crop-edge*=\"n\"]",
+        "[data-crop-edge*=\"s\"]",
+        "[data-crop-edge*=\"w\"]",
+        "[data-crop-edge=\"e\"]",
+        "[data-crop-edge=\"n\"]",
+        "[data-crop-edge=\"ne\"]",
+        "[data-crop-edge=\"nw\"]",
+        "[data-crop-edge=\"s\"]",
+        "[data-crop-edge=\"se\"]",
+        "[data-crop-edge=\"sw\"]",
+        "[data-crop-edge=\"w\"]"
+      ]
+    },
+    "form-crop-shade": {
+      "family": "form-crop-shade"
+    },
+    "form-crop-stage": {
+      "family": "form-crop-stage",
+      "attributes": [
+        "[data-crop-locked]"
+      ]
+    },
     "form-error": {
       "family": "form-error"
     },

@@ -34,7 +34,7 @@
       { "text": "An action that ended on another page, after a redirect", "instead": "/banner#after-a-redirect" }
     ],
     "goals": [ "confirm-an-action-done", "show-saving-then-saved", "announce-something-that-arrived", "confirm-after-a-redirect", "undo-an-action" ],
-    "stamp": "39cc4022c1e9f661"
+    "stamp": "baad2b4b6f689534"
   },
   {
     "page": "/notifications",
@@ -54,7 +54,7 @@
       { "text": "The history of one record, told as events", "instead": "/timeline" }
     ],
     "goals": [ "catch-up-on-notifications", "announce-something-that-arrived", "show-an-unread-count" ],
-    "stamp": "746db44d1e55892b"
+    "stamp": "d32127fb9e187499"
   },
   {
     "page": "/progress",

@@ -1,0 +1,49 @@
+@page "/form-crop"
+
+<CatHead Title="Picture crop" Tier="@CatHead.Tier3">
+    The part of a picture that is kept, chosen with a frame over it. Your markup is the picture, the frame's
+    name, the buttons and the field; the library draws the shade and the handles and writes the area to the
+    field as numbers.
+</CatHead>
+
+<div class="callout callout--info">
+    <i class="ri-scissors-cut-line"></i>
+    <div class="callout-body">
+        <span class="callout-title">Your app cuts the picture</span>
+        The field holds <code>x,y,width,height</code> in the picture's own pixels. Check the numbers on the server,
+        turn the picture upright, and cut the file the reader uploaded. Every attribute, key and token is in
+        <CatLink Href="@CatalogueLinks.Docs("crop.md")">docs/crop.md</CatLink>.
+    </div>
+</div>
+
+<CatExample TExample="Examples.FormCrop.Avatar" Title="Picture for a profile" Demo="ex-demo--block ex-demo--pad" Width="wide">
+    <p>
+        <strong>Live &mdash; drag the circle, or a corner.</strong> <code>[data-crop]</code> on the
+        <code>.form-crop</code> starts it, <code>data-crop-ratio</code> fixes the shape and
+        <code>data-crop-min</code> the smallest side, so nobody keeps a part too small to use.
+        <code>.form-crop--round</code> draws the frame as the circle the picture will be shown in; the area is
+        the square around it.
+    </p>
+    <p>
+        <strong>Write the buttons.</strong> Each <code>[data-crop-action]</code> in the
+        <code>.form-crop-actions</code> does one step, for a reader who cannot drag. The frame takes the arrow
+        keys, Shift and the arrow keys, + and &minus;, and the sentence in <code>data-crop-announce</code> is
+        read out after each change.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.FormCrop.States" Title="Any shape, and read-only" Demo="ex-demo--block ex-demo--pad">
+    <p>
+        Without <code>data-crop-ratio</code> the frame takes any shape and has a handle on every side. An area in
+        the <code>input[data-crop-value]</code> is where it starts. <code>readonly</code> or
+        <code>disabled</code> on that field shows the area and lets nobody change it.
+    </p>
+</CatExample>
+
+<CatExample TExample="Examples.Interop.CropPicture" Title="Area in Blazor" Demo="ex-demo--block ex-demo--pad">
+    <p>
+        <strong>Live &mdash; change the shape and the frame.</strong> <code>@@bind</code> on the field reads the
+        area each time a change is finished, and <code>data-crop-ratio</code> can change while the reader works.
+        For a picture the reader has just chosen, show it from where your app keeps the upload.
+    </p>
+</CatExample>
