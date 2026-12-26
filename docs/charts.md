@@ -74,6 +74,7 @@ On the `[data-chart]` element:
 | `data-chart-format` | JSON `Intl.NumberFormat` options | How the axis writes its numbers, and a value given as a bare number: `{"notation":"compact"}`, `{"style":"currency","currency":"EUR"}`, `{"style":"percent"}`. In the page's language, from the nearest `lang`. |
 | `data-chart-x-label`, `data-chart-y-label` | words | What the axis across and the axis up measure, with the unit: "Request size (KB)". Drawn at the end of the axis. A scatter needs both; most other charts say it in their heading. |
 | `data-chart-patterns` | — or `none` | Fill bars, areas and slices with a pattern for each tone, for a page printed without colour. A reader who asked for more contrast, or whose browser paints in its own colours, gets them without it; `none` refuses them. The legend's `--block` swatches follow inside the `[data-chart-frame]`. |
+| `data-chart-time` | — or a time zone | Place the categories of a `line`, an `area` or a `scatter` by their time — see [A time axis](#a-time-axis). |
 | `data-chart-eager` | — | Start at once instead of when scrolled near. |
 
 On a header cell, a series: `data-tone` — `1`–`6`, `go`, `warn`, `danger`, `info`, `muted`, `brand` or
@@ -82,6 +83,46 @@ order — `data-shape`, its marker: `circle`, `square`, `diamond`, `triangle`, `
 in that order by default — and `data-line`, its line: `solid`, `dashed` or `dotted`. In JSON these are
 `tone`, `shape` and `line` on the series. On a body row, `data-tone` colours that category alone: a pie's slice, or one column
 of a chart with a single series.
+
+### A target or a limit
+
+A row in the table's foot marked `data-chart-limit` draws a broken line across the plot at one value:
+
+```html
+<tfoot>
+    <tr data-chart-limit data-tone="danger"><th scope="row">Limit</th><td colspan="2">1500</td></tr>
+</tfoot>
+```
+
+The heading is its name, the first cell its value, read as every cell is, and `data-tone` its colour, `muted`
+without one. The name and the cell's text stand beside the line. In JSON it is
+`"limits": [{ "name": "Limit", "value": 1500, "tone": "danger", "text": "1,500" }]`, and the chart's
+`aria-label` has to say it, because there is no table to read it from.
+
+The value axis takes the line in, so a target above every value is on the chart; one past a fixed
+`data-chart-min` or `data-chart-max` is not drawn. In a `bar` chart it stands upright, with its name over the
+plot. A pie and a donut draw none, and neither does a foot row without the attribute, such as a total.
+
+### A time axis
+
+`data-chart-time` places each category by its time instead of one after another, so readings taken at uneven
+times stand as far apart as they were:
+
+```html
+<div class="chart" data-chart="line" data-chart-time …>
+    … <tr><th scope="row"><time datetime="2026-03-02T09:10">2 March, 09:10</time></th><td>4.8</td></tr> …
+```
+
+- **The time** is the heading's `data-value`, else the `datetime` of a `<time>` in it, else its text; in JSON a
+  category's `x`, else its label. It is ISO 8601: a month, a day, or a day and a time. The rows stand in the order
+  of their times. What the tooltip and the announcement say is the heading's own text; a category that JSON gives
+  as a time alone is named in the page's language.
+- **The clock.** A time with no offset is drawn as written. One with an offset or `Z` is shown on the reader's
+  clock, or on the one the attribute names: `data-chart-time="Europe/Berlin"`.
+- **The labels** stand at whole seconds, minutes, hours, days, weeks, months or years, the finest there is room
+  for. Among hours a midnight says its day, and among months a January its year.
+
+A column, a bar and a pie keep their categories in a row, and the console says so.
 
 ### How many series
 
@@ -152,7 +193,7 @@ grows from the right. The value axis still rises upwards.
 The classes on the drawing are the script's — `.chart-svg`, `.chart-grid`, `.chart-axis`,
 `.chart-tick`, `.chart-category`, `.chart-axis-name`, `.chart-mark`, `.chart-pattern`, `.chart-line`,
 `.chart-line--dashed`, `.chart-line--dotted`, `.chart-area`, `.chart-bar`,
-`.chart-marker`, `.chart-marker--active`, `.chart-slice`, `.chart-ring`, `.chart-guide` and
+`.chart-marker`, `.chart-marker--active`, `.chart-slice`, `.chart-limits`, `.chart-limit`, `.chart-limit-name`, `.chart-ring`, `.chart-guide` and
 `.chart-band`. An app never writes one, and may restyle one from its own stylesheet like any class.
 
 `data-chart-state` on the element says where it is — `ready`, or `empty` when the data holds no value —
@@ -267,7 +308,7 @@ starts every chart in `root` at once.
 |---|---|
 | `element` | The chart's element. |
 | `type` | The type drawn. |
-| `data` | The data drawn, as `{ categories, series: [{ name, tone, hidden, values }] }`. |
+| `data` | The data drawn, as `{ categories, series: [{ name, tone, hidden, values }], limits: [{ name, tone, value }] }`. |
 | `set(data)` | Draws this data — the JSON shape — instead of the markup's, until `reset()`. |
 | `reset()` | Back to the markup's data. |
 | `toggle(name, shown)` | Hides or shows a series by its name, a slice by its category in a pie; returns whether it is shown. |

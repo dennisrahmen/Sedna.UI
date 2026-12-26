@@ -59,6 +59,9 @@
    A direct child of `.page` takes the page's rhythm instead, and a pager in a toolbar
    row, the toolbar's alignment. */
 :not(.page, .toolbar, .toolbar-filters, .toolbar-actions) > * + .pagination { margin-block-start: var(--space-7); }
+/* Written straight in a card it is a row of the card, with the card's own padding instead. */
+.card > .pagination { padding: var(--card-pad-block) var(--card-pad-inline); }
+.card > * + .pagination { margin-block-start: 0; }
 
 /* ── A strip that scrolls ───────────────────────────────────────────────────
    `.tabs` and `.topbar-nav` scroll sideways with their scrollbar hidden, so nothing

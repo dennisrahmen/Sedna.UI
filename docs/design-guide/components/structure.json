@@ -20,7 +20,7 @@
       { "text": "A block of code or output to copy", "instead": "/code-blocks" }
     ],
     "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "welcome-before-the-sign-in", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
-    "stamp": "9d07e825e88c906e"
+    "stamp": "d36d353171f219e0"
   },
   {
     "page": "/page-navigation",
@@ -35,7 +35,7 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "c3db68dce6a7a1be"
+    "stamp": "93aa422d0e8e1321"
   },
   {
     "page": "/breadcrumbs",
@@ -169,7 +169,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "c84a7040b4b2c71f"
+    "stamp": "4bfe8af0a1648a8a"
   },
   {
     "page": "/timeline",
@@ -207,7 +207,7 @@
       { "text": "Sections the reader reads one after another", "instead": "/page-navigation" },
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
-    "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything" ],
-    "stamp": "dc94cad3e73d9082"
+    "goals": [ "switch-views-in-place", "work-on-several-documents", "catch-up-on-notifications", "read-a-record", "search-everything" ],
+    "stamp": "58b6d9515a3335c0"
   }
 ]
