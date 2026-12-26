@@ -114,7 +114,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "6709632dcd891a54"
+    "stamp": "cceb26784643d597"
   },
   {
     "page": "/diff",

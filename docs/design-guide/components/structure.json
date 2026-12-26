@@ -73,7 +73,7 @@
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
     "goals": [ "tell-small-parts-apart", "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers", "work-in-panes-side-by-side", "mark-a-card-as-new" ],
-    "stamp": "61772cf69f2412f3"
+    "stamp": "bd359b358426e7ee"
   },
   {
     "page": "/grid",
@@ -151,7 +151,7 @@
       { "text": "Views the reader switches between", "instead": "/tabs" },
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
-    "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps" ],
+    "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps", "import-a-file" ],
     "stamp": "a6307ea791b8ca3c"
   },
   {

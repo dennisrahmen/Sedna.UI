@@ -121,7 +121,7 @@
     "src/Sedna.UI/css-parts/58-menu.css": "25bdc0c62f0fa186",
     "src/Sedna.UI/css-parts/59-table-extensions.css": "128f9ee302b0c6d7",
     "src/Sedna.UI/css-parts/66-inbox.css": "692c9213a122cd86",
-    "src/Sedna.UI/css-parts/69-empty-slots.css": "78481ed5aad85337",
+    "src/Sedna.UI/css-parts/69-empty-slots.css": "51c0d48df0749cac",
     "src/Sedna.UI/js-parts/22-anchored.js": "2aebdf89153f98a1",
     "src/Sedna.UI/js-parts/22-menu.js": "72688ef1b534bd58",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
@@ -202,7 +202,7 @@
     "src/Sedna.UI/css-parts/20-frame-layouts.css": "54b281a3ee53f7b8",
     "src/Sedna.UI/css-parts/38-toasts.css": "3de0ab498de6a470",
     "src/Sedna.UI/css-parts/42-empty-state.css": "301fe33ebd1aa006",
-    "src/Sedna.UI/css-parts/69-empty-slots.css": "78481ed5aad85337",
+    "src/Sedna.UI/css-parts/69-empty-slots.css": "51c0d48df0749cac",
     "src/Sedna.UI/css-parts/69-states.css": "5ebb622f465bacbd",
     "src/Sedna.UI/css-parts/69-tone.css": "95e1c972c42676ef",
     "src/Sedna.UI/js-parts/51-toast.js": "67044d8f55e4ff05"

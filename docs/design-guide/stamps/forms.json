@@ -23,7 +23,7 @@
     "src/Sedna.UI/css-parts/45-form-controls.css": "018aa98e7e30d144",
     "src/Sedna.UI/css-parts/46-form-check-list.css": "58d74d45cbd12661",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
-    "src/Sedna.UI/css-parts/69-empty-slots.css": "78481ed5aad85337",
+    "src/Sedna.UI/css-parts/69-empty-slots.css": "51c0d48df0749cac",
     "src/Sedna.UI/js-parts/21-dependent.js": "720fe900b43a28ff",
     "src/Sedna.UI/js-parts/30-markdown.js": "3b2ef98316c48a33"
   },
@@ -130,6 +130,15 @@
     "src/Sedna.UI/js-parts/23-combo.js": "1d09b6d2e0b80596",
     "src/Sedna.UI/js-parts/23-mention.js": "877270f2a7a22913"
   },
+  "/form-crop": {
+    "src/Sedna.UI.Catalogue/Components/Pages/FormCrop.razor": "2f29aaa70fe23507",
+    "src/Sedna.UI.Catalogue/Examples/FormCrop/Avatar.razor": "6fabf20c0bde1c10",
+    "src/Sedna.UI.Catalogue/Examples/FormCrop/States.razor": "8bbd2b3a649ce313",
+    "src/Sedna.UI.Catalogue/Examples/Interop/CropPicture.razor": "537b877371c2685a",
+    "src/Sedna.UI/crop-parts/50-crop.js": "963b641b4b94bb86",
+    "src/Sedna.UI/css-parts/47-form-crop.css": "1b4ce6c4323910fb",
+    "src/Sedna.UI/js-parts/49-crop.js": "b0485e9a261180f9"
+  },
   "/form-datetime": {
     "src/Sedna.UI.Catalogue/Components/Pages/FormDatetime.razor": "b5576f055b43224a",
     "src/Sedna.UI.Catalogue/Examples/FormDatetime/AskDateErrors.razor": "bf66a82e62face0a",
@@ -177,7 +186,7 @@
     "src/Sedna.UI/css-parts/34-forms.css": "20c4fa5202cbe174",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
     "src/Sedna.UI/css-parts/47-form-file.css": "f7024ba5f06b5d86",
-    "src/Sedna.UI/css-parts/69-empty-slots.css": "78481ed5aad85337",
+    "src/Sedna.UI/css-parts/69-empty-slots.css": "51c0d48df0749cac",
     "src/Sedna.UI/js-parts/21-dependent.js": "720fe900b43a28ff",
     "src/Sedna.UI/js-parts/23-composer.js": "ee337f87357a6796",
     "src/Sedna.UI/js-parts/26-dropzone.js": "3b05a26812178377",
@@ -248,7 +257,7 @@
     "src/Sedna.UI/css-parts/36-modal.css": "1b85e5610d4f8498",
     "src/Sedna.UI/css-parts/46-form-layout.css": "7299273a972beb7e",
     "src/Sedna.UI/css-parts/63-drawer.css": "a472c6f486dd2a88",
-    "src/Sedna.UI/css-parts/69-empty-slots.css": "78481ed5aad85337",
+    "src/Sedna.UI/css-parts/69-empty-slots.css": "51c0d48df0749cac",
     "src/Sedna.UI/js-parts/29-sticky.js": "b64f543594945829",
     "src/Sedna.UI/js-parts/29-viewport.js": "03b144a90379ce8a",
     "src/Sedna.UI/js-parts/40-interop.js": "99799e90b4830757",

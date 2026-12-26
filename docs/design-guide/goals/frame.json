@@ -461,6 +461,19 @@
     "avoid": "A wizard where later questions do not depend on earlier ones; a long form filled in over several sittings is a task list, and one question a page is the form flow."
   },
   {
+    "id": "import-a-file",
+    "goal": "Let the user import many records from a file and match its columns to the app's fields",
+    "phrases": [ "import a file", "csv import", "import wizard", "column mapping", "map columns", "bulk import", "import from excel" ],
+    "answer": [
+      { "page": "/page-recipes#import-a-file", "role": "primary" },
+      { "page": "/form-file#dropzone-and-file-list", "role": "part" },
+      { "page": "/collections#step-indicator", "role": "part" },
+      { "page": "/table#stacked-on-a-narrow-screen", "role": "part" }
+    ],
+    "how": "Four steps in one card: a .dropzone for the file, a table with a select for each of its columns and the first value beside it, the rows that cannot come in with their number and the reason, and the result. Known column names are matched already, and nothing is saved before the last button.",
+    "avoid": "Refusing the whole file for one wrong row, or saying that rows failed without saying which and why."
+  },
+  {
     "id": "work-through-records",
     "goal": "Let the user work through records one after another beside their list",
     "phrases": [ "two pane layout", "master detail", "master-detail layout", "inbox layout", "list detail view" ],

@@ -170,6 +170,7 @@ abzeichen, etikett, plakette = badge
 schieberegler = slider
 bewertung, sterne = rating
 unterschrift = signature
+zuschneiden, bildausschnitt, zuschnitt = crop
 passwort, kennwort = password
 telefonnummer = phone number
 symbol, symbole = icons

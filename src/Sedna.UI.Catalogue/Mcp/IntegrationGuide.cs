@@ -31,6 +31,7 @@ internal static class IntegrationGuide
         ["orb"] = new("orb.md"),
         ["qr"] = new("qr.md"),
         ["signature"] = new("signature.md"),
+        ["crop"] = new("crop.md"),
         ["upgrade"] = new(string.Empty),
     };
 

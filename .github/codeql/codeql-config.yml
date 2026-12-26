@@ -21,6 +21,7 @@ paths-ignore:
   - src/Sedna.UI/orb-parts
   - src/Sedna.UI/chart-parts
   - src/Sedna.UI/signature-parts
+  - src/Sedna.UI/crop-parts
   - src/Sedna.UI/qr-parts
 
 # Generated code is not excluded here but in codeql.yml, after the analysis: a source

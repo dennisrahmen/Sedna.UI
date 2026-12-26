@@ -1,0 +1,25 @@
+<form method="post" class="form-section-body" aria-label="Profile picture">
+    <div class="form-crop form-crop--round" data-crop data-crop-ratio="1" data-crop-min="200">
+        <div class="form-crop-stage" data-crop-stage>
+            <img src="photos/crates-960.webp" alt="The picture you chose: stacked plastic crates" width="960" height="640" />
+            <div class="form-crop-frame" data-crop-frame aria-label="Part of the picture that is kept" aria-describedby="crop-avatar-hint"></div>
+        </div>
+        <input type="hidden" name="area" data-crop-value />
+        <div class="form-crop-actions" role="group" aria-label="Change the part that is kept">
+            <button class="btn btn--icon btn--sm" type="button" data-crop-action="left" aria-label="Move left"><i class="ri-arrow-left-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" data-crop-action="right" aria-label="Move right"><i class="ri-arrow-right-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" data-crop-action="up" aria-label="Move up"><i class="ri-arrow-up-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" data-crop-action="down" aria-label="Move down"><i class="ri-arrow-down-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" data-crop-action="smaller" aria-label="Smaller"><i class="ri-subtract-line"></i></button>
+            <button class="btn btn--icon btn--sm" type="button" data-crop-action="larger" aria-label="Larger"><i class="ri-add-line"></i></button>
+            <button class="btn btn--ghost btn--sm" type="button" data-crop-action="reset">Start again</button>
+        </div>
+        <p class="form-hint" id="crop-avatar-hint">Drag the circle or a corner, or use the arrow keys; Shift and an arrow key resize it.</p>
+        <p class="visually-hidden" role="status" data-crop-announce="{width} by {height} pixels, {x} from the left, {y} from the top."></p>
+    </div>
+    <div class="form-actions">
+        <button class="btn" type="button">Cancel</button>
+        <button class="btn btn--brand btn--solid" type="button">Use this picture</button>
+    </div>
+</form>
+<p class="form-hint sedna-mb-0">Photo by Adrian Sulyok on Unsplash.</p>

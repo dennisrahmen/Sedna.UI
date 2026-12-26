@@ -1,0 +1,33 @@
+<div class="sedna-stack">
+    <div class="segmented" role="radiogroup" aria-label="Shape">
+        @foreach (var (name, ratio) in Shapes)
+        {
+            <label class="segmented-option">
+                <input type="radio" name="crop-shape" checked="@(_ratio == ratio)" @onchange="() => _ratio = ratio" /> <span>@name</span></label>
+        }
+    </div>
+    <div class="form-crop" data-crop data-crop-ratio="@_ratio" data-crop-min="120">
+        <div class="form-crop-stage" data-crop-stage>
+            <img src="photos/docks-280.webp" alt="Loading docks seen from above" width="280" height="280" />
+            <div class="form-crop-frame" data-crop-frame aria-label="Part of the picture that is kept"></div>
+        </div>
+        <input type="hidden" data-crop-value @bind="_area" />
+    </div>
+    <p class="form-hint">@(Area is var (x, y, width, height) ? $"Keep {width} × {height} pixels, {x} from the left and {y} from the top." : "Keep the whole picture.")</p>
+    <p class="form-hint sedna-mb-0">Photo by Hannes Egler on Unsplash.</p>
+</div>
+
+@code {
+    private static readonly (string Name, string? Ratio)[] Shapes = [("Square", "1"), ("Wide", "16/9"), ("Any", null)];
+
+    private string? _ratio = "1";
+    private string? _area;
+
+    // The numbers come from a browser: read them, and check them against the picture before cutting it.
+    private (int X, int Y, int Width, int Height)? Area =>
+        _area?.Split(',') is { Length: 4 } parts
+        && int.TryParse(parts[0], out var x) && int.TryParse(parts[1], out var y)
+        && int.TryParse(parts[2], out var width) && int.TryParse(parts[3], out var height)
+            ? (x, y, width, height)
+            : null;
+}
