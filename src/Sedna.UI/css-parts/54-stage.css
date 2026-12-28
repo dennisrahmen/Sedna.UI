@@ -78,6 +78,7 @@
     max-block-size: 60%;
     background: var(--bg-elevated);
     --surface-here: var(--bg-elevated);
+    --muted-here: var(--muted);
     border-block-start: 1px solid var(--border);
     border-start-start-radius: var(--radius-surface);
     border-start-end-radius: var(--radius-surface);

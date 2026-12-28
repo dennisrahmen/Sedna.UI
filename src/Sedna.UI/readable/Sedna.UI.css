@@ -3592,7 +3592,7 @@ a.topbar-version--pre:hover {
    scrollers missing here. */
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
-    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .json-view-tree, .gantt, .output, .workflow,
+    .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .stage-sheet-body, .json-view-tree, .gantt, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
@@ -16139,6 +16139,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     max-block-size: 60%;
     background: var(--bg-elevated);
     --surface-here: var(--bg-elevated);
+    --muted-here: var(--muted);
     border-block-start: 1px solid var(--border);
     border-start-start-radius: var(--radius-surface);
     border-start-end-radius: var(--radius-surface);

@@ -31,8 +31,7 @@
 
     function watch() {
         sync(document);
-        new MutationObserver(function () { sync(document); })
-            .observe(root, { attributes: true, attributeFilter: ['data-variant'] });
+        ui.settings.onChange(function () { sync(document); });
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
                 for (var j = 0; j < records[i].addedNodes.length; j++) {

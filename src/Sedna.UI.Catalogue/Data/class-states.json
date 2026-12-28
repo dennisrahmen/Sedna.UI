@@ -7018,6 +7018,7 @@
         "search-panel",
         "sedna-scroll",
         "sedna-scroll-fit",
+        "stage-sheet-body",
         "tree",
         "workflow"
       ]
@@ -8280,7 +8281,10 @@
       "family": "stage-sheet"
     },
     "stage-sheet-body": {
-      "family": "stage-sheet-body"
+      "family": "stage-sheet-body",
+      "combinedWith": [
+        "sedna-col"
+      ]
     },
     "stage-tools": {
       "family": "stage-tools",
