@@ -49,7 +49,7 @@ public class CssZoomTests : ScriptTestBase
             """);
         await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
         await Js.Run(page, "() => { document.getElementById('d').showModal(); }");
-        await page.WaitForFunctionAsync("() => document.getAnimations().length === 0");
+        await page.WaitForFunctionAsync("() => document.getAnimations().every(a => a.timeline !== document.timeline)");
         var from = await Corner(page, "#head");
         await Drag(page, from[0] + 60, from[1] + 12, 45, 30);
         var to = await Corner(page, "#head");
@@ -116,7 +116,7 @@ public class CssZoomTests : ScriptTestBase
             """);
         await page.Mouse.ClickAsync(200, 120, new() { Button = MouseButton.Right });
         await Assertions.Expect(page.Locator("#m")).ToBeVisibleAsync();
-        await page.WaitForFunctionAsync("() => document.getAnimations().length === 0");
+        await page.WaitForFunctionAsync("() => document.getAnimations().every(a => a.timeline !== document.timeline)");
         var at = await Corner(page, "#m");
         Assert.InRange(at[0], 192, 212);
         Assert.InRange(at[1], 112, 136);

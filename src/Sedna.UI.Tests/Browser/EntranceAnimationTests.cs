@@ -128,7 +128,7 @@ public class EntranceAnimationTests : ScriptTestBase
             """
             async () => {
               const frames = n => new Promise(r => { const step = k => k ? requestAnimationFrame(() => step(k - 1)) : r(); step(n); });
-              await Promise.all(document.getAnimations().map(a => a.finished));
+              await Promise.all(document.getAnimations().filter(a => a.timeline === document.timeline).map(a => a.finished));
               const rows = document.querySelectorAll('.list--stagger > li');
               const last = rows[rows.length - 1];
               last.querySelector('[data-menu-toggle]').click();
