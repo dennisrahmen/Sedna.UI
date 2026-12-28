@@ -19,11 +19,19 @@
 /* In a short window the page scrolls; its parts do not run over each other. */
 .auth-layout > * { flex-shrink: 0; }
 .auth-brand { display: flex; align-items: center; gap: var(--space-5); font-size: var(--text-7); font-weight: 600; }
-.auth-brand img { width: 32px; height: 32px; border-radius: var(--radius-surface); }
+/* A square mark by default. A wordmark takes `--auth-logo-width: auto`, a larger one the height. */
+.auth-brand img {
+    width: var(--auth-logo-width); height: var(--auth-logo-height); max-width: 100%;
+    object-fit: contain; border-radius: var(--radius-surface);
+}
 /* Capped rather than stretched: a sign-in form the width of a desktop screen has
    inputs nobody can aim at, and reads as an unfinished page. */
 .auth-card { width: 100%; max-width: 23.75rem; }
 .auth-foot { color: var(--muted); font-size: var(--text-3); text-align: center; }
+/* The page's own foot, for the legal links: at the bottom of the window, while the card stays
+   in the middle of what is left above it. The last child of the layout. */
+.auth-foot--page { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-7); margin-block-start: auto; }
+.auth-layout:has(> .auth-foot--page)::before { content: ""; margin-block-end: auto; }
 
 /* Content that owns the whole area below the header — a map, a board, a diagram
    editor. `.page` is the frame's scroll container and pads its content; this

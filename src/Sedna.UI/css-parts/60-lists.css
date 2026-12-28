@@ -91,6 +91,10 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     overflow-wrap: anywhere;
 }
 .list-title { color: var(--fg); font-weight: 500; }
+/* A name with a subtext — a person and an address, a host and its role — is one lockup, with the
+   rhythm of the topbar's user widget. The lines above are for text that may wrap. */
+.list-main--name { gap: 0; }
+.list-main--name > :is(.list-title, .list-sub) { line-height: round(1.2em, 2px); }
 /* The name is the link where the row itself cannot be one, because it holds further links. */
 a.list-title { color: var(--accent-text); }
 .list-sub { color: var(--muted); font-size: var(--text-3); }

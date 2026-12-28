@@ -89,8 +89,9 @@
             While an administrator acts as somebody, the <a href="/topbar">user widget</a> shows that
             person, with <code>.avatar--ring-warn</code> on <code>.user-avatar</code> and
             &ldquo;Acting as&rdquo; before their name beside it &mdash; frame classes as they are, nothing added to the frame.
-            The menu says who is really signed in and offers the way back. Name the state on the
-            trigger's <code>aria-label</code> as well, for a phone, where the topbar drops the name.
+            The menu says who is really signed in and offers the way back. The trigger's
+            <code>.visually-hidden</code> name says the state as well, for a phone, where the topbar drops
+            the name.
         </p>
     </CatExample>
 </CatGroup>
@@ -101,7 +102,9 @@
             An avatar, a name and a second line, with something trailing. There is no
             <code>.person</code> class for this: it is <a href="/list"><code>.list-row</code></a>
             with <code>.list-main</code>, <code>.list-title</code>, <code>.list-sub</code> and
-            <code>.list-meta</code>.
+            <code>.list-meta</code>. <code>.list-main--name</code> sets the two lines as one block, as close
+            as the name and the address in the topbar; leave it off where a line is a sentence that may
+            wrap. The name comes first and the address under it, here and everywhere else.
         </p>
     </CatExample>
 

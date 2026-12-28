@@ -20,7 +20,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "recover-from-a-failed-load", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls", "import-a-file" ],
-    "stamp": "69ef76d1d4e7ac7a"
+    "stamp": "7ecef406290e7218"
   },
   {
     "page": "/table-editing",
@@ -37,7 +37,7 @@
       { "text": "A hierarchy of rows", "instead": "/table-large#tree-grid" }
     ],
     "goals": [ "edit-cells-in-place", "work-in-a-grid" ],
-    "stamp": "6b344aa022abc3c5"
+    "stamp": "6d35f219f02f075b"
   },
   {
     "page": "/table-large",
@@ -54,7 +54,7 @@
       { "text": "A table of a few dozen rows", "instead": "/table" }
     ],
     "goals": [ "filter-table-columns", "browse-thousands-of-rows", "expand-a-hierarchy-in-a-table" ],
-    "stamp": "6e64a0831a90d116"
+    "stamp": "b46cc8e090692e2d"
   },
   {
     "page": "/table-columns",
@@ -70,7 +70,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "28a8a53b086173e0"
+    "stamp": "8ac5dbe95a1846bf"
   },
   {
     "page": "/filtering",
@@ -89,7 +89,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "3d42c610de9f95b8"
+    "stamp": "9512e9c2e6b0335e"
   },
   {
     "page": "/stat",
@@ -106,7 +106,7 @@
       { "text": "A figure over time", "instead": "/chart" }
     ],
     "goals": [ "show-a-key-figure", "show-usage-against-a-limit", "compare-with-last-period", "show-a-trend", "keep-working-through-an-outage", "see-how-things-stand", "lay-out-a-dashboard", "open-a-page-from-a-card" ],
-    "stamp": "54fe262d03cf060e"
+    "stamp": "6c3943045cdefc08"
   },
   {
     "page": "/bars",
@@ -154,7 +154,7 @@
       { "text": "Entries that each need words", "instead": "/timeline" }
     ],
     "goals": [ "show-status-history", "show-activity-over-time" ],
-    "stamp": "197651bfd4e5dae0"
+    "stamp": "9af0f6d6b17ea28d"
   },
   {
     "page": "/calendar",
@@ -173,7 +173,7 @@
       { "text": "Activity per day with no events", "instead": "/tracker#calendar-of-activity" }
     ],
     "goals": [ "see-a-schedule" ],
-    "stamp": "4c8e79b8b1bb48aa"
+    "stamp": "a13770b78d1cb2de"
   },
   {
     "page": "/calendar-agenda",
@@ -190,7 +190,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "5589fb2e142ffca3"
+    "stamp": "ef96c8b4b95ac453"
   },
   {
     "page": "/pager",
@@ -207,7 +207,7 @@
       { "text": "Saying where a page sits in a hierarchy", "instead": "/breadcrumbs" }
     ],
     "goals": [ "compare-records", "page-through-results", "find-a-record-on-a-list-page", "search-everything" ],
-    "stamp": "f787304fb10b026c"
+    "stamp": "f7a829b1709855be"
   },
   {
     "page": "/chart",
@@ -225,7 +225,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load", "explain-a-change-in-a-figure", "see-where-people-drop-out" ],
-    "stamp": "5878edfe50b6e868"
+    "stamp": "29e889493aeb49a0"
   },
   {
     "page": "/gantt",
@@ -259,7 +259,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "e61119a88839486a"
+    "stamp": "146068f48f9e60a9"
   },
   {
     "page": "/graph-layouts",
@@ -290,7 +290,7 @@
       { "text": "Driving the graph from C#", "instead": "/graph-blazor" }
     ],
     "goals": [ "see-how-things-connect", "explore-a-network" ],
-    "stamp": "1dde45fb7d54a2fc"
+    "stamp": "421653fbeefda596"
   },
   {
     "page": "/graph-plugins",
@@ -335,7 +335,7 @@
       { "text": "A run whose steps change state", "instead": "/workflow-run" }
     ],
     "goals": [ "explore-a-network", "draw-links-between-records", "watch-a-run-live" ],
-    "stamp": "7743496fcae0ed88"
+    "stamp": "0b81b22ba1b03a52"
   },
   {
     "page": "/workflow",
@@ -353,7 +353,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "688ed59bf1acde7f"
+    "stamp": "f9a6b6c995d26bd0"
   },
   {
     "page": "/workflow-run",
@@ -368,6 +368,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "b0c955d5d6f3ea9b"
+    "stamp": "65d3e268670945f8"
   }
 ]

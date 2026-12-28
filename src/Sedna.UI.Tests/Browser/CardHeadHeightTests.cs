@@ -63,6 +63,27 @@ public class CardHeadHeightTests : ScriptTestBase
     }
 
     [BrowserFact]
+    public async Task A_head_without_its_line_is_its_title_and_the_padding_above_it()
+    {
+        var (page, _) = await OpenStyled("""
+            <div style="width:520px; --card-head-line: 0px">
+              <div class="card"><div class="card-head" id="plain"><h3>Open orders</h3></div><div class="card-body" id="body">Text</div></div>
+              <div class="card"><div class="card-head" id="control"><h3>Open orders</h3><button class="btn btn--sm" type="button" id="btn">Refresh</button></div></div>
+            </div>
+            """);
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+              const h = id => document.getElementById(id).getBoundingClientRect().height, cs = getComputedStyle(document.getElementById('plain'));
+              return [h('plain'), document.querySelector('#plain h3').getBoundingClientRect().height, parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom), parseFloat(cs.borderBottomWidth), h('control'), h('btn')];
+            }
+            """);
+        Assert.Equal(0, r[3]);
+        Assert.Equal(0, r[4]);
+        Assert.Equal(r[1] + r[2], r[0], 0.5);
+        Assert.Equal(r[6] + r[2], r[5], 0.5);
+    }
+
+    [BrowserFact]
     public async Task A_tab_strip_head_is_the_height_of_its_tab_not_of_a_title_row()
     {
         var (page, _) = await OpenStyled("""

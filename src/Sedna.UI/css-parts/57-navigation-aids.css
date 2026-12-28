@@ -134,10 +134,12 @@
 
    The trail never scrolls. When it is too long for its row the ancestors give up
    their width — each ends in an ellipsis — and the current page stays whole, wrapping
-   onto a second line rather than being cut. */
+   onto a second line rather than being cut. The way up goes last: the parent keeps up to
+   two fifths of the row, however long the current page's name is. */
 .breadcrumb {
     display: flex;
-    align-items: center;
+    /* On the first line, where a current page that wraps still reads on from the trail. */
+    align-items: baseline;
     gap: var(--space-3);
     margin: 0 0 var(--space-6);
     padding: 0;
@@ -151,11 +153,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    flex: 0 1 auto;
+    /* Far above the current page's factor, so the ancestors are empty before it wraps. */
+    flex: 0 10000 auto;
     min-inline-size: 0;
     color: var(--muted);
     white-space: nowrap;
 }
+.breadcrumb-item:has(+ .breadcrumb-item[aria-current="page"]) { flex-shrink: 0; max-inline-size: 40%; }
 .breadcrumb-item > a {
     display: block;
     min-inline-size: 0;
@@ -179,8 +183,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
        the trail does not reflow when the font falls back. */
 }
 .breadcrumb-item[aria-current="page"] {
-    flex: none;
-    max-inline-size: 100%;
+    flex: 0 1 auto;
     color: var(--fg);
     white-space: normal;
     overflow-wrap: anywhere;

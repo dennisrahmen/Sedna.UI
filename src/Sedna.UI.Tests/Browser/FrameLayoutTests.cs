@@ -315,7 +315,7 @@ public class FrameLayoutTests : ScriptTestBase
                 const sidebar = document.querySelector('.sidebar');
                 sidebar.classList.add('collapsed');
                 getComputedStyle(sidebar).width;
-                document.getAnimations().forEach(a => { a.pause(); a.currentTime = 600; });
+                document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = 600; });
             }
             """);
         var mid = await page.EvaluateAsync<object[]>(probe);
@@ -344,7 +344,7 @@ public class FrameLayoutTests : ScriptTestBase
                 const sidebar = document.querySelector('.sidebar');
                 sidebar.classList.remove('collapsed');
                 getComputedStyle(sidebar).width;
-                document.getAnimations().forEach(a => { a.pause(); a.currentTime = 300; });
+                document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = 300; });
             }
             """);
         var opening = await page.EvaluateAsync<object[]>(probe);
@@ -387,7 +387,7 @@ public class FrameLayoutTests : ScriptTestBase
                 const sidebar = document.querySelector('.sidebar');
                 sidebar.classList.add('collapsed');
                 getComputedStyle(sidebar).width;
-                document.getAnimations().forEach(a => { a.pause(); a.currentTime = 600; });
+                document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = 600; });
             }
             """);
         var sidebar = (await page.Locator(".sidebar").BoundingBoxAsync())!.Width;

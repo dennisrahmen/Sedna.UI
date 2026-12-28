@@ -227,6 +227,18 @@ html {
 .bottombar[data-away] .bottombar-items { height: 0; }
 .bottombar[data-away] .bottombar-accessory { border-bottom-color: transparent; }
 
+/* On a page that flows the bar lies over the document, so it slides instead: it keeps its height,
+   and with it the page's, and goes down by its items. What is left on screen is the accessory and
+   the strip over the home indicator, where the items would still show. `clip`, so the part below the last row adds nothing to scroll. */
+@media (max-width: 35rem) {
+    .layout--flow > .content:has(> .bottombar[data-hide-on-scroll]) { overflow-y: clip; }
+    .layout--flow > .content > .bottombar[data-hide-on-scroll] { transition: translate var(--motion-mid) ease; }
+    .layout--flow > .content > .bottombar[data-away] { translate: 0 var(--bottombar-height); }
+    .layout--flow > .content > .bottombar .bottombar-items { transition: opacity var(--motion-mid) ease; }
+    .layout--flow > .content > .bottombar[data-away] .bottombar-items { height: var(--bottombar-height); pointer-events: none; }
+}
+.layout--flow > .content > .bottombar[data-away] .bottombar-items { opacity: 0; }
+
 /* ── B · Tint ── */
 .bottombar--tint { --bottombar-height: var(--bottombar-h-tint); }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }

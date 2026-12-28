@@ -774,6 +774,22 @@
       }
     }
   },
+  "auth": {
+    "auth-logo-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "auth-logo-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    }
+  },
   "backdrop": {
     "backdrop": {
       "$type": "color",
@@ -1378,6 +1394,13 @@
         ],
         "alpha": 0.0,
         "hex": "#000000"
+      }
+    },
+    "card-head-line": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
       }
     },
     "card-pad-block": {

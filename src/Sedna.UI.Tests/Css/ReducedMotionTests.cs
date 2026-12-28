@@ -11,7 +11,7 @@ namespace Sedna.UI.Tests.Css;
 public class ReducedMotionTests
 {
     private const string Part = "95-reduced-motion.css";
-    private const string Sweep = ":where(:not(.back-to-top)), ::before, ::after, ::backdrop";
+    private const string Sweep = ":where(:not(.back-to-top, .page)), ::before, ::after, ::backdrop";
 
     private static List<(string Selector, string Body)> Off() =>
         [.. Assets.MediaBlocks(Assets.StripComments(Assets.CssPart(Part)))

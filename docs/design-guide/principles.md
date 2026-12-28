@@ -40,6 +40,9 @@ whole pages to start from are on [Page recipes](https://www.sedna-ui.com/page-re
 - **Two regions side by side are a `.sedna-split`**: filters beside results, a list beside its record,
   a form beside its preview. The aside is the child written first or last; the two stack on their own
   when the main column would be too narrow, so no breakpoint is chosen.
+- **A page about one thing is one column.** On an account or a settings page every card takes the full
+  width and the cards stand under each other in the order they are read. Two short cards share a row
+  only when they are read together and are about as tall; a card with a form or a table never does.
 - **A set of peers is a `.sedna-grid`**: stat tiles, dashboard cards, fields side by side. It
   decides the column count from its own width.
 - **One job per page.** A second, unrelated job is a second page or a tab, never a second page head.

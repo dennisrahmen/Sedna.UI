@@ -50,6 +50,13 @@
             Sign-in, sign-out, &ldquo;check your e-mail&rdquo;, an invitation — one centred card and no
             navigation. <code>.auth-card</code> is capped rather than stretched.
         </p>
+        <p>
+            <code>.auth-foot</code> is the line under the card. The page's own foot, with the links to the
+            legal pages, is <code>.auth-foot.auth-foot--page</code> as the layout's last child: it stays at
+            the bottom of the window. A logo is an <code>&lt;img&gt;</code> in <code>.auth-brand</code>, a
+            32px square until <code>--auth-logo-height</code> and <code>--auth-logo-width</code> say
+            otherwise; <code>auto</code> as the width is for a wordmark.
+        </p>
     </CatExample>
 
     <CatSnippet Name="Frame/FullBleedLayout.html" Title="Full-bleed layout">

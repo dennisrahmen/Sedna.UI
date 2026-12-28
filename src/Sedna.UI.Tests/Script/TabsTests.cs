@@ -224,6 +224,19 @@ public class TabsTests : ScriptTestBase
     }
 
     [BrowserFact]
+    public async Task A_strip_of_links_opens_on_the_current_page_and_brings_a_pressed_link_into_view()
+    {
+        var links = string.Concat(Enumerable.Range(1, 12).Select(i =>
+            $"<a class=\"tab\" href=\"#\" id=\"l{i}\"{(i == 12 ? " aria-current=\"page\"" : "")}>Section number {i}</a>"));
+        var page = await Open($"<nav class=\"tabs\" aria-label=\"Order\" id=\"strip\" style=\"width:300px\">{links}</nav>", head: StylesheetTag);
+        const string inView = "id => { const t = document.getElementById(id).getBoundingClientRect(), s = document.getElementById('strip').getBoundingClientRect(); return t.left >= s.left - 1 && t.right <= s.right + 1; }";
+        await page.WaitForFunctionAsync(inView, "l12");
+
+        await Js.Run(page, "() => { document.getElementById('strip').scrollLeft = 0; document.getElementById('l3').click(); }");
+        await page.WaitForFunctionAsync(inView, "l3");
+    }
+
+    [BrowserFact]
     public async Task A_strip_that_opens_on_a_tab_past_its_edge_shows_it_without_moving_the_page()
     {
         var tabs = string.Concat(Enumerable.Range(1, 12).Select(i =>

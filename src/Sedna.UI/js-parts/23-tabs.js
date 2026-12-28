@@ -181,6 +181,12 @@
         select(list, tab);
     });
 
+    // A link in a strip: the page it leads to may keep the strip, and with it the scroll position.
+    document.addEventListener('click', function (e) {
+        var link = e.target instanceof Element ? e.target.closest('.tabs > a.tab, .topbar-nav > a.topbar-nav-link') : null;
+        if (link) bringIn(link.parentElement, link);
+    });
+
     // A match inside a panel the browser's find found: its tab is selected.
     document.addEventListener('beforematch', function (e) {
         var panel = e.target instanceof Element ? e.target.closest('[role="tabpanel"]') : null;
@@ -194,12 +200,13 @@
     });
 
     /* A strip that opens with its current tab past the edge shows it: the selected tab of a
-       tablist, the current area of the topbar. */
+       tablist, the current page of a strip of links, the current area of the topbar. */
+    var CURRENT = '[role="tab"][aria-selected="true"], :is(.tab, .topbar-nav-link)[aria-current]:not([aria-current="false"])';
     function showCurrent(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
+        var strips = scope.querySelectorAll('.tabs, .topbar-nav');
         for (var i = 0; i < strips.length; i++) {
-            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link[aria-current]:not([aria-current="false"])');
+            var now = strips[i].querySelector(CURRENT);
             if (now) bringIn(strips[i], now);
         }
     }

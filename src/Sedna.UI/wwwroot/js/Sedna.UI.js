@@ -5152,6 +5152,9 @@ window.sednaUi = window.sednaUi || {};
         var scroller = e.target === document ? root : e.target;
         if (!scroller || scroller.nodeType !== 1) return;
         var y = scroller.scrollTop;
+        var over = scroller === root && y >= root.scrollHeight - root.clientHeight - 1
+            && document.querySelector('.layout--flow > .content > .bottombar[data-hide-on-scroll]');
+        if (over) { over.removeAttribute('data-away'); lastY.set(scroller, y); return; }
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
         if (y < last && y >= scroller.scrollHeight - scroller.clientHeight - 1) { lastY.set(scroller, y); return; }
         if (Math.abs(y - last) < 8) return;
@@ -5547,6 +5550,10 @@ window.sednaUi = window.sednaUi || {};
         e.preventDefault();
         select(list, tab);
     });
+    document.addEventListener('click', function (e) {
+        var link = e.target instanceof Element ? e.target.closest('.tabs > a.tab, .topbar-nav > a.topbar-nav-link') : null;
+        if (link) bringIn(link.parentElement, link);
+    });
     document.addEventListener('beforematch', function (e) {
         var panel = e.target instanceof Element ? e.target.closest('[role="tabpanel"]') : null;
         if (!panel || !panel.id) return;
@@ -5557,11 +5564,12 @@ window.sednaUi = window.sednaUi || {};
         else select(list, tab);
         reveal(tab);
     });
+    var CURRENT = '[role="tab"][aria-selected="true"], :is(.tab, .topbar-nav-link)[aria-current]:not([aria-current="false"])';
     function showCurrent(root) {
         var scope = root && root.querySelectorAll ? root : document;
-        var strips = scope.querySelectorAll('.tabs[data-tabs], .topbar-nav');
+        var strips = scope.querySelectorAll('.tabs, .topbar-nav');
         for (var i = 0; i < strips.length; i++) {
-            var now = strips[i].querySelector('[role="tab"][aria-selected="true"], .topbar-nav-link[aria-current]:not([aria-current="false"])');
+            var now = strips[i].querySelector(CURRENT);
             if (now) bringIn(strips[i], now);
         }
     }

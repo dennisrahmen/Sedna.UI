@@ -344,6 +344,12 @@
       "family": "auth-card"
     },
     "auth-foot": {
+      "family": "auth-foot",
+      "variants": [
+        "auth-foot--page"
+      ]
+    },
+    "auth-foot--page": {
       "family": "auth-foot"
     },
     "auth-layout": {
@@ -766,7 +772,8 @@
         "bottombar--tint"
       ],
       "attributes": [
-        "[data-away]"
+        "[data-away]",
+        "[data-hide-on-scroll]"
       ]
     },
     "bottombar--card": {
@@ -863,6 +870,9 @@
       "family": "breadcrumb-item",
       "attributes": [
         "[aria-current=\"page\"]"
+      ],
+      "pseudoClasses": [
+        ":has([aria-current=\"page\"])"
       ]
     },
     "btn": {
@@ -5168,6 +5178,12 @@
       ]
     },
     "list-main": {
+      "family": "list-main",
+      "variants": [
+        "list-main--name"
+      ]
+    },
+    "list-main--name": {
       "family": "list-main"
     },
     "list-meta": {

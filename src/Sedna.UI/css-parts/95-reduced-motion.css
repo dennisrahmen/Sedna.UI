@@ -13,7 +13,7 @@
    anything that still moves.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-    :where(:not(.back-to-top)),
+    :where(:not(.back-to-top, .page)),
     ::before,
     ::after,
     ::backdrop { animation: none; transition: none; }
@@ -28,6 +28,9 @@
     /* The button comes in at once, a screen down, instead of fading in: how far the page has
        scrolled is what shows it, and that is an animation. */
     .back-to-top { transition: none; animation-timing-function: step-end; }
+
+    /* The page's animation moves nothing: it is how the page knows that it overflows and has
+       scroll shadows (16-frame-page-scroll.css). */
 
     /* The hint appears at its final position instead of sliding in. */
     .sedna-tip { transform: none; }
