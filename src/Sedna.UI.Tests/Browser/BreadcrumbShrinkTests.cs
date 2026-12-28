@@ -42,6 +42,21 @@ public class BreadcrumbShrinkTests : ScriptTestBase
     }
 
     [BrowserFact]
+    public async Task A_long_current_page_leaves_the_link_to_its_parent_readable()
+    {
+        var (page, _) = await OpenStyled(Trail.Replace("ORD-4209", "Return of a damaged pallet from the north depot", StringComparison.Ordinal));
+        var r = await page.EvaluateAsync<double[]>("""
+            () => {
+              const trail = document.getElementById('trail'), cur = document.getElementById('current');
+              const parent = cur.previousElementSibling.getBoundingClientRect(), t = trail.getBoundingClientRect();
+              return [parent.width / t.width, trail.scrollWidth - trail.clientWidth, cur.scrollWidth - cur.clientWidth, cur.getBoundingClientRect().right - t.right];
+            }
+            """);
+        Assert.True(r[0] >= 0.35, $"The parent's link has {r[0]:P0} of the row.");
+        Assert.True(r[1] <= 0 && r[2] <= 0 && r[3] <= 0.5, "The trail or the current page runs past its box.");
+    }
+
+    [BrowserFact]
     public async Task The_trail_is_a_list_whose_separator_has_no_text_alternative()
     {
         var (page, _) = await OpenStyled(Trail);

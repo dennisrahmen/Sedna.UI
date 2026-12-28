@@ -106,7 +106,7 @@
       { "page": "/menu#anchored-under-a-trigger", "role": "part" },
       { "page": "/page-recipes#account-page", "role": "part" }
     ],
-    "how": "A .user-widget at the end of the topbar, its trigger the avatar, the name and the e-mail, and a .menu under it with the account's links and Sign out after a separator. data-menu-toggle on the .user-trigger opens it; an aria-label on the trigger names the account, because a phone shows the avatar alone.",
+    "how": "A .user-widget at the end of the topbar, its trigger the avatar, the name and the e-mail, and a .menu under it with the account's links and Sign out after a separator. data-menu-toggle on the .user-trigger opens it; a .visually-hidden span in the trigger names the account, because a phone shows the avatar alone, and the avatar, name and address are aria-hidden.",
     "avoid": "A .menu-anchor inside the .user-widget or on it, which places the panel wrongly: the widget is the anchor; or declaring role=\"menu\", as the items are ordinary links and buttons that tab."
   },
   {

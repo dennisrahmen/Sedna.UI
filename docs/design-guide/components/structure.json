@@ -20,7 +20,7 @@
       { "text": "A block of code or output to copy", "instead": "/code-blocks" }
     ],
     "goals": [ "head-a-page", "set-a-note-in-the-content", "show-where-a-page-sits", "fold-actions-into-a-menu", "frame-every-page", "open-a-page-on-a-big-picture", "welcome-before-the-sign-in", "read-light-text-on-a-dark-band", "see-what-a-site-offers" ],
-    "stamp": "4acf0e2dc8f9349e"
+    "stamp": "c324f6f03e5dff4f"
   },
   {
     "page": "/page-navigation",
@@ -35,11 +35,11 @@
       { "text": "Sections of a record that are pages of their own", "instead": "/tabs#strip-of-links" }
     ],
     "goals": [ "jump-to-a-section", "get-back-to-the-top", "change-settings" ],
-    "stamp": "ef819788a46cddbe"
+    "stamp": "3817a6d61470ee14"
   },
   {
     "page": "/breadcrumbs",
-    "useFor": "Saying where a page sits when the sidebar cannot show it: the trail of levels above a record several deep.",
+    "useFor": "Saying where a page sits when the sidebar cannot show it: the trail of levels above a record several deep, and on a phone the way back up to its parent.",
     "combineWith": [
       { "page": "/structure#title-and-actions", "how": "The trail sits straight above the page head, so it is read before the title it leads to." },
       { "page": "/nav#active-link", "how": "Where the sidebar already marks the current page, the trail adds nothing; use one where it cannot." }
@@ -49,7 +49,7 @@
       { "text": "The steps of a form", "instead": "/form-flow" }
     ],
     "goals": [ "show-where-a-page-sits", "browse-a-folder", "head-a-page", "say-a-page-was-not-found", "read-a-record" ],
-    "stamp": "3dacb9bbc2b3a0bd"
+    "stamp": "6fae9ebb066f0a37"
   },
   {
     "page": "/card",
@@ -73,7 +73,7 @@
       { "text": "A condition of the whole page", "instead": "/alert" }
     ],
     "goals": [ "tell-small-parts-apart", "read-a-record-s-fields", "claim-before-acting", "arrange-dashboard-panels", "place-panels-freely", "lay-out-a-dashboard", "see-what-happened-to-a-record", "show-environment-variables", "check-answers-before-sending", "read-a-record", "manage-their-account", "approve-an-agent-action", "open-a-page-from-a-card", "open-a-page-on-a-big-picture", "see-what-a-site-offers", "work-in-panes-side-by-side", "mark-a-card-as-new" ],
-    "stamp": "4665a7599a5b8c7a"
+    "stamp": "ed9d1fe4d15b1cf1"
   },
   {
     "page": "/grid",
@@ -93,7 +93,7 @@
       { "text": "The app's frame: sidebar, topbar and page", "instead": "/frame" }
     ],
     "goals": [ "lay-out-a-dashboard", "work-beside-a-side-panel", "show-a-key-figure", "jump-to-a-section", "fill-in-a-form", "see-how-things-stand", "read-a-record", "work-through-records", "keep-generated-work-open", "open-a-page-from-a-card" ],
-    "stamp": "e9887e299ae5fed9"
+    "stamp": "29c99488e121bf0d"
   },
   {
     "page": "/panel-grid",
@@ -110,7 +110,7 @@
       { "text": "Reordering a list", "instead": "/drag-drop" }
     ],
     "goals": [ "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "3eb38c4aa152d82c"
+    "stamp": "b1987a9e478f140d"
   },
   {
     "page": "/list",
@@ -134,7 +134,7 @@
       { "text": "A list of files", "instead": "/files#file-list" }
     ],
     "goals": [ "open-an-item-from-a-list", "group-a-list-under-headings", "choose-from-an-action-sheet", "list-running-jobs", "explain-an-empty-view", "finish-parts-in-any-order", "show-a-score", "work-through-records", "list-people", "pick-a-conversation" ],
-    "stamp": "b59ca24e23c64fb7"
+    "stamp": "f168445d9d9281be"
   },
   {
     "page": "/collections",
@@ -152,7 +152,7 @@
       { "text": "Groups of a long nav", "instead": "/nav-layouts#accordion-groups" }
     ],
     "goals": [ "see-the-step-they-are-on", "open-detail-on-demand", "answer-one-question-at-a-time", "do-a-task-in-steps", "import-a-file" ],
-    "stamp": "f4a8f0140f5d31c3"
+    "stamp": "6a95fb6b62206787"
   },
   {
     "page": "/tree",
@@ -169,7 +169,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "5bc3f33b27645e63"
+    "stamp": "ea6bc2bf8396bdfc"
   },
   {
     "page": "/timeline",
@@ -188,7 +188,7 @@
       { "text": "What happened in each slot of a period", "instead": "/tracker" }
     ],
     "goals": [ "see-what-happened-to-a-record", "open-a-record-beside-the-list" ],
-    "stamp": "6577704928683125"
+    "stamp": "2ba0d1ac70ba23ad"
   },
   {
     "page": "/tabs",
@@ -208,6 +208,6 @@
       { "text": "The few places used most on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "switch-views-in-place", "catch-up-on-notifications", "read-a-record", "search-everything", "work-on-several-documents" ],
-    "stamp": "6c73afe133c3672d"
+    "stamp": "722f06e41b7f0178"
   }
 ]

@@ -615,7 +615,7 @@ public class WorkflowLayoutTests : ScriptTestBase
         // One field: the wire into a fork and the way into the branch at work start their
         // light at the same place, the step before the fork, so a streak runs from one
         // into the other without a joint.
-        await Js.Run(page, "() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; })");
+        await Js.Run(page, "() => document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = 0; })");
         var trunk = await Eval(page, "() => field('sf', '::before')");
         foreach (var pseudo in new[] { "::before", "::after" })
         {
@@ -825,7 +825,7 @@ public class WorkflowLayoutTests : ScriptTestBase
         Assert.Equal("workflow-flow", await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('df'), '::before').animationName"));
 
         // And the wire into the fork shares its field, so the light comes down without a joint.
-        await Js.Run(page, "() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; })");
+        await Js.Run(page, "() => document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = 0; })");
         var trunk = await Eval(page, "() => field('df', '::before')");
         var branch = await Eval(page, $"() => field('b{running}', '::before')");
         Assert.True(Math.Abs(trunk - branch) < 0.6, $"The wire into the fork's light starts at {trunk}, the branch's at {branch}.");

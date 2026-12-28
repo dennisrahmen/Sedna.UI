@@ -104,7 +104,18 @@
     .test-suite > summary,
     .palette-item,
     .th-sort { min-block-size: var(--touch-row); }
-    a.list-title { padding-block: max(0px, calc((var(--touch-row) - 1lh) / 2)); }
+    /* The room is a margin and not a padding: a cut line clips at its padding's edge, and would
+       show the top of the next line in it. The link reaches over the margin with a box of its own,
+       which the title does not clip because the row's text is what places it. */
+    a.list-title { --title-reach: max(0px, calc((var(--touch-row) - 1lh) / 2)); margin-block: var(--title-reach); }
+    .list-main:has(> a.list-title) { position: relative; }
+    a.list-title::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        margin-block-start: calc(-1 * var(--title-reach));
+        block-size: calc(1lh + 2 * var(--title-reach));
+    }
     .page-toc-link,
     .media-transcript li { min-block-size: var(--touch-row); align-content: center; }
     /* Small folds stand a gap apart, each right over its own text. */

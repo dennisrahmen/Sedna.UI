@@ -83,7 +83,7 @@ public class LongPanelTests : ScriptTestBase
         // What is fixed inside a dialog stands at the window's edge only while the dialog holds no transform.
         var page = await Open("""<dialog class="modal modal--sm modal--floating" data-modeless data-movable id="d"><div class="modal-header"><h3>Late start</h3></div><div class="modal-body"><i id="f" style="position: fixed; inset: 0"></i></div></dialog>""", 390, 700);
         await Js.Run(page, "() => { window.sednaUi.modal.show('d'); window.sednaUi.move.by('d', 10, 40); }");
-        await page.WaitForFunctionAsync("() => document.getAnimations().length === 0");
+        await page.WaitForFunctionAsync("() => document.getAnimations().every(a => a.timeline !== document.timeline)");
         var box = await page.EvaluateAsync<double[]>("() => { const r = document.getElementById('f').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }");
         Assert.Equal(new double[] { 0, 0, 390, 700 }, box);
     }

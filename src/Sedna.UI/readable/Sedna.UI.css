@@ -1421,6 +1421,11 @@
        way. */
     --card-pad-block:  var(--space-6);
     --card-pad-inline: var(--space-7);
+    /* The line under a card's head. 0px takes the padding above it as well (30-cards.css). */
+    --card-head-line:  1px;
+    /* The logo over a sign-in card; `auto` as the width for a wordmark. */
+    --auth-logo-width:  32px;
+    --auth-logo-height: 32px;
 
     /* ── List rows ──────────────────────────────────────────────────────────
        The padding of every `.list-row` and the gap between the cards of a
@@ -2462,7 +2467,7 @@ a:hover { text-decoration: underline; }
    told from text by their frame and keep `none` above. So a link with no class, `class=""`, a
    NavLink's `active` or a text utility is underlined, and a link that names a family below is not.
    A new family that can be an <a> is added to this list (`LinkUnderlineTests` reads the examples). */
-a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.nav-link):not(.nav-link-tool):not(.nav-area):not(.nav-status-card):not(.topbar-nav-link):not(.topbar-btn):not(.topbar-version):not(.bottombar-item):not(.list-row):not(.card):not(.stat):not(.chip):not(.cal-event):not(.cal-block):not(.cal-agenda-title):not(.file-tile):not(.file-tile-open):not(.file-item):not(.file-cell):not(.app-switcher-item):not(.menu-item):not(.tree-row):not(.source-card):not(.link-preview):not(.search-item):not(.inbox-item-title):not(.list-title):not(.tr-title):not(.toast-body):not(.skip-link):not(.back-link):not(.back-to-top):not(.breadcrumb-item):not(.form-section-action):not(.user-signout):not(.workflow-node):not(.chat-mention):not(.chat-replies):not(.output-frame-loc):not(.media-open):not(.gallery):not(.th-sort):not(.brand):not(.bare-brand) {
+a:not(.btn):not(.btn-bare):not(.tab):not(.page-link):not(.page-toc-link):not(.nav-link):not(.nav-link-tool):not(.nav-area):not(.nav-status-card):not(.topbar-nav-link):not(.topbar-btn):not(.topbar-version):not(.bottombar-item):not(.list-row):not(.card):not(.stat):not(.chip):not(.cal-event):not(.cal-block):not(.cal-agenda-title):not(.file-tile):not(.file-tile-open):not(.file-item):not(.file-cell):not(.app-switcher-item):not(.menu-item):not(.tree-row):not(.source-card):not(.link-preview):not(.search-item):not(.inbox-item-title):not(.list-title):not(.tr-title):not(.toast-body):not(.skip-link):not(.back-link):not(.back-to-top):not(.breadcrumb-item):not(.form-section-action):not(.user-signout):not(.user-trigger):not(.workflow-node):not(.chat-mention):not(.chat-replies):not(.output-frame-loc):not(.media-open):not(.gallery):not(.th-sort):not(.brand):not(.bare-brand) {
     text-decoration: underline;
     text-decoration-thickness: from-font;
     text-underline-offset: 0.14em;
@@ -2883,6 +2888,8 @@ dialog:focus-visible,
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: var(--label-tracking); margin-top: var(--space-1);
+    /* Its own line, not the name's: `.brand-text` hands its down as a length. */
+    line-height: round(1.2em, 2px);
 }
 
 /* No margin above the nav. It would put the scroll container's top edge below
@@ -3230,7 +3237,8 @@ a.topbar-version--pre:hover {
    apart, and their dividers are meant to touch. */
 .topbar > .health-badge,
 .topbar > .stale,
-.topbar > .topbar-version { align-self: center; margin-inline: var(--space-6); }
+.topbar > .topbar-version,
+.topbar > .btn { align-self: center; margin-inline: var(--space-6); }
 
 /* ── The end of the bar stays on screen ─────────────────────────────────────
    However much an app puts in its header, the user widget and the leading button stay
@@ -3250,6 +3258,8 @@ a.topbar-version--pre:hover {
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; min-width: 0; }
+/* A `.btn` straight in the bar is a control of the app's, so it goes as late as the bar's own. */
+.topbar > .btn { flex-shrink: 1; min-width: 1.5rem; }
 .topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: max(24px, 1em + 2px); }
 
 /* ── One line of words ─────────────────────────────────────────────────────
@@ -3734,14 +3744,27 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list,
 .modal-body, .deck-body {
     --scroll-bg: var(--surface-here, var(--bg));
+    --shade-here: var(--scroll-shade);
     background:
         linear-gradient(var(--scroll-bg) 30%, transparent) center top,
         linear-gradient(transparent, var(--scroll-bg) 70%) center bottom,
-        linear-gradient(to bottom, var(--scroll-shade), transparent) center top,
-        linear-gradient(to top, var(--scroll-shade), transparent) center bottom;
+        linear-gradient(to bottom, var(--shade-here), transparent) center top,
+        linear-gradient(to top, var(--shade-here), transparent) center bottom;
     background-repeat: no-repeat;
     background-size: 100% 26px, 100% 26px, 100% 10px, 100% 10px;
     background-attachment: local, local, scroll, scroll;
+}
+/* The page keeps room for a scrollbar whether or not it scrolls, and the covers ride the content,
+   which ends where that room begins: on a page that fits, both shadows showed in the empty strip.
+   So the page has its shadows only while it overflows. A scroller that fits has no scroll timeline,
+   and its animation then does nothing (22-scroll-timeline.js does the same for WebKit). */
+.page {
+    --shade-here: transparent;
+    animation: sedna-page-shade linear both;
+    animation-timeline: scroll(self);
+}
+@keyframes sedna-page-shade {
+    from, to { --shade-here: var(--scroll-shade); }
 }
 /* The command list and the nav scroller are the two that stand on a surface their
    own markup need not contain — a palette rendered inline rather than as a
@@ -4448,11 +4471,19 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 /* In a short window the page scrolls; its parts do not run over each other. */
 .auth-layout > * { flex-shrink: 0; }
 .auth-brand { display: flex; align-items: center; gap: var(--space-5); font-size: var(--text-7); font-weight: 600; }
-.auth-brand img { width: 32px; height: 32px; border-radius: var(--radius-surface); }
+/* A square mark by default. A wordmark takes `--auth-logo-width: auto`, a larger one the height. */
+.auth-brand img {
+    width: var(--auth-logo-width); height: var(--auth-logo-height); max-width: 100%;
+    object-fit: contain; border-radius: var(--radius-surface);
+}
 /* Capped rather than stretched: a sign-in form the width of a desktop screen has
    inputs nobody can aim at, and reads as an unfinished page. */
 .auth-card { width: 100%; max-width: 23.75rem; }
 .auth-foot { color: var(--muted); font-size: var(--text-3); text-align: center; }
+/* The page's own foot, for the legal links: at the bottom of the window, while the card stays
+   in the middle of what is left above it. The last child of the layout. */
+.auth-foot--page { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-7); margin-block-start: auto; }
+.auth-layout:has(> .auth-foot--page)::before { content: ""; margin-block-end: auto; }
 
 /* Content that owns the whole area below the header — a map, a board, a diagram
    editor. `.page` is the frame's scroll container and pads its content; this
@@ -5290,6 +5321,18 @@ html {
 .bottombar[data-away] .bottombar-items { height: 0; }
 .bottombar[data-away] .bottombar-accessory { border-bottom-color: transparent; }
 
+/* On a page that flows the bar lies over the document, so it slides instead: it keeps its height,
+   and with it the page's, and goes down by its items. What is left on screen is the accessory and
+   the strip over the home indicator, where the items would still show. `clip`, so the part below the last row adds nothing to scroll. */
+@media (max-width: 35rem) {
+    .layout--flow > .content:has(> .bottombar[data-hide-on-scroll]) { overflow-y: clip; }
+    .layout--flow > .content > .bottombar[data-hide-on-scroll] { transition: translate var(--motion-mid) ease; }
+    .layout--flow > .content > .bottombar[data-away] { translate: 0 var(--bottombar-height); }
+    .layout--flow > .content > .bottombar .bottombar-items { transition: opacity var(--motion-mid) ease; }
+    .layout--flow > .content > .bottombar[data-away] .bottombar-items { height: var(--bottombar-height); pointer-events: none; }
+}
+.layout--flow > .content > .bottombar[data-away] .bottombar-items { opacity: 0; }
+
 /* ── B · Tint ── */
 .bottombar--tint { --bottombar-height: var(--bottombar-h-tint); }
 .bottombar--tint .bottombar-items { gap: var(--space-2); padding: var(--space-3) var(--space-3); }
@@ -5574,7 +5617,12 @@ a.card.card--fill { display: flex; }
    The 1px is the border under the head. */
 .card-head {
     --card-head-control: var(--control-height-sm);
-    min-block-size: calc(2 * var(--card-pad-block) + var(--card-head-control) + 1px);
+    /* Without its line a head is the first line of the card's text: `--card-head-line: 0px`, on the
+       card or for the whole app, also takes the padding under the title and the room kept for a
+       control. A thousandth of a line is a line, so a factor stands in for the question. */
+    --card-head-pad-end: min(var(--card-pad-block), calc(var(--card-head-line) * 1000));
+    --card-head-floor: min(var(--card-head-control), calc(var(--card-head-line) * 1000));
+    min-block-size: calc(var(--card-pad-block) + var(--card-head-pad-end) + var(--card-head-floor) + var(--card-head-line));
     display: flex;
     /* A trailing action too wide to share the line goes under the title, rather than
        squeezing the title to a word a line. */
@@ -5582,10 +5630,12 @@ a.card.card--fill { display: flex; }
     row-gap: var(--space-3);
     justify-content: space-between;
     align-items: center;
-    padding: var(--card-pad-block) var(--card-pad-inline);
-    border-bottom: 1px solid var(--border);
+    padding: var(--card-pad-block) var(--card-pad-inline) var(--card-head-pad-end);
+    border-bottom: var(--card-head-line) solid var(--border);
     background: var(--card-head-bg);
 }
+/* In a panel grid the grips come and go, and no head may grow with them. */
+.panel-grid .card-head { --card-head-floor: var(--card-head-control); }
 .card-head .btn:not(.btn--lg) {
     --btn-h: var(--card-head-control);
     --btn-pad-y: 0px;
@@ -17331,10 +17381,12 @@ td.diff-gap { background: var(--surface-soft); }
 
    The trail never scrolls. When it is too long for its row the ancestors give up
    their width — each ends in an ellipsis — and the current page stays whole, wrapping
-   onto a second line rather than being cut. */
+   onto a second line rather than being cut. The way up goes last: the parent keeps up to
+   two fifths of the row, however long the current page's name is. */
 .breadcrumb {
     display: flex;
-    align-items: center;
+    /* On the first line, where a current page that wraps still reads on from the trail. */
+    align-items: baseline;
     gap: var(--space-3);
     margin: 0 0 var(--space-6);
     padding: 0;
@@ -17348,11 +17400,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     display: inline-flex;
     align-items: center;
     gap: var(--space-3);
-    flex: 0 1 auto;
+    /* Far above the current page's factor, so the ancestors are empty before it wraps. */
+    flex: 0 10000 auto;
     min-inline-size: 0;
     color: var(--muted);
     white-space: nowrap;
 }
+.breadcrumb-item:has(+ .breadcrumb-item[aria-current="page"]) { flex-shrink: 0; max-inline-size: 40%; }
 .breadcrumb-item > a {
     display: block;
     min-inline-size: 0;
@@ -17376,8 +17430,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
        the trail does not reflow when the font falls back. */
 }
 .breadcrumb-item[aria-current="page"] {
-    flex: none;
-    max-inline-size: 100%;
+    flex: 0 1 auto;
     color: var(--fg);
     white-space: normal;
     overflow-wrap: anywhere;
@@ -20115,6 +20168,10 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     overflow-wrap: anywhere;
 }
 .list-title { color: var(--fg); font-weight: 500; }
+/* A name with a subtext — a person and an address, a host and its role — is one lockup, with the
+   rhythm of the topbar's user widget. The lines above are for text that may wrap. */
+.list-main--name { gap: 0; }
+.list-main--name > :is(.list-title, .list-sub) { line-height: round(1.2em, 2px); }
 /* The name is the link where the row itself cannot be one, because it holds further links. */
 a.list-title { color: var(--accent-text); }
 .list-sub { color: var(--muted); font-size: var(--text-3); }
@@ -31845,7 +31902,18 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .test-suite > summary,
     .palette-item,
     .th-sort { min-block-size: var(--touch-row); }
-    a.list-title { padding-block: max(0px, calc((var(--touch-row) - 1lh) / 2)); }
+    /* The room is a margin and not a padding: a cut line clips at its padding's edge, and would
+       show the top of the next line in it. The link reaches over the margin with a box of its own,
+       which the title does not clip because the row's text is what places it. */
+    a.list-title { --title-reach: max(0px, calc((var(--touch-row) - 1lh) / 2)); margin-block: var(--title-reach); }
+    .list-main:has(> a.list-title) { position: relative; }
+    a.list-title::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        margin-block-start: calc(-1 * var(--title-reach));
+        block-size: calc(1lh + 2 * var(--title-reach));
+    }
     .page-toc-link,
     .media-transcript li { min-block-size: var(--touch-row); align-content: center; }
     /* Small folds stand a gap apart, each right over its own text. */
@@ -33311,7 +33379,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    anything that still moves.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-    :where(:not(.back-to-top)),
+    :where(:not(.back-to-top, .page)),
     ::before,
     ::after,
     ::backdrop { animation: none; transition: none; }
@@ -33326,6 +33394,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* The button comes in at once, a screen down, instead of fading in: how far the page has
        scrolled is what shows it, and that is an animation. */
     .back-to-top { transition: none; animation-timing-function: step-end; }
+
+    /* The page's animation moves nothing: it is how the page knows that it overflows and has
+       scroll shadows (16-frame-page-scroll.css). */
 
     /* The hint appears at its final position instead of sliding in. */
     .sedna-tip { transform: none; }

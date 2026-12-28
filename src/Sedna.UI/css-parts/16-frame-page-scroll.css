@@ -256,14 +256,27 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list,
 .modal-body, .deck-body {
     --scroll-bg: var(--surface-here, var(--bg));
+    --shade-here: var(--scroll-shade);
     background:
         linear-gradient(var(--scroll-bg) 30%, transparent) center top,
         linear-gradient(transparent, var(--scroll-bg) 70%) center bottom,
-        linear-gradient(to bottom, var(--scroll-shade), transparent) center top,
-        linear-gradient(to top, var(--scroll-shade), transparent) center bottom;
+        linear-gradient(to bottom, var(--shade-here), transparent) center top,
+        linear-gradient(to top, var(--shade-here), transparent) center bottom;
     background-repeat: no-repeat;
     background-size: 100% 26px, 100% 26px, 100% 10px, 100% 10px;
     background-attachment: local, local, scroll, scroll;
+}
+/* The page keeps room for a scrollbar whether or not it scrolls, and the covers ride the content,
+   which ends where that room begins: on a page that fits, both shadows showed in the empty strip.
+   So the page has its shadows only while it overflows. A scroller that fits has no scroll timeline,
+   and its animation then does nothing (22-scroll-timeline.js does the same for WebKit). */
+.page {
+    --shade-here: transparent;
+    animation: sedna-page-shade linear both;
+    animation-timeline: scroll(self);
+}
+@keyframes sedna-page-shade {
+    from, to { --shade-here: var(--scroll-shade); }
 }
 /* The command list and the nav scroller are the two that stand on a surface their
    own markup need not contain — a palette rendered inline rather than as a

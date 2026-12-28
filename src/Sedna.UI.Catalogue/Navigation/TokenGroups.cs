@@ -206,7 +206,7 @@ internal static class TokenGroups
         ], Swatch: false),
 
         new("Type, space and shape", "Density and metrics", [
-            "--page-max", "--cell-pad-x", "--cell-pad-y", "--card-pad-block", "--card-pad-inline",
+            "--page-max", "--cell-pad-x", "--cell-pad-y", "--card-pad-block", "--card-pad-inline", "--card-head-line", "--auth-logo-width", "--auth-logo-height",
             "--list-pad-block", "--list-pad-inline", "--list-gap", "--list-lines", "--kv-key-width", "--code-clamp", "--form-grow-height", "--page-rhythm", "--page-pad", "--page-banner-pad-block",
             "--cap-gap",
         ], Swatch: false),

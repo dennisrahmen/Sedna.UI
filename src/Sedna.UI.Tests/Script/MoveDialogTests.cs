@@ -23,7 +23,7 @@ public class MoveDialogTests : ScriptTestBase
         return page;
     }
 
-    private static Task Settled(IPage page) => page.WaitForFunctionAsync("() => document.getAnimations().length === 0");
+    private static Task Settled(IPage page) => page.WaitForFunctionAsync("() => document.getAnimations().every(a => a.timeline !== document.timeline)");
 
     private static Task<double[]> Box(IPage page, string id) => page.EvaluateAsync<double[]>("id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }", id);
 

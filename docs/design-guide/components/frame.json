@@ -17,7 +17,7 @@
       { "text": "A whole page to start from", "instead": "/page-recipes" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "skip-to-the-content", "fill-the-screen-below-the-header", "work-in-panes-side-by-side", "show-on-a-wall-screen", "use-the-app-on-a-narrow-screen", "fit-the-header-on-a-phone", "pick-a-workspace", "keep-a-footer-at-the-bottom", "sign-in", "explain-access-denied", "say-a-page-was-not-found", "sign-in-after-the-session-expired", "set-the-space-between-items" ],
-    "stamp": "008d3dde79bb399c"
+    "stamp": "ae8a5084becade71"
   },
   {
     "page": "/nav",
@@ -35,7 +35,7 @@
       { "text": "Navigation on a phone", "instead": "/bottombar" }
     ],
     "goals": [ "frame-every-page", "move-between-pages", "collapse-the-sidebar", "find-a-page-in-a-long-nav", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "cfb4d1ae0b310c59"
+    "stamp": "9bdb2c24096cd1de"
   },
   {
     "page": "/nav-layouts",
@@ -52,13 +52,13 @@
       { "text": "Finding a page, a record or a command by typing", "instead": "/palette" }
     ],
     "goals": [ "find-a-page-in-a-long-nav", "switch-between-areas" ],
-    "stamp": "e2276525fbfc656f"
+    "stamp": "1c0d7d85915c8371"
   },
   {
     "page": "/bottombar",
     "useFor": "Moving between the few places used most, or acting on the record in view, with a thumb on a phone; the current item is named, or every one with .bottombar--labels.",
     "combineWith": [
-      { "page": "/frame#document-scrolling-on-phones", "how": "With .layout--flow the document scrolls on a phone and the bar sticks to the bottom of the viewport." },
+      { "page": "/frame#document-scrolling-on-phones", "how": "With .layout--flow the document scrolls on a phone and the bar sticks to the bottom of the viewport; with data-hide-on-scroll it slides off without changing the page's height." },
       { "page": "/drawer", "how": "The --start cell opens every page in a sheet that holds an ordinary .nav." },
       { "page": "/nav", "how": "Its items are the sidebar's places, and the current one is marked aria-current the same way." },
       { "page": "/progress", "how": "The .bottombar-accessory above the items holds something running in the background, with its progress." },
@@ -71,7 +71,7 @@
       { "text": "A bar of the app's own along the bottom edge", "instead": "/utility-safe-area#holding-an-element-clear" }
     ],
     "goals": [ "navigate-on-a-phone", "act-on-a-record-on-a-phone", "use-the-app-on-a-narrow-screen" ],
-    "stamp": "c9219f73e668f55f"
+    "stamp": "5a95a79798ad1331"
   },
   {
     "page": "/topbar",
@@ -92,7 +92,7 @@
       { "text": "Telling the reader the connection dropped", "instead": "/status-bar" }
     ],
     "goals": [ "frame-every-page", "collapse-the-sidebar", "see-who-is-signed-in", "switch-between-apps", "show-the-running-version", "show-acting-as", "fit-the-header-on-a-phone" ],
-    "stamp": "516d9f028929c460"
+    "stamp": "cb774b170ed3f169"
   },
   {
     "page": "/search",
@@ -108,7 +108,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-the-whole-app", "find-a-record-from-the-keyboard", "say-a-page-was-not-found" ],
-    "stamp": "01e59f4aa9030f51"
+    "stamp": "944227924e333576"
   },
   {
     "page": "/status-bar",
@@ -124,7 +124,7 @@
       { "text": "The state of one live feed on a page", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "show-connection-state" ],
-    "stamp": "8e6b22fe118ae67f"
+    "stamp": "aed527a58000684f"
   },
   {
     "page": "/banner",
@@ -141,7 +141,7 @@
       { "text": "A page that cannot be used during maintenance", "instead": "/common-pages#maintenance-page" }
     ],
     "goals": [ "announce-to-everyone", "show-a-service-phase", "confirm-after-a-redirect", "ask-for-cookie-consent", "say-when-maintenance-ends", "keep-working-through-an-outage" ],
-    "stamp": "686d6b47d5117a7f"
+    "stamp": "df7ce913fd75a8eb"
   },
   {
     "page": "/hover-hints",
@@ -164,7 +164,7 @@
     "page": "/common-pages",
     "useFor": "The page an app shows instead of the one asked for: access denied, not found, a server error, an expired session or a maintenance window, and the warning before a session ends.",
     "combineWith": [
-      { "page": "/frame#auth-layout", "how": "Every page but not found is .auth-layout, as there is nothing to navigate to." },
+      { "page": "/frame#auth-layout", "how": "Every page but not found is .auth-layout, as there is nothing to navigate to; its legal links go in an .auth-foot--page at the bottom." },
       { "page": "/frame#full-shell", "how": "Not found keeps the frame, with its block at the top of .page." },
       { "page": "/empty-state#page-level", "how": "Each page is one .empty-state--page: the code, the title, one line of why and the actions." },
       { "page": "/state-art", "how": "Each page has a drawing of its own, at .state-art--lg." },
@@ -179,7 +179,7 @@
       { "text": "Signing in", "instead": "/page-recipes#sign-in-page" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "explain-access-denied", "say-a-page-was-not-found", "recover-from-a-server-error", "sign-in-after-the-session-expired", "warn-before-the-session-ends", "say-when-maintenance-ends", "count-down-to-a-deadline" ],
-    "stamp": "bf5912f8a3ee1b62"
+    "stamp": "ce5bb56fdf9639a6"
   },
   {
     "page": "/page-recipes",
@@ -200,6 +200,6 @@
       { "text": "A dashboard of panels the reader arranges", "instead": "/panel-grid#panels-the-reader-reorders" }
     ],
     "goals": [ "search-the-whole-app", "see-who-is-signed-in", "sign-in", "see-how-things-stand", "find-a-record-on-a-list-page", "read-a-record", "create-or-edit-a-record", "do-a-task-in-steps", "import-a-file", "work-through-records", "search-everything", "change-settings", "manage-their-account", "ask-if-a-page-helped", "show-content-loading", "explain-an-empty-view", "group-settings-in-boxes", "answer-one-question-at-a-time", "jump-to-a-section", "see-the-step-they-are-on", "see-what-a-site-offers", "keep-a-list-searchable-while-it-scrolls", "change-the-appearance" ],
-    "stamp": "b485b08010ec1a87"
+    "stamp": "43cb6a6d4b097b9e"
   }
 ]

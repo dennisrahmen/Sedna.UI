@@ -793,6 +793,11 @@
        way. */
     --card-pad-block:  var(--space-6);
     --card-pad-inline: var(--space-7);
+    /* The line under a card's head. 0px takes the padding above it as well (30-cards.css). */
+    --card-head-line:  1px;
+    /* The logo over a sign-in card; `auto` as the width for a wordmark. */
+    --auth-logo-width:  32px;
+    --auth-logo-height: 32px;
 
     /* ── List rows ──────────────────────────────────────────────────────────
        The padding of every `.list-row` and the gap between the cards of a

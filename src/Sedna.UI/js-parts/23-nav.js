@@ -148,6 +148,11 @@
         if (!scroller || scroller.nodeType !== 1) return;
 
         var y = scroller.scrollTop;
+        // Over a flowing page the bar slides and the page keeps its height, so nothing is
+        // clamped: its end is a place the reader reached, and the bar is back there.
+        var over = scroller === root && y >= root.scrollHeight - root.clientHeight - 1
+            && document.querySelector('.layout--flow > .content > .bottombar[data-hide-on-scroll]');
+        if (over) { over.removeAttribute('data-away'); lastY.set(scroller, y); return; }
         var last = lastY.has(scroller) ? lastY.get(scroller) : 0;
         // Up, and still at the very end: that is the browser clamping a scroller that grew,
         // never the reader, who leaves the end on the way up.

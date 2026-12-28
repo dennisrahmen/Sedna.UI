@@ -114,7 +114,12 @@ a.card.card--fill { display: flex; }
    The 1px is the border under the head. */
 .card-head {
     --card-head-control: var(--control-height-sm);
-    min-block-size: calc(2 * var(--card-pad-block) + var(--card-head-control) + 1px);
+    /* Without its line a head is the first line of the card's text: `--card-head-line: 0px`, on the
+       card or for the whole app, also takes the padding under the title and the room kept for a
+       control. A thousandth of a line is a line, so a factor stands in for the question. */
+    --card-head-pad-end: min(var(--card-pad-block), calc(var(--card-head-line) * 1000));
+    --card-head-floor: min(var(--card-head-control), calc(var(--card-head-line) * 1000));
+    min-block-size: calc(var(--card-pad-block) + var(--card-head-pad-end) + var(--card-head-floor) + var(--card-head-line));
     display: flex;
     /* A trailing action too wide to share the line goes under the title, rather than
        squeezing the title to a word a line. */
@@ -122,10 +127,12 @@ a.card.card--fill { display: flex; }
     row-gap: var(--space-3);
     justify-content: space-between;
     align-items: center;
-    padding: var(--card-pad-block) var(--card-pad-inline);
-    border-bottom: 1px solid var(--border);
+    padding: var(--card-pad-block) var(--card-pad-inline) var(--card-head-pad-end);
+    border-bottom: var(--card-head-line) solid var(--border);
     background: var(--card-head-bg);
 }
+/* In a panel grid the grips come and go, and no head may grow with them. */
+.panel-grid .card-head { --card-head-floor: var(--card-head-control); }
 .card-head .btn:not(.btn--lg) {
     --btn-h: var(--card-head-control);
     --btn-pad-y: 0px;

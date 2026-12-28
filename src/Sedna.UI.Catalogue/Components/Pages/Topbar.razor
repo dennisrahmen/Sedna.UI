@@ -108,7 +108,9 @@
         </p>
         <p>
             A phone has no room for the name and the address and shows the avatar alone, so the trigger
-            says whose account it is in its <code>aria-label</code>. An app that holds the open state in
+            says whose account it is in a <code>.visually-hidden</code> span, and the avatar, the name and
+            the address are <code>aria-hidden="true"</code>. An <code>aria-label</code> on the trigger fails
+            a checker's rule that a name holds the visible text, since the initials are not in it. An app that holds the open state in
             C# leaves <code>data-menu-toggle</code> off, renders <code>hidden</code> itself, and puts a
             <code>.menu-scrim</code> immediately before the panel for the click outside.
         </p>

@@ -77,6 +77,8 @@
 .brand-sub {
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
     text-transform: uppercase; letter-spacing: var(--label-tracking); margin-top: var(--space-1);
+    /* Its own line, not the name's: `.brand-text` hands its down as a length. */
+    line-height: round(1.2em, 2px);
 }
 
 /* No margin above the nav. It would put the scroll container's top edge below
