@@ -53,7 +53,7 @@
       { "text": "Views of one record the reader switches between", "instead": "/tabs" }
     ],
     "goals": [ "answer-one-question-at-a-time", "finish-parts-in-any-order", "check-answers-before-sending", "confirm-a-submission", "do-a-task-in-steps", "see-the-step-they-are-on" ],
-    "stamp": "cdfb71c6a211a996"
+    "stamp": "15678cf904bdb6a6"
   },
   {
     "page": "/form-saving",
@@ -69,7 +69,7 @@
       { "text": "Saving the cells edited in a table", "instead": "/table-editing" }
     ],
     "goals": [ "keep-unsaved-work", "keep-save-in-reach", "edit-cells-in-place", "create-or-edit-a-record", "change-settings" ],
-    "stamp": "05da8ba74e566ba2"
+    "stamp": "66ac5a9045e29cc7"
   },
   {
     "page": "/form-text",
@@ -88,7 +88,7 @@
       { "text": "A number adjusted one step at a time", "instead": "/form-numeric#plus-and-minus-buttons" }
     ],
     "goals": [ "enter-a-short-text", "ask-for-personal-details", "enter-a-formatted-value", "show-a-password", "add-a-unit-to-a-field", "show-a-read-only-value", "sign-by-hand" ],
-    "stamp": "e9f6ebda7238f3ee"
+    "stamp": "b26a8d5c39a98bfb"
   },
   {
     "page": "/form-code",
@@ -157,7 +157,7 @@
       { "text": "Actions on a record", "instead": "/menu" }
     ],
     "goals": [ "pick-one-from-a-short-list", "move-rows-between-two-lists", "pick-a-microphone", "open-a-panel-upward" ],
-    "stamp": "6c950bbaf41989f1"
+    "stamp": "8388e51f593dbe3c"
   },
   {
     "page": "/form-combo",
@@ -175,7 +175,7 @@
       { "text": "Running a command by name", "instead": "/palette" }
     ],
     "goals": [ "search-and-pick-one", "pick-several-as-chips", "enter-several-addresses", "search-a-server-list", "pick-from-a-tree", "pick-from-a-hierarchy", "tick-whole-branches", "choose-a-model", "open-a-panel-upward" ],
-    "stamp": "1745fe6d28ad7ca2"
+    "stamp": "e660d3b5da6ad986"
   },
   {
     "page": "/form-choice",
@@ -210,7 +210,7 @@
       { "text": "A long set the reader builds up row by row", "instead": "/form-select#moving-rows-between-two-lists" }
     ],
     "goals": [ "pick-a-set-from-a-list" ],
-    "stamp": "f7e65df10b6e410b"
+    "stamp": "b21772621c4380a1"
   },
   {
     "page": "/segmented",

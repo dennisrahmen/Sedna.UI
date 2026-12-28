@@ -349,7 +349,7 @@ internal static class CataloguePages
 
         new("/graph", Data, "Graph", "ri-share-circle-line",
             "Records and the links between them on a canvas: the markup, the frame, and how a reader moves through it.",
-            "graph network node edge link relationship diagram canvas cytoscape data-graph graph-canvas graph-data graph-tools graph-wait graph-empty graph-frame tone shape icon dot box keyboard screen reader accessible full screen sizes chart-joins chart-join chart-taper chart-figure waterfall funnel",
+            "graph network node edge link relationship diagram canvas cytoscape data-graph graph-canvas graph-data stage-tools graph-wait graph-empty graph-frame tone shape icon dot box keyboard screen reader accessible full screen sizes chart-joins chart-join chart-taper chart-figure waterfall funnel",
             Section: Graph),
         new("/graph-layouts", Data, "Graph layouts", "ri-mind-map",
             "Springs, islands per group, rings around a record, hierarchies, grids and circles, and switching between them.",
@@ -406,6 +406,9 @@ internal static class CataloguePages
         new("/media", Content, "Media", "ri-image-line",
             "A bounded frame for an image you did not size, and a gallery of attachments.",
             "image figure gallery aspect ratio contain cover thumbnail attachment photo"),
+        new("/stage", Content, "Stage", "ri-artboard-2-line",
+            "Tools and a folding sheet on a map, a canvas, a 3D model or a large picture that stays usable.",
+            "stage canvas map 3d model viewer floating toolbar tools overlay controls zoom bottom sheet panel non-modal stage-area stage-tools stage-tools--stack stage-sheet stage-sheet-body"),
         new("/carousel", Content, "Carousel", "ri-slideshow-3-line",
             "Slides the reader moves through one at a time, with buttons, dots and a peek at the next.",
             "carousel slider slideshow slides swipe scroll snap peek dots previous next prev aria-roledescription slide data-carousel data-carousel-prev data-carousel-next data-carousel-to data-carousel-live data-carousel-say per view gallery rotator"),

@@ -497,6 +497,7 @@
         "--stagger-step": "30ms",
         "--motion-level": "80ms linear",
         "--menu-sub-close-delay": "50ms",
+        "--tip-delay": "130ms",
         "--hover-delay": "400ms",
         "--radius-control": "5px",
         "--radius-surface": "6px",

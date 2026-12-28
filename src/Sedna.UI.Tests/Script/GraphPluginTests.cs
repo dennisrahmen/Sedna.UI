@@ -194,7 +194,7 @@ public class GraphPluginTests : GraphTestBase
     public async Task Hulls_outline_every_group_of_two_or_more_and_the_toggle_takes_them_away()
     {
         var page = await OpenGraph(Graph(attrs: "data-graph-eager data-graph-hulls", inside: Services + """
-            <div class="graph-tools"><button type="button" data-graph-action="hulls" aria-pressed="false" id="hulls" aria-label="Outlines"></button></div>
+            <div class="stage-tools"><button type="button" data-graph-action="hulls" aria-pressed="false" id="hulls" aria-label="Outlines"></button></div>
             """));
         await Ready(page);
 
@@ -228,7 +228,7 @@ public class GraphPluginTests : GraphTestBase
           <li data-edge data-source="db" data-target="console"></li>
           <li data-edge data-source="pager" data-target="console"></li>
         </ul>
-        <div class="graph-tools">
+        <div class="stage-tools">
           <button type="button" data-graph-action="expand" value="other" id="expand-other">Unfold on call</button>
           <button type="button" data-graph-action="collapse" value="team" id="collapse-team">Fold the platform team</button>
           <button type="button" data-graph-action="expand-all" id="expand-all">Unfold all</button>
@@ -385,7 +385,7 @@ public class GraphPluginTests : GraphTestBase
           <li data-node="web" data-x="160" data-y="180">Web shop</li>
           <li data-edge data-source="web" data-target="api">calls</li>
         </ul>
-        <div class="graph-tools"><button type="button" data-graph-action="connect" aria-pressed="false" id="connect" aria-label="Draw links"></button></div>
+        <div class="stage-tools"><button type="button" data-graph-action="connect" aria-pressed="false" id="connect" aria-label="Draw links"></button></div>
         """;
 
     private static async Task Draw(IPage page, string from, string to, bool drawing = true)
@@ -598,7 +598,7 @@ public class GraphPluginTests : GraphTestBase
     public async Task The_export_buttons_download_a_file_named_by_data_graph_filename_else_the_graphs_id()
     {
         var page = await OpenGraph(Graph(inside: Services + """
-            <div class="graph-tools">
+            <div class="stage-tools">
               <button type="button" data-graph-action="export-svg" data-graph-filename="service-map" id="svg">SVG</button>
               <button type="button" data-graph-action="export-png" id="png">PNG</button>
             </div>

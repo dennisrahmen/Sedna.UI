@@ -132,7 +132,7 @@ On the `[data-graph]` element:
     <div class="sedna-split">
         <div class="graph" data-graph id="deps" …>
             …
-            <div class="graph-tools" role="toolbar" aria-label="View">
+            <div class="stage-tools" role="toolbar" aria-label="View">
                 <button class="btn btn--ghost btn--sm btn--icon" type="button" data-graph-action="fit"
                         aria-label="Fit" data-tip="Fit"><i class="ri-focus-3-line"></i></button>
             </div>
@@ -148,7 +148,7 @@ On the `[data-graph]` element:
 | `.graph` | The frame around the canvas: `--graph-height` (26rem), `--sm`, `--lg`, `--fill` (its container's height), `--viewport` (what the viewport has left). `--graph-height` set on the `.graph-frame` sizes the graph and its side panel together. |
 | `.graph-canvas` | What the engine draws into. `[data-graph-canvas]` names another element for it instead, for a frame whose canvas carries a class of the app's own. |
 | `.graph-data` | The records as markup, visually hidden. |
-| `.graph-tools` | The toolbar on the canvas: top right; `--start`, `--bottom`, `--stack`; `.graph-tools-sep` between groups. A toggle's two icons are `.graph-when-off` and `.graph-when-on`. |
+| `.stage-tools` | The toolbar on the canvas: top right; `--start`, `--bottom`, `--stack`; `.stage-tools-sep` between groups. A toggle's two icons are `.graph-when-off` and `.graph-when-on`. |
 | `.graph-minimap` | The minimap canvas: bottom right; `--start`, `--top`. Hidden on a phone. |
 | `.graph-tip` | The app's tooltip: `.graph-tip-head`, `-title`, `-meta`, `-ref`. |
 | `.graph-menu` | On a `.menu`: the context menu, opened where the pointer is. |

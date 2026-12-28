@@ -70,9 +70,11 @@
      52-avatar.css
      53-chip.css
      54-chart.css
+     54-countdown.css
      54-data-viz.css
      54-graph.css
      54-heatmap.css
+     54-stage.css
      54-stat.css
      55-actions-fold.css
      55-page-structure.css
@@ -1384,6 +1386,7 @@
     --stagger-step:      30ms;   /* between two rows arriving in .table--stagger, .list--stagger */
     --motion-level:      80ms linear;   /* a part that follows the voice level, --level */
     --menu-sub-close-delay: 50ms;   /* how long a pointer may rest, without coming nearer, before a held submenu is let go; 0s closes at once */
+    --tip-delay:         130ms;  /* before a hover hint shows; on a panel of close buttons, longer */
     --hover-delay:       400ms;  /* before a hover card opens under a resting pointer */
 
     /* ── Corner rounding ────────────────────────────────────────────────────
@@ -3579,7 +3582,7 @@ a.topbar-version--pre:hover {
 :where(.graph-frame:fullscreen), :where(.code-block pre), :where(pre.code-block), :where(.code-block--clamped pre), :where(.diff-body), :where(.page-toc),
 :where(.tr-detail-body), :where(.listbox), :where(.carousel-track), :where(.prose table), :where(.prose--foreign pre), :where(.drag-board),
 :where(.media-transcript > ol), :where(.palette-list), :where(.cal-week), :where(.chat-bubble pre), :where(.chat-pane > .chat),
-:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
+:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 
 /* A scroller that is a column keeps its children's height and scrolls. As flex items they would
    shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
@@ -3652,7 +3655,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 :where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
 :where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.md-preview), :where(.ql-editor), :where(.editor-body),
 :where(.form-check-list--scroll), :where(.tree), :where(.page-toc), :where(.drag-board), :where(.media-transcript > ol), :where(.cal-week),
-:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
+:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
 :where(.toolbar--sticky), :where(.form-actions--sticky), :where(.form-actions--save-bar), :where(.page-head--collapse), :where(.table--sticky thead),
 :where(.table--sticky tfoot), :where(.sticky-group-head), :where(.topbar--sticky), :where(.cal-agenda-head), :where(.cal-week-head), :where(.chat-day) {
     --sticky-reach-start: 0px;
@@ -14877,6 +14880,30 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 }
 }
 
+/* ── 54-countdown.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── The time that is left ────────────────────────────────────────────────────
+   A countdown the page is about: an exam, a hold on a slot, a session.
+
+     <p class="countdown">
+       <span class="countdown-label">Time left</span>
+       <time class="countdown-time" datetime="…" data-countdown data-minutes="{n} min" data-seconds="{n} s" data-over="Time is up">12 min</time>
+     </p>
+
+   29-time.js counts and, at zero, writes `data-ended` and the app's `data-over`: the colour and
+   the words change together. */
+.countdown { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; }
+.countdown-label { color: var(--muted); font-size: var(--text-3); line-height: round(1.4em, 2px); }
+.countdown-time {
+    color: var(--fg);
+    font-size: var(--text-10);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: round(1.2em, 2px);
+}
+.countdown-time[data-ended] { color: var(--danger-fg); }
+}
+
 /* ── 54-data-viz.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Data visualisation ──────────────────────────────────────────────────────
@@ -15461,7 +15488,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
            <li data-edge data-source="api" data-target="db" data-label="reads">Orders API reads the orders database</li>
          </ul>
          <div class="graph-canvas"></div>
-         <div class="graph-tools" role="toolbar" aria-label="View"> … buttons … </div>
+         <div class="stage-tools" role="toolbar" aria-label="View"> … buttons … </div>
          <canvas class="graph-minimap" data-graph-minimap aria-hidden="true"></canvas>
          <div class="graph-wait skeleton"></div>
          <div class="graph-empty empty-state"> … </div>
@@ -15555,46 +15582,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     border: 0;
 }
 
-/* ── The toolbar on the canvas ─────────────────────────────────────────────────
-   Zoom, fit, arrange, full screen: `.btn .btn--ghost .btn--sm .btn--icon` buttons with a
-   `data-graph-action` each, and a `data-tip` for their name. Top right by default;
-   `--start` puts it top left, `--bottom` along the bottom, `--stack` in a column. */
-.graph-tools {
-    position: absolute;
-    inset-block-start: var(--space-4);
-    inset-inline-end: var(--space-4);
-    z-index: 2;
-    display: flex;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-float);
-}
-.graph-tools--start { inset-inline-end: auto; inset-inline-start: var(--space-4); }
-.graph-tools--bottom { inset-block-start: auto; inset-block-end: var(--space-4); }
-.graph-tools--stack { flex-direction: column; }
-/* A divider between groups of tools. */
-.graph-tools-sep {
-    align-self: stretch;
-    width: 1px;
-    margin: var(--space-1) var(--space-1);
-    background: var(--border);
-}
-.graph-tools--stack .graph-tools-sep { width: auto; height: 1px; }
-/* A zoom slider among the tools — `<input class="form-range form-range--sm" type="range"
-   data-graph-option="zoom">` — has a width of its own rather than the row's. */
-.graph-tools > .form-range {
-    inline-size: 7rem;
-    align-self: center;
-    margin-inline: var(--space-2);
-}
-/* In a column of tools it stands on end, zoomed in at the top whatever the page's direction. */
-.graph-tools--stack > .form-range {
-    writing-mode: vertical-lr;
-    direction: rtl;
-}
 /* One icon for each state of a toggle — the script flips aria-pressed and this shows
    the matching one, so the button is never rewritten. */
 .btn[aria-pressed="true"] > .graph-when-off,
@@ -15899,7 +15886,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     overflow: auto;
 }
 .graph[data-surface-fallback] .graph-canvas,
-.graph[data-surface-fallback] .graph-tools,
+.graph[data-surface-fallback] .stage-tools,
 .graph[data-surface-fallback] .graph-minimap { display: none; }
 .graph[data-surface-fallback] .graph-data {
     position: static;
@@ -15927,7 +15914,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     }
     .graph-canvas,
     .graph-wait,
-    .graph-tools,
+    .graph > .stage-tools,
     .graph-minimap { display: none; }
     .graph-data {
         position: static;
@@ -15946,7 +15933,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 
 /* On paper the drawing is the point: the controls laid over it are left behind. */
 @media print {
-    .graph-tools,
     .graph-minimap,
     .graph-tip,
     .graph-menu,
@@ -16068,6 +16054,116 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .heatmap-legend > :where(span, strong):where(:not([class]), [class=""]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
+}
+}
+
+/* ── 54-stage.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── A stage and what lies on it ──────────────────────────────────────────────
+   A stage is what the reader works on in place: a map, a canvas, a 3D model, a graph. Its
+   controls lie on it and leave it usable.
+
+     <div class="stage-area">
+       <canvas aria-label="Rack 14"></canvas>
+       <div class="stage-tools stage-tools--stack" role="toolbar" aria-label="View" aria-orientation="vertical"> … buttons … </div>
+       <details class="stage-sheet disclosure" open>
+         <summary>Layers</summary>
+         <div class="stage-sheet-body"> … </div>
+       </details>
+     </div>
+
+   `.stage-area` is the box: `--stage-height`, 26rem by default, and its first child fills it.
+   `.graph` is a stage of its own and takes `.stage-tools` without it. */
+.stage-area {
+    --stage-height: 26rem;
+    container: sedna-stage / inline-size;
+    position: relative;
+    isolation: isolate;
+    block-size: var(--stage-height);
+    overflow: hidden;
+    border-radius: inherit;
+}
+.stage-area > :where(:first-child) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+/* ── The tools ────────────────────────────────────────────────────────────────
+   `.btn .btn--ghost .btn--sm .btn--icon` buttons with a `data-tip` each for what they do. Top
+   right by default; `--start` puts them top left, `--bottom` along the bottom, `--stack` in a
+   column. */
+.stage-tools {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+    z-index: 2;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+}
+.stage-tools--start { inset-inline-end: auto; inset-inline-start: var(--space-4); }
+.stage-tools--bottom { inset-block-start: auto; inset-block-end: var(--space-4); }
+.stage-tools--stack { flex-direction: column; }
+/* A divider between groups of tools. */
+.stage-tools-sep {
+    align-self: stretch;
+    width: 1px;
+    margin: var(--space-1) var(--space-1);
+    background: var(--border);
+}
+.stage-tools--stack .stage-tools-sep { width: auto; height: 1px; }
+/* A zoom slider among the tools — a `.form-range.form-range--sm` — has a width of its own rather than the row's. */
+.stage-tools > .form-range {
+    inline-size: 7rem;
+    align-self: center;
+    margin-inline: var(--space-2);
+}
+/* In a column of tools it stands on end, zoomed in at the top whatever the page's direction. */
+.stage-tools--stack > .form-range {
+    writing-mode: vertical-lr;
+    direction: rtl;
+}
+
+/* ── The sheet ────────────────────────────────────────────────────────────────
+   Controls or facts beside a stage. In a narrow stage it stands on the bottom edge and folds down
+   to its summary; in a wide one it is a panel at the end. It is a `<details>`, not a dialog: the
+   stage beside it takes the pointer and the keyboard as before. */
+.stage-sheet {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    max-block-size: 60%;
+    background: var(--bg-elevated);
+    --surface-here: var(--bg-elevated);
+    border-block-start: 1px solid var(--border);
+    border-start-start-radius: var(--radius-surface);
+    border-start-end-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+}
+.stage-sheet > summary { min-block-size: var(--control-height-lg); padding-inline: var(--space-6); font-weight: 600; }
+.stage-sheet > summary:focus-visible { outline-offset: var(--focus-ring-inset); }
+.stage-sheet-body { max-block-size: calc(0.6 * var(--stage-height) - var(--control-height-lg)); overflow-y: auto; padding: var(--space-2) var(--space-6) var(--space-6); }
+@container sedna-stage (width >= 35rem) {
+    .stage-sheet {
+        inset-block: var(--space-4) auto;
+        inset-inline: auto var(--space-4);
+        inline-size: 18rem;
+        max-block-size: calc(100% - 2 * var(--space-4));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-surface);
+    }
+    .stage-sheet-body { max-block-size: calc(var(--stage-height) - 2 * var(--space-4) - var(--control-height-lg)); }
+}
+
+/* On paper the drawing is the point: the controls laid over it are left behind. */
+@media print {
+    .stage-tools,
+    .stage-sheet { display: none; }
 }
 }
 
@@ -20458,8 +20554,8 @@ a.list-title { color: var(--accent-text); }
    less room than one long word takes. The marker shares its baseline with the name's first line, and the
    connector runs down from it. The two selectors together are every step of a row of four or more. */
 @container sedna-steps (width < 30rem) {
-    .steps > li:nth-last-child(n+4),
-    .steps > li:nth-last-child(n+4) ~ li {
+    .steps:not(.steps--compact) > li:nth-last-child(n+4),
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li {
         flex: 0 0 100%;
         flex-direction: row;
         align-items: baseline;
@@ -20467,12 +20563,12 @@ a.list-title { color: var(--accent-text); }
         padding: 0;
         text-align: start;
     }
-    .steps > li:nth-last-child(n+4):not(:last-child),
-    .steps > li:nth-last-child(n+4) ~ li:not(:last-child) { padding-block-end: var(--space-6); }
-    .steps > li:nth-last-child(n+4)::before,
-    .steps > li:nth-last-child(n+4) ~ li::before { flex-shrink: 0; }
-    .steps > li:nth-last-child(n+4):not(:last-child)::after,
-    .steps > li:nth-last-child(n+4) ~ li:not(:last-child)::after {
+    .steps:not(.steps--compact) > li:nth-last-child(n+4):not(:last-child),
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li:not(:last-child) { padding-block-end: var(--space-6); }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4)::before,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li::before { flex-shrink: 0; }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4):not(:last-child)::after,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li:not(:last-child)::after {
         top: var(--step-marker);
         bottom: 0;
         inset-inline-start: calc(var(--step-marker) / 2);
@@ -20480,8 +20576,33 @@ a.list-title { color: var(--accent-text); }
         border-top: 0;
         border-inline-start: 1px solid var(--border);
     }
-    .steps > li:nth-last-child(n+4)[data-state="done"]:not(:last-child)::after,
-    .steps > li:nth-last-child(n+4) ~ li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4)[data-state="done"]:not(:last-child)::after,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
+}
+/* `--compact`: in a narrow row the steps stay beside each other as their markers, and only the
+   current one shows its name. The others keep theirs for a screen reader. */
+@container sedna-steps (width < 30rem) {
+    .steps--compact > li {
+        flex: 0 0 var(--step-marker);
+        block-size: var(--step-marker);
+        margin-inline-end: var(--space-5);
+        padding: 0;
+        overflow-y: clip;
+        white-space: nowrap;
+    }
+    .steps--compact > li:last-child { margin-inline-end: 0; }
+    .steps--compact > li:not(:last-child)::after { width: calc(100% + var(--space-5)); }
+    .steps--compact > li[aria-current="step"] {
+        flex: 0 1 auto;
+        flex-direction: row;
+        gap: var(--space-4);
+        max-inline-size: calc(100% - 4 * (var(--step-marker) + var(--space-5)));
+        overflow-y: visible;
+        white-space: normal;
+        line-height: 1.2;
+    }
+    .steps--compact > li::before { flex-shrink: 0; }
+    .steps--compact > li[aria-current="step"]::after { display: none; }
 }
 
 /* ── Stacking group headers ─────────────────────────────────────────────────
@@ -21922,6 +22043,11 @@ html { --group-head-h: 2rem; }
 .drag-item > .btn:last-child,
 .drag-item > .btn-group:last-child { margin-inline-start: auto; }
 .drag-item:has(> .drag-handle) { padding-inline-start: var(--space-2); }
+/* In a narrow zone the handle, the small controls and the button at the end keep the first line,
+   and the label takes the whole of the next, where it wraps instead of being cut. */
+.drag-item--wrap { flex-wrap: wrap; row-gap: var(--space-2); }
+.drag-item--wrap > .drag-item-label { order: 1; flex: 1 0 100%; min-width: 0; padding-inline: var(--space-3); overflow-wrap: anywhere; }
+.drag-item--wrap > .drag-handle { align-self: center; }
 .drag-item[aria-disabled="true"] {
     background: var(--surface-soft);
     color: var(--muted);

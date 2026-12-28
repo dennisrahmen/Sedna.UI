@@ -33,7 +33,8 @@
    shows 1. When it reaches zero it shows 0 and dispatches a bubbling
    `sedna-countdown-end` with `detail.until`, the `datetime` it ended at — once per
    element and `datetime`, so a countdown already over when it is found reports it
-   too, and one moved later starts again.
+   too, and one moved later starts again. From then the element carries `data-ended`,
+   and shows the app's `data-over` in place of the 0 where it has one.
 
    One timer serves every element on the page. It sleeps until the soonest moment any
    of them changes — the next whole unit, or the next unit taking over — and not at
@@ -141,7 +142,8 @@
             wait += ahead;
         }
 
-        return { text: text(el, unit, n), wait: wait, over: countdown && ms === 0 };
+        var over = countdown && ms === 0;
+        return { text: over && el.hasAttribute('data-over') ? el.getAttribute('data-over') : text(el, unit, n), wait: wait, over: over };
     }
 
     /* Into the element's own text node, so the node Blazor rendered stays the node it
@@ -170,6 +172,7 @@
             var el = all[i], m = measure(el, now);
             if (!m) continue;
             write(el, m.text);
+            if (el.hasAttribute('data-ended') !== m.over) el.toggleAttribute('data-ended', m.over);
             if (m.over) {
                 var until = el.getAttribute('datetime');
                 if (ended.get(el) !== until) { ended.set(el, until); done.push(el); }
@@ -213,7 +216,7 @@
 
     function watch() {
         update();
-        var names = ['datetime', 'data-relative', 'data-countdown', 'lang'];
+        var names = ['datetime', 'data-relative', 'data-countdown', 'data-over', 'lang'];
         for (var i = 0; i < UNITS.length; i++) {
             names.push('data-' + UNITS[i].name);
             for (var c = 0; c < CATEGORIES.length; c++) names.push('data-' + UNITS[i].name + '-' + CATEGORIES[c]);

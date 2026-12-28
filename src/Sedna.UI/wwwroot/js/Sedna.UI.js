@@ -575,7 +575,7 @@ window.sednaUi = window.sednaUi || {};
     ui.tips = (function () {
         var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
         var owner = null;       // the element a hint placed with `at` belongs to
-        var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
+        var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor; `--tip-delay` on the trigger says otherwise
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
         var unwatch = null;
@@ -678,7 +678,8 @@ window.sednaUi = window.sednaUi || {};
             if (current === el) return;   // already showing / queued for this one
             current = el;
             clearTimeout(showTimer);
-            showTimer = setTimeout(function () { if (current === el) place(el); }, SHOW_DELAY);
+            showTimer = setTimeout(function () { if (current === el) place(el); },
+                ui._.msOf(getComputedStyle(el).getPropertyValue('--tip-delay'), SHOW_DELAY));
         }
         function hide() {
             current = null;
@@ -1293,6 +1294,37 @@ window.sednaUi = window.sednaUi || {};
             });
         }
     });
+})(window.sednaUi);
+(function (ui) {
+    var root = document.documentElement;
+    function dark() { return root.getAttribute('data-variant') !== 'light'; }
+    function sync(scope) {
+        var pressed = String(dark());
+        var all = scope.querySelectorAll('[data-variant-toggle]');
+        for (var i = 0; i < all.length; i++) {
+            if (all[i].getAttribute('aria-pressed') !== pressed) all[i].setAttribute('aria-pressed', pressed);
+        }
+    }
+    document.addEventListener('click', function (e) {
+        var button = e.target instanceof Element ? e.target.closest('[data-variant-toggle]') : null;
+        if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+        ui.settings.save('variant', dark() ? 'light' : 'dark');
+    });
+    function watch() {
+        sync(document);
+        new MutationObserver(function () { sync(document); })
+            .observe(root, { attributes: true, attributeFilter: ['data-variant'] });
+        new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                for (var j = 0; j < records[i].addedNodes.length; j++) {
+                    var node = records[i].addedNodes[j];
+                    if (node.nodeType === 1 && (node.matches('[data-variant-toggle]') || node.querySelector('[data-variant-toggle]'))) { sync(document); return; }
+                }
+            }
+        }).observe(root, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 })(window.sednaUi);
 (function (ui) {
     function scrolledElement(target) {
@@ -9198,7 +9230,8 @@ window.sednaUi = window.sednaUi || {};
             if (next < UNITS.length) wait = Math.min(wait, UNITS[next].size - ms);
             wait += ahead;
         }
-        return { text: text(el, unit, n), wait: wait, over: countdown && ms === 0 };
+        var over = countdown && ms === 0;
+        return { text: over && el.hasAttribute('data-over') ? el.getAttribute('data-over') : text(el, unit, n), wait: wait, over: over };
     }
     function write(el, value) {
         shown.set(el, value);
@@ -9221,6 +9254,7 @@ window.sednaUi = window.sednaUi || {};
             var el = all[i], m = measure(el, now);
             if (!m) continue;
             write(el, m.text);
+            if (el.hasAttribute('data-ended') !== m.over) el.toggleAttribute('data-ended', m.over);
             if (m.over) {
                 var until = el.getAttribute('datetime');
                 if (ended.get(el) !== until) { ended.set(el, until); done.push(el); }
@@ -9259,7 +9293,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function watch() {
         update();
-        var names = ['datetime', 'data-relative', 'data-countdown', 'lang'];
+        var names = ['datetime', 'data-relative', 'data-countdown', 'data-over', 'lang'];
         for (var i = 0; i < UNITS.length; i++) {
             names.push('data-' + UNITS[i].name);
             for (var c = 0; c < CATEGORIES.length; c++) names.push('data-' + UNITS[i].name + '-' + CATEGORIES[c]);

@@ -110,6 +110,11 @@
 .drag-item > .btn:last-child,
 .drag-item > .btn-group:last-child { margin-inline-start: auto; }
 .drag-item:has(> .drag-handle) { padding-inline-start: var(--space-2); }
+/* In a narrow zone the handle, the small controls and the button at the end keep the first line,
+   and the label takes the whole of the next, where it wraps instead of being cut. */
+.drag-item--wrap { flex-wrap: wrap; row-gap: var(--space-2); }
+.drag-item--wrap > .drag-item-label { order: 1; flex: 1 0 100%; min-width: 0; padding-inline: var(--space-3); overflow-wrap: anywhere; }
+.drag-item--wrap > .drag-handle { align-self: center; }
 .drag-item[aria-disabled="true"] {
     background: var(--surface-soft);
     color: var(--muted);

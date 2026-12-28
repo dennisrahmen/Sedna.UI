@@ -19,6 +19,21 @@
     "stamp": "d7387c15d74fcf35"
   },
   {
+    "page": "/stage",
+    "useFor": "Something the reader works on in place, such as a map, a canvas, a 3D model or a large picture, with its tools and a folding sheet lying on it.",
+    "combineWith": [
+      { "page": "/hover-hints", "how": "Each icon button among the tools is named by aria-label and says its consequence in a data-tip." },
+      { "page": "/graph", "how": "A graph is a stage of its own: its .stage-tools lie on .graph without a .stage-area." },
+      { "page": "/form-check-list", "how": "The layers the reader shows and hides are checkboxes in the sheet." }
+    ],
+    "notFor": [
+      { "text": "A panel that has to be answered before anything else", "instead": "/modal" },
+      { "text": "A picture that is only looked at", "instead": "/media" }
+    ],
+    "goals": [ "work-on-a-canvas" ],
+    "stamp": "460a5b2f44d0afcd"
+  },
+  {
     "page": "/carousel",
     "useFor": "A row of slides the reader may move through one at a time and is fine to miss: what a release brings, records worth a look.",
     "combineWith": [
@@ -32,7 +47,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "c46407ca65175af4"
+    "stamp": "df9fedfbcff86de2"
   },
   {
     "page": "/files",
@@ -51,7 +66,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "d4a8e4e85760cfe8"
+    "stamp": "0d2f9722261d52ef"
   },
   {
     "page": "/video",
@@ -81,7 +96,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "51e5309197c03205"
+    "stamp": "34a3a10f70a789a9"
   },
   {
     "page": "/prose",
@@ -97,7 +112,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "620a8fba7394580d"
+    "stamp": "dd0fa2a547e0fd58"
   },
   {
     "page": "/markdown",
@@ -114,7 +129,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "587fa0e401c459f6"
+    "stamp": "5ddfc079ca8c23b6"
   },
   {
     "page": "/diff",
@@ -129,7 +144,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "f1675f8ddc500d67"
+    "stamp": "e9c9a0cb9cab9276"
   },
   {
     "page": "/code-blocks",
@@ -145,7 +160,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "7211523763921c0d"
+    "stamp": "0cd3634c8a12672b"
   },
   {
     "page": "/json-view",
@@ -160,7 +175,7 @@
       { "text": "Structure the reader picks from", "instead": "/tree" }
     ],
     "goals": [ "read-a-json-document" ],
-    "stamp": "58e5b92007659150"
+    "stamp": "c8e01def2691541f"
   },
   {
     "page": "/pdf",
@@ -220,7 +235,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "a1242d637d2a00ac"
+    "stamp": "e96f3b02fb5e914c"
   },
   {
     "page": "/chat",
@@ -239,6 +254,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "03d7f0669183b676"
+    "stamp": "44509be922a54122"
   }
 ]

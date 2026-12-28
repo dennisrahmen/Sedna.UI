@@ -2832,6 +2832,18 @@
     "count-host--round": {
       "family": "count-host"
     },
+    "countdown": {
+      "family": "countdown"
+    },
+    "countdown-label": {
+      "family": "countdown-label"
+    },
+    "countdown-time": {
+      "family": "countdown-time",
+      "attributes": [
+        "[data-ended]"
+      ]
+    },
     "datepicker": {
       "family": "datepicker"
     },
@@ -2993,9 +3005,18 @@
     },
     "drag-item": {
       "family": "drag-item",
+      "variants": [
+        "drag-item--wrap"
+      ],
       "attributes": [
         "[aria-disabled=\"true\"]"
       ]
+    },
+    "drag-item--wrap": {
+      "family": "drag-item"
+    },
+    "drag-item-label": {
+      "family": "drag-item-label"
     },
     "drag-lane": {
       "family": "drag-lane"
@@ -4690,26 +4711,6 @@
     },
     "graph-tip-title": {
       "family": "graph-tip-title"
-    },
-    "graph-tools": {
-      "family": "graph-tools",
-      "variants": [
-        "graph-tools--bottom",
-        "graph-tools--stack",
-        "graph-tools--start"
-      ]
-    },
-    "graph-tools--bottom": {
-      "family": "graph-tools"
-    },
-    "graph-tools--stack": {
-      "family": "graph-tools"
-    },
-    "graph-tools--start": {
-      "family": "graph-tools"
-    },
-    "graph-tools-sep": {
-      "family": "graph-tools-sep"
     },
     "graph-wait": {
       "family": "graph-wait"
@@ -8272,6 +8273,35 @@
     "stack-bar-total": {
       "family": "stack-bar-total"
     },
+    "stage-area": {
+      "family": "stage-area"
+    },
+    "stage-sheet": {
+      "family": "stage-sheet"
+    },
+    "stage-sheet-body": {
+      "family": "stage-sheet-body"
+    },
+    "stage-tools": {
+      "family": "stage-tools",
+      "variants": [
+        "stage-tools--bottom",
+        "stage-tools--stack",
+        "stage-tools--start"
+      ]
+    },
+    "stage-tools--bottom": {
+      "family": "stage-tools"
+    },
+    "stage-tools--stack": {
+      "family": "stage-tools"
+    },
+    "stage-tools--start": {
+      "family": "stage-tools"
+    },
+    "stage-tools-sep": {
+      "family": "stage-tools-sep"
+    },
     "stale": {
       "family": "stale",
       "variants": [
@@ -8530,6 +8560,12 @@
       "family": "stepper"
     },
     "steps": {
+      "family": "steps",
+      "variants": [
+        "steps--compact"
+      ]
+    },
+    "steps--compact": {
       "family": "steps"
     },
     "sticky-group-count": {

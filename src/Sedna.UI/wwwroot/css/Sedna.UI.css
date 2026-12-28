@@ -614,6 +614,7 @@
     --stagger-step:      30ms;
     --motion-level:      80ms linear;
     --menu-sub-close-delay: 50ms;
+    --tip-delay:         130ms;
     --hover-delay:       400ms;
     --radius-control: 5px;
     --radius-surface: 6px;
@@ -1947,7 +1948,7 @@ a.topbar-version--pre:hover {
 :where(.graph-frame:fullscreen), :where(.code-block pre), :where(pre.code-block), :where(.code-block--clamped pre), :where(.diff-body), :where(.page-toc),
 :where(.tr-detail-body), :where(.listbox), :where(.carousel-track), :where(.prose table), :where(.prose--foreign pre), :where(.drag-board),
 :where(.media-transcript > ol), :where(.palette-list), :where(.cal-week), :where(.chat-bubble pre), :where(.chat-pane > .chat),
-:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
+:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 :where(.modal-body, .sedna-col:is(.page, .nav-scroll, .nav-areas-list, .search-panel, .card--fill > .card-body, .card--resizable > .card-body,
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
     .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .json-view-tree, .gantt, .output, .workflow,
@@ -1968,7 +1969,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 :where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
 :where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.md-preview), :where(.ql-editor), :where(.editor-body),
 :where(.form-check-list--scroll), :where(.tree), :where(.page-toc), :where(.drag-board), :where(.media-transcript > ol), :where(.cal-week),
-:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
+:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
 :where(.toolbar--sticky), :where(.form-actions--sticky), :where(.form-actions--save-bar), :where(.page-head--collapse), :where(.table--sticky thead),
 :where(.table--sticky tfoot), :where(.sticky-group-head), :where(.topbar--sticky), :where(.cal-agenda-head), :where(.cal-week-head), :where(.chat-day) {
     --sticky-reach-start: 0px;
@@ -8516,6 +8517,18 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 }
 }
 @layer sedna.paint {
+.countdown { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; }
+.countdown-label { color: var(--muted); font-size: var(--text-3); line-height: round(1.4em, 2px); }
+.countdown-time {
+    color: var(--fg);
+    font-size: var(--text-10);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: round(1.2em, 2px);
+}
+.countdown-time[data-ended] { color: var(--danger-fg); }
+}
+@layer sedna.paint {
 .bar-list {
     --bar-list-label: 9rem;
     display: grid;
@@ -8923,38 +8936,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     white-space: nowrap;
     border: 0;
 }
-.graph-tools {
-    position: absolute;
-    inset-block-start: var(--space-4);
-    inset-inline-end: var(--space-4);
-    z-index: 2;
-    display: flex;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-float);
-}
-.graph-tools--start { inset-inline-end: auto; inset-inline-start: var(--space-4); }
-.graph-tools--bottom { inset-block-start: auto; inset-block-end: var(--space-4); }
-.graph-tools--stack { flex-direction: column; }
-.graph-tools-sep {
-    align-self: stretch;
-    width: 1px;
-    margin: var(--space-1) var(--space-1);
-    background: var(--border);
-}
-.graph-tools--stack .graph-tools-sep { width: auto; height: 1px; }
-.graph-tools > .form-range {
-    inline-size: 7rem;
-    align-self: center;
-    margin-inline: var(--space-2);
-}
-.graph-tools--stack > .form-range {
-    writing-mode: vertical-lr;
-    direction: rtl;
-}
 .btn[aria-pressed="true"] > .graph-when-off,
 .btn:not([aria-pressed="true"]) > .graph-when-on { display: none; }
 .graph-minimap {
@@ -9177,7 +9158,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     overflow: auto;
 }
 .graph[data-surface-fallback] .graph-canvas,
-.graph[data-surface-fallback] .graph-tools,
+.graph[data-surface-fallback] .stage-tools,
 .graph[data-surface-fallback] .graph-minimap { display: none; }
 .graph[data-surface-fallback] .graph-data {
     position: static;
@@ -9199,7 +9180,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     }
     .graph-canvas,
     .graph-wait,
-    .graph-tools,
+    .graph > .stage-tools,
     .graph-minimap { display: none; }
     .graph-data {
         position: static;
@@ -9215,7 +9196,6 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
     .graph-data :empty { display: none; }
 }
 @media print {
-    .graph-tools,
     .graph-minimap,
     .graph-tip,
     .graph-menu,
@@ -9286,6 +9266,84 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
 .heatmap-legend > :where(span, strong):where(:not([class]), [class=""]):not(:has(> *)) {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
+}
+}
+@layer sedna.paint {
+.stage-area {
+    --stage-height: 26rem;
+    container: sedna-stage / inline-size;
+    position: relative;
+    isolation: isolate;
+    block-size: var(--stage-height);
+    overflow: hidden;
+    border-radius: inherit;
+}
+.stage-area > :where(:first-child) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.stage-tools {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+    z-index: 2;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+}
+.stage-tools--start { inset-inline-end: auto; inset-inline-start: var(--space-4); }
+.stage-tools--bottom { inset-block-start: auto; inset-block-end: var(--space-4); }
+.stage-tools--stack { flex-direction: column; }
+.stage-tools-sep {
+    align-self: stretch;
+    width: 1px;
+    margin: var(--space-1) var(--space-1);
+    background: var(--border);
+}
+.stage-tools--stack .stage-tools-sep { width: auto; height: 1px; }
+.stage-tools > .form-range {
+    inline-size: 7rem;
+    align-self: center;
+    margin-inline: var(--space-2);
+}
+.stage-tools--stack > .form-range {
+    writing-mode: vertical-lr;
+    direction: rtl;
+}
+.stage-sheet {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    max-block-size: 60%;
+    background: var(--bg-elevated);
+    --surface-here: var(--bg-elevated);
+    border-block-start: 1px solid var(--border);
+    border-start-start-radius: var(--radius-surface);
+    border-start-end-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+}
+.stage-sheet > summary { min-block-size: var(--control-height-lg); padding-inline: var(--space-6); font-weight: 600; }
+.stage-sheet > summary:focus-visible { outline-offset: var(--focus-ring-inset); }
+.stage-sheet-body { max-block-size: calc(0.6 * var(--stage-height) - var(--control-height-lg)); overflow-y: auto; padding: var(--space-2) var(--space-6) var(--space-6); }
+@container sedna-stage (width >= 35rem) {
+    .stage-sheet {
+        inset-block: var(--space-4) auto;
+        inset-inline: auto var(--space-4);
+        inline-size: 18rem;
+        max-block-size: calc(100% - 2 * var(--space-4));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-surface);
+    }
+    .stage-sheet-body { max-block-size: calc(var(--stage-height) - 2 * var(--space-4) - var(--control-height-lg)); }
+}
+@media print {
+    .stage-tools,
+    .stage-sheet { display: none; }
 }
 }
 @layer sedna.paint {
@@ -11809,8 +11867,8 @@ a.list-title { color: var(--accent-text); }
     box-shadow: 0 0 0 3px var(--brand-glow);
 }
 @container sedna-steps (width < 30rem) {
-    .steps > li:nth-last-child(n+4),
-    .steps > li:nth-last-child(n+4) ~ li {
+    .steps:not(.steps--compact) > li:nth-last-child(n+4),
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li {
         flex: 0 0 100%;
         flex-direction: row;
         align-items: baseline;
@@ -11818,12 +11876,12 @@ a.list-title { color: var(--accent-text); }
         padding: 0;
         text-align: start;
     }
-    .steps > li:nth-last-child(n+4):not(:last-child),
-    .steps > li:nth-last-child(n+4) ~ li:not(:last-child) { padding-block-end: var(--space-6); }
-    .steps > li:nth-last-child(n+4)::before,
-    .steps > li:nth-last-child(n+4) ~ li::before { flex-shrink: 0; }
-    .steps > li:nth-last-child(n+4):not(:last-child)::after,
-    .steps > li:nth-last-child(n+4) ~ li:not(:last-child)::after {
+    .steps:not(.steps--compact) > li:nth-last-child(n+4):not(:last-child),
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li:not(:last-child) { padding-block-end: var(--space-6); }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4)::before,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li::before { flex-shrink: 0; }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4):not(:last-child)::after,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li:not(:last-child)::after {
         top: var(--step-marker);
         bottom: 0;
         inset-inline-start: calc(var(--step-marker) / 2);
@@ -11831,8 +11889,31 @@ a.list-title { color: var(--accent-text); }
         border-top: 0;
         border-inline-start: 1px solid var(--border);
     }
-    .steps > li:nth-last-child(n+4)[data-state="done"]:not(:last-child)::after,
-    .steps > li:nth-last-child(n+4) ~ li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4)[data-state="done"]:not(:last-child)::after,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
+}
+@container sedna-steps (width < 30rem) {
+    .steps--compact > li {
+        flex: 0 0 var(--step-marker);
+        block-size: var(--step-marker);
+        margin-inline-end: var(--space-5);
+        padding: 0;
+        overflow-y: clip;
+        white-space: nowrap;
+    }
+    .steps--compact > li:last-child { margin-inline-end: 0; }
+    .steps--compact > li:not(:last-child)::after { width: calc(100% + var(--space-5)); }
+    .steps--compact > li[aria-current="step"] {
+        flex: 0 1 auto;
+        flex-direction: row;
+        gap: var(--space-4);
+        max-inline-size: calc(100% - 4 * (var(--step-marker) + var(--space-5)));
+        overflow-y: visible;
+        white-space: normal;
+        line-height: 1.2;
+    }
+    .steps--compact > li::before { flex-shrink: 0; }
+    .steps--compact > li[aria-current="step"]::after { display: none; }
 }
 html { --group-head-h: 2rem; }
 .sticky-group-head {
@@ -12664,6 +12745,9 @@ html { --group-head-h: 2rem; }
 .drag-item > .btn:last-child,
 .drag-item > .btn-group:last-child { margin-inline-start: auto; }
 .drag-item:has(> .drag-handle) { padding-inline-start: var(--space-2); }
+.drag-item--wrap { flex-wrap: wrap; row-gap: var(--space-2); }
+.drag-item--wrap > .drag-item-label { order: 1; flex: 1 0 100%; min-width: 0; padding-inline: var(--space-3); overflow-wrap: anywhere; }
+.drag-item--wrap > .drag-handle { align-self: center; }
 .drag-item[aria-disabled="true"] {
     background: var(--surface-soft);
     color: var(--muted);
