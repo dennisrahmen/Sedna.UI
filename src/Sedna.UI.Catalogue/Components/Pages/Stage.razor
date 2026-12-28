@@ -1,0 +1,21 @@
+@page "/stage"
+
+<CatHead Title="Stage">
+    What the reader works on in place &mdash; a map, a canvas, a 3D model, a large picture &mdash; with its
+    controls lying on it. The stage's content is yours; these classes are the frame around it.
+</CatHead>
+
+<CatExample TExample="Examples.Stage.Tools" Title="Tools and a sheet" Demo="ex-demo--block">
+    <p>
+        <code>.stage-area</code> is the box, <code>--stage-height</code> tall, and its first child fills it.
+        <code>.stage-tools</code> is a group of icon buttons at the top end; <code>--start</code> and
+        <code>--bottom</code> move it, <code>--stack</code> stands it in a column. Name each button with an
+        <code>aria-label</code>.
+    </p>
+    <p>
+        <code>.stage-sheet</code> is a <code>&lt;details&gt;</code>, so it folds without a script. On a narrow
+        stage it stands on the bottom edge and folds down to its summary; from 35rem it is a panel at the end.
+        It is no dialog: the stage beside it stays usable, which a
+        <a href="/drawer">sheet that is a dialog</a> does not allow.
+    </p>
+</CatExample>

@@ -202,7 +202,7 @@ internal static class TokenGroups
         new("Type, space and shape", "Motion", [
             "--motion-fast", "--motion-mid", "--motion-slow",
             "--spin-duration", "--progress-duration", "--skeleton-duration", "--pulse-duration",
-            "--shimmer-duration", "--caret-duration", "--flow-duration", "--stagger-step", "--strip-fade-on", "--hover-delay", "--menu-sub-close-delay", "--roll-duration", "--motion-level",
+            "--shimmer-duration", "--caret-duration", "--flow-duration", "--stagger-step", "--strip-fade-on", "--tip-delay", "--hover-delay", "--menu-sub-close-delay", "--roll-duration", "--motion-level",
         ], Swatch: false),
 
         new("Type, space and shape", "Density and metrics", [

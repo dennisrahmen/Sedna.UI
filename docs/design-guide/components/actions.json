@@ -18,7 +18,7 @@
       { "text": "A state or a category shown on a record", "instead": "/badge#semantic-tones" }
     ],
     "goals": [ "take-the-main-action", "act-with-an-icon-button", "show-an-action-running", "explain-a-disabled-action", "add-from-a-floating-button", "show-busy-state", "explain-a-control", "open-a-chat-from-any-page" ],
-    "stamp": "c39f7ed015b70d9a"
+    "stamp": "4b5b7b6f047dfd29"
   },
   {
     "page": "/button-group",
@@ -55,7 +55,7 @@
       { "text": "Switching between views of one record", "instead": "/tabs#selected-by-the-script" }
     ],
     "goals": [ "compare-records", "narrow-a-long-list", "search-a-list", "act-on-a-selection", "fold-actions-into-a-menu", "show-applied-filters", "read-an-application-log", "set-a-time-range-for-a-dashboard", "switch-a-view-setting", "fill-the-screen-below-the-header", "find-a-record-on-a-list-page", "search-everything", "keep-a-list-searchable-while-it-scrolls" ],
-    "stamp": "99a3f453f7c05767"
+    "stamp": "1a003796b2e6a5d4"
   },
   {
     "page": "/menu",
@@ -115,6 +115,6 @@
       { "text": "Choosing several rows to act on", "instead": "/toolbar#with-a-selection" }
     ],
     "goals": [ "reschedule-by-dragging", "reorder-by-dragging", "move-cards-between-columns", "rearrange-tiles", "arrange-dashboard-panels", "place-panels-freely" ],
-    "stamp": "28389490fdd6528b"
+    "stamp": "d8dbc1c00f6dd884"
   }
 ]

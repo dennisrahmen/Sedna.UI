@@ -28,7 +28,7 @@
     ui.tips = (function () {
         var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
         var owner = null;       // the element a hint placed with `at` belongs to
-        var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
+        var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor; `--tip-delay` on the trigger says otherwise
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
 
@@ -166,7 +166,8 @@
             if (current === el) return;   // already showing / queued for this one
             current = el;
             clearTimeout(showTimer);
-            showTimer = setTimeout(function () { if (current === el) place(el); }, SHOW_DELAY);
+            showTimer = setTimeout(function () { if (current === el) place(el); },
+                ui._.msOf(getComputedStyle(el).getPropertyValue('--tip-delay'), SHOW_DELAY));
         }
 
         function hide() {

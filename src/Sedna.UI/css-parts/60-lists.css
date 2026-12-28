@@ -381,8 +381,8 @@ a.list-title { color: var(--accent-text); }
    less room than one long word takes. The marker shares its baseline with the name's first line, and the
    connector runs down from it. The two selectors together are every step of a row of four or more. */
 @container sedna-steps (width < 30rem) {
-    .steps > li:nth-last-child(n+4),
-    .steps > li:nth-last-child(n+4) ~ li {
+    .steps:not(.steps--compact) > li:nth-last-child(n+4),
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li {
         flex: 0 0 100%;
         flex-direction: row;
         align-items: baseline;
@@ -390,12 +390,12 @@ a.list-title { color: var(--accent-text); }
         padding: 0;
         text-align: start;
     }
-    .steps > li:nth-last-child(n+4):not(:last-child),
-    .steps > li:nth-last-child(n+4) ~ li:not(:last-child) { padding-block-end: var(--space-6); }
-    .steps > li:nth-last-child(n+4)::before,
-    .steps > li:nth-last-child(n+4) ~ li::before { flex-shrink: 0; }
-    .steps > li:nth-last-child(n+4):not(:last-child)::after,
-    .steps > li:nth-last-child(n+4) ~ li:not(:last-child)::after {
+    .steps:not(.steps--compact) > li:nth-last-child(n+4):not(:last-child),
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li:not(:last-child) { padding-block-end: var(--space-6); }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4)::before,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li::before { flex-shrink: 0; }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4):not(:last-child)::after,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li:not(:last-child)::after {
         top: var(--step-marker);
         bottom: 0;
         inset-inline-start: calc(var(--step-marker) / 2);
@@ -403,8 +403,33 @@ a.list-title { color: var(--accent-text); }
         border-top: 0;
         border-inline-start: 1px solid var(--border);
     }
-    .steps > li:nth-last-child(n+4)[data-state="done"]:not(:last-child)::after,
-    .steps > li:nth-last-child(n+4) ~ li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
+    .steps:not(.steps--compact) > li:nth-last-child(n+4)[data-state="done"]:not(:last-child)::after,
+    .steps:not(.steps--compact) > li:nth-last-child(n+4) ~ li[data-state="done"]:not(:last-child)::after { border-inline-start-color: var(--go-mark); }
+}
+/* `--compact`: in a narrow row the steps stay beside each other as their markers, and only the
+   current one shows its name. The others keep theirs for a screen reader. */
+@container sedna-steps (width < 30rem) {
+    .steps--compact > li {
+        flex: 0 0 var(--step-marker);
+        block-size: var(--step-marker);
+        margin-inline-end: var(--space-5);
+        padding: 0;
+        overflow-y: clip;
+        white-space: nowrap;
+    }
+    .steps--compact > li:last-child { margin-inline-end: 0; }
+    .steps--compact > li:not(:last-child)::after { width: calc(100% + var(--space-5)); }
+    .steps--compact > li[aria-current="step"] {
+        flex: 0 1 auto;
+        flex-direction: row;
+        gap: var(--space-4);
+        max-inline-size: calc(100% - 4 * (var(--step-marker) + var(--space-5)));
+        overflow-y: visible;
+        white-space: normal;
+        line-height: 1.2;
+    }
+    .steps--compact > li::before { flex-shrink: 0; }
+    .steps--compact > li[aria-current="step"]::after { display: none; }
 }
 
 /* ── Stacking group headers ─────────────────────────────────────────────────

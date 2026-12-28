@@ -1,0 +1,107 @@
+/* ── A stage and what lies on it ──────────────────────────────────────────────
+   A stage is what the reader works on in place: a map, a canvas, a 3D model, a graph. Its
+   controls lie on it and leave it usable.
+
+     <div class="stage-area">
+       <canvas aria-label="Rack 14"></canvas>
+       <div class="stage-tools stage-tools--stack" role="toolbar" aria-label="View" aria-orientation="vertical"> … buttons … </div>
+       <details class="stage-sheet disclosure" open>
+         <summary>Layers</summary>
+         <div class="stage-sheet-body"> … </div>
+       </details>
+     </div>
+
+   `.stage-area` is the box: `--stage-height`, 26rem by default, and its first child fills it.
+   `.graph` is a stage of its own and takes `.stage-tools` without it. */
+.stage-area {
+    --stage-height: 26rem;
+    container: sedna-stage / inline-size;
+    position: relative;
+    isolation: isolate;
+    block-size: var(--stage-height);
+    overflow: hidden;
+    border-radius: inherit;
+}
+.stage-area > :where(:first-child) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+/* ── The tools ────────────────────────────────────────────────────────────────
+   `.btn .btn--ghost .btn--sm .btn--icon` buttons with a `data-tip` each for what they do. Top
+   right by default; `--start` puts them top left, `--bottom` along the bottom, `--stack` in a
+   column. */
+.stage-tools {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-4);
+    z-index: 2;
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+}
+.stage-tools--start { inset-inline-end: auto; inset-inline-start: var(--space-4); }
+.stage-tools--bottom { inset-block-start: auto; inset-block-end: var(--space-4); }
+.stage-tools--stack { flex-direction: column; }
+/* A divider between groups of tools. */
+.stage-tools-sep {
+    align-self: stretch;
+    width: 1px;
+    margin: var(--space-1) var(--space-1);
+    background: var(--border);
+}
+.stage-tools--stack .stage-tools-sep { width: auto; height: 1px; }
+/* A zoom slider among the tools — a `.form-range.form-range--sm` — has a width of its own rather than the row's. */
+.stage-tools > .form-range {
+    inline-size: 7rem;
+    align-self: center;
+    margin-inline: var(--space-2);
+}
+/* In a column of tools it stands on end, zoomed in at the top whatever the page's direction. */
+.stage-tools--stack > .form-range {
+    writing-mode: vertical-lr;
+    direction: rtl;
+}
+
+/* ── The sheet ────────────────────────────────────────────────────────────────
+   Controls or facts beside a stage. In a narrow stage it stands on the bottom edge and folds down
+   to its summary; in a wide one it is a panel at the end. It is a `<details>`, not a dialog: the
+   stage beside it takes the pointer and the keyboard as before. */
+.stage-sheet {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    max-block-size: 60%;
+    background: var(--bg-elevated);
+    --surface-here: var(--bg-elevated);
+    --muted-here: var(--muted);
+    border-block-start: 1px solid var(--border);
+    border-start-start-radius: var(--radius-surface);
+    border-start-end-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+}
+.stage-sheet > summary { min-block-size: var(--control-height-lg); padding-inline: var(--space-6); font-weight: 600; }
+.stage-sheet > summary:focus-visible { outline-offset: var(--focus-ring-inset); }
+.stage-sheet-body { max-block-size: calc(0.6 * var(--stage-height) - var(--control-height-lg)); overflow-y: auto; padding: var(--space-2) var(--space-6) var(--space-6); }
+@container sedna-stage (width >= 35rem) {
+    .stage-sheet {
+        inset-block: var(--space-4) auto;
+        inset-inline: auto var(--space-4);
+        inline-size: 18rem;
+        max-block-size: calc(100% - 2 * var(--space-4));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-surface);
+    }
+    .stage-sheet-body { max-block-size: calc(var(--stage-height) - 2 * var(--space-4) - var(--control-height-lg)); }
+}
+
+/* On paper the drawing is the point: the controls laid over it are left behind. */
+@media print {
+    .stage-tools,
+    .stage-sheet { display: none; }
+}

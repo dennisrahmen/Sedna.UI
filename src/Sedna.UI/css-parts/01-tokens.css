@@ -756,6 +756,7 @@
     --stagger-step:      30ms;   /* between two rows arriving in .table--stagger, .list--stagger */
     --motion-level:      80ms linear;   /* a part that follows the voice level, --level */
     --menu-sub-close-delay: 50ms;   /* how long a pointer may rest, without coming nearer, before a held submenu is let go; 0s closes at once */
+    --tip-delay:         130ms;  /* before a hover hint shows; on a panel of close buttons, longer */
     --hover-delay:       400ms;  /* before a hover card opens under a resting pointer */
 
     /* ── Corner rounding ────────────────────────────────────────────────────

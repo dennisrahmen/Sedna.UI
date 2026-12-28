@@ -222,7 +222,7 @@ public class GraphTests : GraphTestBase
         // The server was down for a moment. The graph and its controls are still there, and
         // the reload button is the reader's way back — no page reload, no circuit restart.
         var page = await OpenGraph(
-            Graph(inside: """<div class="graph-tools"><button type="button" data-graph-action="reload" id="reload" aria-label="Try again"></button></div>""",
+            Graph(inside: """<div class="stage-tools"><button type="button" data-graph-action="reload" id="reload" aria-label="Try again"></button></div>""",
                 attrs: "data-graph-eager data-graph-src=\"/api/graph\""),
             serve: new Dictionary<string, Served> { ["/api/graph"] = new("{}", Status: 503) });
         await Ready(page);
@@ -848,7 +848,7 @@ public class GraphTests : GraphTestBase
               "edges": [ { "source": "web", "target": "api" }, { "source": "api", "target": "db" }, { "source": "db", "target": "mail" } ] }
             """;
         var page = await OpenGraph(
-            Graph(inside: """<div class="graph-tools"><button type="button" data-graph-action="reload" id="reload" aria-label="Reload"></button></div>""",
+            Graph(inside: """<div class="stage-tools"><button type="button" data-graph-action="reload" id="reload" aria-label="Reload"></button></div>""",
                 attrs: "data-graph-eager data-graph-src=\"/api/graph\""),
             serve: new Dictionary<string, Served> { ["/api/graph"] = new(first) });
         await Ready(page);

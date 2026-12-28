@@ -5920,6 +5920,13 @@
       "$type": "color",
       "$value": "{slate.slate-600}"
     },
+    "tip-delay": {
+      "$type": "duration",
+      "$value": {
+        "value": 130,
+        "unit": "ms"
+      }
+    },
     "tip-fg": {
       "$type": "color",
       "$value": "{slate.slate-50}"

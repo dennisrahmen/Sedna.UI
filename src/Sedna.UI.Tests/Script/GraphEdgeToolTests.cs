@@ -82,7 +82,7 @@ public class GraphEdgeToolTests : GraphTestBase
     public async Task A_copy_follows_the_view_and_a_layout_and_hides_off_the_frame()
     {
         var page = await OpenGraph(Graph(inside: Services + Tool + """
-            <div class="graph-tools"><button type="button" data-graph-action="arrange" id="arrange" aria-label="Arrange"></button></div>
+            <div class="stage-tools"><button type="button" data-graph-action="arrange" id="arrange" aria-label="Arrange"></button></div>
             """));
         await Ready(page);
 
@@ -113,7 +113,7 @@ public class GraphEdgeToolTests : GraphTestBase
     {
         // On the page clock, so every frame and timer after the layout has run whatever the load of the runner.
         var page = await OpenGraph(Graph(inside: Services + Tool + """
-            <div class="graph-tools"><button type="button" data-graph-action="arrange" id="arrange" aria-label="Arrange"></button></div>
+            <div class="stage-tools"><button type="button" data-graph-action="arrange" id="arrange" aria-label="Arrange"></button></div>
             """), onClock: true);
         await Ready(page);
         // Zoomed in past full size, where a record is held at its size on screen. The layout measures records at their

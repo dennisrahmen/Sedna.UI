@@ -48,9 +48,9 @@
             outlined in the card's colour rather than the page's.
         </p>
         <p>
-            <code>.graph-tools</code> is the view's own toolbar on the canvas: ghost icon buttons, each with a
+            <code>.stage-tools</code> is the view's own toolbar on the canvas: ghost icon buttons, each with a
             <code>data-graph-action</code>, an <code>aria-label</code> and a <code>data-tip</code>, in groups split by
-            <code>.graph-tools-sep</code>. Full screen is a toggle the script flips through
+            <code>.stage-tools-sep</code>. Full screen is a toggle the script flips through
             <code>aria-pressed</code>; write both of its icons, <code>.graph-when-off</code> and
             <code>.graph-when-on</code>, and the matching one shows, so nothing rewrites the button.
             <code>canvas.graph-minimap</code> is the whole drawing in miniature &mdash; press it to go there &mdash;
@@ -203,7 +203,7 @@
     <CatExample TExample="Examples.Graph.Network" Title="Large network" Demo="ex-demo--block ex-demo--pad">
         <p>
             A <code>.graph--lg</code> network, with its tools where a map keeps them.
-            <code>.graph-tools--start</code> puts a toolbar at the top left, <code>--stack</code> turns it into a
+            <code>.stage-tools--start</code> puts a toolbar at the top left, <code>--stack</code> turns it into a
             column, and <code>--bottom</code> sends a second one to the bottom edge. <code>.graph-minimap--start</code>
             moves the minimap to the bottom left and <code>.graph-minimap--top</code> to the top; put it where the
             drawing is emptiest. With no <code>.graph-frame</code> around it, full screen takes the graph alone.

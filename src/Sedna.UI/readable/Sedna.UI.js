@@ -20,6 +20,7 @@
      21-readonly.js
      21-reveal.js
      21-transfer.js
+     21-variant-toggle.js
      22-anchored.js
      22-grid.js
      22-group.js
@@ -1187,7 +1188,7 @@ window.sednaUi = window.sednaUi || {};
     ui.tips = (function () {
         var tipEl = null, showTimer = null, current = null, leaveTimer = null, clearTimer = null, described = null;
         var owner = null;       // the element a hint placed with `at` belongs to
-        var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor
+        var SHOW_DELAY = 130;   // ms — long enough not to flash on a passing cursor; `--tip-delay` on the trigger says otherwise
         var LEAVE_GRACE = 200;  // ms — to cross the gap between a trigger and its bubble
         var FADE = 250;         // ms — past the bubble's own fade, after which it is taken down
 
@@ -1325,7 +1326,8 @@ window.sednaUi = window.sednaUi || {};
             if (current === el) return;   // already showing / queued for this one
             current = el;
             clearTimeout(showTimer);
-            showTimer = setTimeout(function () { if (current === el) place(el); }, SHOW_DELAY);
+            showTimer = setTimeout(function () { if (current === el) place(el); },
+                ui._.msOf(getComputedStyle(el).getPropertyValue('--tip-delay'), SHOW_DELAY));
         }
 
         function hide() {
@@ -2352,6 +2354,55 @@ window.sednaUi = window.sednaUi || {};
             });
         }
     });
+
+})(window.sednaUi);
+
+/* ── 21-variant-toggle.js ──────────────────────────────────────────────── */
+/* ── The light and dark switch ────────────────────────────────────────────────
+   A button that switches between light and dark on a page with no code of its own, such as a
+   statically rendered one:
+
+     <button class="topbar-btn" type="button" data-variant-toggle aria-pressed="false" aria-label="Dark theme">
+       <i class="ri-moon-line"></i>
+     </button>
+
+   Pressed is dark. A press saves the other of the two, as `settings.save('variant', …)` does, so
+   it holds on the next page; `aria-pressed` follows the page's variant whatever changed it, and is
+   right on a button a render adds. The name is the app's and stays the same in both states.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    var root = document.documentElement;
+    function dark() { return root.getAttribute('data-variant') !== 'light'; }
+
+    function sync(scope) {
+        var pressed = String(dark());
+        var all = scope.querySelectorAll('[data-variant-toggle]');
+        for (var i = 0; i < all.length; i++) {
+            if (all[i].getAttribute('aria-pressed') !== pressed) all[i].setAttribute('aria-pressed', pressed);
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        var button = e.target instanceof Element ? e.target.closest('[data-variant-toggle]') : null;
+        if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+        ui.settings.save('variant', dark() ? 'light' : 'dark');
+    });
+
+    function watch() {
+        sync(document);
+        ui.settings.onChange(function () { sync(document); });
+        new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                for (var j = 0; j < records[i].addedNodes.length; j++) {
+                    var node = records[i].addedNodes[j];
+                    if (node.nodeType === 1 && (node.matches('[data-variant-toggle]') || node.querySelector('[data-variant-toggle]'))) { sync(document); return; }
+                }
+            }
+        }).observe(root, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 
 })(window.sednaUi);
 
@@ -14467,7 +14518,8 @@ window.sednaUi = window.sednaUi || {};
    shows 1. When it reaches zero it shows 0 and dispatches a bubbling
    `sedna-countdown-end` with `detail.until`, the `datetime` it ended at — once per
    element and `datetime`, so a countdown already over when it is found reports it
-   too, and one moved later starts again.
+   too, and one moved later starts again. From then the element carries `data-ended`,
+   and shows the app's `data-over` in place of the 0 where it has one.
 
    One timer serves every element on the page. It sleeps until the soonest moment any
    of them changes — the next whole unit, or the next unit taking over — and not at
@@ -14575,7 +14627,8 @@ window.sednaUi = window.sednaUi || {};
             wait += ahead;
         }
 
-        return { text: text(el, unit, n), wait: wait, over: countdown && ms === 0 };
+        var over = countdown && ms === 0;
+        return { text: over && el.hasAttribute('data-over') ? el.getAttribute('data-over') : text(el, unit, n), wait: wait, over: over };
     }
 
     /* Into the element's own text node, so the node Blazor rendered stays the node it
@@ -14604,6 +14657,7 @@ window.sednaUi = window.sednaUi || {};
             var el = all[i], m = measure(el, now);
             if (!m) continue;
             write(el, m.text);
+            if (el.hasAttribute('data-ended') !== m.over) el.toggleAttribute('data-ended', m.over);
             if (m.over) {
                 var until = el.getAttribute('datetime');
                 if (ended.get(el) !== until) { ended.set(el, until); done.push(el); }
@@ -14647,7 +14701,7 @@ window.sednaUi = window.sednaUi || {};
 
     function watch() {
         update();
-        var names = ['datetime', 'data-relative', 'data-countdown', 'lang'];
+        var names = ['datetime', 'data-relative', 'data-countdown', 'data-over', 'lang'];
         for (var i = 0; i < UNITS.length; i++) {
             names.push('data-' + UNITS[i].name);
             for (var c = 0; c < CATEGORIES.length; c++) names.push('data-' + UNITS[i].name + '-' + CATEGORIES[c]);

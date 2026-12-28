@@ -13,7 +13,7 @@
            <li data-edge data-source="api" data-target="db" data-label="reads">Orders API reads the orders database</li>
          </ul>
          <div class="graph-canvas"></div>
-         <div class="graph-tools" role="toolbar" aria-label="View"> … buttons … </div>
+         <div class="stage-tools" role="toolbar" aria-label="View"> … buttons … </div>
          <canvas class="graph-minimap" data-graph-minimap aria-hidden="true"></canvas>
          <div class="graph-wait skeleton"></div>
          <div class="graph-empty empty-state"> … </div>
@@ -107,46 +107,6 @@
     border: 0;
 }
 
-/* ── The toolbar on the canvas ─────────────────────────────────────────────────
-   Zoom, fit, arrange, full screen: `.btn .btn--ghost .btn--sm .btn--icon` buttons with a
-   `data-graph-action` each, and a `data-tip` for their name. Top right by default;
-   `--start` puts it top left, `--bottom` along the bottom, `--stack` in a column. */
-.graph-tools {
-    position: absolute;
-    inset-block-start: var(--space-4);
-    inset-inline-end: var(--space-4);
-    z-index: 2;
-    display: flex;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-surface);
-    box-shadow: var(--shadow-float);
-}
-.graph-tools--start { inset-inline-end: auto; inset-inline-start: var(--space-4); }
-.graph-tools--bottom { inset-block-start: auto; inset-block-end: var(--space-4); }
-.graph-tools--stack { flex-direction: column; }
-/* A divider between groups of tools. */
-.graph-tools-sep {
-    align-self: stretch;
-    width: 1px;
-    margin: var(--space-1) var(--space-1);
-    background: var(--border);
-}
-.graph-tools--stack .graph-tools-sep { width: auto; height: 1px; }
-/* A zoom slider among the tools — `<input class="form-range form-range--sm" type="range"
-   data-graph-option="zoom">` — has a width of its own rather than the row's. */
-.graph-tools > .form-range {
-    inline-size: 7rem;
-    align-self: center;
-    margin-inline: var(--space-2);
-}
-/* In a column of tools it stands on end, zoomed in at the top whatever the page's direction. */
-.graph-tools--stack > .form-range {
-    writing-mode: vertical-lr;
-    direction: rtl;
-}
 /* One icon for each state of a toggle — the script flips aria-pressed and this shows
    the matching one, so the button is never rewritten. */
 .btn[aria-pressed="true"] > .graph-when-off,
@@ -451,7 +411,7 @@
     overflow: auto;
 }
 .graph[data-surface-fallback] .graph-canvas,
-.graph[data-surface-fallback] .graph-tools,
+.graph[data-surface-fallback] .stage-tools,
 .graph[data-surface-fallback] .graph-minimap { display: none; }
 .graph[data-surface-fallback] .graph-data {
     position: static;
@@ -479,7 +439,7 @@
     }
     .graph-canvas,
     .graph-wait,
-    .graph-tools,
+    .graph > .stage-tools,
     .graph-minimap { display: none; }
     .graph-data {
         position: static;
@@ -498,7 +458,6 @@
 
 /* On paper the drawing is the point: the controls laid over it are left behind. */
 @media print {
-    .graph-tools,
     .graph-minimap,
     .graph-tip,
     .graph-menu,

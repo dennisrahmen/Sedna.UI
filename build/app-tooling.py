@@ -147,6 +147,8 @@ def skill(doc_path):
 
 
 def main(argv):
+    # The same bytes on every system: Windows would write its own line ends and code page.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if len(argv) == 5 and argv[0] == "stylelint":
         sys.stdout.write(stylelint(*argv[1:]))
     elif len(argv) == 2 and argv[0] == "skill":

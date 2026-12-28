@@ -429,5 +429,16 @@
     ],
     "how": "A .code-block around a pre, a .code-block-copy button with data-copy-target, and a .code-block-head naming the file when there is one. The outcome is announced through a status region named by data-copy-live on the button. A long block is --clamped with a button that shows the rest; several files are tabs in a card.",
     "avoid": "Wrapping long lines: the block scrolls sideways so a command copies, and reads, exactly as it runs."
+  },
+  {
+    "id": "work-on-a-canvas",
+    "goal": "Let the user work on a map, a canvas or a 3D model with the controls lying on it",
+    "phrases": [ "tools on a canvas", "map controls", "3d viewer", "canvas toolbar", "bottom sheet without a dialog", "non-modal bottom sheet" ],
+    "answer": [
+      { "page": "/stage#tools-and-a-sheet", "role": "primary" },
+      { "page": "/hover-hints", "role": "part" }
+    ],
+    "how": "A .stage-area holds the canvas as its first child, a .stage-tools with the few actions used all the time, and a .stage-sheet for the rest. The sheet is a details element, so it folds away and never blocks the stage.",
+    "avoid": "Opening the settings in a modal sheet, which covers the thing whose change the reader wants to see."
   }
 ]

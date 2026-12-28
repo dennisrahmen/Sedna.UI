@@ -73,6 +73,9 @@ def strip_js(text: str) -> str:
 def main() -> None:
     if len(sys.argv) != 2 or sys.argv[1] not in ("css", "js"):
         raise SystemExit("usage: strip-comments.py css|js < in > out")
+    # The same bytes on every system: Windows would write its own line ends and code page.
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     text = sys.stdin.read()
     sys.stdout.write(strip_css(text) if sys.argv[1] == "css" else strip_js(text))
 

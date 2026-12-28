@@ -1,0 +1,12 @@
+{
+  "release": "0.45.0",
+  "from": "0.44.0",
+  "about": "The graph's toolbar lies on any stage, a map, a canvas or a 3D model, and is named after that.",
+  "changes": [
+    { "kind": "class", "old": "graph-tools", "new": ["stage-tools"] },
+    { "kind": "class", "old": "graph-tools--start", "new": ["stage-tools--start"] },
+    { "kind": "class", "old": "graph-tools--bottom", "new": ["stage-tools--bottom"] },
+    { "kind": "class", "old": "graph-tools--stack", "new": ["stage-tools--stack"] },
+    { "kind": "class", "old": "graph-tools-sep", "new": ["stage-tools-sep"] }
+  ]
+}

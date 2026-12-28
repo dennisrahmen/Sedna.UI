@@ -391,7 +391,7 @@ public class GraphControlTests : GraphTestBase
     // ── Actions ───────────────────────────────────────────────────────────────
 
     private const string Tools = """
-        <div class="graph-tools" role="toolbar" aria-label="View">
+        <div class="stage-tools" role="toolbar" aria-label="View">
           <button type="button" data-graph-action="zoom-in" id="zoom-in" aria-label="Zoom in"></button>
           <button type="button" data-graph-action="zoom-out" id="zoom-out" aria-label="Zoom out"></button>
           <button type="button" data-graph-action="fit" id="fit" aria-label="Fit"></button>
@@ -405,7 +405,7 @@ public class GraphControlTests : GraphTestBase
         """;
 
     private const string ZoomControls = """
-        <div class="graph-tools" role="toolbar" aria-label="Zoom">
+        <div class="stage-tools" role="toolbar" aria-label="Zoom">
           <button type="button" data-graph-action="zoom-in" id="zoom-in" aria-label="Zoom in"></button>
           <input class="form-range form-range--sm" type="range" data-graph-option="zoom" id="zoom" aria-label="Zoom" />
         </div>
@@ -484,7 +484,7 @@ public class GraphControlTests : GraphTestBase
     public async Task A_zoom_slider_keeps_the_range_the_app_gave_it_and_counts_the_drawings_own_zoom_at_any_scale()
     {
         var page = await OpenGraph(Graph(inside: Services + """
-            <div class="graph-tools"><input type="range" min="25" max="300" data-graph-option="zoom" id="zoom" aria-label="Zoom" /></div>
+            <div class="stage-tools"><input type="range" min="25" max="300" data-graph-option="zoom" id="zoom" aria-label="Zoom" /></div>
             """, attrs: "data-graph-eager data-graph-scale=\"2\""));
         await Ready(page);
         Assert.Equal("25", await page.Locator("#zoom").GetAttributeAsync("min"));
@@ -787,7 +787,7 @@ public class GraphControlTests : GraphTestBase
                 <button type="button" data-graph-action="zoom-in" id="by-frame">In, by frame</button>
                 <span data-graph-for="b"><button type="button" data-graph-action="zoom-in" id="named-in-frame">In, named</button></span>
               </div>
-              {Graph(id: "a", inside: Services + """<div class="graph-tools"><button type="button" data-graph-action="zoom-in" id="inside">In, inside</button></div>""")}
+              {Graph(id: "a", inside: Services + """<div class="stage-tools"><button type="button" data-graph-action="zoom-in" id="inside">In, inside</button></div>""")}
             </div>
             <div class="toolbar" data-graph-for="b"><div><button type="button" data-graph-action="zoom-in" id="by-name">In, by name</button></div></div>
             {Graph(id: "b")}
