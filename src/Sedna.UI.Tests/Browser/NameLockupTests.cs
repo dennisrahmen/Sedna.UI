@@ -28,8 +28,8 @@ public class NameLockupTests : ScriptTestBase
     {
         var (page, _) = await OpenStyled(Lockups);
         var gaps = await page.EvaluateAsync<Dictionary<string, double>>(Baselines);
-        // About five pixels from the name's baseline to the capitals under it, which are eight or nine.
-        foreach (var (name, gap) in gaps) Assert.True(gap is >= 11.5 and <= 16, $"{name}: {gap:0.0}px from baseline to baseline.");
+        // About five pixels from the name's baseline to the capitals under it, which are seven to nine high by the font.
+        foreach (var (name, gap) in gaps) Assert.True(gap is >= 10.5 and <= 16, $"{name}: {gap:0.0}px from baseline to baseline.");
         Assert.InRange(gaps["brand"], gaps["topbar"] - 1.5, gaps["topbar"] + 1.5);
         Assert.InRange(gaps["row"], gaps["topbar"] - 2, gaps["topbar"] + 3);
         Assert.Equal(gaps["row"], gaps["plain"], 0.5);

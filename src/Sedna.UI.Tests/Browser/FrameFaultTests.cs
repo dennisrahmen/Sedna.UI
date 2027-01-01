@@ -39,7 +39,8 @@ public class FrameFaultTests : ScriptTestBase
     {
         var (page, _) = await OpenStyled(markup.Replace("{0}", "<div id='fill' style='height:100px; flex:none'>Short</div>", StringComparison.Ordinal));
         if (reduced) await page.EmulateMediaAsync(new() { ReducedMotion = Microsoft.Playwright.ReducedMotion.Reduce });
-        var (id, pseudo) = over ? ("holder", "::after") : ("box", (string?)null);
+        var id = over ? "holder" : "box";
+        var pseudo = over ? "::after" : null;
         async Task Is(bool top, bool bottom)
         {
             await Js.ScrollAtRest(page, "#box");

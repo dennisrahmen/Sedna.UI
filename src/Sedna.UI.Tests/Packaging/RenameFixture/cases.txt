@@ -335,6 +335,8 @@ file: page.razor
     [Inject] private ISednaGraphs SednaGraphs { get; set; } = null!;
     private Task Fit() => SednaGraphs.FitAsync("g");
 }
+--- by hand
+FitAsync
 
 ==== A type that went
 file: Links.cs

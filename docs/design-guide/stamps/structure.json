@@ -19,7 +19,7 @@
     "src/Sedna.UI.Catalogue/Examples/Card/GuardedTall.razor": "cecec2db9c9a49cd",
     "src/Sedna.UI.Catalogue/Examples/Card/HeadBody.razor": "26886ea9cde966cb",
     "src/Sedna.UI.Catalogue/Examples/Card/HeadFilter.razor": "49da79c0bdbaaec1",
-    "src/Sedna.UI.Catalogue/Examples/Card/HeadPlain.razor": "ed094a7bcfb28729",
+    "src/Sedna.UI.Catalogue/Examples/Card/HeadPlain.razor": "b7d683702234c21e",
     "src/Sedna.UI.Catalogue/Examples/Card/KeyValueRows.razor": "f66691a296c846ac",
     "src/Sedna.UI.Catalogue/Examples/Card/Link.razor": "94059e80fd3e95a0",
     "src/Sedna.UI.Catalogue/Examples/Card/LinkGrid.razor": "b7f4a5afba19ee1f",
@@ -90,7 +90,7 @@
     "src/Sedna.UI/js-parts/40-scroll-to.js": "d676b559f61ab717"
   },
   "/list": {
-    "src/Sedna.UI.Catalogue/Components/Pages/List.razor": "9044d6ee70a44e50",
+    "src/Sedna.UI.Catalogue/Components/Pages/List.razor": "5afd38b5d5f4ea61",
     "src/Sedna.UI.Catalogue/Examples/Interop/GroupFoldFromCsharp.razor": "7685d0d35c09f766",
     "src/Sedna.UI.Catalogue/Examples/Interop/ListStagger.razor": "76d9a8f6818ba722",
     "src/Sedna.UI.Catalogue/Examples/List/Cards.razor": "f68c723d3bc8d1b5",
@@ -100,7 +100,7 @@
     "src/Sedna.UI.Catalogue/Examples/List/List.razor": "6553fe198878445c",
     "src/Sedna.UI.Catalogue/Examples/List/Long.razor": "31d4daa43d0e920a",
     "src/Sedna.UI.Catalogue/Examples/List/RowActions.razor": "cad3099fa3cab830",
-    "src/Sedna.UI.Catalogue/Examples/List/Stack.razor": "755c0fd3dc320bd9",
+    "src/Sedna.UI.Catalogue/Examples/List/Stack.razor": "11985bc0938c8bec",
     "src/Sedna.UI.Catalogue/Examples/List/StickyGroups.razor": "058618f66b994ca9",
     "src/Sedna.UI.Catalogue/Examples/List/StickyGroupsFold.razor": "96e826feffd60946",
     "src/Sedna.UI.Catalogue/Examples/List/StickyGroupsRule.razor": "5812c85d841c7924",
