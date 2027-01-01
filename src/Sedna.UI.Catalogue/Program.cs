@@ -322,6 +322,11 @@ app.MapMcp("/mcp")
 app.MapGet("/sitemap.xml", () => Results.Text(SiteMeta.SitemapXml(), "application/xml"));
 app.MapGet("/robots.txt", () => Results.Text(SiteMeta.RobotsTxt(), "text/plain"));
 
+// How the OpenAI plugin directory checks that whoever submits the MCP server runs this domain: the
+// token it hands out, and nothing else in the answer. A deployment that sets none has no such address.
+app.MapGet("/.well-known/openai-apps-challenge", (IConfiguration configuration) =>
+    configuration["OpenAI:AppsChallenge"]?.Trim() is { Length: > 0 } token ? Results.Text(token, "text/plain") : Results.NotFound());
+
 // What the topbar search finds, fetched by the first search on a page.
 app.MapGet(SearchIndexFile.Path, (HttpContext context, SearchIndexFile index) => index.Answer(context));
 

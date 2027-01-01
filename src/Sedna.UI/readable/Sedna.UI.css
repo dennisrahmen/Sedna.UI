@@ -140,6 +140,7 @@
      72-print.css
      80-utilities.css
      81-hidden-states.css
+     83-edge-rings.css
      90-density.css
      95-reduced-motion.css
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -1230,8 +1231,9 @@
     --scrollbar-width: auto;
 
     /* ── Topbar ───────────────────────────────────────────────────────────── */
-    /* The header's height, and the sidebar's brand and area title, which line up with it. */
-    --topbar-height:   2.75rem;
+    /* The header's height, and the sidebar's brand and area title, which line up with it.
+       Never lower than a control and a little room, so a control set taller still fits. */
+    --topbar-height:   max(2.75rem, calc(var(--control-height) + var(--space-2)));
     /* The gap between the header and a panel that opens from it — the user menu, the app
        switcher — and, for a panel at the trailing end, between the panel and the window's
        edge. One value for both, so the panel floats level whatever the header's height. */
@@ -1400,6 +1402,7 @@
     --radius-panel:   8px;   /* the modal — the largest surface */
     --radius-small:   3px;   /* inline code, the checkbox */
     --radius-pill:    999px; /* badges, count pills, the progress track, the switch */
+    --nav-radius:     0px;   /* a link and a group's heading in the navigation. Rounded, the bar of the current one is a short one with round ends, set in from the corners */
 
     /* ── The cap line ───────────────────────────────────────────────────────
        What a line of text gives back above its capitals and below its baseline once
@@ -1589,7 +1592,9 @@
    gets `--radius-small`. `--radius-inner` is worked out on every element from its own inputs, and a part
    reads it as its `border-radius`. A part that draws a corner inside itself — a pseudo-element, a file
    input's button — has a second pair, `--inside-radius` and `--inside-gap`, and reads `--radius-inside`,
-   so one element can be both a part of its parent and a parent of its own. Not tokens: an app does not set
+   so one element can be both a part of its parent and a parent of its own. `--radius-edge` and
+   `--radius-panel-edge` are the corner one border inside a surface and a panel that cut what they hold:
+   a focus ring at such a corner takes it (83-edge-rings.css). Not tokens: an app does not set
    them; to change how round a part is, change the radius token of the parent it follows. */
 @property --outer-radius {
     syntax: '*';
@@ -1610,6 +1615,8 @@
 * {
     --radius-inner: max(0px, calc(var(--outer-radius, var(--radius-small)) - var(--nest-gap, 0px)));
     --radius-inside: max(0px, calc(var(--inside-radius, var(--radius-small)) - var(--inside-gap, 0px)));
+    --radius-edge: max(0px, calc(var(--radius-surface) - 1px));
+    --radius-panel-edge: max(0px, calc(var(--radius-panel) - 1px));
 }
 }
 
@@ -2795,9 +2802,23 @@ dialog:focus-visible,
 .bare-brand  { display: flex; align-items: center; gap: var(--space-5); padding: 0 var(--space-7); font-size: var(--text-6); }
 /* As `.brand`: a wordmark that links home is told from text by its place, not by a line under it. */
 .bare-brand:hover { text-decoration: none; }
-/* The brand gives way first on a narrow header: its name ends in an ellipsis, not under the next control. */
-.bare-brand { min-width: 0; }
-.bare-brand > span:not(.brand-logo) { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+/* On a narrow header the name takes a second line and ends in an ellipsis after that, so it stays
+   readable. On a phone it takes at most --bare-brand-max of the window, which leaves the controls theirs. */
+.bare-brand { --bare-brand-max: none; min-width: 0; }
+.bare-brand > span:not(.brand-logo) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    min-width: 0;
+    max-inline-size: var(--bare-brand-max);
+    overflow: hidden;
+    overflow-wrap: break-word;
+    line-height: round(1.2em, 2px);
+}
+@media (max-width: 35rem) {
+    .bare-brand { --bare-brand-max: 45vw; }
+}
 .bare-brand .brand-logo { width: 28px; height: 28px; border-radius: var(--radius-surface); flex-shrink: 0; }
 
 /* The word beside this component's icon is a <span> of its own and the component is a flex row, so the word is a flex item and a
@@ -2877,8 +2898,14 @@ dialog:focus-visible,
    The pair here is the one `.avatar` already uses. An image that is not square is
    cropped rather than squashed, so supply a square asset. */
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
-/* Without a picture the tile is the brand's colour. */
-.brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
+/* Without a picture the tile is the brand's colour, and a glyph or a letter in it stands in the middle. */
+.brand-logo:not(:has(> :is(img, svg))) {
+    display: grid;
+    place-items: center;
+    background: var(--brand-solid);
+    color: var(--on-solid);
+    font-size: var(--text-7);
+}
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one
@@ -2889,8 +2916,9 @@ dialog:focus-visible,
    in a row. Without the padding the box is the line and the ascenders and descenders are cut at a large root. */
 .brand-text > strong { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .brand-sub {
+    margin-block-start: -1px;
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
-    text-transform: uppercase; letter-spacing: var(--label-tracking); margin-top: var(--space-1);
+    text-transform: uppercase; letter-spacing: var(--label-tracking);
     /* Its own line, not the name's: `.brand-text` hands its down as a length. */
     line-height: round(1.2em, 2px);
 }
@@ -2938,6 +2966,7 @@ dialog:focus-visible,
     padding-inline-start: var(--nav-indent);
     color: var(--sidebar-fg);
     font-size: var(--text-4);
+    border-radius: var(--nav-radius);
     transition: var(--fade);
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }
@@ -3237,11 +3266,16 @@ a.topbar-version--pre:hover {
    widget's avatar, with the two reading as one object.
 
    Margin rather than `gap` on .topbar: a gap would also prise the icon buttons
-   apart, and their dividers are meant to touch. */
+   apart, and their dividers are meant to touch. --topbar-item-gap is that margin: it is less on a
+   phone, where the room is the items' own. */
+.topbar { --topbar-item-gap: var(--space-6); }
+@media (max-width: 35rem) {
+    .topbar { --topbar-item-gap: var(--space-2); }
+}
 .topbar > .health-badge,
 .topbar > .stale,
 .topbar > .topbar-version,
-.topbar > .btn { align-self: center; margin-inline: var(--space-6); }
+.topbar > .btn { align-self: center; margin-inline: var(--topbar-item-gap); }
 
 /* ── The end of the bar stays on screen ─────────────────────────────────────
    However much an app puts in its header, the user widget and the leading button stay
@@ -3256,11 +3290,17 @@ a.topbar-version--pre:hover {
    the middle before a button loses a pixel. On a phone, put what the bar can lose in
    `.topbar-wide` (19-frame-responsive.css), which goes under 560px; this is the floor
    under that, not a layout to design for. */
-.topbar > .user-widget,
 .topbar > .topbar-btn--start { flex-shrink: 0; }
+/* The widget's second line is the longest string in the header and the least load-bearing, so it is
+   the first thing to go: it ends in an ellipsis, down to the width of the name (15-frame-user-widget.css),
+   before anything else gives way. */
+.topbar > .user-widget { flex-shrink: 1000000000; min-width: min-content; }
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; min-width: 0; }
+/* The app's name goes as late as the controls, and never under its longest word: it takes a second
+   line first (10-frame-shell.css). */
+.topbar > .bare-brand { flex-shrink: 1; min-width: min-content; }
 /* A `.btn` straight in the bar is a control of the app's, so it goes as late as the bar's own. */
 .topbar > .btn { flex-shrink: 1; min-width: 1.5rem; }
 .topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: max(24px, 1em + 2px); }
@@ -3438,7 +3478,21 @@ a.topbar-version--pre:hover {
 .user-trigger:focus-visible { outline-offset: var(--focus-ring-inset); }
 .user-info  { display: flex; flex-direction: column; align-items: flex-start; }
 .user-name  { font-size: var(--text-4); font-weight: 500; line-height: round(1.2em, 2px); }
-.user-email { font-size: var(--text-2); color: var(--topbar-muted); line-height: round(1.2em, 2px); }
+/* One line, cut short where the header has no room for it. It may break anywhere, so the widget's
+   least width is the name's and never the address's. */
+.user-email {
+    margin-block: -2px -0.15em;
+    padding-block-end: 0.15em; /* the tail of a g, which the line is too short for and would cut */
+    font-size: var(--text-2); color: var(--topbar-muted); line-height: round(1.2em, 2px);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: start;
+}
 .user-avatar {
     width: 1.75rem; height: 1.75rem; border-radius: 50%; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
@@ -3731,54 +3785,75 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 }
 .back-link:hover { color: var(--fg); }
 
-/* Soft top/bottom scroll shadows so the scroll edge fades instead of cutting
-   hard. The two solid cover gradients (background-attachment: local) ride the
-   content and hide the shadow at the very top/bottom; the two edge shadows
-   (attachment: scroll) are pinned to the box and only show when there IS more
-   content that way. They run the full width of the box and fade out across their
-   height: a radial one was a smudge in the middle of the edge, which on a narrow
-   panel read as a shadow cast by something inside it. --scroll-bg MUST match the surface the scroller sits on, or
-   the cover itself reads as a permanent dark band.
+/* ── Scroll shadows ─────────────────────────────────────────────────────────
+   A shadow at the top edge while something is scrolled away above it, and one at the
+   bottom while more follows. Two numbers say how far each reaches, and the position of
+   the scroller sets both: --scroll-edge-start goes from 0 to 1 over the first pixels, and
+   --scroll-edge-end from 1 to 0 over the last. A box that does not overflow has no scroll
+   timeline, so both stay 0 and nothing is drawn; at the very end nothing is left of the
+   bottom one. Nothing is painted in the colour of a surface, so the shadows are right on
+   whatever the scroller stands on.
 
-   It reads --surface-here, which every surface the library paints declares once
-   (a card, a modal, a drawer, a menu, a popover, a toast). A scroller inside any
-   of them is therefore right without being named here, and the fallback is the
-   page. Only a scroller that can appear WITHOUT its surface names one below. */
+   They run the full width of the box and fade out across their height: a radial one was
+   a smudge in the middle of the edge, which on a narrow panel read as a shadow cast by
+   something inside it.
+
+   OVER THE CONTENT where the frame knows the scroller's holder: the page in `.content` or
+   `.bare-layout`, and the body of a `.modal` or a `.drawer`. What they hold is opaque as a
+   rule, a card or a table, and would cover a background. The holder's ::after lies over
+   the scroller, anchored to its box, and takes no pointer. At z-index 1 and last in the
+   holder, it is over what scrolls and under what sticks at an edge, which is 2 or 3.
+
+   AS THE SCROLLER'S OWN BACKGROUND everywhere else: a `.sedna-scroll` stands in any
+   element, next to another one, and its holder is the app's.
+
+   The two properties are not inherited, so a scroll restyles the one box and nothing in it. */
+@property --scroll-edge-start { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --scroll-edge-end { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes sedna-scroll-edge-start { from { --scroll-edge-start: 0; } to { --scroll-edge-start: 1; } }
+@keyframes sedna-scroll-edge-end { from { --scroll-edge-end: 1; } to { --scroll-edge-end: 0; } }
+
 .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list,
-.modal-body, .deck-body {
-    --scroll-bg: var(--surface-here, var(--bg));
-    --shade-here: var(--scroll-shade);
+.modal-body, .deck-body,
+.content::after, .bare-layout::after, .modal::after, .drawer::after {
     background:
-        linear-gradient(var(--scroll-bg) 30%, transparent) center top,
-        linear-gradient(transparent, var(--scroll-bg) 70%) center bottom,
-        linear-gradient(to bottom, var(--shade-here), transparent) center top,
-        linear-gradient(to top, var(--shade-here), transparent) center bottom;
+        linear-gradient(to bottom, var(--scroll-shade), transparent) center top,
+        linear-gradient(to top, var(--scroll-shade), transparent) center bottom;
     background-repeat: no-repeat;
-    background-size: 100% 26px, 100% 26px, 100% 10px, 100% 10px;
-    background-attachment: local, local, scroll, scroll;
+    background-size: 100% calc(10px * var(--scroll-edge-start)), 100% calc(10px * var(--scroll-edge-end));
+    animation: sedna-scroll-edge-start linear both, sedna-scroll-edge-end linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range: 0 1.625rem, calc(100% - 1.625rem) 100%;
 }
-/* The page keeps room for a scrollbar whether or not it scrolls, and the covers ride the content,
-   which ends where that room begins: on a page that fits, both shadows showed in the empty strip.
-   So the page has its shadows only while it overflows. A scroller that fits has no scroll timeline,
-   and its animation then does nothing (22-scroll-timeline.js does the same for WebKit). */
-.page {
-    --shade-here: transparent;
-    animation: sedna-page-shade linear both;
-    animation-timeline: scroll(self);
+
+/* The holder draws it: the scroller gives its box and its position by name, and the holder
+   keeps the names to itself, so a dialog inside a page has its own. */
+.content, .bare-layout, .modal, .drawer { timeline-scope: --sedna-scroll-edge; anchor-scope: --sedna-scroll-edge; }
+.content, .bare-layout, .modal:not(dialog) { position: relative; }
+:is(.content, .bare-layout) > .page, .modal .modal-body, .drawer .drawer-body {
+    scroll-timeline: --sedna-scroll-edge;
+    anchor-name: --sedna-scroll-edge;
+    background: none;
+    animation: none;
 }
-@keyframes sedna-page-shade {
-    from, to { --shade-here: var(--scroll-shade); }
+.content::after, .bare-layout::after, .modal::after, .drawer::after {
+    content: '';
+    position: absolute;
+    position-anchor: --sedna-scroll-edge;
+    inset: anchor(inside);
+    z-index: 1;
+    pointer-events: none;
+    animation-timeline: --sedna-scroll-edge, --sedna-scroll-edge;
 }
-/* The command list and the nav scroller are the two that stand on a surface their
-   own markup need not contain — a palette rendered inline rather than as a
-   <dialog>, a <nav> outside a .sidebar. Both state the surface they belong to.
-   A modal body and a deck body are named above rather than left to `.sedna-scroll`
-   because both scroll by construction: the panel is capped at the viewport, so the
-   body is the part that gives way and it must say so at its edge. */
+/* 22-scroll-timeline.js writes this for one style recalculation, to start them again. */
+[data-sedna-retime]::after { animation: none; }
+
+/* The command list stands on a surface its own markup need not contain — a palette rendered
+   inline rather than as a <dialog> — and so do a drawer's body and a combo's list. A nav's
+   scroller takes the surface round it: the sidebar's, or a drawer's where it stands in one. */
 .drawer-body,
 .palette-list,
 .form-combo-list { --surface-here: var(--bg-elevated); --muted-here: var(--muted); }
-.nav-scroll { --surface-here: var(--sidebar-bg); --muted-here: var(--sidebar-muted); }
 }
 
 /* ── 17-frame-hover-hints.css → @layer sedna.frame ──────────────────────────────────────────────── */
@@ -4263,7 +4338,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 }
 @media (max-width: 56.25rem) {
     .layout--responsive:not(.layout--compact-at-sm, .layout--compact-at-lg) { --sedna-rail: forced; }
-    .topbar--responsive .user-email { display: none; }
 }
 @media (max-width: 75rem) {
     .layout--responsive.layout--compact-at-lg { --sedna-rail: forced; }
@@ -4320,14 +4394,6 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     .layout--responsive .sidebar .nav-group .nav-link { padding-inline-start: 0; }
     .layout--responsive .sidebar.sidebar--areas > .nav { display: none; }
 
-    /* The user widget's second line is the first thing to go: it is the longest
-       string in the header and the least load-bearing.
-
-       `.topbar--responsive` reaches the same rules without a `.layout` around it, for
-       a header in `.bare-layout`, in `.auth-layout`, or on its own. Same opt-in, same
-       specificity — a topbar's own narrow behaviour must not depend on which shell it
-       happens to be inside. */
-    .layout--responsive .user-email { display: none; }
     .layout--responsive .topbar-btn--rail { display: none; }
 }
 
@@ -4597,6 +4663,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     font-size: var(--text-4);
     cursor: pointer;
     list-style: none;
+    border-radius: var(--nav-radius);
     -webkit-user-select: none;
     user-select: none;
 }
@@ -5177,6 +5244,9 @@ html {
     --surface-here: var(--bottombar-surface);
     --muted-here: var(--bottombar-muted);
     color: var(--bottombar-fg);
+    /* Over the page's own positioned rows, so its shadow falls on them, and under the topbar. */
+    position: relative;
+    z-index: 3;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -5620,11 +5690,8 @@ a.card.card--fill { display: flex; }
    The 1px is the border under the head. */
 .card-head {
     --card-head-control: var(--control-height-sm);
-    /* Without its line a head is the first line of the card's text: `--card-head-line: 0px`, on the
-       card or for the whole app, also takes the padding under the title and the room kept for a
-       control. A thousandth of a line is a line, so a factor stands in for the question. */
-    --card-head-pad-end: min(var(--card-pad-block), calc(var(--card-head-line) * 1000));
-    --card-head-floor: min(var(--card-head-control), calc(var(--card-head-line) * 1000));
+    --card-head-pad-end: var(--card-pad-block);
+    --card-head-floor: var(--card-head-control);
     min-block-size: calc(var(--card-pad-block) + var(--card-head-pad-end) + var(--card-head-floor) + var(--card-head-line));
     display: flex;
     /* A trailing action too wide to share the line goes under the title, rather than
@@ -5636,6 +5703,15 @@ a.card.card--fill { display: flex; }
     padding: var(--card-pad-block) var(--card-pad-inline) var(--card-head-pad-end);
     border-bottom: var(--card-head-line) solid var(--border);
     background: var(--card-head-bg);
+}
+/* Without its line — `--card-head-line: 0px`, on the card or for the whole app — a head over text is that
+   text's first line: it gives up the padding under the title and the room kept for a control, since the
+   body brings padding of its own. Over anything that reaches the card's edges, a table or a list, the
+   title keeps the same room below it as above, or it would sit on the table's head. A thousandth of a
+   line is a line, so a factor stands in for the question. */
+.card-head:where(.card:not(.card--folded) > *):where(:has(+ :is(.card-body:not(.card-body--flush), .toolbar))) {
+    --card-head-pad-end: min(var(--card-pad-block), calc(var(--card-head-line) * 1000));
+    --card-head-floor: min(var(--card-head-control), calc(var(--card-head-line) * 1000));
 }
 /* In a panel grid the grips come and go, and no head may grow with them. */
 .panel-grid .card-head { --card-head-floor: var(--card-head-control); }
@@ -5740,7 +5816,9 @@ a.card.card--fill { display: flex; }
 .card-resize:hover::before,
 .card-resize:focus-visible::before,
 .card-resize[data-resizing]::before { opacity: 1; background: var(--selected); }
-.card-resize:focus-visible { outline-offset: var(--focus-ring-inset); border-radius: var(--radius-small); }
+/* The ring is round the bar, not the grip: the grip reaches the card's corners, which would cut it. */
+.card-resize:focus-visible { outline: none; }
+.card-resize:focus-visible::before { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 1px; }
 /* A finger has no hover to show the bar and needs more than a hairline of edge to land on:
    the bar stays drawn, and each grip is as thick as a touch target, over the card's edge. */
 @media (hover: none) {
@@ -6570,6 +6648,9 @@ button.badge-more:hover { background: var(--badge-bg); color: var(--fg); }
    (`--row-first-cell`) so that the row is, and the row's other controls stand above the link. A pinned cell is always its
    own box, so in a `.table--pin-start` table the link covers the cell it is in. */
 .tr-title { display: inline-block; color: var(--accent-text); font-weight: 500; }
+/* With a line under it the two are one block, as in a list row. */
+.tr-title:has(+ .list-sub) { display: block; inline-size: fit-content; line-height: round(1.2em, 2px); }
+.tr-title + .list-sub { margin-block-start: -1px; }
 .tr-title:is(:hover, :focus-visible) { text-decoration: underline; }
 .tr-clickable:has(.tr-title) { position: relative; --row-first-cell: static; }
 .table:not(.table--pin-start) .tr-clickable:has(.tr-title) { --row-control-layer: 1; }
@@ -7435,9 +7516,11 @@ dialog.modal[data-movable] .modal-header > h4, dialog.modal[data-movable] .modal
    A document that scrolls shows a classic scrollbar's width again when it is hidden, so a flowing
    page widens by it while a modal is open; no gutter is kept, because an app shell never scrolls
    the document and would be narrowed by it every time. Overlay scrollbars (macOS, phones) have no
-   width and are unaffected. On <body>, whose overflow the viewport takes while <html> has none
-   of its own: an app that sets `overflow` on <html> says this there too. */
-body:has(dialog:modal) { overflow: hidden; }
+   width and are unaffected. On <html>, whose overflow the viewport takes. <body> clips what is wider
+   than it, or a page wider than a phone's screen widens the viewport, and the dialog with it. Sideways
+   only: clipped in both directions it is one window high, and a page that scrolls goes to its top. */
+html:has(dialog:modal) { overflow: hidden; }
+body:has(dialog:modal) { overflow-x: clip; min-width: 0; }
 dialog:modal { overscroll-behavior: contain; }
 dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
 :is(.modal-body, .drawer-body, .palette-list) { overscroll-behavior: contain; }
@@ -7805,7 +7888,7 @@ button.deck-dot[aria-current]:not([aria-current="false"]):hover { background: va
 .toast-body:not(:has(> strong)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .toast-close {
     flex-shrink: 0;
-    background: none; border: none; padding: 0;
+    background: none; border: none; border-radius: var(--radius-small); padding: 0;
     color: var(--muted); font-size: var(--text-6); cursor: pointer;
     line-height: 1;
 }
@@ -9158,8 +9241,10 @@ button.deck-dot[aria-current]:not([aria-current="false"]):hover { background: va
 }
 /* A growing source has no grip, as a growing text area has none. */
 .md-editor .md-input.form-input--grow { resize: none; }
-/* The editor's frame clips what is drawn past its edge, so the field rings inside it. */
+/* The editor's frame clips what is drawn past its edge, so the field rings inside it, with the frame's corners. */
 .md-editor .md-input:focus { outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: var(--focus-ring-inset); }
+.md-editor:not([data-md-fullscreen]) .md-input:not(:has(~ :not(.md-preview, [hidden], input))):focus { border-end-start-radius: var(--radius-panel-edge); }
+.md-editor:not([data-md-fullscreen], [data-md-view="split"]) .md-input:not(:has(~ :not(.md-preview, [hidden], input))):focus { border-end-end-radius: var(--radius-panel-edge); }
 .md-editor .md-preview {
     display: none; box-sizing: border-box;
     padding: var(--space-6) var(--space-7); min-height: 8.75rem;
@@ -10427,7 +10512,7 @@ fieldset.form-field > legend {
     background: none;
 }
 .input-group .form-input:focus,
-.input-group .form-select:focus { box-shadow: none; }
+.input-group .form-select:focus { outline: none; }
 /* A group whose every field is disabled looks it, as a field on its own does. */
 .input-group:has(> :is(.form-input, .form-select):disabled):not(:has(> :is(.form-input, .form-select):enabled)) {
     background: var(--disabled-bg);
@@ -10462,9 +10547,10 @@ fieldset.form-field > legend {
 .input-group .btn {
     min-height: 0;             /* the group holds the height — see above */
     border: none;
-    border-radius: 0;
     background: var(--surface-strong);
 }
+/* Square between its neighbours; the one at an end follows the group's corner, as the rules above say. */
+.input-group :where(.btn) { border-radius: 0; }
 .input-group .btn:hover { background: var(--bg-hover); }
 .input-group .btn:not(:first-child) { border-inline-start: 1px solid var(--border); }
 .input-group .btn:not(:last-child)  { border-inline-end:   1px solid var(--border); }
@@ -12705,11 +12791,15 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
 /* A richer row — a model in a model picker: a leading icon, a short note on a line
    of its own under the name, and a shortcut at the end. */
 .form-combo-option > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-6); }
+/* The name and the note under it are one block. */
+.form-combo-option-text:has(> .form-combo-option-note) { line-height: round(1.2em, 2px); }
 .form-combo-option-note {
     display: block;
+    margin-block-start: -1px;
     overflow-x: clip;
     color: var(--muted);
     font-size: var(--text-2);
+    line-height: round(1.2em, 2px);
     text-overflow: ellipsis;
     min-width: 0;
 }
@@ -13069,7 +13159,7 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-4) var(--space-5);
-    border-radius: var(--radius-small);
+    border-radius: var(--radius-inner);
     color: var(--fg);
     font-size: var(--text-4);
     cursor: pointer;
@@ -13257,6 +13347,12 @@ a.file-item:hover { border-color: var(--border-strong); text-decoration: none; }
 .form-select[size]:not([size="1"]) option:has(.option-text) {
     padding-block: var(--space-3);
     line-height: round(1.4em, 2px);
+}
+
+/* The rows follow the corner of what they are in: the drop-down's panel, or the list box, which is a field. */
+@scope (.form-select) {
+    :where(option) { --outer-radius: var(--radius-surface); --nest-gap: calc(var(--space-2) + 1px); }
+    :where(:scope:is([multiple], [size]:not([size="1"])) option) { --outer-radius: var(--radius-control); --nest-gap: calc(var(--space-2) + 1px); }
 }
 }
 
@@ -16158,6 +16254,7 @@ button.chart-key[aria-pressed="false"] .chart-swatch { opacity: 0.35; }
         border: 1px solid var(--border);
         border-radius: var(--radius-surface);
     }
+    .stage-sheet > summary:focus-visible:focus-visible { border-radius: var(--radius-edge); }
     .stage-sheet-body { max-block-size: calc(var(--stage-height) - 2 * var(--space-4) - var(--control-height-lg)); }
 }
 
@@ -16599,8 +16696,10 @@ a.stat:hover .stat-value { color: var(--brand-text); }
         padding-block: var(--space-4);
     }
 }
+/* The second shadow closes the seam above the head, where a browser zoomed to a fraction
+   rounds its top edge down and a row of the page would show. */
 @keyframes sedna-page-head-edge {
-    to { box-shadow: 0 1px 0 var(--border); }
+    to { box-shadow: 0 1px 0 var(--border), 0 -1px 0 var(--surface-here, var(--bg)); }
 }
 /* The folded state, held: the same values as the ramps end on. */
 @keyframes sedna-page-head-folded {
@@ -16610,7 +16709,7 @@ a.stat:hover .stat-value { color: var(--brand-text); }
     }
 }
 @keyframes sedna-page-head-edged {
-    from, to { box-shadow: 0 1px 0 var(--border); }
+    from, to { box-shadow: 0 1px 0 var(--border), 0 -1px 0 var(--surface-here, var(--bg)); }
 }
 /* The line's margin takes back its own height and the gap above it. */
 @keyframes sedna-page-head-fold-lede {
@@ -16836,7 +16935,7 @@ pre.code-block {
     padding: var(--space-2) var(--space-4);
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-small);
+    border-radius: max(var(--radius-small), calc(var(--radius-surface) - var(--space-4)));
     color: var(--muted);
     font-family: var(--font-sans);
     font-size: var(--text-2);
@@ -18876,7 +18975,13 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
    cell — a click target that is only the label text is a smaller target than it
    looks. The arrow is keyed off aria-sort, which is what a screen reader announces,
    so the two cannot disagree. */
-.table tr > th[aria-sort] { padding: 0; }
+/* Found by the button as well as by aria-sort, which a column that is not sorted may leave out. */
+.table tr > th:is([aria-sort], :has(> .th-sort, > * > .th-sort)) { padding: 0; }
+/* As high as the row, which another column's head can make taller than this one's words. A cell's
+   height is a minimum, and with one the button's 100% is the height the cell ends up with. */
+.table > thead > tr > th:has(> .th-sort, > * > .th-sort) { block-size: 1px; }
+.table > thead > tr > th > :is(.th-sort, :has(> .th-sort)),
+.table > thead > tr > th > * > .th-sort { block-size: 100%; }
 .th-sort {
     display: flex;
     align-items: center;
@@ -18892,7 +18997,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     text-align: start;
     cursor: pointer;
 }
-.table tr > th:first-child > .th-sort { padding-inline-start: var(--cell-pad-edge); }
+.table tr > th:first-child > .th-sort,
+.table tr > th:first-child > * > .th-sort:first-child { padding-inline-start: var(--cell-pad-edge); }
 .table tr > th:last-child > .th-sort { padding-inline-end: var(--cell-pad-edge); }
 .th-sort:hover { color: var(--fg); background: var(--surface-strong); }
 .th-sort:focus-visible { outline-offset: var(--focus-ring-inset); }
@@ -18911,7 +19017,7 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     border-inline: 4px solid transparent;
     opacity: 0;
 }
-.table th[aria-sort="none"] .th-sort:hover::after { border-top: 5px solid currentColor; opacity: 0.4; }
+.table th:is([aria-sort="none"], :not([aria-sort])) .th-sort:hover::after { border-top: 5px solid currentColor; opacity: 0.4; }
 .table th[aria-sort="ascending"] .th-sort::after { border-bottom: 5px solid currentColor; opacity: 1; }
 .table th[aria-sort="descending"] .th-sort::after { border-top: 5px solid currentColor; opacity: 1; }
 /* In a numeric column the label stands over its digits: the button packs to the end edge,
@@ -19377,7 +19483,8 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     cursor: pointer;
 }
 .th-filter:hover { background: var(--bg-hover); color: var(--fg); }
-.table th[aria-sort] .th-filter { margin-inline-end: var(--space-3); }
+.table th[aria-sort] .th-filter,
+.table .th-sort ~ .th-filter { margin-inline-end: var(--space-3); }
 .th-filter[data-filtered],
 .th-filter[data-filtered]:hover { background: var(--brand-tint); color: var(--brand-text); }
 .th-filter[data-filtered]::after {
@@ -20265,10 +20372,20 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     overflow-wrap: anywhere;
 }
 .list-title { color: var(--fg); font-weight: 500; }
-/* A name with a subtext — a person and an address, a host and its role — is one lockup, with the
-   rhythm of the topbar's user widget. The lines above are for text that may wrap. */
-.list-main--name { gap: 0; }
-.list-main--name > :is(.list-title, .list-sub) { line-height: round(1.2em, 2px); }
+/* A title and the line under it are one block, as close as the name and the address in the topbar's
+   user widget, and the block's ink stands on the middle of the avatar or icon beside it. Lines that may
+   wrap are set a little wider among themselves, and the pair stays as close. */
+.list-title,
+.list-sub { line-height: round(1.2em, 2px); }
+/* So tight a line is shorter than its letters, and it hides its overflow: room for the tail of a g, given back. */
+.list-title,
+.list-sub { padding-block-end: 0.15em; margin-block-end: -0.15em; }
+.list-title + .list-sub { margin-block-start: calc(var(--space-1) * -1 - 1px); }
+@container not style(--list-lines: 1) {
+    .list-title,
+    .list-sub { line-height: round(1.4em, 2px); }
+    .list-title + .list-sub { margin-block-start: calc(var(--space-1) * -1 - 1px - 0.2em); }
+}
 /* The name is the link where the row itself cannot be one, because it holds further links. */
 a.list-title { color: var(--accent-text); }
 .list-sub { color: var(--muted); font-size: var(--text-3); }
@@ -20277,6 +20394,13 @@ a.list-title { color: var(--accent-text); }
    wraps rather than pushing the row wider than its container. */
 .list-meta { display: flex; align-items: center; gap: var(--space-4); flex-shrink: 0; color: var(--muted); font-size: var(--text-3); }
 .list-main > .list-meta { flex-wrap: wrap; row-gap: var(--space-1); }
+/* `.list-row--stack`: on a phone the metadata of the row goes on a line of its own under the text,
+   where two badges beside it would leave the text a few letters. What else trails the row, a
+   chevron or a button, stays on the first line. */
+@media (max-width: 35rem) {
+    .list-row--stack { flex-wrap: wrap; row-gap: var(--space-3); }
+    .list-row--stack > .list-meta { order: 1; flex: 1 0 100%; flex-wrap: wrap; row-gap: var(--space-1); }
+}
 
 /* A row taller than one line — lines set to wrap or clamp at more than one, or a
    meta line above the title — aligns its leading visual and trailing slot to the top
@@ -20285,6 +20409,8 @@ a.list-title { color: var(--accent-text); }
    on the row or anything above it, and not a value set on one line alone. */
 @container not style(--list-lines: 1) {
     .list-row > * { align-self: flex-start; }
+    /* Beside an avatar taller than its lines the text still stands on the avatar's middle. */
+    .list-row > .list-main { align-self: center; }
 }
 .list-row:has(> .list-main > .list-meta:first-child) { align-items: flex-start; }
 
@@ -22045,9 +22171,10 @@ html { --group-head-h: 2rem; }
 .drag-item > .btn-group:last-child { margin-inline-start: auto; }
 .drag-item:has(> .drag-handle) { padding-inline-start: var(--space-2); }
 /* In a narrow zone the handle, the small controls and the button at the end keep the first line,
-   and the label takes the whole of the next, where it wraps instead of being cut. */
+   and the label takes the whole of the next, where it wraps instead of being cut. `break-word`, not
+   `anywhere`: a word breaks only where it is wider than the item, and a table's column keeps its width. */
 .drag-item--wrap { flex-wrap: wrap; row-gap: var(--space-2); }
-.drag-item--wrap > .drag-item-label { order: 1; flex: 1 0 100%; min-width: 0; padding-inline: var(--space-3); overflow-wrap: anywhere; }
+.drag-item--wrap > .drag-item-label { order: 1; flex: 1 0 100%; min-width: 0; padding-inline: var(--space-3); overflow-wrap: break-word; }
 .drag-item--wrap > .drag-handle { align-self: center; }
 .drag-item[aria-disabled="true"] {
     background: var(--surface-soft);
@@ -22931,7 +23058,7 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
     justify-content: center;
     aspect-ratio: var(--media-ratio, 1);
     overflow: hidden;
-    border-radius: var(--radius-small);
+    border-radius: max(var(--radius-small), calc(var(--radius-surface) - var(--space-3) - 1px));
     background: var(--surface-soft);
 }
 .file-tile-thumb > img { width: 100%; height: 100%; object-fit: cover; }
@@ -23498,7 +23625,9 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     font-family: inherit;
     font-size: var(--text-6);
 }
+/* The palette cuts to its corners, so the ring inside it takes them, one border in. */
 .palette-input:focus { outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: var(--focus-ring-inset); }
+.palette-input:first-child:focus { border-start-start-radius: var(--radius-panel-edge); border-start-end-radius: var(--radius-panel-edge); }
 .palette-input::placeholder { color: var(--placeholder); }
 
 .palette-list { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3); margin: 0; list-style: none; }
@@ -24071,6 +24200,14 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] label {
 .popover--flush > .popover-title {
     margin-bottom: 0;
     padding: var(--space-6) var(--space-7) var(--space-3);
+}
+/* A field with its list open fills the panel: the panel is the list's frame. */
+.popover--flush > .form-combo--inline > .form-combo-box { margin: var(--space-2) var(--space-2) 0; }
+.popover--flush > .form-combo--inline > .form-combo-panel {
+    margin-block-start: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
 }
 /* The last row with cells: a virtualized table ends with an empty spacer row. */
 .popover--flush > .table tr:nth-last-child(1 of :where(:not(:empty))) > :is(td, th) { border-bottom: none; }
@@ -27632,7 +27769,7 @@ button.inbox-item-title {
     padding: var(--space-3) var(--space-4);
     border: 0;
     background: none;
-    box-shadow: none;
+    outline: none;
     font-size: var(--text-6);
 }
 /* In a docked or side panel the composer is a frame inside the panel, not the panel's
@@ -30988,6 +31125,7 @@ button.inbox-item-title {
 :root[data-input="pointer"] .tr-clickable:has(.tr-title:focus-visible),
 :root[data-input="pointer"] .gallery > *:focus-visible .media-frame,
 :root[data-input="pointer"] .gantt-bar:focus-visible:not([data-gantt-over], [data-gantt-source]),
+:root[data-input="pointer"] .card-resize:focus-visible::before,
 :root[data-input="pointer"] .chart:focus-visible::after,
 :root[data-input="pointer"] .graph:focus-visible::after { outline: none; }
 /* A button that looks like a field and opens a picker takes no text. */
@@ -31010,7 +31148,7 @@ button.inbox-item-title {
    bottom edge. `SelectedBarTests` fails on an inset shadow moved sideways.
 
    A row with rounded corners is a card and takes a ring instead: a straight bar bends round
-   them. A table's row draws its bar in its first cell (59-table-extensions.css), over the
+   them. A navigation link is rounded by `--nav-radius`, and its bar is then set in from the corners. A table's row draws its bar in its first cell (59-table-extensions.css), over the
    lines above and below it. */
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"]),
 .nav-area[aria-expanded="true"],
@@ -31033,6 +31171,12 @@ button.inbox-item-title {
 }
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
 .nav-area[aria-expanded="true"]::before { background: var(--sidebar-active); }
+/* Between the corners of a rounded link, and at least half its height. */
+.nav-link[aria-current]:not([aria-current="false"])::before {
+    inset-block: min(var(--nav-radius), 25%);
+    border-start-end-radius: min(var(--nav-radius), 3px);
+    border-end-end-radius: min(var(--nav-radius), 3px);
+}
 
 /* Beside an area rail the bar is the area's. */
 .sidebar--areas .nav-link[aria-current]:not([aria-current="false"])::before,
@@ -32444,6 +32588,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
        they are drawn in the system colours the tokens above name. */
     .form-code { forced-color-adjust: none; }
+    /* A brand tile without a picture: its letter is drawn on its own colour. */
+    .brand-logo:not(:has(> :is(img, svg))) { forced-color-adjust: none; }
     /* The caret is a shape cut out of a background: it keeps painting it, in the control's own
        system ink (06-base-elements.css). */
     .nav-group > summary::after,
@@ -33374,6 +33520,41 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 }
 }
 
+/* ── 83-edge-rings.css → @layer sedna.utilities ──────────────────────────────────────────────── */
+@layer sedna.utilities {
+/* ── A focus ring at a rounded edge ─────────────────────────────────────────
+   A card, an accordion and a code block cut what they hold to their corners. A row or a scroller that
+   reaches a corner rings inside itself, and a square ring would lose its corner there: while it has the
+   focus, it takes the box's corner, one border in. The first thing in the box has the two upper corners
+   and the last the two lower ones; what stands between, or inside a padded card body, has none.
+
+   `:nth-child(1 of …)` leaves out what lies over the box rather than in its flow: the resize grips and a
+   code block's buttons and lip. */
+:is(.card, .accordion:not(.accordion--flush))
+    :is(.card-body, .list-row, .accordion summary, .sedna-scroll, .sedna-scroll-x, .output, .chat, .workflow, tr):focus-visible {
+    &:first-child:not(:is(.card, .accordion) :not(:first-child) *, .card-body:not(.card-body--flush) *) {
+        border-start-start-radius: var(--radius-edge);
+        border-start-end-radius: var(--radius-edge);
+    }
+    &:is(:nth-last-child(1 of :not(.card-resize)), details:not([open]) > summary):not(:is(.card, .accordion) :not(:nth-last-child(1 of :not(.card-resize))) *, .card-body:not(.card-body--flush) *) {
+        border-end-start-radius: var(--radius-edge);
+        border-end-end-radius: var(--radius-edge);
+    }
+}
+/* A last row whose link shares it with a menu has the corner on the link's side. */
+.card > .list:last-child > li:last-child > .list-row:first-child:focus-visible { border-end-start-radius: var(--radius-edge); }
+.code-block > pre:focus-visible {
+    &:nth-child(1 of :not(button)) { border-start-start-radius: var(--radius-edge); border-start-end-radius: var(--radius-edge); }
+    &:nth-last-child(1 of :not(button, .code-block-lip)) { border-end-start-radius: var(--radius-edge); border-end-end-radius: var(--radius-edge); }
+}
+/* A table with no head above it: the sort buttons at the two ends of its header row. */
+:is(.card, .card > .sedna-scroll-x:first-child) > .table:first-child > thead > tr:first-child > th {
+    &:first-child > .th-sort:focus-visible { border-start-start-radius: var(--radius-edge); }
+    &:last-child > .th-sort:focus-visible { border-start-end-radius: var(--radius-edge); }
+}
+.cal-month > .cal-row:last-child > button.cal-weeknum:first-child:focus-visible { border-end-start-radius: var(--radius-edge); }
+}
+
 /* ── 90-density.css → @layer sedna.overrides ──────────────────────────────────────────────── */
 @layer sedna.overrides {
 /* ═══ Density ═══════════════════════════════════════════════════════════════
@@ -33506,9 +33687,9 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
    anything that still moves.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-    :where(:not(.back-to-top, .page)),
+    :where(.sedna-busy, [aria-busy="true"], :not(.back-to-top, .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list, .modal-body, .deck-body)),
     ::before,
-    ::after,
+    :where(:not(.content, .bare-layout, .modal, .drawer))::after,
     ::backdrop { animation: none; transition: none; }
     /* On their own: an engine that does not know a pseudo-element drops the whole rule it is in. */
     ::details-content { transition: none; }
@@ -33522,8 +33703,14 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
        scrolled is what shows it, and that is an animation. */
     .back-to-top { transition: none; animation-timing-function: step-end; }
 
-    /* The page's animation moves nothing: it is how the page knows that it overflows and has
-       scroll shadows (16-frame-page-scroll.css). */
+    /* A scroller's animation moves nothing: it is how the box knows that it overflows and has
+       scroll shadows (16-frame-page-scroll.css). A busy one has the bar instead, and that stands still. */
+
+    /* A drawing shown through <use> is a copy in a tree of its own, which no rule here reaches; what
+       it inherits does. So Mochi's loops run no times and its changes take none, and a state
+       illustration is held on its first frame, which is the resting pose. */
+    .mochi { --loops: 0; --pose-d: 0s; --reach-d: 0s; --look-d: 0s; --motion-slow: 0s; --motion-mid: 0s; }
+    .state-art { --state-motion: paused; }
 
     /* The hint appears at its final position instead of sliding in. */
     .sedna-tip { transform: none; }

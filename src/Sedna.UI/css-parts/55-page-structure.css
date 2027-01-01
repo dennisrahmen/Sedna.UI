@@ -111,8 +111,10 @@
         padding-block: var(--space-4);
     }
 }
+/* The second shadow closes the seam above the head, where a browser zoomed to a fraction
+   rounds its top edge down and a row of the page would show. */
 @keyframes sedna-page-head-edge {
-    to { box-shadow: 0 1px 0 var(--border); }
+    to { box-shadow: 0 1px 0 var(--border), 0 -1px 0 var(--surface-here, var(--bg)); }
 }
 /* The folded state, held: the same values as the ramps end on. */
 @keyframes sedna-page-head-folded {
@@ -122,7 +124,7 @@
     }
 }
 @keyframes sedna-page-head-edged {
-    from, to { box-shadow: 0 1px 0 var(--border); }
+    from, to { box-shadow: 0 1px 0 var(--border), 0 -1px 0 var(--surface-here, var(--bg)); }
 }
 /* The line's margin takes back its own height and the gap above it. */
 @keyframes sedna-page-head-fold-lede {

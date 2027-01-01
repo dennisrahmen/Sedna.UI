@@ -38,6 +38,7 @@ internal sealed record NestedCorner(
         [".segmented"] = [".segmented-option"],
         [".form-combo-panel"] = [".form-combo-option", ".form-combo-more"],
         [".choice-tile"] = [".choice-tile-art"],
+        [".form-select"] = ["option"],
         [".listbox"] = ["[role=\"option\"]"],
         [".menu"] = [".menu-item", ".form-check"],
         [".palette"] = [".palette-item"],
@@ -57,6 +58,10 @@ internal sealed record NestedCorner(
             """<div class="input-group" id="outer" style="width:300px"><span class="input-affix" id="t">https://</span><input class="form-input" aria-label="Host"></div>""", Direct: true),
         new("input group end", [".input-group > :last-child"],
             """<div class="input-group" id="outer" style="width:300px"><input class="form-input" aria-label="Host"><span class="input-affix" id="t">.example.com</span></div>""", "bottom-right", Direct: true),
+        new("button at the start of an input group", [],
+            """<div class="input-group" id="outer" style="width:300px"><button class="btn btn--icon" type="button" aria-label="Scan" id="t"><i class="ri-qr-scan-2-line"></i></button><input class="form-input" aria-label="Label"></div>""", Direct: true),
+        new("button at the end of an input group", [],
+            """<div class="input-group" id="outer" style="width:300px"><input class="form-input" aria-label="Label"><button class="btn" type="button" id="t">Look up</button></div>""", "bottom-right", Direct: true),
         new("colour input at the end of an input group", [],
             """<div class="input-group" id="outer" style="width:300px"><input class="form-input" aria-label="Name"><input type="color" class="form-color" id="t" aria-label="Colour"></div>""", "bottom-right", Direct: true),
         new("modal header", [".modal-header"],
@@ -88,6 +93,8 @@ internal sealed record NestedCorner(
         // Neither engine reports the colour swatch's computed corner, so it has no fixture;
         // `ConcentricCornerScanTests` holds the rule that rounds it to the pair its input declares.
         new("colour swatch", [".form-color::-webkit-color-swatch"], ""),
+        // Measured in RoundnessTests: only Chromium draws the rows as boxes of the page.
+        new("select option", [".form-select option"], ""),
         new("chat bubble code", [".chat-bubble pre"],
             """<div class="chat-bubble" id="outer" style="width:300px"><pre id="t">npm test</pre></div>"""),
         new("chat quote", [".chat-quote"],

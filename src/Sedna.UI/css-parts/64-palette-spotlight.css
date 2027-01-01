@@ -56,7 +56,9 @@ dialog.palette::backdrop { background: var(--dialog-backdrop); backdrop-filter: 
     font-family: inherit;
     font-size: var(--text-6);
 }
+/* The palette cuts to its corners, so the ring inside it takes them, one border in. */
 .palette-input:focus { outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: var(--focus-ring-inset); }
+.palette-input:first-child:focus { border-start-start-radius: var(--radius-panel-edge); border-start-end-radius: var(--radius-panel-edge); }
 .palette-input::placeholder { color: var(--placeholder); }
 
 .palette-list { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3); margin: 0; list-style: none; }

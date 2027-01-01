@@ -187,9 +187,11 @@ dialog.modal[data-movable] .modal-header > h4, dialog.modal[data-movable] .modal
    A document that scrolls shows a classic scrollbar's width again when it is hidden, so a flowing
    page widens by it while a modal is open; no gutter is kept, because an app shell never scrolls
    the document and would be narrowed by it every time. Overlay scrollbars (macOS, phones) have no
-   width and are unaffected. On <body>, whose overflow the viewport takes while <html> has none
-   of its own: an app that sets `overflow` on <html> says this there too. */
-body:has(dialog:modal) { overflow: hidden; }
+   width and are unaffected. On <html>, whose overflow the viewport takes. <body> clips what is wider
+   than it, or a page wider than a phone's screen widens the viewport, and the dialog with it. Sideways
+   only: clipped in both directions it is one window high, and a page that scrolls goes to its top. */
+html:has(dialog:modal) { overflow: hidden; }
+body:has(dialog:modal) { overflow-x: clip; min-width: 0; }
 dialog:modal { overscroll-behavior: contain; }
 dialog:modal::backdrop { overflow: hidden; overscroll-behavior: contain; }
 :is(.modal-body, .drawer-body, .palette-list) { overscroll-behavior: contain; }

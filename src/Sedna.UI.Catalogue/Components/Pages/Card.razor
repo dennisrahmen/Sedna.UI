@@ -16,8 +16,7 @@
         <span class="callout-title">A card declares <code>--surface-here</code></span>
         &mdash; the colour of the surface
         its content is sitting on. Anything that has to be opaque reads it and is right without naming
-        a surface (<code>--timeline-surface</code>, <code>--group-head-bg</code>,
-        <code>--scroll-bg</code>); on a surface <em>your</em> app paints, declare it once on that
+        a surface (<code>--timeline-surface</code>, <code>--group-head-bg</code>); on a surface <em>your</em> app paints, declare it once on that
         element and everything inside follows.
     </div>
 </div>
@@ -40,7 +39,9 @@
         <p>
             <code>--card-head-line: 0px</code> takes the line under the title and, with it, the padding
             above the line and the room kept for a button, so the title stands over its text like a
-            heading. Set it on the card, or in <code>brand.css</code> for every card of the app. With the
+            heading. Over a table, a list or anything else that reaches the card's edges, and in a folded card,
+            the title keeps the same room below it as above. Set it on the card, or in
+            <code>brand.css</code> for every card of the app. With the
             line, every head is as tall as one that holds a small button, so cards side by side start
             their content level and no head grows when a button appears.
         </p>

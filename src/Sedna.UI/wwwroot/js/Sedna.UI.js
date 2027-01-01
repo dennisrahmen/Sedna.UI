@@ -3070,17 +3070,19 @@ window.sednaUi = window.sednaUi || {};
         var driven = document.getAnimations().filter(function (a) {
             return a.timeline && a.timeline.source === scroller && a.effect && a.effect.target;
         });
-        var targets = [];
+        var targets = [], holders = [];
         driven.forEach(function (a) {
-            var t = a.effect.target;
-            if (targets.indexOf(t) < 0) targets.push(t);
+            var t = a.effect.target, list = a.effect.pseudoElement ? holders : targets;
+            if (list.indexOf(t) < 0) list.push(t);
         });
         targets.forEach(function (t) { t.style.animation = 'none'; });
+        holders.forEach(function (t) { t.setAttribute('data-sedna-retime', ''); });
         void document.documentElement.offsetWidth;
         targets.forEach(function (t) {
             t.style.removeProperty('animation');
             if (!t.getAttribute('style')) t.removeAttribute('style');
         });
+        holders.forEach(function (t) { t.removeAttribute('data-sedna-retime'); });
     }
     document.addEventListener('scroll', function (e) {
         var el = e.target === document ? document.scrollingElement : e.target;
@@ -5615,6 +5617,11 @@ window.sednaUi = window.sednaUi || {};
         syncPanels();
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
+                if (records[i].type === 'attributes') {
+                    var tab = records[i].target, strip = tab.matches(CURRENT) && tab.closest('.tabs, .topbar-nav');
+                    if (strip) bringIn(strip, tab);
+                    continue;
+                }
                 for (var j = 0; j < records[i].addedNodes.length; j++) {
                     var node = records[i].addedNodes[j];
                     if (node.nodeType !== 1) continue;
@@ -5624,7 +5631,7 @@ window.sednaUi = window.sednaUi || {};
                 }
             }
             closed();
-        }).observe(document.documentElement, { childList: true, subtree: true });
+        }).observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['aria-current', 'aria-selected'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();
@@ -10658,7 +10665,7 @@ window.sednaUi = window.sednaUi || {};
             clearTimeout(timer);
             if (!ui.unwatchSettings(id)) return;
             var said = String(e && e.message || e);
-            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+            if (!/tracked object|disposed|exception invoking 'SettingsChanged'/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
         }
         function tell(settings, wait) {
             clearTimeout(timer);

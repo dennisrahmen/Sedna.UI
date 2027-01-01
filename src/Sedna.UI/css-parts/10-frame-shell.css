@@ -47,9 +47,23 @@
 .bare-brand  { display: flex; align-items: center; gap: var(--space-5); padding: 0 var(--space-7); font-size: var(--text-6); }
 /* As `.brand`: a wordmark that links home is told from text by its place, not by a line under it. */
 .bare-brand:hover { text-decoration: none; }
-/* The brand gives way first on a narrow header: its name ends in an ellipsis, not under the next control. */
-.bare-brand { min-width: 0; }
-.bare-brand > span:not(.brand-logo) { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; }
+/* On a narrow header the name takes a second line and ends in an ellipsis after that, so it stays
+   readable. On a phone it takes at most --bare-brand-max of the window, which leaves the controls theirs. */
+.bare-brand { --bare-brand-max: none; min-width: 0; }
+.bare-brand > span:not(.brand-logo) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    min-width: 0;
+    max-inline-size: var(--bare-brand-max);
+    overflow: hidden;
+    overflow-wrap: break-word;
+    line-height: round(1.2em, 2px);
+}
+@media (max-width: 35rem) {
+    .bare-brand { --bare-brand-max: 45vw; }
+}
 .bare-brand .brand-logo { width: 28px; height: 28px; border-radius: var(--radius-surface); flex-shrink: 0; }
 
 /* The word beside this component's icon is a <span> of its own and the component is a flex row, so the word is a flex item and a

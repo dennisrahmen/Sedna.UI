@@ -91,10 +91,20 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
     overflow-wrap: anywhere;
 }
 .list-title { color: var(--fg); font-weight: 500; }
-/* A name with a subtext — a person and an address, a host and its role — is one lockup, with the
-   rhythm of the topbar's user widget. The lines above are for text that may wrap. */
-.list-main--name { gap: 0; }
-.list-main--name > :is(.list-title, .list-sub) { line-height: round(1.2em, 2px); }
+/* A title and the line under it are one block, as close as the name and the address in the topbar's
+   user widget, and the block's ink stands on the middle of the avatar or icon beside it. Lines that may
+   wrap are set a little wider among themselves, and the pair stays as close. */
+.list-title,
+.list-sub { line-height: round(1.2em, 2px); }
+/* So tight a line is shorter than its letters, and it hides its overflow: room for the tail of a g, given back. */
+.list-title,
+.list-sub { padding-block-end: 0.15em; margin-block-end: -0.15em; }
+.list-title + .list-sub { margin-block-start: calc(var(--space-1) * -1 - 1px); }
+@container not style(--list-lines: 1) {
+    .list-title,
+    .list-sub { line-height: round(1.4em, 2px); }
+    .list-title + .list-sub { margin-block-start: calc(var(--space-1) * -1 - 1px - 0.2em); }
+}
 /* The name is the link where the row itself cannot be one, because it holds further links. */
 a.list-title { color: var(--accent-text); }
 .list-sub { color: var(--muted); font-size: var(--text-3); }
@@ -103,6 +113,13 @@ a.list-title { color: var(--accent-text); }
    wraps rather than pushing the row wider than its container. */
 .list-meta { display: flex; align-items: center; gap: var(--space-4); flex-shrink: 0; color: var(--muted); font-size: var(--text-3); }
 .list-main > .list-meta { flex-wrap: wrap; row-gap: var(--space-1); }
+/* `.list-row--stack`: on a phone the metadata of the row goes on a line of its own under the text,
+   where two badges beside it would leave the text a few letters. What else trails the row, a
+   chevron or a button, stays on the first line. */
+@media (max-width: 35rem) {
+    .list-row--stack { flex-wrap: wrap; row-gap: var(--space-3); }
+    .list-row--stack > .list-meta { order: 1; flex: 1 0 100%; flex-wrap: wrap; row-gap: var(--space-1); }
+}
 
 /* A row taller than one line — lines set to wrap or clamp at more than one, or a
    meta line above the title — aligns its leading visual and trailing slot to the top
@@ -111,6 +128,8 @@ a.list-title { color: var(--accent-text); }
    on the row or anything above it, and not a value set on one line alone. */
 @container not style(--list-lines: 1) {
     .list-row > * { align-self: flex-start; }
+    /* Beside an avatar taller than its lines the text still stands on the avatar's middle. */
+    .list-row > .list-main { align-self: center; }
 }
 .list-row:has(> .list-main > .list-meta:first-child) { align-items: flex-start; }
 

@@ -80,7 +80,7 @@ pre.code-block {
     padding: var(--space-2) var(--space-4);
     background: var(--bg-elevated);
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-small);
+    border-radius: max(var(--radius-small), calc(var(--radius-surface) - var(--space-4)));
     color: var(--muted);
     font-family: var(--font-sans);
     font-size: var(--text-2);

@@ -16,6 +16,10 @@ public class ConcentricCornerScanTests
         @"border(?:-(?:start|end)-(?:start|end))?-radius\s*:[^;]*(?:calc\(\s*var\(--radius-[a-z]+\)\s*[-+]|max\(\s*var\(--radius-)",
         RegexOptions.Compiled);
 
+    // Far enough inside that a usual corner leaves them none: the small radius until the parent's is larger than
+    // that and the gap together. RoundnessTests measures both.
+    private static readonly string[] SmallAtLeast = [".code-block-copy", ".file-tile-thumb"];
+
     private static bool Reads(string body) =>
         body.Contains("var(--radius-inner)", StringComparison.Ordinal) || body.Contains("var(--radius-inside)", StringComparison.Ordinal);
 
@@ -77,7 +81,7 @@ public class ConcentricCornerScanTests
     [Fact]
     public void No_rule_works_a_nested_radius_out_by_hand()
     {
-        var offenders = Rules().Where(r => ByHand.IsMatch(r.Body)).Select(r => r.Selector).ToList();
+        var offenders = Rules().Where(r => ByHand.IsMatch(r.Body)).Select(r => r.Selector).Except(SmallAtLeast).ToList();
         Assert.True(offenders.Count == 0,
             "A radius is taken from a radius token by arithmetic or a floor. The parent declares --outer-radius and --nest-gap " +
             "and the part reads --radius-inner:\n  " + string.Join("\n  ", offenders));

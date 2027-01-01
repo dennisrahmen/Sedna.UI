@@ -240,51 +240,72 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 }
 .back-link:hover { color: var(--fg); }
 
-/* Soft top/bottom scroll shadows so the scroll edge fades instead of cutting
-   hard. The two solid cover gradients (background-attachment: local) ride the
-   content and hide the shadow at the very top/bottom; the two edge shadows
-   (attachment: scroll) are pinned to the box and only show when there IS more
-   content that way. They run the full width of the box and fade out across their
-   height: a radial one was a smudge in the middle of the edge, which on a narrow
-   panel read as a shadow cast by something inside it. --scroll-bg MUST match the surface the scroller sits on, or
-   the cover itself reads as a permanent dark band.
+/* ── Scroll shadows ─────────────────────────────────────────────────────────
+   A shadow at the top edge while something is scrolled away above it, and one at the
+   bottom while more follows. Two numbers say how far each reaches, and the position of
+   the scroller sets both: --scroll-edge-start goes from 0 to 1 over the first pixels, and
+   --scroll-edge-end from 1 to 0 over the last. A box that does not overflow has no scroll
+   timeline, so both stay 0 and nothing is drawn; at the very end nothing is left of the
+   bottom one. Nothing is painted in the colour of a surface, so the shadows are right on
+   whatever the scroller stands on.
 
-   It reads --surface-here, which every surface the library paints declares once
-   (a card, a modal, a drawer, a menu, a popover, a toast). A scroller inside any
-   of them is therefore right without being named here, and the fallback is the
-   page. Only a scroller that can appear WITHOUT its surface names one below. */
+   They run the full width of the box and fade out across their height: a radial one was
+   a smudge in the middle of the edge, which on a narrow panel read as a shadow cast by
+   something inside it.
+
+   OVER THE CONTENT where the frame knows the scroller's holder: the page in `.content` or
+   `.bare-layout`, and the body of a `.modal` or a `.drawer`. What they hold is opaque as a
+   rule, a card or a table, and would cover a background. The holder's ::after lies over
+   the scroller, anchored to its box, and takes no pointer. At z-index 1 and last in the
+   holder, it is over what scrolls and under what sticks at an edge, which is 2 or 3.
+
+   AS THE SCROLLER'S OWN BACKGROUND everywhere else: a `.sedna-scroll` stands in any
+   element, next to another one, and its holder is the app's.
+
+   The two properties are not inherited, so a scroll restyles the one box and nothing in it. */
+@property --scroll-edge-start { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --scroll-edge-end { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes sedna-scroll-edge-start { from { --scroll-edge-start: 0; } to { --scroll-edge-start: 1; } }
+@keyframes sedna-scroll-edge-end { from { --scroll-edge-end: 1; } to { --scroll-edge-end: 0; } }
+
 .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list,
-.modal-body, .deck-body {
-    --scroll-bg: var(--surface-here, var(--bg));
-    --shade-here: var(--scroll-shade);
+.modal-body, .deck-body,
+.content::after, .bare-layout::after, .modal::after, .drawer::after {
     background:
-        linear-gradient(var(--scroll-bg) 30%, transparent) center top,
-        linear-gradient(transparent, var(--scroll-bg) 70%) center bottom,
-        linear-gradient(to bottom, var(--shade-here), transparent) center top,
-        linear-gradient(to top, var(--shade-here), transparent) center bottom;
+        linear-gradient(to bottom, var(--scroll-shade), transparent) center top,
+        linear-gradient(to top, var(--scroll-shade), transparent) center bottom;
     background-repeat: no-repeat;
-    background-size: 100% 26px, 100% 26px, 100% 10px, 100% 10px;
-    background-attachment: local, local, scroll, scroll;
+    background-size: 100% calc(10px * var(--scroll-edge-start)), 100% calc(10px * var(--scroll-edge-end));
+    animation: sedna-scroll-edge-start linear both, sedna-scroll-edge-end linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range: 0 1.625rem, calc(100% - 1.625rem) 100%;
 }
-/* The page keeps room for a scrollbar whether or not it scrolls, and the covers ride the content,
-   which ends where that room begins: on a page that fits, both shadows showed in the empty strip.
-   So the page has its shadows only while it overflows. A scroller that fits has no scroll timeline,
-   and its animation then does nothing (22-scroll-timeline.js does the same for WebKit). */
-.page {
-    --shade-here: transparent;
-    animation: sedna-page-shade linear both;
-    animation-timeline: scroll(self);
+
+/* The holder draws it: the scroller gives its box and its position by name, and the holder
+   keeps the names to itself, so a dialog inside a page has its own. */
+.content, .bare-layout, .modal, .drawer { timeline-scope: --sedna-scroll-edge; anchor-scope: --sedna-scroll-edge; }
+.content, .bare-layout, .modal:not(dialog) { position: relative; }
+:is(.content, .bare-layout) > .page, .modal .modal-body, .drawer .drawer-body {
+    scroll-timeline: --sedna-scroll-edge;
+    anchor-name: --sedna-scroll-edge;
+    background: none;
+    animation: none;
 }
-@keyframes sedna-page-shade {
-    from, to { --shade-here: var(--scroll-shade); }
+.content::after, .bare-layout::after, .modal::after, .drawer::after {
+    content: '';
+    position: absolute;
+    position-anchor: --sedna-scroll-edge;
+    inset: anchor(inside);
+    z-index: 1;
+    pointer-events: none;
+    animation-timeline: --sedna-scroll-edge, --sedna-scroll-edge;
 }
-/* The command list and the nav scroller are the two that stand on a surface their
-   own markup need not contain — a palette rendered inline rather than as a
-   <dialog>, a <nav> outside a .sidebar. Both state the surface they belong to.
-   A modal body and a deck body are named above rather than left to `.sedna-scroll`
-   because both scroll by construction: the panel is capped at the viewport, so the
-   body is the part that gives way and it must say so at its edge. */
+/* 22-scroll-timeline.js writes this for one style recalculation, to start them again. */
+[data-sedna-retime]::after { animation: none; }
+
+/* The command list stands on a surface its own markup need not contain — a palette rendered
+   inline rather than as a <dialog> — and so do a drawer's body and a combo's list. A nav's
+   scroller takes the surface round it: the sidebar's, or a drawer's where it stands in one. */
 .drawer-body,
 .palette-list,
 .form-combo-list { --surface-here: var(--bg-elevated); --muted-here: var(--muted); }
-.nav-scroll { --surface-here: var(--sidebar-bg); --muted-here: var(--sidebar-muted); }

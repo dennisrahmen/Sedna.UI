@@ -142,6 +142,7 @@
     font-size: var(--text-4);
     cursor: pointer;
     list-style: none;
+    border-radius: var(--nav-radius);
     -webkit-user-select: none;
     user-select: none;
 }

@@ -1,0 +1,31 @@
+/* ── A focus ring at a rounded edge ─────────────────────────────────────────
+   A card, an accordion and a code block cut what they hold to their corners. A row or a scroller that
+   reaches a corner rings inside itself, and a square ring would lose its corner there: while it has the
+   focus, it takes the box's corner, one border in. The first thing in the box has the two upper corners
+   and the last the two lower ones; what stands between, or inside a padded card body, has none.
+
+   `:nth-child(1 of …)` leaves out what lies over the box rather than in its flow: the resize grips and a
+   code block's buttons and lip. */
+:is(.card, .accordion:not(.accordion--flush))
+    :is(.card-body, .list-row, .accordion summary, .sedna-scroll, .sedna-scroll-x, .output, .chat, .workflow, tr):focus-visible {
+    &:first-child:not(:is(.card, .accordion) :not(:first-child) *, .card-body:not(.card-body--flush) *) {
+        border-start-start-radius: var(--radius-edge);
+        border-start-end-radius: var(--radius-edge);
+    }
+    &:is(:nth-last-child(1 of :not(.card-resize)), details:not([open]) > summary):not(:is(.card, .accordion) :not(:nth-last-child(1 of :not(.card-resize))) *, .card-body:not(.card-body--flush) *) {
+        border-end-start-radius: var(--radius-edge);
+        border-end-end-radius: var(--radius-edge);
+    }
+}
+/* A last row whose link shares it with a menu has the corner on the link's side. */
+.card > .list:last-child > li:last-child > .list-row:first-child:focus-visible { border-end-start-radius: var(--radius-edge); }
+.code-block > pre:focus-visible {
+    &:nth-child(1 of :not(button)) { border-start-start-radius: var(--radius-edge); border-start-end-radius: var(--radius-edge); }
+    &:nth-last-child(1 of :not(button, .code-block-lip)) { border-end-start-radius: var(--radius-edge); border-end-end-radius: var(--radius-edge); }
+}
+/* A table with no head above it: the sort buttons at the two ends of its header row. */
+:is(.card, .card > .sedna-scroll-x:first-child) > .table:first-child > thead > tr:first-child > th {
+    &:first-child > .th-sort:focus-visible { border-start-start-radius: var(--radius-edge); }
+    &:last-child > .th-sort:focus-visible { border-start-end-radius: var(--radius-edge); }
+}
+.cal-month > .cal-row:last-child > button.cal-weeknum:first-child:focus-visible { border-end-start-radius: var(--radius-edge); }

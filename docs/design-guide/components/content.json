@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "d7387c15d74fcf35"
+    "stamp": "fefbc969508f18d6"
   },
   {
     "page": "/stage",
@@ -31,7 +31,7 @@
       { "text": "A picture that is only looked at", "instead": "/media" }
     ],
     "goals": [ "work-on-a-canvas" ],
-    "stamp": "9c5ca2d7c5fba3a8"
+    "stamp": "1ba6d17c5ae92ba9"
   },
   {
     "page": "/carousel",
@@ -47,7 +47,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "734d7f1660217007"
+    "stamp": "69484118e121d343"
   },
   {
     "page": "/files",
@@ -66,7 +66,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "0d2f9722261d52ef"
+    "stamp": "562c5f5d7bcb5691"
   },
   {
     "page": "/video",
@@ -80,7 +80,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "3ed41e87a2447f4c"
+    "stamp": "20ab0216e8ff5248"
   },
   {
     "page": "/audio",
@@ -96,7 +96,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "34a3a10f70a789a9"
+    "stamp": "eea93f5d23e64be7"
   },
   {
     "page": "/prose",
@@ -112,7 +112,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "3c19b318db86143c"
+    "stamp": "f1e880563701e19b"
   },
   {
     "page": "/markdown",
@@ -129,7 +129,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "e0239a5f0e475d2f"
+    "stamp": "6367e1a9ff3fb296"
   },
   {
     "page": "/diff",
@@ -144,7 +144,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "601b43648cfb0925"
+    "stamp": "339a9a0214adf601"
   },
   {
     "page": "/code-blocks",
@@ -160,7 +160,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "82b88891fdeca9e1"
+    "stamp": "6c5dd4edf4ad2f2e"
   },
   {
     "page": "/json-view",
@@ -175,7 +175,7 @@
       { "text": "Structure the reader picks from", "instead": "/tree" }
     ],
     "goals": [ "read-a-json-document" ],
-    "stamp": "2535fc5672de6c7a"
+    "stamp": "2af12c9629a6fc1a"
   },
   {
     "page": "/pdf",
@@ -235,7 +235,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "460cd72e97a6d6bd"
+    "stamp": "0571ad6dbaa2b358"
   },
   {
     "page": "/chat",
@@ -254,6 +254,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "b93372804e5ae26a"
+    "stamp": "f4e49d7fa9e106d1"
   }
 ]

@@ -29,7 +29,7 @@ public class SelectorCostTests
         [".timeline:has(.timeline-mark)"] = "the marker sets where every entry stands",
         [".list-row:has(> .list-main > .list-meta:first-child)"] = "the parts of one row",
         [".list-item:has(> .list-row > .list-main > .list-meta:first-child)"] = "the parts of one row",
-        ["html:has("] = "the document stops scrolling while an editor fills the screen",
+        ["html:has("] = "the document stops scrolling while an editor fills the screen or a dialog is open",
     };
 
     private static readonly Regex Function = new(@":(?:is|where|not|has)\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)", RegexOptions.Compiled);

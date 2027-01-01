@@ -22,18 +22,21 @@
         var driven = document.getAnimations().filter(function (a) {
             return a.timeline && a.timeline.source === scroller && a.effect && a.effect.target;
         });
-        var targets = [];
+        // One on a pseudo-element is out of reach of a style attribute: a mark the stylesheet reads.
+        var targets = [], holders = [];
         driven.forEach(function (a) {
-            var t = a.effect.target;
-            if (targets.indexOf(t) < 0) targets.push(t);
+            var t = a.effect.target, list = a.effect.pseudoElement ? holders : targets;
+            if (list.indexOf(t) < 0) list.push(t);
         });
         targets.forEach(function (t) { t.style.animation = 'none'; });
+        holders.forEach(function (t) { t.setAttribute('data-sedna-retime', ''); });
         // One style recalculation with the animations off.
         void document.documentElement.offsetWidth;
         targets.forEach(function (t) {
             t.style.removeProperty('animation');
             if (!t.getAttribute('style')) t.removeAttribute('style');
         });
+        holders.forEach(function (t) { t.removeAttribute('data-sedna-retime'); });
     }
 
     /* Capture, because `scroll` does not bubble. */

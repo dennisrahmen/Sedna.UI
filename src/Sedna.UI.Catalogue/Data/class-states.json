@@ -5179,12 +5179,6 @@
       ]
     },
     "list-main": {
-      "family": "list-main",
-      "variants": [
-        "list-main--name"
-      ]
-    },
-    "list-main--name": {
       "family": "list-main"
     },
     "list-meta": {
@@ -5196,7 +5190,8 @@
     "list-row": {
       "family": "list-row",
       "variants": [
-        "list-row--flush"
+        "list-row--flush",
+        "list-row--stack"
       ],
       "attributes": [
         "[aria-busy=\"true\"]",
@@ -5213,6 +5208,9 @@
       ]
     },
     "list-row--flush": {
+      "family": "list-row"
+    },
+    "list-row--stack": {
       "family": "list-row"
     },
     "list-status": {

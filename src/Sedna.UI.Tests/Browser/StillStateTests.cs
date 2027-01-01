@@ -36,4 +36,29 @@ public class StillStateTests : ScriptTestBase
         Assert.Equal(r[2], r[1]);
         Assert.Contains("repeating-linear-gradient", r[3], StringComparison.Ordinal);
     }
+
+    /// <summary>A drawing shown through <c>&lt;use&gt;</c> is out of reach of a rule on its parts: what is seen is compared instead.</summary>
+    [BrowserTheory]
+    [InlineData("Sedna.UI.mochi.svg", "<span class='mochi' data-action='celebrate' role='img' aria-label='Ops agent'><svg viewBox='0 0 160 160'><use href='#sedna-mochi'/></svg></span>")]
+    [InlineData("Sedna.UI.mochi.svg", "<span class='mochi' data-action='wave' role='img' aria-label='Ops agent'><svg viewBox='0 0 160 160'><use href='#sedna-mochi'/></svg></span>")]
+    [InlineData("Sedna.UI.states.svg", "<svg class='state-art state-art--live' aria-hidden='true'><use href='#sedna-state-offline'/></svg>")]
+    public async Task A_drawing_shown_through_use_holds_still_under_reduced_motion(string sprite, string drawing)
+    {
+        var body = await File.ReadAllTextAsync(Path.Combine(Assets.ProjectDir, "StateArt", sprite)) + $"<div id='stage' style='width:200px; padding:20px'>{drawing}</div>";
+        async Task<bool> Moves(ReducedMotion motion)
+        {
+            var page = await Open(body, head: StylesheetTag, reducedMotion: motion);
+            await Js.Frames(page, 5);
+            var first = await page.Locator("#stage").ScreenshotAsync();
+            for (var i = 0; i < 6; i++)
+            {
+                await Js.Frames(page, 15);
+                var next = await page.Locator("#stage").ScreenshotAsync();
+                if (!Enumerable.SequenceEqual(first, next)) return true;
+            }
+            return false;
+        }
+        Assert.True(await Moves(ReducedMotion.NoPreference), "The drawing does not move at all, so this test says nothing.");
+        Assert.False(await Moves(ReducedMotion.Reduce), "The drawing moves for a reader who asked for less motion.");
+    }
 }

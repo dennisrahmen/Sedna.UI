@@ -18,7 +18,7 @@
       { "text": "Whether a connection or a feed is live", "instead": "/status-dot#connection-state" }
     ],
     "goals": [ "compare-records", "show-a-status", "label-a-category", "show-a-priority", "mark-ai-generated-values", "finish-parts-in-any-order", "show-a-service-phase", "read-a-record-s-fields", "open-an-item-from-a-list", "mark-ai-generated-content" ],
-    "stamp": "edb1261a9c118969"
+    "stamp": "d4c861823a60dfdc"
   },
   {
     "page": "/chip",
@@ -41,7 +41,7 @@
     "page": "/avatar",
     "useFor": "Who did something or who is involved — a picture, initials or an icon — as one person, a group or a pair, with their presence and whether someone is acting as them.",
     "combineWith": [
-      { "page": "/list#rows-that-open-or-act", "how": "An avatar, a name and the address under it is a .list-row with .list-main.list-main--name; there is no person class." },
+      { "page": "/list#rows-that-open-or-act", "how": "An avatar, a name and the address under it is a .list-row with .list-main, .list-title and .list-sub; outside a list the same three stand in a .sedna-row. There is no person class." },
       { "page": "/chip#people-in-a-field", "how": "An .avatar--sm inside a chip for a chosen person." },
       { "page": "/topbar#user-menu", "how": "The user widget's .user-avatar, ringed while an administrator acts as someone." },
       { "page": "/badge#with-an-icon", "how": "A .badge--warn that says Acting as in words beside the ring." },
@@ -53,7 +53,7 @@
       { "text": "What a person did, in order", "instead": "/timeline#avatar-markers" }
     ],
     "goals": [ "change-a-value-in-place", "show-who", "show-several-people", "show-presence", "show-acting-as", "list-people", "manage-their-account", "chat-with-people", "pick-a-conversation" ],
-    "stamp": "3974f72a9d35e8b3"
+    "stamp": "d594f411e64631cd"
   },
   {
     "page": "/status-dot",
@@ -69,7 +69,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-connection-state" ],
-    "stamp": "66177b19932ff831"
+    "stamp": "b8a112b3876a9698"
   },
   {
     "page": "/count",
@@ -85,7 +85,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-an-unread-count" ],
-    "stamp": "57e9f54c5a1baddf"
+    "stamp": "595178a7e7cb5d0a"
   },
   {
     "page": "/kbd",
@@ -99,7 +99,7 @@
       { "text": "Code or a value the reader copies", "instead": "/badge#identifiers" }
     ],
     "goals": [ "show-keyboard-shortcuts" ],
-    "stamp": "9920f9f8f0bf3840"
+    "stamp": "fdcef63aab7d7090"
   },
   {
     "page": "/ribbon",

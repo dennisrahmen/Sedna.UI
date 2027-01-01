@@ -179,6 +179,8 @@
     /* A one-time code's cells are background gradients, which this mode drops; kept as they are,
        they are drawn in the system colours the tokens above name. */
     .form-code { forced-color-adjust: none; }
+    /* A brand tile without a picture: its letter is drawn on its own colour. */
+    .brand-logo:not(:has(> :is(img, svg))) { forced-color-adjust: none; }
     /* The caret is a shape cut out of a background: it keeps painting it, in the control's own
        system ink (06-base-elements.css). */
     .nav-group > summary::after,

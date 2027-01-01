@@ -128,7 +128,13 @@
    cell — a click target that is only the label text is a smaller target than it
    looks. The arrow is keyed off aria-sort, which is what a screen reader announces,
    so the two cannot disagree. */
-.table tr > th[aria-sort] { padding: 0; }
+/* Found by the button as well as by aria-sort, which a column that is not sorted may leave out. */
+.table tr > th:is([aria-sort], :has(> .th-sort, > * > .th-sort)) { padding: 0; }
+/* As high as the row, which another column's head can make taller than this one's words. A cell's
+   height is a minimum, and with one the button's 100% is the height the cell ends up with. */
+.table > thead > tr > th:has(> .th-sort, > * > .th-sort) { block-size: 1px; }
+.table > thead > tr > th > :is(.th-sort, :has(> .th-sort)),
+.table > thead > tr > th > * > .th-sort { block-size: 100%; }
 .th-sort {
     display: flex;
     align-items: center;
@@ -144,7 +150,8 @@
     text-align: start;
     cursor: pointer;
 }
-.table tr > th:first-child > .th-sort { padding-inline-start: var(--cell-pad-edge); }
+.table tr > th:first-child > .th-sort,
+.table tr > th:first-child > * > .th-sort:first-child { padding-inline-start: var(--cell-pad-edge); }
 .table tr > th:last-child > .th-sort { padding-inline-end: var(--cell-pad-edge); }
 .th-sort:hover { color: var(--fg); background: var(--surface-strong); }
 .th-sort:focus-visible { outline-offset: var(--focus-ring-inset); }
@@ -163,7 +170,7 @@
     border-inline: 4px solid transparent;
     opacity: 0;
 }
-.table th[aria-sort="none"] .th-sort:hover::after { border-top: 5px solid currentColor; opacity: 0.4; }
+.table th:is([aria-sort="none"], :not([aria-sort])) .th-sort:hover::after { border-top: 5px solid currentColor; opacity: 0.4; }
 .table th[aria-sort="ascending"] .th-sort::after { border-bottom: 5px solid currentColor; opacity: 1; }
 .table th[aria-sort="descending"] .th-sort::after { border-top: 5px solid currentColor; opacity: 1; }
 /* In a numeric column the label stands over its digits: the button packs to the end edge,
@@ -629,7 +636,8 @@
     cursor: pointer;
 }
 .th-filter:hover { background: var(--bg-hover); color: var(--fg); }
-.table th[aria-sort] .th-filter { margin-inline-end: var(--space-3); }
+.table th[aria-sort] .th-filter,
+.table .th-sort ~ .th-filter { margin-inline-end: var(--space-3); }
 .th-filter[data-filtered],
 .th-filter[data-filtered]:hover { background: var(--brand-tint); color: var(--brand-text); }
 .th-filter[data-filtered]::after {

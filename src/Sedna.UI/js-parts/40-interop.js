@@ -157,7 +157,10 @@
        .NET answers a call on a disposed reference with an error, and answers no other
        call with one: ISednaSettings keeps what an app's handler throws to itself. So an
        error ends the watcher, or every navigation away would leave a dead listener
-       behind for the life of the page. An error in other words is said once.
+       behind for the life of the page. A circuit that was paused and resumed is a new one:
+       it does not know the old one's reference and says only that there was an exception, and the
+       component that starts the settings again brings a watcher of its own. An error in other
+       words is said once.
 
        A call made while the circuit's connection is down is not answered at all, so one
        with no answer is made again, with the settings as they are by then: a change the
@@ -173,7 +176,7 @@
             clearTimeout(timer);
             if (!ui.unwatchSettings(id)) return;
             var said = String(e && e.message || e);
-            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+            if (!/tracked object|disposed|exception invoking 'SettingsChanged'/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
         }
 
         function tell(settings, wait) {

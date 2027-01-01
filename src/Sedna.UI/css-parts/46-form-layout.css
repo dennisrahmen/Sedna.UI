@@ -184,7 +184,7 @@
     background: none;
 }
 .input-group .form-input:focus,
-.input-group .form-select:focus { box-shadow: none; }
+.input-group .form-select:focus { outline: none; }
 /* A group whose every field is disabled looks it, as a field on its own does. */
 .input-group:has(> :is(.form-input, .form-select):disabled):not(:has(> :is(.form-input, .form-select):enabled)) {
     background: var(--disabled-bg);
@@ -219,9 +219,10 @@
 .input-group .btn {
     min-height: 0;             /* the group holds the height — see above */
     border: none;
-    border-radius: 0;
     background: var(--surface-strong);
 }
+/* Square between its neighbours; the one at an end follows the group's corner, as the rules above say. */
+.input-group :where(.btn) { border-radius: 0; }
 .input-group .btn:hover { background: var(--bg-hover); }
 .input-group .btn:not(:first-child) { border-inline-start: 1px solid var(--border); }
 .input-group .btn:not(:last-child)  { border-inline-end:   1px solid var(--border); }

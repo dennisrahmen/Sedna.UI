@@ -5020,18 +5020,21 @@ window.sednaUi = window.sednaUi || {};
         var driven = document.getAnimations().filter(function (a) {
             return a.timeline && a.timeline.source === scroller && a.effect && a.effect.target;
         });
-        var targets = [];
+        // One on a pseudo-element is out of reach of a style attribute: a mark the stylesheet reads.
+        var targets = [], holders = [];
         driven.forEach(function (a) {
-            var t = a.effect.target;
-            if (targets.indexOf(t) < 0) targets.push(t);
+            var t = a.effect.target, list = a.effect.pseudoElement ? holders : targets;
+            if (list.indexOf(t) < 0) list.push(t);
         });
         targets.forEach(function (t) { t.style.animation = 'none'; });
+        holders.forEach(function (t) { t.setAttribute('data-sedna-retime', ''); });
         // One style recalculation with the animations off.
         void document.documentElement.offsetWidth;
         targets.forEach(function (t) {
             t.style.removeProperty('animation');
             if (!t.getAttribute('style')) t.removeAttribute('style');
         });
+        holders.forEach(function (t) { t.removeAttribute('data-sedna-retime'); });
     }
 
     /* Capture, because `scroll` does not bubble. */
@@ -8810,9 +8813,15 @@ window.sednaUi = window.sednaUi || {};
     function watch() {
         showCurrent();
         syncPanels();
-        // Childlist only: what is written back is a scroll position, not a node.
+        // What is written back is a scroll position, neither a node nor an attribute. A strip that stays
+        // while the app moves the current mark, for a link elsewhere on the page, follows it.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
+                if (records[i].type === 'attributes') {
+                    var tab = records[i].target, strip = tab.matches(CURRENT) && tab.closest('.tabs, .topbar-nav');
+                    if (strip) bringIn(strip, tab);
+                    continue;
+                }
                 for (var j = 0; j < records[i].addedNodes.length; j++) {
                     var node = records[i].addedNodes[j];
                     if (node.nodeType !== 1) continue;
@@ -8822,7 +8831,7 @@ window.sednaUi = window.sednaUi || {};
                 }
             }
             closed();
-        }).observe(document.documentElement, { childList: true, subtree: true });
+        }).observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['aria-current', 'aria-selected'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();
@@ -16595,7 +16604,10 @@ window.sednaUi = window.sednaUi || {};
        .NET answers a call on a disposed reference with an error, and answers no other
        call with one: ISednaSettings keeps what an app's handler throws to itself. So an
        error ends the watcher, or every navigation away would leave a dead listener
-       behind for the life of the page. An error in other words is said once.
+       behind for the life of the page. A circuit that was paused and resumed is a new one:
+       it does not know the old one's reference and says only that there was an exception, and the
+       component that starts the settings again brings a watcher of its own. An error in other
+       words is said once.
 
        A call made while the circuit's connection is down is not answered at all, so one
        with no answer is made again, with the settings as they are by then: a change the
@@ -16611,7 +16623,7 @@ window.sednaUi = window.sednaUi || {};
             clearTimeout(timer);
             if (!ui.unwatchSettings(id)) return;
             var said = String(e && e.message || e);
-            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+            if (!/tracked object|disposed|exception invoking 'SettingsChanged'/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
         }
 
         function tell(settings, wait) {

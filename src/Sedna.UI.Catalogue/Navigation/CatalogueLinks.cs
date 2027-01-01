@@ -10,6 +10,7 @@ internal static class CatalogueLinks
     public const string Mcp = "https://www.sedna-ui.com/mcp";
     public const string Repo = "https://github.com/dennisrahmen/Sedna.UI";
     public const string BrandingDoc = Repo + "/blob/main/docs/BRANDING.md";
+    public const string Issues = Repo + "/issues";
 
     /// <summary>A file of the repository's <c>docs/</c> on GitHub.</summary>
     public static string Docs(string file) => Repo + "/blob/main/docs/" + file;

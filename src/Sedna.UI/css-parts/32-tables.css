@@ -64,6 +64,9 @@
    (`--row-first-cell`) so that the row is, and the row's other controls stand above the link. A pinned cell is always its
    own box, so in a `.table--pin-start` table the link covers the cell it is in. */
 .tr-title { display: inline-block; color: var(--accent-text); font-weight: 500; }
+/* With a line under it the two are one block, as in a list row. */
+.tr-title:has(+ .list-sub) { display: block; inline-size: fit-content; line-height: round(1.2em, 2px); }
+.tr-title + .list-sub { margin-block-start: -1px; }
 .tr-title:is(:hover, :focus-visible) { text-decoration: underline; }
 .tr-clickable:has(.tr-title) { position: relative; --row-first-cell: static; }
 .table:not(.table--pin-start) .tr-clickable:has(.tr-title) { --row-control-layer: 1; }

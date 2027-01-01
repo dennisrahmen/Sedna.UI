@@ -170,7 +170,7 @@
     padding: var(--space-3) var(--space-4);
     border: 0;
     background: none;
-    box-shadow: none;
+    outline: none;
     font-size: var(--text-6);
 }
 /* In a docked or side panel the composer is a frame inside the panel, not the panel's

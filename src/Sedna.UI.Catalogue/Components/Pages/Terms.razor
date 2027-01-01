@@ -1,0 +1,120 @@
+@attribute [Route(SiteOperator.TermsRoute)]
+@inject SiteOperator Operator
+@inject NavigationManager Nav
+
+@* Whoever changes one language here changes the other. *@
+<PageTitle>Terms of use — Sedna.UI</PageTitle>
+
+@if (Operator.IsKnown)
+{
+    <article class="prose">
+        <h1>Terms of use</h1>
+        <p>As of 1 January 2027, for sedna-ui.com and its MCP server at <code>/mcp</code>. <a href="@(SiteOperator.TermsRoute + "#nutzungsbedingungen")" lang="de">Deutsche Fassung</a></p>
+
+        <h2>Provider</h2>
+        <OperatorAddress />
+        <p>Email: <a href="@($"mailto:{Operator.Email}")">@Operator.Email</a></p>
+
+        <h2>What you can use</h2>
+        <p>
+            The site is the catalogue of the Sedna.UI library. The MCP server gives the same content to AI assistants and
+            other programs, and only reads. Both are free of charge and need no account.
+        </p>
+
+        <h2>Fair use</h2>
+        <p>
+            Do not disturb the operation of the site or the MCP server, and do not get round their limits. The number of
+            calls one caller can make is limited. We can block a caller who breaks these rules.
+        </p>
+
+        <h2>Licence</h2>
+        <p>
+            The Sedna.UI package, its source and the examples on this site are licensed under
+            <CatLink Href="@CatalogueLinks.Licence">Apache-2.0</CatLink>. Third-party parts, such as the icons, have
+            licences of their own, which are named in the package.
+        </p>
+
+        <h2>Availability and liability</h2>
+        <p>
+            The site and the MCP server are provided as they are. We do not promise that they are available, complete or
+            free of errors, and we can change or end them at any time. Check what you take over, also when an AI assistant
+            wrote it with the help of the MCP server.
+        </p>
+        <p>
+            We are liable without limit for intent and gross negligence, for injury to life, body or health, and where the
+            law makes liability mandatory. Beyond that we are not liable for the free use of the site and the MCP server.
+        </p>
+
+        <h2>Support</h2>
+        <p>
+            Report a fault or ask for a feature in the <CatLink Href="@CatalogueLinks.Issues">issues on GitHub</CatLink>.
+            There is no claim to an answer within a certain time.
+        </p>
+
+        <h2>Law</h2>
+        <p>
+            German law applies. A consumer keeps the protection of the mandatory law of the country they live in. How we
+            process personal data is in the <a href="@SiteOperator.PrivacyRoute">privacy notice</a>.
+        </p>
+    </article>
+
+    <article class="prose" lang="de">
+        <h1 id="nutzungsbedingungen">Nutzungsbedingungen</h1>
+        <p>Stand: 1. Januar 2027, für sedna-ui.com und den MCP-Server unter <code>/mcp</code>.</p>
+
+        <h2>Anbieter</h2>
+        <OperatorAddress />
+        <p>E-Mail: <a href="@($"mailto:{Operator.Email}")">@Operator.Email</a></p>
+
+        <h2>Was Sie nutzen können</h2>
+        <p>
+            Die Seite ist der Katalog der Bibliothek Sedna.UI. Der MCP-Server gibt dieselben Inhalte an KI-Assistenten und
+            andere Programme weiter und liest nur. Beides ist kostenlos und braucht kein Konto.
+        </p>
+
+        <h2>Faire Nutzung</h2>
+        <p>
+            Stören Sie den Betrieb der Seite und des MCP-Servers nicht und umgehen Sie ihre Grenzen nicht. Die Zahl der
+            Aufrufe je Aufrufer ist begrenzt. Wer gegen diese Regeln verstößt, kann gesperrt werden.
+        </p>
+
+        <h2>Lizenz</h2>
+        <p>
+            Das Paket Sedna.UI, sein Quelltext und die Beispiele auf dieser Seite stehen unter
+            <CatLink Href="@CatalogueLinks.Licence">Apache-2.0</CatLink>. Teile von Dritten, etwa die Icons, haben eigene
+            Lizenzen, die im Paket genannt sind.
+        </p>
+
+        <h2>Verfügbarkeit und Haftung</h2>
+        <p>
+            Die Seite und der MCP-Server werden so bereitgestellt, wie sie sind. Wir sagen nicht zu, dass sie verfügbar,
+            vollständig oder fehlerfrei sind, und können sie jederzeit ändern oder einstellen. Prüfen Sie, was Sie
+            übernehmen, auch wenn ein KI-Assistent es mit Hilfe des MCP-Servers geschrieben hat.
+        </p>
+        <p>
+            Wir haften unbeschränkt für Vorsatz und grobe Fahrlässigkeit, für die Verletzung von Leben, Körper oder
+            Gesundheit und soweit das Gesetz die Haftung zwingend vorschreibt. Darüber hinaus haften wir für die
+            kostenlose Nutzung der Seite und des MCP-Servers nicht.
+        </p>
+
+        <h2>Support</h2>
+        <p>
+            Melden Sie Fehler und Wünsche in den <CatLink Href="@CatalogueLinks.Issues">Issues auf GitHub</CatLink>.
+            Ein Anspruch auf eine Antwort in einer bestimmten Zeit besteht nicht.
+        </p>
+
+        <h2>Recht</h2>
+        <p>
+            Es gilt deutsches Recht. Für Verbraucher bleibt der Schutz des zwingenden Rechts ihres Wohnsitzstaates
+            bestehen. Wie wir personenbezogene Daten verarbeiten, steht in der
+            <a href="@(SiteOperator.PrivacyRoute + "#datenschutz")">Datenschutzerklärung</a>.
+        </p>
+    </article>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Operator.IsKnown) Nav.NotFound();
+    }
+}

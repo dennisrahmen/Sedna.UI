@@ -385,6 +385,7 @@ through one of these.
 | `--radius-inner` | worked out | a part nested inside another's padding and border, see below |
 | `--radius-small` | `3px` | inline code, the checkbox, a part outside any rounded parent |
 | `--radius-pill` | `999px` | badges, count pills, progress track, switch |
+| `--nav-radius` | `0px` | a link and a group's heading in the navigation; the bar of the current link is then set in from its corners |
 
 #### Concentric corners
 

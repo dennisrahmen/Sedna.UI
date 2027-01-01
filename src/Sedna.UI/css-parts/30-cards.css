@@ -114,11 +114,8 @@ a.card.card--fill { display: flex; }
    The 1px is the border under the head. */
 .card-head {
     --card-head-control: var(--control-height-sm);
-    /* Without its line a head is the first line of the card's text: `--card-head-line: 0px`, on the
-       card or for the whole app, also takes the padding under the title and the room kept for a
-       control. A thousandth of a line is a line, so a factor stands in for the question. */
-    --card-head-pad-end: min(var(--card-pad-block), calc(var(--card-head-line) * 1000));
-    --card-head-floor: min(var(--card-head-control), calc(var(--card-head-line) * 1000));
+    --card-head-pad-end: var(--card-pad-block);
+    --card-head-floor: var(--card-head-control);
     min-block-size: calc(var(--card-pad-block) + var(--card-head-pad-end) + var(--card-head-floor) + var(--card-head-line));
     display: flex;
     /* A trailing action too wide to share the line goes under the title, rather than
@@ -130,6 +127,15 @@ a.card.card--fill { display: flex; }
     padding: var(--card-pad-block) var(--card-pad-inline) var(--card-head-pad-end);
     border-bottom: var(--card-head-line) solid var(--border);
     background: var(--card-head-bg);
+}
+/* Without its line — `--card-head-line: 0px`, on the card or for the whole app — a head over text is that
+   text's first line: it gives up the padding under the title and the room kept for a control, since the
+   body brings padding of its own. Over anything that reaches the card's edges, a table or a list, the
+   title keeps the same room below it as above, or it would sit on the table's head. A thousandth of a
+   line is a line, so a factor stands in for the question. */
+.card-head:where(.card:not(.card--folded) > *):where(:has(+ :is(.card-body:not(.card-body--flush), .toolbar))) {
+    --card-head-pad-end: min(var(--card-pad-block), calc(var(--card-head-line) * 1000));
+    --card-head-floor: min(var(--card-head-control), calc(var(--card-head-line) * 1000));
 }
 /* In a panel grid the grips come and go, and no head may grow with them. */
 .panel-grid .card-head { --card-head-floor: var(--card-head-control); }
@@ -234,7 +240,9 @@ a.card.card--fill { display: flex; }
 .card-resize:hover::before,
 .card-resize:focus-visible::before,
 .card-resize[data-resizing]::before { opacity: 1; background: var(--selected); }
-.card-resize:focus-visible { outline-offset: var(--focus-ring-inset); border-radius: var(--radius-small); }
+/* The ring is round the bar, not the grip: the grip reaches the card's corners, which would cut it. */
+.card-resize:focus-visible { outline: none; }
+.card-resize:focus-visible::before { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 1px; }
 /* A finger has no hover to show the bar and needs more than a hairline of edge to land on:
    the bar stays drawn, and each grip is as thick as a touch target, over the card's edge. */
 @media (hover: none) {

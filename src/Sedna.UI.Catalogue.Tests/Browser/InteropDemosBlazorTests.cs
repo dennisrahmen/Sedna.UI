@@ -132,4 +132,23 @@ public class InteropDemosBlazorTests(CatalogueAppFixture app)
 
         await context.CloseAsync();
     }
+
+    /// <summary>A paused page wakes up in a new circuit: that one hears of the settings, and the old watcher goes without an error.</summary>
+    [BrowserFact]
+    public async Task A_page_that_slept_hears_of_the_settings_again()
+    {
+        var (context, page) = await Open("/script");
+        var errors = new List<string>();
+        page.Console += (_, m) => { if (m.Type == "error") errors.Add(m.Text); };
+        var variant = page.Locator(".kv:has(.k:text-is('Variant')) .v").First;
+        await Js.Run(page, "() => sednaUi.settings.save('variant', 'light')");
+        await Assertions.Expect(variant).ToHaveTextAsync("light");
+
+        await Js.Run(page, "async () => { await Blazor.pauseCircuit(); await Blazor.resumeCircuit(); }");
+        await Assertions.Expect(page.Locator(".kv:has(.k:text-is('Read from the browser')) .v").First).ToHaveTextAsync("True");
+        await Js.Run(page, "() => sednaUi.settings.save('variant', 'dark')");
+        await Assertions.Expect(variant).ToHaveTextAsync("dark");
+        Assert.DoesNotContain(errors, e => e.Contains("watchSettings", StringComparison.Ordinal));
+        await context.CloseAsync();
+    }
 }

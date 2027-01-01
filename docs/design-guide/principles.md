@@ -70,6 +70,10 @@ moves them together.
   `.page` turns the rhythm off for a page that keeps its own.
 - **Inside a card body the rhythm is the content's.** A `.kv` stack is tight on purpose and a form is
   not. Lay several blocks out with `.sedna-col` and a gap step, never a margin per child.
+- **A name and the line under it are one block**: a person and an address, an app and its version, a file and
+  its folder. Write `.list-main` with `.list-title` and `.list-sub` beside the icon or avatar, in a
+  `.list-row` or a `.sedna-row`; the brand and the topbar's user have parts of their own. Two plain
+  elements under each other keep the line height of running text: too far apart, and off the icon's middle.
 - **A gap or margin step is named by its size in pixels**: `.sedna-gap-0`, `-8`, `-12`, `-16`,
   `-20`, `-24`, `-32` and `-40`, and `.sedna-mt-*` and `.sedna-mb-*` on the same steps. 8 and 12
   space controls and items, 16 is the space between fields, and 20 to 40 space blocks of a page.

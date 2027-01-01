@@ -154,6 +154,7 @@
         "state-motion": "paused",
         "state-pressed": "color-mix(in srgb, currentColor 12%, transparent)",
         "text-field-touch": "max(16px, 1rem)",
+        "topbar-height": "max(2.75rem, calc(var(--control-height) + var(--space-2)))",
         "vivid-600": "(1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.1783 - 0.999) * 1000, 1))",
         "vivid-700": "(1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.135 - 0.999) * 1000, 1))",
         "vivid-800": "(1 + 0.25 * pow(var(--spare), 3) * clamp(0, (var(--lum) / 0.105 - 0.999) * 1000, 1))",
@@ -3620,6 +3621,15 @@
       "$value": "{slate.slate-400}"
     }
   },
+  "nav": {
+    "nav-radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    }
+  },
   "navy": {
     "navy-100": {
       "$type": "color",
@@ -5944,13 +5954,6 @@
     "topbar-fg": {
       "$type": "color",
       "$value": "{fg.fg}"
-    },
-    "topbar-height": {
-      "$type": "dimension",
-      "$value": {
-        "value": 2.75,
-        "unit": "rem"
-      }
     },
     "topbar-hover": {
       "$type": "color",

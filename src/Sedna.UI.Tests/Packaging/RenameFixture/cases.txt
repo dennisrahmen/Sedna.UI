@@ -326,6 +326,32 @@ CssClass
 2 ActiveLink.CssClass
 2 ActiveLink.CssClass
 
+==== A field of the app with the name of a type that went
+file: page.razor
+--- before
+@inject ISednaUi SednaUi
+<button class="btn" type="button" @onclick="() => SednaUi.CopyTextAsync(_id)">A</button>
+@code {
+    [Inject] private ISednaGraphs SednaGraphs { get; set; } = null!;
+    private Task Fit() => SednaGraphs.FitAsync("g");
+}
+
+==== A type that went
+file: Links.cs
+--- before
+public class Links(SednaUi ui, IJSRuntime js)
+{
+    private readonly SednaUi _own = new SednaUi(js);
+}
+--- by hand
+SednaUi
+SednaUi
+SednaUi
+--- check
+2 SednaUi
+2 SednaUi
+2 SednaUi
+
 ==== A member that went, in an event
 file: page.razor
 --- before

@@ -63,8 +63,14 @@
    The pair here is the one `.avatar` already uses. An image that is not square is
    cropped rather than squashed, so supply a square asset. */
 .brand-logo { width: 30px; height: 30px; border-radius: var(--radius-surface); flex-shrink: 0; overflow: hidden; }
-/* Without a picture the tile is the brand's colour. */
-.brand-logo:not(:has(> :is(img, svg))) { background: var(--brand-solid); }
+/* Without a picture the tile is the brand's colour, and a glyph or a letter in it stands in the middle. */
+.brand-logo:not(:has(> :is(img, svg))) {
+    display: grid;
+    place-items: center;
+    background: var(--brand-solid);
+    color: var(--on-solid);
+    font-size: var(--text-7);
+}
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .brand-text { display: flex; flex-direction: column; line-height: round(1.1em, 2px); min-inline-size: 0; }
 /* The brand is one row of --topbar-height: the name and the line under it each keep one
@@ -75,8 +81,9 @@
    in a row. Without the padding the box is the line and the ascenders and descenders are cut at a large root. */
 .brand-text > strong { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .brand-sub {
+    margin-block-start: -1px;
     display: block; font-size: var(--text-1); color: var(--sidebar-muted);
-    text-transform: uppercase; letter-spacing: var(--label-tracking); margin-top: var(--space-1);
+    text-transform: uppercase; letter-spacing: var(--label-tracking);
     /* Its own line, not the name's: `.brand-text` hands its down as a length. */
     line-height: round(1.2em, 2px);
 }
@@ -124,6 +131,7 @@
     padding-inline-start: var(--nav-indent);
     color: var(--sidebar-fg);
     font-size: var(--text-4);
+    border-radius: var(--nav-radius);
     transition: var(--fade);
 }
 .nav-link i { font-size: var(--text-7); flex-shrink: 0; opacity: 0.6; }

@@ -11,7 +11,8 @@ namespace Sedna.UI.Tests.Css;
 public class ReducedMotionTests
 {
     private const string Part = "95-reduced-motion.css";
-    private const string Sweep = ":where(:not(.back-to-top, .page)), ::before, ::after, ::backdrop";
+    private const string Sweep =
+        ":where(.sedna-busy, [aria-busy=\"true\"], :not(.back-to-top, .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list, .modal-body, .deck-body)), ::before, :where(:not(.content, .bare-layout, .modal, .drawer))::after, ::backdrop";
 
     private static List<(string Selector, string Body)> Off() =>
         [.. Assets.MediaBlocks(Assets.StripComments(Assets.CssPart(Part)))
