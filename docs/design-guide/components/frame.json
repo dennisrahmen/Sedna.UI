@@ -179,7 +179,7 @@
       { "text": "Signing in", "instead": "/page-recipes#sign-in-page" }
     ],
     "goals": [ "recover-a-dropped-connection", "report-an-unhandled-error", "explain-access-denied", "say-a-page-was-not-found", "recover-from-a-server-error", "sign-in-after-the-session-expired", "warn-before-the-session-ends", "say-when-maintenance-ends", "count-down-to-a-deadline" ],
-    "stamp": "5fc89e2044710720"
+    "stamp": "be2449a84f084665"
   },
   {
     "page": "/page-recipes",

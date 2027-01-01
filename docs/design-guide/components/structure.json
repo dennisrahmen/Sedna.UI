@@ -169,7 +169,7 @@
       { "text": "A flat set of options to tick", "instead": "/form-check-list" }
     ],
     "goals": [ "pick-from-a-hierarchy", "tick-whole-branches", "expand-a-hierarchy-in-a-table", "pick-from-a-tree" ],
-    "stamp": "cc375aea43b18b97"
+    "stamp": "227733c0b60c8b49"
   },
   {
     "page": "/timeline",

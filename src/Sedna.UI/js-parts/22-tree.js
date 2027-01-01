@@ -319,7 +319,7 @@
         for (var n = items.length - 1; n >= 0; n--) {
             var item = items[n];
             var under = childrenOf(item).some(function (c) { return !c.hidden; });
-            var keep = under || ui._.score(query, labelOf(item), 0) >= 0;
+            var keep = under || ui._.holds(query, labelOf(item)) >= 0;
             if (item.hidden === keep) item.hidden = !keep;
             if (under) setExpanded(item, true);
         }

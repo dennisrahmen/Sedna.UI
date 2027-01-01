@@ -99,7 +99,7 @@
     "src/Sedna.UI/js-parts/23-colour.js": "24ebcedd7e103d6d"
   },
   "/form-combo": {
-    "src/Sedna.UI.Catalogue/Components/Pages/FormCombo.razor": "54e6d48bde5f8158",
+    "src/Sedna.UI.Catalogue/Components/Pages/FormCombo.razor": "fe7f0ebac83febdb",
     "src/Sedna.UI.Catalogue/Examples/FormCombo/Collapse.razor": "cd8a1a5a0d885673",
     "src/Sedna.UI.Catalogue/Examples/FormCombo/FreeEntry.razor": "a8616d51f01399de",
     "src/Sedna.UI.Catalogue/Examples/FormCombo/FreeEntryInBlazor.txt": "e9756de548b776c0",
@@ -130,8 +130,8 @@
     "src/Sedna.UI/js-parts/22-anchored.js": "2aebdf89153f98a1",
     "src/Sedna.UI/js-parts/22-listbox.js": "75fcc9b279dea231",
     "src/Sedna.UI/js-parts/22-menu.js": "72688ef1b534bd58",
-    "src/Sedna.UI/js-parts/22-tree.js": "154082819058297f",
-    "src/Sedna.UI/js-parts/23-combo.js": "1d09b6d2e0b80596",
+    "src/Sedna.UI/js-parts/22-tree.js": "e5fc023fd42c6332",
+    "src/Sedna.UI/js-parts/23-combo.js": "c28076571da5331a",
     "src/Sedna.UI/js-parts/23-mention.js": "877270f2a7a22913"
   },
   "/form-crop": {
@@ -172,7 +172,7 @@
     "src/Sedna.UI/css-parts/81-hidden-states.css": "b90ccd4955c3ebcb",
     "src/Sedna.UI/js-parts/21-dependent.js": "720fe900b43a28ff",
     "src/Sedna.UI/js-parts/22-anchored.js": "2aebdf89153f98a1",
-    "src/Sedna.UI/js-parts/23-combo.js": "1d09b6d2e0b80596",
+    "src/Sedna.UI/js-parts/23-combo.js": "c28076571da5331a",
     "src/Sedna.UI/js-parts/23-days.js": "1ee0f68a631c85f5"
   },
   "/form-file": {
@@ -363,8 +363,8 @@
     "src/Sedna.UI/js-parts/22-listbox.js": "75fcc9b279dea231",
     "src/Sedna.UI/js-parts/22-menu.js": "72688ef1b534bd58",
     "src/Sedna.UI/js-parts/22-toolbar.js": "0ad555590e711e62",
-    "src/Sedna.UI/js-parts/22-tree.js": "154082819058297f",
-    "src/Sedna.UI/js-parts/23-combo.js": "1d09b6d2e0b80596",
+    "src/Sedna.UI/js-parts/22-tree.js": "e5fc023fd42c6332",
+    "src/Sedna.UI/js-parts/23-combo.js": "c28076571da5331a",
     "src/Sedna.UI/js-parts/23-mention.js": "877270f2a7a22913"
   },
   "/form-validation": {

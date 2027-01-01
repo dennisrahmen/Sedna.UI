@@ -20,7 +20,7 @@
       { "text": "Laying out a page in columns", "instead": "/grid" }
     ],
     "goals": [ "compare-records", "sort-a-list", "filter-table-columns", "page-through-results", "browse-thousands-of-rows", "act-on-a-selection", "set-rights-by-role", "explain-an-empty-view", "recover-from-a-failed-load", "find-a-record-on-a-list-page", "keep-a-list-searchable-while-it-scrolls", "import-a-file" ],
-    "stamp": "bd7f7bb89808bc70"
+    "stamp": "8db2ff68600c7457"
   },
   {
     "page": "/table-editing",
@@ -54,7 +54,7 @@
       { "text": "A table of a few dozen rows", "instead": "/table" }
     ],
     "goals": [ "filter-table-columns", "browse-thousands-of-rows", "expand-a-hierarchy-in-a-table" ],
-    "stamp": "249772faad3e801f"
+    "stamp": "990e8da38836cbf4"
   },
   {
     "page": "/table-columns",
@@ -70,7 +70,7 @@
       { "text": "Sorting by a column", "instead": "/table#sortable-numeric-and-selected" }
     ],
     "goals": [ "sort-a-list", "choose-table-columns" ],
-    "stamp": "304538c38fa27133"
+    "stamp": "2658e6d87948aea0"
   },
   {
     "page": "/filtering",
@@ -89,7 +89,7 @@
       { "text": "Searching the whole app from the header", "instead": "/search" }
     ],
     "goals": [ "narrow-a-long-list", "save-a-view", "build-a-query" ],
-    "stamp": "09452358140d3648"
+    "stamp": "d7dc349574a6c315"
   },
   {
     "page": "/stat",
@@ -190,7 +190,7 @@
       { "text": "A feed of what has happened", "instead": "/timeline" }
     ],
     "goals": [ "see-a-schedule", "list-upcoming-events", "reschedule-by-dragging" ],
-    "stamp": "966a10be801e161b"
+    "stamp": "a4af78a719fc1d87"
   },
   {
     "page": "/pager",
@@ -225,7 +225,7 @@
       { "text": "A value against its limit", "instead": "/bars#value-against-thresholds" }
     ],
     "goals": [ "compare-a-few-values", "show-parts-of-a-whole", "plot-data", "recover-from-a-failed-load", "explain-a-change-in-a-figure", "see-where-people-drop-out" ],
-    "stamp": "6fff61207a537a0b"
+    "stamp": "5dccaa8818145eaf"
   },
   {
     "page": "/gantt",
@@ -259,7 +259,7 @@
       { "text": "Figures over time", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect" ],
-    "stamp": "ccb9b71789607797"
+    "stamp": "6fe45cdc4de15a96"
   },
   {
     "page": "/graph-layouts",
@@ -320,7 +320,7 @@
       { "text": "A chart of figures", "instead": "/chart" }
     ],
     "goals": [ "see-how-things-connect", "show-an-org-chart", "draw-links-between-records" ],
-    "stamp": "ffa5ebdd55f94114"
+    "stamp": "d46ef353b0a9e96a"
   },
   {
     "page": "/graph-blazor",
@@ -353,7 +353,7 @@
       { "text": "A history of events", "instead": "/timeline" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live" ],
-    "stamp": "4fd1d97ff2a13a93"
+    "stamp": "ee1043c1477bd298"
   },
   {
     "page": "/workflow-run",
@@ -368,6 +368,6 @@
       { "text": "A list of jobs with their progress", "instead": "/progress#running-jobs" }
     ],
     "goals": [ "follow-a-process-run", "watch-a-run-live", "show-on-a-wall-screen" ],
-    "stamp": "0752edf047c16c55"
+    "stamp": "d4279d99673d1a28"
   }
 ]

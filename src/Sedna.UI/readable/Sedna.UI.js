@@ -205,6 +205,20 @@ window.sednaUi = window.sednaUi || {};
         return 400 - (span - n.length) - first - penalty;
     }
 
+    /* How well a label holds every word of a query, in any order, or -1. For a field that takes a
+       value: letters scattered over a label find a command, but here they would pick a wrong value. */
+    function holds(query, label) {
+        var q = String(query).trim().replace(/\s+/g, ' ').toLowerCase(), h = String(label || '').trim().toLowerCase();
+        if (h === q) return 1001;
+        if (h.indexOf(q) >= 0) return score(q, h, 0);
+        var words = q.split(' '), sum = 0;
+        for (var i = 0; i < words.length; i++) {
+            if (h.indexOf(words[i]) < 0) return -1;
+            sum += score(words[i], h, 0);
+        }
+        return Math.max(0, sum / words.length - 50);
+    }
+
     /* The records that answer a query of one word or several, best first. `fieldsOf(record)` is
        a list of [text, penalty, names], the record's name first; the penalties are coarse and far
        apart, so a hit in the name beats the same hit in any other field.
@@ -630,7 +644,7 @@ window.sednaUi = window.sednaUi || {};
         return [byte(n[0]), byte(n[1]), byte(n[2]), n.length > 3 ? n[3] : 1];
     }
 
-    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, channelsOf: channelsOf, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, holds: holds, fill: fill, hold: HOLD, safeHref: safeHref, channelsOf: channelsOf, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -5804,7 +5818,7 @@ window.sednaUi = window.sednaUi || {};
         for (var n = items.length - 1; n >= 0; n--) {
             var item = items[n];
             var under = childrenOf(item).some(function (c) { return !c.hidden; });
-            var keep = under || ui._.score(query, labelOf(item), 0) >= 0;
+            var keep = under || ui._.holds(query, labelOf(item)) >= 0;
             if (item.hidden === keep) item.hidden = !keep;
             if (under) setExpanded(item, true);
         }
@@ -6423,7 +6437,7 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var score = ui._.score;
+    var holds = ui._.holds;
     var MATCH = 'sedna-combo-match';
 
     /* An address has one @ and a dot in its domain. The browser's own `type=email`
@@ -6587,7 +6601,7 @@ window.sednaUi = window.sednaUi || {};
         if (!fromServer(host)) {
             var q = query(host);
             options(host).forEach(function (o) {
-                var hide = !!q && score(q, labelOf(o), 0) < 0;
+                var hide = !!q && holds(q, labelOf(o)) < 0;
                 if (o.hidden !== hide) o.hidden = hide;
             });
 
@@ -6620,24 +6634,14 @@ window.sednaUi = window.sednaUi || {};
         if (none) say(host, 'empty', { query: q });
     }
 
-    /* Where the query sits in a label, as [start, end) runs: the substring when
-       there is one, otherwise each character of the subsequence `score` found. */
+    /* Where the query sits in a label, as [start, end) runs: the whole of it, or else each
+       of its words. */
     function runs(q, text) {
-        var n = q.toLowerCase(), h = text.toLowerCase();
+        var n = q.toLowerCase().replace(/\s+/g, ' '), h = text.toLowerCase();
         var at = h.indexOf(n);
         if (at >= 0) return [[at, at + n.length]];
-
-        var out = [], from = 0;
-        for (var i = 0; i < n.length; i++) {
-            if (n[i] === ' ') continue;
-            var found = h.indexOf(n[i], from);
-            if (found < 0) return [];
-            var last = out[out.length - 1];
-            if (last && last[1] === found) last[1] = found + 1;
-            else out.push([found, found + 1]);
-            from = found + 1;
-        }
-        return out;
+        return n.split(' ').map(function (word) { return [h.indexOf(word), h.indexOf(word) + word.length]; })
+            .filter(function (run) { return run[0] >= 0; });
     }
 
     function rangesIn(root, spans) {
@@ -6710,12 +6714,14 @@ window.sednaUi = window.sednaUi || {};
         if (modeOf(host) === 'free') { setActive(host, null); return; }
 
         var chosen = rows.filter(function (o) { return o.getAttribute('aria-selected') === 'true'; })[0];
-        // In a filtered tree the first row may be a parent kept only for its match; the
-        // keyboard starts on the first item that matches itself.
-        var q = query(host);
-        var first = q && treeOf(host)
-            ? rows.filter(function (o) { return score(q, ui._.tree.labelOf(o), 0) >= 0; })[0]
-            : null;
+        // The keyboard starts on the best match, not on the first row that has the letters somewhere:
+        // Enter picks it. A parent in a filtered tree may be there only for what is under it. Where
+        // the app filters, its own order says which is best.
+        var q = query(host), label = treeOf(host) ? ui._.tree.labelOf : labelOf, first = null, top = -1;
+        if (q && !fromServer(host)) rows.forEach(function (o) {
+            var s = holds(q, label(o));
+            if (s > top) { top = s; first = o; }
+        });
         setActive(host, (!q && chosen) || first || rows[0] || null, true);
     }
 
