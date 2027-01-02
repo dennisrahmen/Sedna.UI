@@ -181,6 +181,35 @@
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
 }
 .dropzone--page i { font-size: var(--text-11); }
+/* For a page whose folders take files of their own: a frame round the window and a label at its
+   foot, and everything between them in sight. The place under the pointer, a `data-dropzone-target`,
+   is marked: 26-dropzone.js writes `data-dropzone-over` on it. */
+.dropzone--page.dropzone--frame {
+    inset: var(--space-3);
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--space-7);
+    border-color: var(--brand-soft);
+    background: none;
+    box-shadow: none;
+    font-size: var(--text-4);
+}
+.dropzone--frame > span {
+    padding: var(--space-4) var(--space-6);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-float);
+    color: var(--fg);
+}
+.dropzone--frame > i { display: none; }
+[data-dropzone-over] { outline: 2px solid var(--brand-soft); outline-offset: -2px; background-color: var(--brand-tint); }
+[role="treeitem"][data-dropzone-over] { outline: none; background-color: transparent; }
+[role="treeitem"][data-dropzone-over] > .tree-row {
+    outline: 2px solid var(--brand-soft);
+    outline-offset: -2px;
+    background-color: var(--brand-tint);
+}
 
 /* ── File list ──────────────────────────────────────────────────────────────
    What was attached, and how to remove it. A real <ul>, so the count is announced.

@@ -1,0 +1,120 @@
+<p class="visually-hidden" aria-live="assertive" data-drag-live
+   data-drag-pickup="Picked up {items}. Arrow keys choose a folder, Space drops, Escape cancels."
+   data-drag-move="{zone}" data-drag-drop="{items} moved to {zone}." data-drag-cancel="Cancelled. Nothing moved."></p>
+
+<div class="card">
+    <div class="card-head">
+        <h3>Dock 4</h3>
+        <span class="badge" role="status">@_picked.Count selected</span>
+    </div>
+    <div class="sedna-scroll-x" tabindex="0" role="group" aria-label="Dock 4, scrolling">
+        <table class="table" role="grid" aria-label="Files in Dock 4" aria-multiselectable="true" data-row-select
+               @onsedna-row-select="Select" @onsedna-row-open="Open" @onsedna-drop="Move"
+               @onsedna-name-save="Save" @onsedna-name-cancel="_ => _editing = null">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col" class="col-num col-fit">Size</th>
+                    <th scope="col" class="col-fit"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody data-drag-zone="dock-4" data-drag-axis="into" data-drag-accept="" data-drag-group="files" data-drag-card="fm-carried">
+                @foreach (var file in _files)
+                {
+                    <tr @key="file.Id" data-value="@file.Id" aria-selected="@(_picked.Contains(file.Id) ? "true" : "false")"
+                        data-drag-item="@file.Id" data-drag-label="@file.Name" data-drag-icon="@file.Glyph"
+                        data-drag-zone="@(file.Folder ? file.Id : null)" data-drag-axis="@(file.Folder ? "into" : null)"
+                        data-drag-group="@(file.Folder ? "files" : null)">
+                        <td>
+                            @if (_editing == file.Id)
+                            {
+                                <span class="file-cell">
+                                    <span class="file-icon file-icon--sm @file.Kind"><i class="@file.Glyph"></i></span>
+                                    <span class="name-edit">
+                                        <input class="form-input form-input--sm" data-name-edit="@file.Id" data-name-edit-all="@file.Folder"
+                                               value="@file.Name" aria-label="Name" aria-invalid="@(_taken ? "true" : null)" aria-describedby="fm-taken" />
+                                        @if (_taken)
+                                        {
+                                            <span class="form-error" id="fm-taken">There is something with this name here.</span>
+                                        }
+                                    </span>
+                                </span>
+                            }
+                            else
+                            {
+                                <a class="file-cell" href="files#@file.Id" data-row-open>
+                                    <span class="file-icon file-icon--sm @file.Kind"><i class="@file.Glyph"></i></span>
+                                    <span class="file-name">@file.Name</span>
+                                </a>
+                            }
+                        </td>
+                        <td class="col-num col-muted">@file.Size</td>
+                        <td>
+                            <div class="sedna-row sedna-gap-0">
+                                <button class="btn btn--ghost btn--icon btn--sm" type="button" data-drag-handle="keyboard" aria-label="Move @file.Name"><i class="ri-folder-transfer-line"></i></button>
+                                <button class="btn btn--ghost btn--icon btn--sm" type="button" aria-label="Rename @file.Name" @onclick="() => Rename(file.Id)"><i class="ri-edit-line"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-foot" role="status">@_said</div>
+</div>
+
+<div class="drag-card" id="fm-carried" popover="manual">
+    <i data-drag-card-icon></i>
+    <span class="drag-card-name" data-drag-card-name></span>
+    <span class="count-badge" data-drag-card-count></span>
+</div>
+
+@code {
+    private sealed record Entry(string Id, string Name, string Size, string Kind, string Glyph, bool Folder = false);
+
+    private readonly List<Entry> _files =
+    [
+        new("notes", "Signed delivery notes", "14 files", "file-icon--folder", "ri-folder-3-fill", true),
+        new("photos", "Photos", "31 files", "file-icon--folder", "ri-folder-3-fill", true),
+        new("plan", "loading-plan.pdf", "84 KB", "file-icon--pdf", "ri-file-pdf-2-line"),
+        new("stock", "stock-check.xlsx", "212 KB", "file-icon--sheet", "ri-file-excel-2-line"),
+        new("rules", "dock-rules.docx", "41 KB", "file-icon--doc", "ri-file-word-2-line"),
+        new("bay", "racking-bay-4.jpg", "3.4 MB", "file-icon--image", "ri-image-line"),
+    ];
+
+    private readonly HashSet<string> _picked = [];
+    private string? _editing;
+    private bool _taken;
+    private string _said = "Open a file to see its name here.";
+
+    // The event says what changed, in row numbers, and the choice is kept here.
+    private void Select(SednaRowSelectEventArgs e)
+    {
+        if (e.Reset) _picked.Clear();
+        for (var i = e.From; i <= e.To; i++)
+            if (e.Selected) _picked.Add(_files[i].Id); else _picked.Remove(_files[i].Id);
+    }
+
+    private void Open(SednaRowEventArgs e) => _said = $"Opened {_files[e.Index].Name}.";
+
+    private void Move(SednaDropEventArgs e)
+    {
+        var folder = _files.Find(f => f.Id == e.To);
+        if (folder is null) return;
+        var count = _files.RemoveAll(f => e.Items.Contains(f.Id));
+        _picked.Clear();
+        _said = $"Moved {count} to {folder.Name}.";
+    }
+
+    private void Rename(string id) => (_editing, _taken) = (id, false);
+
+    private void Save(SednaNameEventArgs e)
+    {
+        var at = _files.FindIndex(f => f.Id == e.Item);
+        // Kept open with the reason under it, and what was typed stays in the field.
+        _taken = _files.Exists(f => f.Id != e.Item && f.Name.Equals(e.Value, StringComparison.OrdinalIgnoreCase));
+        if (at < 0 || _taken) return;
+        _files[at] = _files[at] with { Name = e.Value };
+        _editing = null;
+    }
+}

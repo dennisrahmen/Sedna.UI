@@ -12,12 +12,15 @@
 
    A zone is the element carrying data-drag-zone; its items are its DIRECT children — or
    the children of a `.panel-grid-contents` wrapper in between, which is passed through
-   carrying data-drag-item. Anything else inside the zone — a heading, a .drag-empty —
+   carrying data-drag-item, as a `.file-grid-row` of a virtualized grid is. Anything else inside the zone — a heading, a .drag-empty —
    is not counted. An item with a [data-drag-handle] of its own drags from the handle
    and nowhere else, so the rest of it stays selectable and clickable.
    `data-drag-handle="pointer"` is a handle for the pointer alone: a control that also
    does a job of its own — a header cell's sort button — drags the item under a mouse
    or a finger and stays that control for the keyboard, which picks up the item itself.
+   `data-drag-handle="keyboard"` is the other way round: the keyboard picks the item up
+   from the handle, and a pointer takes hold of the item anywhere, for a row whose Space
+   picks it (22-row-select.js).
 
      data-drag-group="board"    zones sharing a group trade items; a zone with none
                                 only reorders its own
@@ -27,6 +30,7 @@
      data-drag-axis="grid"      how items are laid out: y (default), x or grid. A table's
                                 header row is a zone along x, its header cells the items.
                                 `slot` is a place with no order of its own: see below.
+                                `into` is a folder's: see INTO below.
                                 `cells` is a .panel-grid, whose panels are placed on
                                 cells: 26-panels.js says what changes there
      data-drag-label="…"        what an announcement calls an item or a zone; an item
@@ -41,9 +45,9 @@
    worse, diffed against the wrong sibling — on the next render. So a drag changes
    attributes only, and the move itself is an event the app handles:
 
-     sedna-dragstart   on the item, cancelable       { item, items, type, zone, index, keyboard, effect }
-     sedna-drop        on the zone it landed in      { item, items, type, from, to, index, fromIndex, keyboard, fromSlot, effect }
-     sedna-dragend     on the item, always, last     { item, items, type, zone, index, keyboard, dropped, effect }
+     sedna-dragstart   on the item, cancelable       { item, items, total, type, zone, index, keyboard, effect }
+     sedna-drop        on the zone it landed in      { item, items, total, type, from, to, index, fromIndex, keyboard, fromSlot, effect }
+     sedna-dragend     on the item, always, last     { item, items, total, type, zone, index, keyboard, dropped, effect }
 
    `index` in sedna-drop is where the item goes in `to` once it has left `from`, so
    the app's whole handler is a remove and an insert. A drop back where it started
@@ -59,6 +63,30 @@
    distance between the two. Dropped back on `fromSlot` it sends no sedna-drop. From the
    keyboard the item starts on that slot, and the arrows move it to the nearest slot
    that way on screen. Every other drop has `fromSlot: null`.
+
+   INTO. data-drag-axis="into" on the zone items are dragged from — a folder's list — says
+   that they are put into something and not in an order. The same on what takes them — a
+   folder's row, a `.tree` item, a step of a breadcrumb, each a zone named by its folder —
+   makes it a place as a slot is, and a folder's row is an item and a zone at once:
+
+     <tbody data-drag-zone="inbox" data-drag-axis="into" data-drag-accept=""
+            data-drag-group="files" data-drag-card="carried">
+       <tr data-drag-item="f-3" data-drag-zone="f-3" data-drag-axis="into" data-drag-group="files">…</tr>
+       <tr data-drag-item="f-12">…</tr>
+     </tbody>
+
+   Nothing leaves its place: the item and what is picked with it are dimmed, and only the
+   place under the pointer that takes them is marked. A place named like the zone the
+   items come from, or like one of the items, takes nothing. What follows the pointer is the
+   app's own element, a `.drag-card` with `popover="manual"` that data-drag-card names by id: its
+   [data-drag-card-name] is given the item's name, its [data-drag-card-count] the number carried,
+   hidden for one, and its [data-drag-card-icon] the icon class in the item's data-drag-icon.
+   A link or a button in the item can be dragged by as well, and a click on it is still a click;
+   the browser's own drag of a link is stopped. A closed branch the pointer rests on opens, with
+   the tree's own event. The item may leave the page while it is carried, as a virtualized
+   list scrolls. From the keyboard an arrow goes to the nearest place that way on screen, → on a
+   closed branch opens it, and Page Up, Page Down, Home and End go through every place in the
+   order of the page.
 
    COPIES. data-drag-effect="copy" on the zone an item is dragged from — a palette, a
    list of templates — or on the item itself makes every drag from it a copy: `effect` is
@@ -76,6 +104,9 @@
    it, which is a tile's own checkbox. `items` lists the ids carried, in document order,
    and is just [item] for an item lifted alone; `index` then counts `to` without any of
    them, so the handler removes all of `items` and inserts them there, in that order.
+   A virtualized list holds only some of what is picked: `data-drag-total` on the zone is how
+   many the app has picked in all, and `total` in every event is that number for a selection,
+   else how many `items` there are. Where `total` is more, the app moves its own selection.
    A zone takes them only if it takes every one. The others stay where they are, marked
    data-drag-carried, and the lifted item carries data-drag-count for the stylesheet to
    show how many are travelling. Every attribute below is cleared BEFORE the events go out, so
@@ -94,6 +125,7 @@
      data-drag-carried                  the other selected items travelling with it
      data-drag-count="3"                on the dragged item, when it carries others
      data-drag-copy                     on the dragged item and those it carries, for a copy
+     data-drag-into                     on the dragged item, when it is put into something
 
    The lifted item, the line and the zone states are all CSS on those attributes
    (63-drag.css). Nothing is drawn: there is no ghost element and no placeholder — a
@@ -127,6 +159,7 @@
     var EDGE = 48;         // px from a scroller's edge where auto-scroll starts
     var SPEED = 16;        // px per 60 Hz frame at the edge itself; scaled by the time a frame took
     var FRAME = 1000 / 60; // ms one such frame lasts
+    var REST = 700;        // ms the pointer rests on a closed branch before it opens
     var LONGEST = 3;       // frames of time one tick may count, so a stalled tab does not leap
 
     // A resize grip is a control too: a press on a column's grip resizes the column.
@@ -144,9 +177,9 @@
 
     /* A `.panel-grid-contents` between a zone and its items is passed through: a wrapper
        the app needs for another layout, `display: contents` in a panel grid. */
-    var PASS = 'panel-grid-contents';
-
-    function passes(el) { return !!el && el.nodeType === 1 && el.classList.contains(PASS); }
+    function passes(el) {
+        return !!el && el.nodeType === 1 && (el.classList.contains('panel-grid-contents') || el.classList.contains('file-grid-row'));
+    }
 
     /* A zone's children, with every pass-through wrapper replaced by its own. */
     function childrenOf(zone) {
@@ -211,6 +244,8 @@
     /* A handle for the pointer alone; the keyboard picks up the item itself. */
     function pointerOnly(handle) { return handle.getAttribute('data-drag-handle') === 'pointer'; }
 
+    function keyboardOnly(handle) { return handle.getAttribute('data-drag-handle') === 'keyboard'; }
+
     /* What a keyboard picks the item up from: its handle, else the item. */
     function keyOwner(item) {
         var handle = handleOf(item);
@@ -247,9 +282,26 @@
         return { position: list.indexOf(p), x: p.x, y: p.y };
     }
 
-    function isSlot(zone) { return !!zone && axisOf(zone) === 'slot'; }
+    function isInto(zone) { return !!zone && axisOf(zone) === 'into'; }
 
-    function validSlot(zone) { return isSlot(zone) && zone.getAttribute('data-drop-state') === 'valid'; }
+    /* A place an item is put, with no order of its own. */
+    function isSlot(zone) { return !!zone && (axisOf(zone) === 'slot' || isInto(zone)); }
+
+    /* Whether a zone takes what is carried: "valid", "invalid", or null for one that has
+       nothing to do with it. Every zone is marked when a drag begins, except by one that
+       goes into something: its places come and go as a list scrolls and a branch opens, so
+       each is asked when it is reached. */
+    function stateOf(zone) {
+        if (!drag || !drag.into) return zone.getAttribute('data-drop-state');
+        var group = zone.getAttribute('data-drag-group');
+        if (zone === drag.from) return 'invalid';
+        if (!group || group !== drag.from.getAttribute('data-drag-group')) return null;
+        var name = zone.getAttribute('data-drag-zone');
+        if (!isSlot(zone) || name === drag.detail.zone || drag.detail.items.indexOf(name) !== -1) return 'invalid';
+        return drag.carried.every(function (el) { return accepts(zone, el, drag.from, drag.detail.effect); }) ? 'valid' : 'invalid';
+    }
+
+    function validSlot(zone) { return isSlot(zone) && stateOf(zone) === 'valid'; }
 
     /* The slot that takes the item under (x, y): the first in the stack below anything the
        item itself covers, walking out from each element hit. */
@@ -277,10 +329,12 @@
         if (!item || !zoneOf(item) || disabled(item) || disabled(zoneOf(item)) || resting(zoneOf(item))) return null;
 
         var handle = handleOf(item);
-        if (handle) return handle.contains(target) ? item : null;
+        if (handle && !keyboardOnly(handle)) return handle.contains(target) ? item : null;
 
         var control = target.closest(CONTROL);
-        if (control && item.contains(control) && control !== item) return null;
+        if (control && item.contains(control) && control !== item) {
+            return isInto(zoneOf(item)) && control.matches('a[href], button') ? item : null;
+        }
         return item;
     }
 
@@ -382,6 +436,12 @@
     function setOver(zone) {
         if (drag.over === zone) return;
         if (drag.over) drag.over.removeAttribute('data-drop-over');
+        if (drag.over && drag.into) drag.over.removeAttribute('data-drop-state');
+        // Only a place that takes it is marked when it goes into something.
+        if (zone && drag.into) {
+            if (stateOf(zone) !== 'valid') zone = null;
+            else zone.setAttribute('data-drop-state', 'valid');
+        }
         drag.over = zone;
         if (zone) zone.setAttribute('data-drop-over', '');
     }
@@ -412,7 +472,7 @@
         drag.zone = zone;
         drag.index = index;
         setOver(zone);
-        var valid = !!zone && zone.getAttribute('data-drop-state') === 'valid';
+        var valid = !!zone && stateOf(zone) === 'valid';
         // A panel grid draws no line: the panels move aside for the one carried, and the
         // grid marks the cell it would land on. Off the grid, they go back.
         if (drag.cells) {
@@ -420,7 +480,7 @@
             else ui._.panels.moveTo(drag.cells, drag.detail.item, cellOf(drag.start));
             return;
         }
-        if (valid) markEdge(zone, index, y);
+        if (valid && !isInto(zone)) markEdge(zone, index, y);
         else clearEdge();
     }
 
@@ -437,9 +497,11 @@
         var start = first - all.slice(0, first).filter(function (el) { return carried.indexOf(el) !== -1; }).length;
         var together = all.indexOf(carried[carried.length - 1]) - first === carried.length - 1;
         var effect = effectOf(item, from);
+        var picked = selected(item) ? parseInt(from.getAttribute('data-drag-total'), 10) : NaN;
         var detail = {
             item: item.getAttribute('data-drag-item'),
             items: carried.map(function (el) { return el.getAttribute('data-drag-item'); }),
+            total: Math.max(carried.length, picked || 0),
             type: item.getAttribute('data-drag-type'),
             zone: from.getAttribute('data-drag-zone'),
             index: fromIndex,
@@ -458,6 +520,7 @@
             left0: rect.left, top0: rect.top, width: rect.width, ref: null, unwatch: null,
             // Between the item's own pixels, which its style is written in, and the viewport's.
             zoom: ui._.zoomOf(item),
+            into: isInto(from), card: null, spring: null, springTimer: 0,
             zone: null, index: fromIndex, over: null, edge: null, zones: [], frame: 0, cells: null
         };
         if (isCells(from)) {
@@ -468,7 +531,7 @@
 
         // Every zone this item could reach, marked either way, so the reader sees where
         // it can go before moving at all. Zones in another group are left alone.
-        Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
+        if (!drag.into) Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
             var group = zone.getAttribute('data-drag-group');
             if (zone !== from && (!group || group !== from.getAttribute('data-drag-group'))) return;
             var takes = carried.every(function (el) { return accepts(zone, el, from, effect); });
@@ -487,10 +550,14 @@
         }
 
         item.setAttribute('data-dragging', mode);
+        if (drag.into) item.setAttribute('data-drag-into', '');
         // The control that was pressed to pick the item up shows it is held.
         if (mode === 'keyboard' && !scripted && keyOwner(item) !== item) keyOwner(item).setAttribute('aria-pressed', 'true');
         if (carried.length > 1) {
-            item.setAttribute('data-drag-count', String(carried.length));
+            if (!drag.into) {
+                item.setAttribute('data-drag-count', String(carried.length));
+                item.style.setProperty('--drag-count', '"' + carried.length + '"');
+            }
             carried.forEach(function (el) { if (el !== item) el.setAttribute('data-drag-carried', ''); });
         }
         if (drag.copy) {
@@ -498,7 +565,8 @@
             // The words the travelling copy shows: the app's, as a CSS string for `content`.
             item.style.setProperty('--drag-name', '"' + drag.name.replace(/["\\]/g, '\\$&') + '"');
         }
-        if (mode === 'pointer') lift(item, rect);
+        if (mode === 'pointer' && drag.into) showCard();
+        else if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
         window.getSelection().removeAllRanges();
 
@@ -519,7 +587,7 @@
         return true;
     }
 
-    var BOX = ['--drag-x', '--drag-y', '--drag-left', '--drag-top', '--drag-width', '--drag-height', '--drag-name'];
+    var BOX = ['--drag-x', '--drag-y', '--drag-left', '--drag-top', '--drag-width', '--drag-height', '--drag-name', '--drag-count'];
 
     /* Raises the carried item into the top layer, as a manual popover, where it is the
        box the reader holds: nothing clips it — not a .card's overflow, not a scrolling
@@ -537,12 +605,14 @@
        is ever painted.
 
        A table cell is not raised: out of its row it is no longer a cell, and every cell
-       after it would shift a column. A header cell is carried along its row in place. */
+       after it would shift a column. A header cell is carried along its row in place. Nor is
+       a row: out of its table its cells have no columns to be as wide as, and the rows under
+       it would close up. */
     function lift(item, rect) {
         drag.lifted = false;
         drag.slot = null;
         if (item.hasAttribute('popover')) return;
-        if (getComputedStyle(item).display === 'table-cell') return;
+        if (/^table-(cell|row)$/.test(getComputedStyle(item).display)) return;
 
         var zone = drag.from;
         var axis = axisOf(zone);
@@ -593,6 +663,87 @@
         follow(next || prev);
     }
 
+    /* ── Into something ──────────────────────────────────────────────────────── */
+
+    /* The app's card, filled and raised into the top layer. */
+    function showCard() {
+        var id = drag.from.getAttribute('data-drag-card');
+        var card = id && document.getElementById(id);
+        if (!card) return;
+        var name = card.querySelector('[data-drag-card-name]');
+        var count = card.querySelector('[data-drag-card-count]');
+        var icon = card.querySelector('[data-drag-card-icon]');
+        var glyph = drag.item.getAttribute('data-drag-icon');
+        if (name) name.textContent = drag.name;
+        if (count) { count.textContent = String(drag.detail.total); count.hidden = drag.detail.total < 2; }
+        drag.card = { el: card, icon: glyph && icon ? icon : null, was: icon ? icon.getAttribute('class') : null };
+        if (drag.card.icon) icon.setAttribute('class', ((drag.card.was || '') + ' ' + glyph).trim());
+        if (!card.hasAttribute('popover')) card.setAttribute('popover', 'manual');
+        try { card.showPopover(); } catch (e) { /* inside something inert */ }
+        placeCard();
+    }
+
+    /* Beside the pointer, towards the page's end, and never past the window's edge. */
+    function placeCard() {
+        if (!drag.card) return;
+        var el = drag.card.el, z = ui._.zoomOf(el), r = el.getBoundingClientRect();
+        var x = rtl(el) ? drag.x - 12 - r.width : drag.x + 12;
+        x = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));
+        var y = Math.max(8, Math.min(drag.y + 12, window.innerHeight - r.height - 8));
+        el.style.setProperty('--drag-x', x / z + 'px');
+        el.style.setProperty('--drag-y', y / z + 'px');
+    }
+
+    function hideCard(card) {
+        if (!card) return;
+        if (card.el.matches(':popover-open')) card.el.hidePopover();
+        if (card.icon) {
+            if (card.was === null) card.icon.removeAttribute('class');
+            else card.icon.setAttribute('class', card.was);
+        }
+        card.el.style.removeProperty('--drag-x');
+        card.el.style.removeProperty('--drag-y');
+    }
+
+    /* The closed branch `el` is on: a tree's item, or a tree grid's row. */
+    function closedBranch(el) {
+        var branch = el && el.closest('[role="treeitem"], [role="treegrid"] tr');
+        return branch && branch.getAttribute('aria-expanded') === 'false' && !disabled(branch) ? branch : null;
+    }
+
+    function openBranch(branch) {
+        if (branch.tagName === 'TR') ui._.grid.open(branch);
+        else ui._.tree.setExpanded(branch, true);
+    }
+
+    function rest(el) {
+        var branch = closedBranch(el);
+        if (branch === drag.spring) return;
+        clearTimeout(drag.springTimer);
+        drag.spring = branch;
+        if (!branch) return;
+        drag.springTimer = setTimeout(function () {
+            if (drag && drag.spring === branch && branch.isConnected) openBranch(branch);
+        }, REST);
+    }
+
+    /* A virtualized list took the item out of the page, or put it back. */
+    function found() {
+        if (drag.item.isConnected || !drag.from.isConnected) return;
+        var back = itemsOf(drag.from).filter(function (el) { return el.getAttribute('data-drag-item') === drag.detail.item; })[0];
+        if (!back) return;
+        drag.item = back;
+        back.setAttribute('data-dragging', drag.mode);
+        back.setAttribute('data-drag-into', '');
+    }
+
+    /* The places that take it, in the order of the page, for the keyboard. */
+    function places() {
+        return Array.from(document.querySelectorAll('[data-drag-zone][data-drag-group]')).filter(function (z) {
+            return z.getClientRects().length > 0 && stateOf(z) === 'valid';
+        });
+    }
+
     /* A copy's original is pinned in the top layer over the place it never left, so it
        follows that place when anything scrolls: by how far a neighbour still in the flow
        has moved — or the zone, less its own scrolling, when it has none. A move needs
@@ -640,9 +791,10 @@
         var d = drag;
         cancelAnimationFrame(d.frame);
         if (d.unwatch) d.unwatch();
+        clearTimeout(d.springTimer);
 
         var zone = d.zone;
-        var landed = commit && zone && zone.getAttribute('data-drop-state') === 'valid' && d.item.isConnected;
+        var landed = commit && zone && stateOf(zone) === 'valid' && (d.into || d.item.isConnected);
         var moved = landed && (zone !== d.from || !d.together || d.index !== d.start) && zone !== d.home;
         // On a panel grid, a drop that leaves every panel where it was is no move.
         if (d.cells) moved = landed && ui._.panels.changed(d.cells);
@@ -655,11 +807,13 @@
         setOver(null);
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
+        hideCard(d.card);
         if (d.lifted) {
             if (d.item.matches(':popover-open')) d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
+        d.item.removeAttribute('data-drag-into');
         if (d.mode === 'keyboard' && keyOwner(d.item) !== d.item) keyOwner(d.item).removeAttribute('aria-pressed');
         d.item.removeAttribute('data-drag-count');
         d.carried.forEach(function (el) {
@@ -679,6 +833,7 @@
             var dropped = {
                 item: id,
                 items: d.detail.items,
+                total: d.detail.total,
                 type: d.detail.type,
                 from: d.detail.zone,
                 to: zone.getAttribute('data-drag-zone'),
@@ -699,7 +854,7 @@
         // A copy's original never left: dragend names where it still is.
         var went = moved && !d.copy;
         var end = {
-            item: id, items: d.detail.items, type: d.detail.type,
+            item: id, items: d.detail.items, total: d.detail.total, type: d.detail.type,
             zone: went ? zone.getAttribute('data-drag-zone') : d.detail.zone,
             index: went ? index : d.fromIndex,
             keyboard: d.detail.keyboard,
@@ -766,7 +921,7 @@
         var innermost = null;
         for (var zone = hit && hit.closest('[data-drag-zone]'); zone;
              zone = zone.parentElement && zone.parentElement.closest('[data-drag-zone]')) {
-            var state = zone.getAttribute('data-drop-state');
+            var state = stateOf(zone);
             if (!state) continue;
             if (state === 'valid') return zone;
             innermost = innermost || zone;
@@ -847,6 +1002,14 @@
        the slot under a pointer that is standing still. */
     function update() {
         var d = drag, z = d.zoom;
+        if (d.into) {
+            found();
+            placeCard();
+            var place = zoneAt(d.x, d.y);
+            rest(d.hit);
+            if (place !== d.zone) target(place, 0);
+            return;
+        }
         if (d.lifted && d.copy) {
             // The original stays over its place, and the copy travels from there.
             var by = shift();
@@ -874,7 +1037,7 @@
         d.item.style.setProperty('--drag-y', d.ty + 'px');
 
         var zone = zoneAt(d.x, d.y);
-        var valid = zone && zone.getAttribute('data-drop-state') === 'valid';
+        var valid = zone && stateOf(zone) === 'valid';
         if (d.cells) {
             // The cell under the corner of the box the reader holds, not under the pointer.
             var left = d.x - d.grabX, top = d.y - d.grabY;
@@ -889,7 +1052,7 @@
 
     function tick(now) {
         if (!drag || drag.mode !== 'pointer') return;
-        if (!drag.item.isConnected) { finish(false); return; }
+        if (!drag.item.isConnected && !(drag.into && drag.from.isConnected)) { finish(false); return; }
         now = typeof now === 'number' ? now : performance.now();
         // Scrolling is a speed, not a step: it follows the time a frame took.
         var frames = drag.last ? Math.min(LONGEST, Math.max(0, (now - drag.last) / FRAME)) : 1;
@@ -929,8 +1092,9 @@
         }
 
         // Stops the press starting a text selection, and a touch on a handle starting
-        // a scroll. Nothing inside a control reaches here, except the handle.
-        e.preventDefault();
+        // a scroll. A link or a button the item may be dragged by keeps its press.
+        var control = e.target.closest(CONTROL);
+        if (onHandle || !control || control === item || !item.contains(control)) e.preventDefault();
     });
 
     document.addEventListener('pointermove', function (e) {
@@ -1012,6 +1176,11 @@
         if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
     });
 
+    // The browser's own drag of a link or a picture would cancel the pointer and take over.
+    document.addEventListener('dragstart', function (e) {
+        if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
+    });
+
     document.addEventListener('click', function (e) {
         if (!swallowUntil || e.timeStamp > swallowUntil) return;
         swallowUntil = 0;
@@ -1027,7 +1196,8 @@
 
     /* The zones a keyboard drag may move between, in document order. */
     function reachable() {
-        return drag.zones.filter(function (z) { return z.getAttribute('data-drop-state') === 'valid'; });
+        if (drag.into) return places();
+        return drag.zones.filter(function (z) { return stateOf(z) === 'valid'; });
     }
 
     function columns(zone) {
@@ -1043,24 +1213,35 @@
        same row for left and right, the same column for up and down. On screen rather than
        in the document, because a week's slots run down each day in turn. */
     function slotToward(zone, key) {
-        var r = zone.getBoundingClientRect();
+        // From where the item lies, when nothing is marked yet.
+        var r = boxOf(drag.into && zone === drag.from ? drag.item : zone);
         var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         var across = key === 'ArrowLeft' || key === 'ArrowRight';
         var sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
         var best = null, bestDistance = Infinity;
+        var aside = null, asideDistance = Infinity;
         reachable().forEach(function (z) {
             if (z === zone || !isSlot(z)) return;
-            var c = z.getBoundingClientRect();
+            var c = boxOf(z);
             var inLine = across ? c.top < r.bottom - 1 && c.bottom > r.top + 1 : c.left < r.right - 1 && c.right > r.left + 1;
+            var dx = c.left + c.width / 2 - cx, dy = c.top + c.height / 2 - cy;
+            var distance = (across ? dx : dy) * sign;
+            // A folder beside the list is reached from a row that is not on its line as well.
+            if (!inLine && drag.into && distance > 1 && Math.hypot(dx, dy) < asideDistance) { aside = z; asideDistance = Math.hypot(dx, dy); }
             if (!inLine) return;
-            var distance = (across ? c.left + c.width / 2 - cx : c.top + c.height / 2 - cy) * sign;
             if (distance > 1 && distance < bestDistance) { best = z; bestDistance = distance; }
         });
-        return best;
+        return best || aside;
+    }
+
+    /* A tree item's own row, without the branch under it. */
+    function boxOf(el) {
+        var row = el.getAttribute('role') === 'treeitem' ? ui._.tree.rowOf(el) : null;
+        return (row || el).getBoundingClientRect();
     }
 
     function move(key) {
-        var zone = drag.zone && drag.zone.getAttribute('data-drop-state') === 'valid' ? drag.zone : drag.from;
+        var zone = drag.zone && stateOf(drag.zone) === 'valid' ? drag.zone : drag.from;
         if (drag.cells) {
             // A cell across, or the next row where the panel lands somewhere else.
             var cell = ui._.panels.stepFrom(drag.cells, drag.detail.item, key);
@@ -1072,6 +1253,17 @@
         }
         if (isSlot(zone)) {
             var next = /^Arrow/.test(key) ? slotToward(zone, key) : null;
+            if (drag.into) {
+                var branch = zone !== drag.from && closedBranch(zone);
+                if (branch && key === (rtl(branch) ? 'ArrowLeft' : 'ArrowRight')) { openBranch(branch); return; }
+                if (!/^Arrow/.test(key)) {
+                    var all = reachable(), now = all.indexOf(zone);
+                    if (now === -1) now = all.filter(function (z) {
+                        return !!(z.compareDocumentPosition(drag.item) & Node.DOCUMENT_POSITION_FOLLOWING);
+                    }).length - (key === 'PageUp' ? 0 : 1);
+                    next = all[key === 'Home' ? 0 : key === 'End' ? all.length - 1 : now + (key === 'PageUp' ? -1 : 1)];
+                }
+            }
             if (!next) return;
             target(next, 0);
             next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1247,7 +1439,7 @@
             scripted = true;
             try {
                 if (!begin(el, 'keyboard', 0, 0)) return false;
-                if (zone.getAttribute('data-drop-state') !== 'valid') { finish(false); return false; }
+                if (stateOf(zone) !== 'valid') { finish(false); return false; }
                 var at;
                 if (isSlot(zone)) at = 0;
                 else if (drag.cells) at = index === undefined || index === null ? drag.start : Math.max(0, Math.round(Number(index)) || 0);

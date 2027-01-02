@@ -124,6 +124,7 @@ public class WaitTests
     {
         ["WorkflowFollowTests.cs"] = "the app's changes arriving inside one smooth scroll",
         ["DragTests.cs"] = "an app that moves the dropped item a moment after the library's own event, on the same clock",
+        ["RowSelectTests.cs"] = "a virtualized list that renders once the scroll has rested",
         ["EditorWriteBackTests.cs"] = "the editor's own pause before it writes a long document, which is the behaviour under test",
     };
 
@@ -132,6 +133,7 @@ public class WaitTests
     {
         ["WorkflowFollowTests.cs"] = 1,
         ["DragTests.cs"] = 1,
+        ["RowSelectTests.cs"] = 1,
         ["EditorWriteBackTests.cs"] = 2,
     };
 

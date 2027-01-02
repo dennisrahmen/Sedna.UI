@@ -91,6 +91,7 @@
         "flow-line": "CanvasText",
         "flow-tint": "Canvas",
         "focus-ring": "CanvasText",
+        "folder-mark": "CanvasText",
         "go-active": "CanvasText",
         "go-bg": "Canvas",
         "go-bg-active": "Canvas",

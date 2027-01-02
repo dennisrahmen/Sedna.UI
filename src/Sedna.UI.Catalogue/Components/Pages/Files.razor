@@ -41,10 +41,35 @@
         <p>
             <code>.file-icon</code> is a Remix Icon glyph on a small tile. The kind tints the glyph from
             the categorical series &mdash; <code>--pdf</code>, <code>--doc</code>,
-            <code>--sheet</code>, <code>--slides</code>, <code>--image</code> and <code>--media</code>
-            &mdash; and anything else keeps the neutral ink; the glyph still names the kind, so colour
+            <code>--sheet</code>, <code>--slides</code>, <code>--image</code> and <code>--media</code>,
+            <code>--folder</code> is the yellow of a folder, and anything else keeps the neutral ink. Another
+            colour, for one folder or any icon, is <code>--file-icon-ink</code> set on it; the glyph still names the kind, so colour
             is never the only signal. <code>.file-icon--sm</code> is the size for a table row or an upload, and <code>.file-icon--lg</code> for a file shown on its own. An
             <code>&lt;img&gt;</code> in the tile is a thumbnail in the same place.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.FileManager" Title="Select, open, rename and move" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; click, Shift-click and Ctrl-click the rows, double-click one, drag some onto a
+            folder.</strong> <code>role="grid"</code> with <code>data-row-select</code> picks whole rows as a file manager
+            does: the arrow keys move, <kbd class="kbd">Shift</kbd> extends, <kbd class="kbd">Space</kbd> adds,
+            <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">A</kbd> takes all, a letter finds and
+            <kbd class="kbd">Enter</kbd> opens. <kbd class="kbd">F2</kbd> goes into the buttons of a row. On a touch
+            screen a tap opens, and adds while something is picked. <code>sedna-row-select</code> says each change in row
+            numbers, and the app keeps the choice.
+        </p>
+        <p>
+            <code>data-drag-axis="into"</code> moves files into a folder rather than into an order: the rows stay where
+            they are, dimmed, the app's <code>.drag-card</code> follows the pointer, and only the folder under it is
+            marked. Everything picked goes along. The button with <code>data-drag-handle="keyboard"</code> is the way
+            without a pointer. More is on <a href="/drag-drop">Drag and drop</a>.
+        </p>
+        <p>
+            To rename, render a <code>.name-edit</code> field in the place of the name. It takes the focus with the name
+            selected up to its ending; <kbd class="kbd">Enter</kbd> or leaving it sends <code>sedna-name-save</code>,
+            <kbd class="kbd">Esc</kbd> <code>sedna-name-cancel</code>. The same field works in a <a href="/tree">tree</a>
+            and in a tile.
         </p>
     </CatExample>
 
@@ -110,6 +135,30 @@
         </p>
     </CatExample>
 
+    <CatExample TExample="Examples.Files.TaskTray" Title="Uploads that stay while you browse" Demo="ex-demo--block ex-demo--pad" Static>
+        <p>
+            For work that goes on while the reader moves through the app. A <code>.task-tray</code> stands in the lower
+            end corner of the window &mdash; here in the page &mdash; above the bottom bar, and toasts rise above it. It
+            is a <code>&lt;details&gt;</code>: folded, one line still says how far it has got. Write it in the layout,
+            outside the page, and only one. The same <code>data-state</code> values as a <code>.file-batch</code> colour its
+            icon and bar; <code>--task-tray-width</code> and <code>--task-tray-max</code> size it.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.FileDropFolders" Title="Dropping into a folder" Demo="ex-demo--block" Width="card">
+        <p>
+            <strong>Live &mdash; drag files or a folder over this page.</strong> The page-wide
+            <a href="/form-file"><code>.dropzone</code></a> with <code>.dropzone--frame</code> draws a frame instead of a
+            cover, so the folders stay in sight. <code>data-dropzone-target</code> names what can take a drop of its own
+            &mdash; a row, a branch of a tree, a tile &mdash; and the one under the pointer is marked.
+        </p>
+        <p>
+            <code>sedna-dropzone</code> comes before the input's <code>change</code> and says where the files landed. With
+            <code>data-dropzone-folders</code> a dropped folder is delivered as the files in it, and
+            <code>paths</code> has where each one was; without it folders are left out and <code>folders</code> names them.
+        </p>
+    </CatExample>
+
     <CatExample TExample="Examples.Files.Waiting" Title="Pending attachments" Demo="ex-demo--block" Width="card">
         <p>
             A picture waiting to go is a <code>.file-thumb</code>: the thumbnail with its remove button
@@ -133,6 +182,17 @@
             checkbox, so it needs no class and no script. The checkbox and the menu appear on hover and
             focus, stay once anything is selected, and are always there on a touch screen. The count and
             the bulk actions are a <a href="/toolbar"><code>.toolbar</code></a>.
+        </p>
+    </CatExample>
+
+    <CatExample TExample="Examples.Interop.FileTilesVirtual" Title="Ten thousand tiles" Demo="ex-demo--block">
+        <p>
+            <strong>Live &mdash; click a tile, scroll, and Shift-click another.</strong> Blazor's
+            <code>&lt;Virtualize&gt;</code> renders lines, so each line is a <code>.file-grid-row</code> that keeps the
+            grid's own columns. <code>data-tile-columns</code> is how many tiles the app puts in one;
+            <code>sedna-tile-columns</code> says when another number fits. The selection is the one of the table above, and
+            <code>aria-rowindex</code> and <code>aria-rowcount</code> let a range run over tiles nobody has rendered.
+            <code>ISednaUi.GoToRowAsync</code> scrolls to a tile by its number and focuses it.
         </p>
     </CatExample>
 

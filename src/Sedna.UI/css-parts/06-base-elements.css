@@ -267,6 +267,7 @@ dialog:focus-visible,
 .accordion summary::after,
 .media-transcript > summary::after,
 .disclosure > summary::before,
+.task-tray-head::after,
 .output-details > summary::before,
 .output-frames-fold > summary::before,
 .test-suite > summary::before {

@@ -189,6 +189,32 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     overflow-wrap: anywhere;
 }
 
+/* ── A trail that folds ─────────────────────────────────────────────────────
+   Deeper than three levels, the middle of a trail is worth less than the room it takes. With
+   `.breadcrumb--fold` the levels between the first and the parent give way to one button
+   below 40rem of the trail's width, and its menu holds them:
+
+     <ol class="breadcrumb breadcrumb--fold">
+       <li class="breadcrumb-item"><a href="/files">Files</a></li>
+       <li class="breadcrumb-item breadcrumb-more">
+         <div class="menu-anchor">
+           <button class="btn btn--sm btn--icon" type="button" data-menu-toggle aria-expanded="false" aria-label="Show the levels between"><i class="ri-more-line"></i></button>
+           <div class="menu" hidden> …the same links, as .menu-item… </div>
+         </div>
+       </li>
+       <li class="breadcrumb-item"><a href="/files/2026">2026</a></li>
+       …
+
+   The app writes the levels twice, in the trail and in the menu, as `.page-head-actions--fold` has
+   it; only one of the two is in the accessibility tree. The `<nav>` around the trail is measured, so
+   its width cannot come from the trail: in a flex row it takes the room that is left. The
+   levels go in 81-hidden-states.css. */
+nav:has(> .breadcrumb--fold) { container: sedna-breadcrumb / inline-size; flex-grow: 1; }
+.breadcrumb--fold > .breadcrumb-more { display: none; flex: none; }
+@container sedna-breadcrumb (width < 40rem) {
+    .breadcrumb--fold > .breadcrumb-more { display: inline-flex; }
+}
+
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
    line can be trimmed to its capitals and stand in the middle of its height — the same

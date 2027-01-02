@@ -70,6 +70,8 @@ public class FocusRingTests
         [".form-range:focus-visible"] = ".form-range:focus-visible::-webkit-slider-thumb",
         [".chart:focus"] = ".chart:focus-visible:not([data-chart-pointer])::after",
         [".graph:focus"] = ".graph:focus-visible:not([data-graph-pointer])::after",
+        ["[role=\"treeitem\"][data-dropzone-over]"] = ".tree [role=\"treeitem\"]:focus-visible > .tree-row",
+        ["[role=\"treeitem\"][data-drag-axis=\"into\"][data-drop-over]"] = ".tree [role=\"treeitem\"]:focus-visible > .tree-row",
         [".tree [role=\"treeitem\"]"] = ".tree [role=\"treeitem\"]:focus-visible > .tree-row",
         [".gallery > *:has(.media-frame):focus-visible"] = ".gallery > *:focus-visible .media-frame",
         [".file-tile-open:focus-visible"] = ".file-tile:has(.file-tile-open:focus-visible), .file-tile:focus-visible",

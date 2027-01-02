@@ -241,7 +241,7 @@
       { "page": "/frame#workspace-of-panes", "role": "primary" },
       { "page": "/card", "role": "part" }
     ],
-    "how": ".full-layout.full-layout--panes in place of .page, with .layout-panes holding two or three .card.card--fill; .layout-panes-stack puts two cards in one pane, and --pane-first, --pane-second and --pane-third set the widths.",
+    "how": ".full-layout.full-layout--panes in place of .page, with .layout-panes holding two or three .card.card--fill; .layout-panes-stack puts two cards in one pane, and --pane-first, --pane-second and --pane-third set the widths. A .split-resize between two panes lets the reader set them.",
     "avoid": "Leaving a scrolling pane without tabindex=\"0\", role=\"group\" and a name, so the keyboard cannot read past its edge."
   },
   {

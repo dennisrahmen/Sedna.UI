@@ -69,6 +69,9 @@
    is carried every key is the drag's. A column's resize grip keeps the arrows along its
    axis — 26-resize.js says so through `keys`.
 
+   A grid with `data-row-select` picks whole rows instead of cells, and 22-row-select.js
+   has its keys.
+
    `ui._.grid` is the core a later part extends: the selector a grid is found by, the
    row and cell walks, and `keys`, a list of `function (event, grid, cell)` consulted
    before the default keys — one that returns true has handled the key.
@@ -83,7 +86,7 @@
     var CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]';
 
     var core = {
-        selector: 'table[role="grid"], table[role="treegrid"]',
+        selector: 'table[role="grid"]:not([data-row-select]), table[role="treegrid"]',
         keys: [],
         gridOf: gridOf,
         rows: rowsOf,
@@ -91,7 +94,9 @@
         colOf: colOf,
         cellAt: cellAt,
         activate: activate,
-        refresh: refresh
+        refresh: refresh,
+        revealRow: revealRow,
+        open: function (row) { var g = gridOf(row.cells[0]); return !!g && isTree(g) && setOpen(g, row, true); }
     };
     ui._.grid = core;
 
@@ -243,11 +248,16 @@
             if (r.left < left) x.scrollLeft -= (left - r.left) / zx;
             else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left) / zx;
         }
+        revealRow(cell);
+    }
+
+    /* The same along the block axis alone, for a cell, a row or a tile. */
+    function revealRow(cell) {
         var y = scroller(cell, 'y');
         if (y) {
             var yb = y.getBoundingClientRect(), zy = ui._.zoomOf(y);
             var top = yb.top + y.clientTop * zy, bottom = top + y.clientHeight * zy;
-            var table = cell.closest('table'), head = table.tHead, foot = table.tFoot;
+            var table = cell.closest('table'), head = table && table.tHead, foot = table && table.tFoot;
             if (head && !head.contains(cell) && getComputedStyle(head).position === 'sticky') top = Math.max(top, head.getBoundingClientRect().bottom);
             if (foot && !foot.contains(cell) && getComputedStyle(foot).position === 'sticky') bottom = Math.min(bottom, foot.getBoundingClientRect().top);
             var c = cell.getBoundingClientRect();

@@ -18,7 +18,9 @@ namespace Sedna.UI;
 /// <c>@onsedna-selection</c> — and a shared popover asking to be filled for its trigger,
 /// <c>@onsedna-popover-fill</c> — and a file pasted or dropped on a Markdown editor,
 /// <c>@onsedna-md-file</c> — and a QR code saved as a file, <c>@onsedna-qr-download</c>, or failing to
-/// be, <c>@onsedna-qr-error</c>.
+/// be, <c>@onsedna-qr-error</c> — rows picked and opened, <c>@onsedna-row-select</c>, <c>-open</c> and <c>-find</c>,
+/// and the lines of a tile grid, <c>@onsedna-tile-columns</c> — a name edited in place, <c>@onsedna-name-save</c> and
+/// <c>-cancel</c> — and files dropped on a dropzone, <c>@onsedna-dropzone</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -69,6 +71,13 @@ namespace Sedna.UI;
 [EventHandler("onsedna-md-file", typeof(SednaMarkdownFileEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("onsedna-qr-download", typeof(SednaQrDownloadEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 [EventHandler("onsedna-qr-error", typeof(SednaQrErrorEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-row-select", typeof(SednaRowSelectEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-row-open", typeof(SednaRowEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
+[EventHandler("onsedna-row-find", typeof(SednaRowFindEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-tile-columns", typeof(SednaTileColumnsEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-name-save", typeof(SednaNameEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-name-cancel", typeof(SednaNameEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
+[EventHandler("onsedna-dropzone", typeof(SednaDropzoneEventArgs), enableStopPropagation: true, enablePreventDefault: false)]
 public static class EventHandlers
 {
 }

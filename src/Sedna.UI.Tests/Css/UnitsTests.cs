@@ -148,6 +148,7 @@ public class UnitsTests
         ".confidence-bars > i:nth-child(3)",
         ".deck-dot",
         ".file-batch > .progress",
+        ".task-tray-head > .progress",
         ".file-item-main > .progress",
         ".form-check-skeleton > .skeleton:first-child",
         ".form-check-skeleton > .skeleton:not(:first-child)",

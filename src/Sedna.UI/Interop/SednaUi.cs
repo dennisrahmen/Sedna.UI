@@ -175,6 +175,10 @@ internal sealed class SednaUi : ISednaUi
         => _js.InvokeAsync<bool>("sednaUi.resize.step", handle, steps).AsTask();
 
     /// <inheritdoc />
+    public Task GoToRowAsync(string gridId, int index)
+        => _js.InvokeVoidAsync("sednaUi.rowSelect.go", gridId, index).AsTask();
+
+    /// <inheritdoc />
     public Task<bool> MoveDialogAsync(string id, double x, double y)
         => _js.InvokeAsync<bool>("sednaUi.move.by", id, x, y).AsTask();
 

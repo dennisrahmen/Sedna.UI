@@ -67,7 +67,8 @@ public class ListItemTests : ScriptTestBase
 
     private const string Paint = """
         id => {
-            const cs = getComputedStyle(document.getElementById(id));
+            // The row paints the whole item, on a layer of its own under what stands in it.
+            const cs = id === 'item' ? getComputedStyle(document.getElementById('row'), '::before') : getComputedStyle(document.getElementById(id));
             return [cs.backgroundColor, cs.backgroundImage, cs.boxShadow].join(' | ');
         }
         """;
@@ -164,7 +165,7 @@ public class ListItemTests : ScriptTestBase
     {
         var page = await Open("card", Items("aria-current='true'"));
         await page.EmulateMediaAsync(new() { ForcedColors = Microsoft.Playwright.ForcedColors.Active });
-        var r = await page.EvaluateAsync<string[]>("() => ['item', 'row'].map(id => getComputedStyle(document.getElementById(id)).outlineStyle)");
+        var r = await page.EvaluateAsync<string[]>("() => ['::before', null].map(part => getComputedStyle(document.getElementById('row'), part).outlineStyle)");
         Assert.Equal(["solid", "none"], r);
         await page.FocusAsync("#plain .list-row");
         await page.Keyboard.PressAsync(Keys.Tab);

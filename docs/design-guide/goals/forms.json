@@ -481,7 +481,7 @@
     "answer": [
       { "page": "/form-file#across-the-whole-page", "role": "primary" }
     ],
-    "how": "One .dropzone--page overlay with data-dropzone=\"page\" names the input that takes the drop; it shows while files are dragged over the window and hands a drop to that input as a change event, so the picker's handler serves both.",
+    "how": "One .dropzone--page overlay with data-dropzone=\"page\" names the input that takes the drop; it shows while files are dragged over the window and hands a drop to that input as a change event, so the picker's handler serves both. As a .dropzone--frame it leaves the page in sight, and data-dropzone-target names folders that take a drop of their own.",
     "avoid": "Making the overlay the only way in: it is aria-hidden, and the picker beside it is what a keyboard uses."
   },
   {

@@ -1,0 +1,28 @@
+/* ── A name edited where it stands ───────────────────────────────────────────
+   The field a name gives way to while it is renamed (22-name-edit.js), in a row, a tree or a
+   tile. As wide as what is typed and never wider than the place it has; what the app says
+   about the name stands under it. The field is taller than the line it replaces and gives the
+   difference back, so the row keeps its height.
+
+     <span class="name-edit">
+       <input class="form-input form-input--sm" data-name-edit="f-12" value="stock-check.xlsx" aria-label="Name">
+       <span class="form-error">There is a file with this name.</span>
+     </span> */
+.name-edit {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-block: calc((1lh - var(--control-height-sm)) / 2);
+}
+.name-edit > input.form-input {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: min(6rem, 100%);
+    max-inline-size: 100%;
+}
+/* Under the field is a line of its own, which the row grows by. */
+.name-edit > .form-error { margin-block: var(--space-4) calc((var(--control-height-sm) - 1lh) / 2); white-space: normal; }
+/* A tile's name is in the middle of nothing: the field takes the tile's width, above its link. */
+.file-tile .name-edit { position: relative; z-index: 1; display: flex; align-items: stretch; margin-block: 0; }

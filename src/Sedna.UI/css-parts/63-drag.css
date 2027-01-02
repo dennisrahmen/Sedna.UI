@@ -40,6 +40,7 @@
     --drag-slot-size: 0px;
     --drag-slot-column: auto;
     --drag-name: "";
+    --drag-count: "";
 }
 
 /* A whole item that drags: no text selection under a mouse drag, and no callout or
@@ -239,6 +240,11 @@
 }
 [data-dragging="pointer"] [data-drag-handle] { cursor: grabbing; }
 
+/* A table's row is carried in place, so its cells keep the widths of their columns. Its own
+   box is not painted under a collapsed border, so the cells carry the surface. */
+tr[data-dragging="pointer"] { box-shadow: none; }
+tr[data-dragging="pointer"] > :is(td, th) { background-color: var(--card-bg); }
+
 /* Raised into the top layer while it is carried — see `lift` in 26-drag.js — so nothing
    around it can clip it. Pinned at the box it had in the list. */
 [data-dragging="pointer"]:popover-open {
@@ -285,7 +291,10 @@
    script writes, so there is no word in it to translate — the sentence a screen reader
    hears is the app's own, through {items}. The border is what forced colours paints. */
 [data-drag-carried] { opacity: 0.45; }
-[data-drag-count]::after {
+/* A `<tr>` has no pseudo-element of its own anywhere here: one placed in a row is given a cell, and every
+   cell after it moves a column along. What a row shows is drawn on its cells. */
+[data-drag-count]:not(tr)::after,
+tr[data-drag-count] > :last-child::after {
     content: attr(data-drag-count);
     position: absolute;
     inset-block-start: calc(var(--space-4) * -1);
@@ -307,6 +316,52 @@
     line-height: 1;
     pointer-events: none;
 }
+tr[data-drag-count] > :last-child::after { content: var(--drag-count); }
+
+/* ── Into something ─────────────────────────────────────────────────────────
+   With `data-drag-axis="into"` nothing leaves its place: the item is dimmed where it is, and the
+   app's `.drag-card` follows the pointer, in the top layer.
+
+     <div class="drag-card" id="carried" popover="manual">
+       <i data-drag-card-icon></i>
+       <span class="drag-card-name" data-drag-card-name></span>
+       <span class="count-badge" data-drag-card-count></span>
+     </div>                                                                          */
+[data-dragging="pointer"][data-drag-into] {
+    translate: none;
+    z-index: auto;
+    box-shadow: none;
+    opacity: 0.45;
+}
+tr[data-dragging="pointer"][data-drag-into] > :is(td, th) { background-color: transparent; }
+.drag-card {
+    position: fixed;
+    inset: 0 auto auto 0;
+    translate: var(--drag-x, 0) var(--drag-y, 0);
+    box-sizing: border-box;
+    max-inline-size: min(18rem, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    overflow: hidden;
+    align-items: center;
+    gap: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-float);
+    color: var(--fg);
+    font-size: var(--text-4);
+    font-weight: 600;
+    pointer-events: none;
+}
+.drag-card:popover-open { display: flex; }
+.drag-card > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-7); }
+.drag-card-name {
+    min-inline-size: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 /* ── Carrying a copy ────────────────────────────────────────────────────────
    With `data-drag-effect="copy"` the original stays where it is — raised under a pointer
@@ -327,7 +382,10 @@
     cursor: copy;
 }
 [data-dragging="pointer"][data-drag-copy] [data-drag-handle] { cursor: copy; }
-[data-dragging="pointer"][data-drag-copy]::before {
+tr[data-drag-count] > :last-child,
+tr[data-dragging="pointer"][data-drag-copy] > :first-child { position: relative; }
+[data-dragging="pointer"][data-drag-copy]:not(tr)::before,
+tr[data-drag-item][data-dragging="pointer"][data-drag-copy] > :first-child::before {
     content: var(--drag-name);
     position: absolute;
     inset: 0;
@@ -350,7 +408,8 @@
     pointer-events: none;
 }
 /* The count of a carried selection travels with the copy. */
-[data-dragging="pointer"][data-drag-copy][data-drag-count]::after {
+[data-dragging="pointer"][data-drag-copy][data-drag-count]:not(tr)::after,
+tr[data-dragging="pointer"][data-drag-copy][data-drag-count] > :last-child::after {
     z-index: 2;
     translate: var(--drag-x) var(--drag-y);
 }
@@ -384,7 +443,7 @@
    gap between items. A zone class sets --drop-gap to its own gap; an app zone with a
    different gap sets it too, or the line sits against the item's edge. A border rather
    than a fill, because forced colours paints borders and flattens backgrounds. */
-[data-drop-edge]::before {
+[data-drop-edge]:not(tr)::before {
     content: "";
     position: absolute;
     inset-inline: 0;
@@ -395,6 +454,13 @@
 }
 [data-drop-edge="before"]::before { top: calc(var(--drop-gap, 0px) / -2 - 1.5px); }
 [data-drop-edge="after"]::before  { bottom: calc(var(--drop-gap, 0px) / -2 - 1.5px); }
+
+tr[data-drop-edge] > :is(td, th) {
+    background-image: linear-gradient(var(--brand-soft), var(--brand-soft));
+    background-repeat: no-repeat;
+    background-size: 100% 3px;
+}
+tr[data-drop-edge="after"] > :is(td, th) { background-position: bottom; }
 
 /* Side by side, the line stands up between the two items. */
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge]::before {
@@ -412,4 +478,14 @@
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge="after"]::before {
     bottom: 0;
     inset-inline-end: calc(var(--drop-gap, 0px) / -2 - 1.5px);
+}
+
+/* A place something is put into is marked on its own line: a branch's row without the branch, and a
+   table's row inside its edge, where the scroller around it does not cut the line. */
+tr[data-drop-state][data-drop-over] { outline-offset: -2px; }
+[role="treeitem"][data-drag-axis="into"][data-drop-over] { outline: none; background-color: transparent; }
+[role="treeitem"][data-drag-axis="into"][data-drop-over] > .tree-row {
+    outline: 2px solid var(--brand-soft);
+    outline-offset: -2px;
+    background-color: var(--brand-tint);
 }

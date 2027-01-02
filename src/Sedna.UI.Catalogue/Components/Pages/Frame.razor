@@ -86,6 +86,20 @@
             <code>tabindex="0"</code>, <code>role="group"</code> and a name, so the keyboard reaches it.
         </p>
     </CatExample>
+
+    <CatExample TExample="Examples.Frame.ResizablePanes" Title="Panes the reader resizes" Demo="ex-demo--block ex-demo--flush" Height="medium">
+        <p>
+            <strong>Live &mdash; drag a gap between two panes, or focus it and use the arrow keys.</strong> A
+            <code>.split-resize</code> after the first pane sets <code>--pane-first</code>, one after the second
+            <code>--pane-third</code>; the pane between them takes the rest. <code>data-resize-measure</code> names
+            the pane that is sized. Home or a double-click puts the width back, and no pane gets narrower than
+            <code>--pane-min</code>. Where the panes stand under each other the handles are gone.
+        </p>
+        <p>
+            <code>sedna-resize</code> says the width a drag ended at, for an app that keeps it: write it back into the
+            <code>style</code> of <code>.layout-panes</code>.
+        </p>
+    </CatExample>
 </CatGroup>
 
 <CatGroup Title="Inside the page">

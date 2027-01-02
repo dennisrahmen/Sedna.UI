@@ -596,7 +596,16 @@
         // panel opened then. So while a pointer is down the menu opens on its release or
         // cancel — whoever asked for it, the contextmenu handler below or the app.
         if (down.size) {
+            // The click that follows a finger's release would close it, or press what is under it.
+            if (touching) { holdGuard.arm(); mute = true; }
             waiting.push(function () { show(panel, x, y, on); });
+            return true;
+        }
+        // Asked for at the finger's release, before the click that follows it.
+        if (released) {
+            holdGuard.arm(RELEASE);
+            mute = true;
+            setTimeout(function () { show(panel, x, y, on); }, 0);
             return true;
         }
         show(panel, x, y, on);
@@ -625,7 +634,25 @@
     ui._.menuOrigin = function (panel) { return origins.has(panel) ? origins.get(panel) : undefined; };
 
     var down = new Set();   // the pointers that are down
-    document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
+    var touching = false;   // the last press was a finger's
+    var released = false;   // a finger has lifted and its click has not come yet
+    var RELEASE = 500;      // ms that click may take
+    var releaseTimer = 0;
+    var mute = false;       // a menu was asked for in this press
+    // A browser follows a tap with the mouse's press and click, and the press alone dismisses a menu
+    // opened in between. Cancelling the touch's end is what stops them; the guard is for a click that
+    // comes all the same. On the window, after every handler of the app's own.
+    window.addEventListener('touchend', function (e) {
+        if (mute && e.cancelable) e.preventDefault();
+        mute = false;
+    }, { passive: false });
+    function settled() { clearTimeout(releaseTimer); released = false; }
+    document.addEventListener('pointerdown', function (e) {
+        down.add(e.pointerId);
+        touching = e.pointerType === 'touch';
+        mute = false;
+        settled();
+    }, true);
     var waiting = [];       // menus that open on the release
     function wake() {
         var list = waiting;
@@ -633,7 +660,10 @@
         if (list.length) setTimeout(function () { list.forEach(function (open) { open(); }); }, 0);
     }
     function lifted(e) { down.delete(e.pointerId); wake(); }
-    document.addEventListener('pointerup', lifted, true);
+    document.addEventListener('pointerup', function (e) {
+        if (e.pointerType === 'touch') { released = true; releaseTimer = setTimeout(settled, RELEASE); }
+        lifted(e);
+    }, true);
     document.addEventListener('pointercancel', lifted, true);
     // A button let go outside the window, or over another app, has no release here. The window
     // that loses the focus or is hidden has no pointer down in it any more.
@@ -687,6 +717,7 @@
     document.addEventListener('pointerup', cancelHold, true);
     document.addEventListener('pointercancel', cancelHold, true);
     document.addEventListener('click', function (e) {
+        settled();
         if (!holdGuard.take()) return;
         e.preventDefault();
         e.stopPropagation();

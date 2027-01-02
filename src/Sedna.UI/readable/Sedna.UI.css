@@ -101,7 +101,9 @@
      64-files.css
      64-lightbox.css
      64-media-player.css
+     64-name-edit.css
      64-palette-spotlight.css
+     64-task-tray.css
      65-app-switcher.css
      65-popover.css
      65-selection-toolbar.css
@@ -1006,6 +1008,8 @@
        surfaces and on a progress track, where the fill carries the label and may be darker than that. */
     --go-mark:    var(--green-500);
     --warn-mark:  var(--amber-500);
+    /* The yellow of a folder, in every theme but high contrast. */
+    --folder-mark: var(--amber-500);
     --danger-mark: var(--crimson-500);
     --info-mark:  var(--sky-500);
     --secret-mark: var(--violet-500);
@@ -1966,6 +1970,7 @@
     --brand-text:      var(--coral-300);
     --go-mark: var(--green-400);
     --warn-mark: var(--amber-400);
+    --folder-mark: var(--amber-400);
     --danger-mark: var(--crimson-400);
     --info-mark: var(--sky-400);
     --secret-mark: var(--violet-400);
@@ -2091,6 +2096,7 @@
     --brand-text:      var(--coral-900);
     --go-mark: var(--green-700);
     --warn-mark: var(--amber-700);
+    --folder-mark: var(--amber-700);
     --danger-mark: var(--crimson-700);
     --info-mark: var(--sky-700);
     --secret-mark: var(--violet-700);
@@ -2216,6 +2222,7 @@
         --brand-text:      var(--coral-300);
         --go-mark: var(--green-400);
         --warn-mark: var(--amber-400);
+        --folder-mark: var(--amber-400);
         --danger-mark: var(--crimson-400);
         --info-mark: var(--sky-400);
         --secret-mark: var(--violet-400);
@@ -2320,6 +2327,7 @@
         --brand-text:      var(--coral-900);
         --go-mark: var(--green-700);
         --warn-mark: var(--amber-700);
+        --folder-mark: var(--amber-700);
         --danger-mark: var(--crimson-700);
         --info-mark: var(--sky-700);
         --secret-mark: var(--violet-700);
@@ -2682,6 +2690,7 @@ dialog:focus-visible,
 .accordion summary::after,
 .media-transcript > summary::after,
 .disclosure > summary::before,
+.task-tray-head::after,
 .output-details > summary::before,
 .output-frames-fold > summary::before,
 .test-suite > summary::before {
@@ -3603,6 +3612,13 @@ a.topbar-version--pre:hover {
     --page-sticky-gap: 0px;
     --page-sticky-bottom: 0px;
 }
+/* A card's body that scrolls has padding, unless it is `--flush`, and what sticks in it reaches back
+   through that to the edge, as it does through the page's. At the foot as well. */
+:is(.card--fill, .card--resizable) > .card-body:not(.card-body--flush) {
+    --page-sticky-top: calc(-1 * var(--card-pad-block));
+    --page-sticky-gap: var(--card-pad-block);
+    --page-sticky-bottom: calc(-1 * var(--card-pad-block));
+}
 /* A flowing page on a phone is not a scroller: the document is, and what sticks stands
    under the topbar that sticks to it and over the bottom bar that does. Both bars cover
    what is inside the page, so the page states how far they reach. */
@@ -3636,7 +3652,7 @@ a.topbar-version--pre:hover {
 :where(.graph-frame:fullscreen), :where(.code-block pre), :where(pre.code-block), :where(.code-block--clamped pre), :where(.diff-body), :where(.page-toc),
 :where(.tr-detail-body), :where(.listbox), :where(.carousel-track), :where(.prose table), :where(.prose--foreign pre), :where(.drag-board),
 :where(.media-transcript > ol), :where(.palette-list), :where(.cal-week), :where(.chat-bubble pre), :where(.chat-pane > .chat),
-:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
+:where(.chat-flyover > .chat), :where(.inbox-list), :where(.artifact-body), :where(.task-tray-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.menu) { position: relative; }
 
 /* A scroller that is a column keeps its children's height and scrolls. As flex items they would
    shrink first, and one that clips — a card, a code block, a frame that scrolls sideways — has no
@@ -3711,7 +3727,7 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
 :where(.sedna-scroll), :where(.sedna-scroll-x), :where(.sedna-scroll-fit[data-scroll-fit]), :where(.card--fill > .card-body),
 :where(.card--resizable > .card-body), :where(.nav-scroll), :where(.nav-areas-list), :where(.md-preview), :where(.ql-editor), :where(.editor-body),
 :where(.form-check-list--scroll), :where(.tree), :where(.page-toc), :where(.drag-board), :where(.media-transcript > ol), :where(.cal-week),
-:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
+:where(.chart-empty), :where(.graph-empty), :where(.chart[data-surface-fallback]), :where(.graph[data-surface-fallback]), :where(.chat), :where(.inbox-list), :where(.artifact-body), :where(.task-tray-body), :where(.stage-sheet-body), :where(.json-view-tree), :where(.gantt), :where(.output), :where(.workflow), :where(.code-block--clamped pre),
 :where(.toolbar--sticky), :where(.form-actions--sticky), :where(.form-actions--save-bar), :where(.page-head--collapse), :where(.table--sticky thead),
 :where(.table--sticky tfoot), :where(.sticky-group-head), :where(.topbar--sticky), :where(.cal-agenda-head), :where(.cal-week-head), :where(.chat-day) {
     --sticky-reach-start: 0px;
@@ -4678,6 +4694,13 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
    `--pane-first`, `--pane-second` and `--pane-third` on `.layout-panes`: a length, a
    share such as `2fr`, or a `minmax()`. Unset, the panes are equal.
 
+   A `.split-resize` between two panes lets the reader drag them wider: `data-resize="--pane-first"`
+   after the first pane, `data-resize="--pane-third"` after the second, each with the pane it sizes in
+   `data-resize-measure="#folders"`. It is no pane and is not counted.
+   With a handle the first and the third pane are lengths, 18rem unless set, and the second
+   takes the rest; the outer two give way down to `--pane-min`, 12rem, before the second
+   is narrower than 18rem, and in a narrow layout all three give way in step. The rules are beside the handle's own, in 43-content-grids.css.
+
    The layout is a scroller and a container. The panes are never lower than 20rem, so in a
    low window it is the layout that scrolls and no pane is squeezed to its head. Below
    56.25rem of its own width — 35rem with `.layout-panes--stack-sm` — the panes stand under
@@ -4706,7 +4729,8 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     grid-template-columns: var(--pane-first) var(--pane-second);
     gap: var(--page-gap, var(--page-rhythm));
 }
-.layout-panes:has(> :nth-child(3)) { grid-template-columns: var(--pane-first) var(--pane-second) var(--pane-third); }
+/* `:where()`, so that it ranks below the stacking further down. */
+.layout-panes:has(> :nth-child(3 of :where(:not(.split-resize)))) { grid-template-columns: var(--pane-first) var(--pane-second) var(--pane-third); }
 .layout-panes-stack {
     display: grid;
     grid-auto-rows: minmax(0, 1fr);
@@ -7912,7 +7936,10 @@ button.deck-dot[aria-current]:not([aria-current="false"]):hover { background: va
        .layout--flow the bar is sticky, and anchor() reads where it would be unstuck,
        thousands of pixels down. With no bar, or one .layout--bottombar hides on a wide
        screen, the fallback is the inset alone. */
-    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
+    /* And above a `.task-tray`, which has the same corner: its height and a gap, both nothing
+       without one. */
+    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end))
+        + anchor-size(--sedna-task-tray block, 0px) + min(var(--space-4), anchor-size(--sedna-task-tray block, 0px)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 600;
     display: flex;
@@ -9028,6 +9055,37 @@ button.deck-dot[aria-current]:not([aria-current="false"]):hover { background: va
 .split-resize:focus-visible::before,
 .split-resize[data-resizing]::before { background: var(--selected); }
 .split-resize:focus-visible { border-radius: var(--radius-small); }
+
+/* Between the panes of a `.layout-panes`, in the gap after the pane it stands behind. The
+   handle is placed over the grid and takes no cell of it. Stacked, it is gone. */
+.layout-panes:has(> .split-resize) {
+    position: relative;
+    --pane-first: 18rem;
+    --pane-second: minmax(min(18rem, 33%), 1fr);
+    --pane-third: 18rem;
+    --pane-min: 12rem;
+    isolation: isolate;
+}
+.layout-panes > .split-resize { display: none; }
+@container sedna-panes (width >= 56.25rem) {
+    .layout-panes:not(.layout-panes--stack-sm):has(> .split-resize) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second); }
+    .layout-panes:not(.layout-panes--stack-sm):has(> .split-resize):has(> :nth-child(3 of :not(.split-resize))) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second) minmax(min(var(--pane-min), 25%), var(--pane-third)); }
+    .layout-panes:not(.layout-panes--stack-sm) > .split-resize { display: block; }
+}
+@container sedna-panes (width >= 35rem) {
+    .layout-panes--stack-sm:has(> .split-resize) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second); }
+    .layout-panes--stack-sm:has(> .split-resize):has(> :nth-child(3 of :not(.split-resize))) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second) minmax(min(var(--pane-min), 25%), var(--pane-third)); }
+    .layout-panes--stack-sm > .split-resize { display: block; }
+}
+.layout-panes > .split-resize {
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset-block: 0;
+    inset-inline-end: calc((var(--page-gap, var(--page-rhythm)) + var(--space-7) * 2) / -2);
+    inline-size: calc(var(--space-7) * 2);
+    margin-inline: 0;
+}
+.layout-panes > :nth-child(2 of :not(.split-resize)) ~ .split-resize { grid-column: 2 / 3; }
 
 /* Two equal columns — a side-by-side comparison, a 50:50 workspace. Each holds at least
    --split-aside, and they stack when two of those no longer fit. */
@@ -11616,6 +11674,35 @@ fieldset.form-section--box:disabled { border-color: var(--border); }
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
 }
 .dropzone--page i { font-size: var(--text-11); }
+/* For a page whose folders take files of their own: a frame round the window and a label at its
+   foot, and everything between them in sight. The place under the pointer, a `data-dropzone-target`,
+   is marked: 26-dropzone.js writes `data-dropzone-over` on it. */
+.dropzone--page.dropzone--frame {
+    inset: var(--space-3);
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--space-7);
+    border-color: var(--brand-soft);
+    background: none;
+    box-shadow: none;
+    font-size: var(--text-4);
+}
+.dropzone--frame > span {
+    padding: var(--space-4) var(--space-6);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-float);
+    color: var(--fg);
+}
+.dropzone--frame > i { display: none; }
+[data-dropzone-over] { outline: 2px solid var(--brand-soft); outline-offset: -2px; background-color: var(--brand-tint); }
+[role="treeitem"][data-dropzone-over] { outline: none; background-color: transparent; }
+[role="treeitem"][data-dropzone-over] > .tree-row {
+    outline: 2px solid var(--brand-soft);
+    outline-offset: -2px;
+    background-color: var(--brand-tint);
+}
 
 /* ── File list ──────────────────────────────────────────────────────────────
    What was attached, and how to remove it. A real <ul>, so the count is announced.
@@ -17715,6 +17802,32 @@ nav:has(> .breadcrumb) { min-inline-size: 0; }
     overflow-wrap: anywhere;
 }
 
+/* ── A trail that folds ─────────────────────────────────────────────────────
+   Deeper than three levels, the middle of a trail is worth less than the room it takes. With
+   `.breadcrumb--fold` the levels between the first and the parent give way to one button
+   below 40rem of the trail's width, and its menu holds them:
+
+     <ol class="breadcrumb breadcrumb--fold">
+       <li class="breadcrumb-item"><a href="/files">Files</a></li>
+       <li class="breadcrumb-item breadcrumb-more">
+         <div class="menu-anchor">
+           <button class="btn btn--sm btn--icon" type="button" data-menu-toggle aria-expanded="false" aria-label="Show the levels between"><i class="ri-more-line"></i></button>
+           <div class="menu" hidden> …the same links, as .menu-item… </div>
+         </div>
+       </li>
+       <li class="breadcrumb-item"><a href="/files/2026">2026</a></li>
+       …
+
+   The app writes the levels twice, in the trail and in the menu, as `.page-head-actions--fold` has
+   it; only one of the two is in the accessibility tree. The `<nav>` around the trail is measured, so
+   its width cannot come from the trail: in a flex row it takes the room that is left. The
+   levels go in 81-hidden-states.css. */
+nav:has(> .breadcrumb--fold) { container: sedna-breadcrumb / inline-size; flex-grow: 1; }
+.breadcrumb--fold > .breadcrumb-more { display: none; flex: none; }
+@container sedna-breadcrumb (width < 40rem) {
+    .breadcrumb--fold > .breadcrumb-more { display: inline-flex; }
+}
+
 /* ── A word on its own ─────────────────────────────────────────────────────
    Holding nothing but its text, it is a block container instead of a flex one, so its
    line can be trimmed to its capitals and stand in the middle of its height — the same
@@ -20590,15 +20703,26 @@ a.list-title { color: var(--accent-text); }
 }
 .list-item:has(> .list-row > .list-main > .list-meta:first-child) { --list-action-align: flex-start; --list-action-top: var(--list-pad-block); }
 
-/* The row hands its paint to the item. */
-.list > li.list-item > .list-row:is(*, :hover, :active, [aria-current="true"], [aria-selected="true"]) { background: none; }
+/* The row paints the whole item: its `::before` is laid under what stands in it, from edge to edge of
+   the item. Said on the row and not on the item with `:has()`, because a `:has()` that names
+   `aria-selected` has the browser restyle the page for every row picked anywhere in it. The actions
+   stand over the row's layer, and one before the row a step higher. */
+.list > .list-item { position: relative; }
+.list > .list-item > :where(:not(.list-row)) { position: relative; }
+.list > .list-item > :where(:not(.list-row)):has(~ .list-row) { z-index: 1; }
+.list > li.list-item > .list-row:is(*, :hover, :active, [aria-current="true"], [aria-selected="true"]) { position: static; isolation: isolate; background: none; }
 .list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]):not(:focus-visible) { box-shadow: none; }
-.list > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { background: var(--bg-hover); }
-.list > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background: var(--btn-active-bg); }
-.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])) {
-    background: var(--brand-tint);
+.list > .list-item > .list-row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
 }
-.list > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover { background: var(--brand-tint-strong); }
+.list > .list-item:hover > :is(a, button).list-row:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"]))::before { background: var(--bg-hover); }
+.list > .list-item > button.list-row:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active::before { background: var(--btn-active-bg); }
+.list > li.list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before { background: var(--brand-tint); }
+.list > .list-item:hover > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])::before { background: var(--brand-tint-strong); }
 
 /* In `.list--cards` the item is the card, on the same step of the ladder. */
 .list--cards > .list-item {
@@ -20621,15 +20745,18 @@ a.list-title { color: var(--accent-text); }
 @scope (.list--cards > .list-item) {
     :where(.list-row) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
 }
-.list--cards > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { background-color: var(--bg-hover); border-color: var(--border-strong); }
-.list--cards > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background-color: var(--btn-active-bg); }
-.list--cards > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
-.list--cards > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover {
+.list--cards > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { border-color: var(--border-strong); }
+/* Inside the border, on its corners; the selection covers the border as well. */
+.list--cards > .list-item > .list-row::before { border-radius: var(--radius-inner); }
+.list--cards > li.list-item:is(*, :hover) > .list-row:is([aria-current="true"], [aria-selected="true"])::before {
+    inset: -1px;
     background-color: var(--surface-here);
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
-    border-color: var(--selected);
+    border: 1px solid var(--selected);
+    border-radius: var(--radius-surface);
     box-shadow: inset 0 0 0 1px var(--selected);
 }
+.list--cards.list--long > .list-item { overflow-clip-margin: 1px; }
 
 /* ── The row as a lockup ────────────────────────────────────────────────────
    `.list-row` + `.list-main` + `.list-title` + `.list-sub` + `.list-meta` is a leading
@@ -22177,6 +22304,7 @@ html { --group-head-h: 2rem; }
     --drag-slot-size: 0px;
     --drag-slot-column: auto;
     --drag-name: "";
+    --drag-count: "";
 }
 
 /* A whole item that drags: no text selection under a mouse drag, and no callout or
@@ -22376,6 +22504,11 @@ html { --group-head-h: 2rem; }
 }
 [data-dragging="pointer"] [data-drag-handle] { cursor: grabbing; }
 
+/* A table's row is carried in place, so its cells keep the widths of their columns. Its own
+   box is not painted under a collapsed border, so the cells carry the surface. */
+tr[data-dragging="pointer"] { box-shadow: none; }
+tr[data-dragging="pointer"] > :is(td, th) { background-color: var(--card-bg); }
+
 /* Raised into the top layer while it is carried — see `lift` in 26-drag.js — so nothing
    around it can clip it. Pinned at the box it had in the list. */
 [data-dragging="pointer"]:popover-open {
@@ -22422,7 +22555,10 @@ html { --group-head-h: 2rem; }
    script writes, so there is no word in it to translate — the sentence a screen reader
    hears is the app's own, through {items}. The border is what forced colours paints. */
 [data-drag-carried] { opacity: 0.45; }
-[data-drag-count]::after {
+/* A `<tr>` has no pseudo-element of its own anywhere here: one placed in a row is given a cell, and every
+   cell after it moves a column along. What a row shows is drawn on its cells. */
+[data-drag-count]:not(tr)::after,
+tr[data-drag-count] > :last-child::after {
     content: attr(data-drag-count);
     position: absolute;
     inset-block-start: calc(var(--space-4) * -1);
@@ -22444,6 +22580,52 @@ html { --group-head-h: 2rem; }
     line-height: 1;
     pointer-events: none;
 }
+tr[data-drag-count] > :last-child::after { content: var(--drag-count); }
+
+/* ── Into something ─────────────────────────────────────────────────────────
+   With `data-drag-axis="into"` nothing leaves its place: the item is dimmed where it is, and the
+   app's `.drag-card` follows the pointer, in the top layer.
+
+     <div class="drag-card" id="carried" popover="manual">
+       <i data-drag-card-icon></i>
+       <span class="drag-card-name" data-drag-card-name></span>
+       <span class="count-badge" data-drag-card-count></span>
+     </div>                                                                          */
+[data-dragging="pointer"][data-drag-into] {
+    translate: none;
+    z-index: auto;
+    box-shadow: none;
+    opacity: 0.45;
+}
+tr[data-dragging="pointer"][data-drag-into] > :is(td, th) { background-color: transparent; }
+.drag-card {
+    position: fixed;
+    inset: 0 auto auto 0;
+    translate: var(--drag-x, 0) var(--drag-y, 0);
+    box-sizing: border-box;
+    max-inline-size: min(18rem, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    overflow: hidden;
+    align-items: center;
+    gap: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-float);
+    color: var(--fg);
+    font-size: var(--text-4);
+    font-weight: 600;
+    pointer-events: none;
+}
+.drag-card:popover-open { display: flex; }
+.drag-card > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-7); }
+.drag-card-name {
+    min-inline-size: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 /* ── Carrying a copy ────────────────────────────────────────────────────────
    With `data-drag-effect="copy"` the original stays where it is — raised under a pointer
@@ -22464,7 +22646,10 @@ html { --group-head-h: 2rem; }
     cursor: copy;
 }
 [data-dragging="pointer"][data-drag-copy] [data-drag-handle] { cursor: copy; }
-[data-dragging="pointer"][data-drag-copy]::before {
+tr[data-drag-count] > :last-child,
+tr[data-dragging="pointer"][data-drag-copy] > :first-child { position: relative; }
+[data-dragging="pointer"][data-drag-copy]:not(tr)::before,
+tr[data-drag-item][data-dragging="pointer"][data-drag-copy] > :first-child::before {
     content: var(--drag-name);
     position: absolute;
     inset: 0;
@@ -22487,7 +22672,8 @@ html { --group-head-h: 2rem; }
     pointer-events: none;
 }
 /* The count of a carried selection travels with the copy. */
-[data-dragging="pointer"][data-drag-copy][data-drag-count]::after {
+[data-dragging="pointer"][data-drag-copy][data-drag-count]:not(tr)::after,
+tr[data-dragging="pointer"][data-drag-copy][data-drag-count] > :last-child::after {
     z-index: 2;
     translate: var(--drag-x) var(--drag-y);
 }
@@ -22521,7 +22707,7 @@ html { --group-head-h: 2rem; }
    gap between items. A zone class sets --drop-gap to its own gap; an app zone with a
    different gap sets it too, or the line sits against the item's edge. A border rather
    than a fill, because forced colours paints borders and flattens backgrounds. */
-[data-drop-edge]::before {
+[data-drop-edge]:not(tr)::before {
     content: "";
     position: absolute;
     inset-inline: 0;
@@ -22532,6 +22718,13 @@ html { --group-head-h: 2rem; }
 }
 [data-drop-edge="before"]::before { top: calc(var(--drop-gap, 0px) / -2 - 1.5px); }
 [data-drop-edge="after"]::before  { bottom: calc(var(--drop-gap, 0px) / -2 - 1.5px); }
+
+tr[data-drop-edge] > :is(td, th) {
+    background-image: linear-gradient(var(--brand-soft), var(--brand-soft));
+    background-repeat: no-repeat;
+    background-size: 100% 3px;
+}
+tr[data-drop-edge="after"] > :is(td, th) { background-position: bottom; }
 
 /* Side by side, the line stands up between the two items. */
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge]::before {
@@ -22549,6 +22742,16 @@ html { --group-head-h: 2rem; }
 :is([data-drag-axis="x"], [data-drag-axis="grid"]) > [data-drop-edge="after"]::before {
     bottom: 0;
     inset-inline-end: calc(var(--drop-gap, 0px) / -2 - 1.5px);
+}
+
+/* A place something is put into is marked on its own line: a branch's row without the branch, and a
+   table's row inside its edge, where the scroller around it does not cut the line. */
+tr[data-drop-state][data-drop-over] { outline-offset: -2px; }
+[role="treeitem"][data-drag-axis="into"][data-drop-over] { outline: none; background-color: transparent; }
+[role="treeitem"][data-drag-axis="into"][data-drop-over] > .tree-row {
+    outline: 2px solid var(--brand-soft);
+    outline-offset: -2px;
+    background-color: var(--brand-tint);
 }
 }
 
@@ -22984,6 +23187,9 @@ button.sheet-handle {
 .file-icon--sheet  { --file-icon-ink: var(--viz-4); }
 .file-icon--media  { --file-icon-ink: var(--viz-5); }
 .file-icon--doc    { --file-icon-ink: var(--viz-6); }
+/* The yellow a folder has everywhere. Another colour for one folder, or for any icon, is
+   --file-icon-ink set on it. */
+.file-icon--folder { --file-icon-ink: var(--folder-mark); }
 
 /* ── A name that never runs out of its box ──────────────────────────────────
    Every file name is one box that holds its own overflow: `.file-name` here, and the
@@ -23104,6 +23310,17 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
     list-style: none;
 }
 .file-grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+/* One line of tiles, for a grid that is virtualized: the app renders lines instead of tiles, and
+   each keeps the grid's own columns, so a last line that is not full stays in step. The line
+   carries the gap under it, so its height is all a line takes. `data-tile-columns` on the grid is
+   how many tiles the app put in a line; see 22-row-select.js. */
+.file-grid:has(> .file-grid-row) { row-gap: 0; }
+.file-grid-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    padding-block-end: var(--space-6);
+}
 
 .file-tile {
     position: relative;
@@ -23118,6 +23335,11 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
     transition: border-color var(--motion-fast), background var(--motion-fast);
 }
 .file-tile:hover { border-color: var(--border-hover); }
+/* A tile that is a row of a grid holds one cell, and the cell's parts are laid out as the tile's. */
+.file-tile > [role="gridcell"] { display: contents; }
+/* A press on a row that is picked as a whole is no text cursor's. */
+[data-row-select] :is(tr, [role="row"])[data-value] { cursor: default; }
+.file-tile[aria-selected="true"],
 .file-tile:has(.file-tile-check :checked) {
     border-color: var(--selected);
     box-shadow: inset 0 0 0 1px var(--selected);
@@ -23196,6 +23418,7 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
 .file-tile:focus-within .file-tile-check,
 .file-tile:focus-within .file-tile-menu,
 .file-tile-check:has(:checked),
+.file-grid[data-row-picked] .file-tile-check,
 .file-grid:has(.file-tile-check :checked) .file-tile-check { opacity: 1; }
 @media (hover: none) {
     .file-tile-check,
@@ -23205,7 +23428,7 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
    tile is for, such as taking it back out of a selection. On the button, so the
    checkbox keeps its own rule. */
 .file-tile-menu--always { opacity: 1; }
-.file-tile > .file-meta { font-size: var(--text-2); }
+:is(.file-tile, .file-tile > [role="gridcell"]) > .file-meta { font-size: var(--text-2); }
 
 /* A label on the picture's corner — a video's duration, a page count. */
 .file-tile-badge {
@@ -23642,6 +23865,38 @@ dialog.lightbox::before {
 }
 }
 
+/* ── 64-name-edit.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── A name edited where it stands ───────────────────────────────────────────
+   The field a name gives way to while it is renamed (22-name-edit.js), in a row, a tree or a
+   tile. As wide as what is typed and never wider than the place it has; what the app says
+   about the name stands under it. The field is taller than the line it replaces and gives the
+   difference back, so the row keeps its height.
+
+     <span class="name-edit">
+       <input class="form-input form-input--sm" data-name-edit="f-12" value="stock-check.xlsx" aria-label="Name">
+       <span class="form-error">There is a file with this name.</span>
+     </span> */
+.name-edit {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-block: calc((1lh - var(--control-height-sm)) / 2);
+}
+.name-edit > input.form-input {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: min(6rem, 100%);
+    max-inline-size: 100%;
+}
+/* Under the field is a line of its own, which the row grows by. */
+.name-edit > .form-error { margin-block: var(--space-4) calc((var(--control-height-sm) - 1lh) / 2); white-space: normal; }
+/* A tile's name is in the middle of nothing: the field takes the tile's width, above its link. */
+.file-tile .name-edit { position: relative; z-index: 1; display: flex; align-items: stretch; margin-block: 0; }
+}
+
 /* ── 64-palette-spotlight.css → @layer sedna.paint ──────────────────────────────────────────────── */
 @layer sedna.paint {
 /* ── Command palette ────────────────────────────────────────────────────────
@@ -23981,6 +24236,108 @@ body.spotlight-lock .spotlight-allowed [data-spotlight-block] label {
     text-box: trim-both cap alphabetic;
     padding-block: var(--cap-gap);
 }
+}
+
+/* ── 64-task-tray.css → @layer sedna.paint ──────────────────────────────────────────────── */
+@layer sedna.paint {
+/* ── A tray for work that is running ────────────────────────────────────────
+   Uploads, an export, an import: work the reader started and may leave the page with. The
+   tray stands at the window's lower end corner while it lasts, above the bottom bar, and the
+   toasts rise above the tray. A `<details>`, so it folds to one line and opens again with no
+   script, and the line still says how far the work has got.
+
+     <details class="task-tray" open>
+       <summary class="task-tray-head">
+         <i class="ri-upload-cloud-2-line"></i>
+         <span class="task-tray-title">Uploading 3 of 5</span>
+         <span class="file-meta"><span>45%</span></span>
+         <span class="progress" role="progressbar" aria-valuenow="45" aria-label="All uploads"><span class="progress-bar" style="width:45%"></span></span>
+       </summary>
+       <div class="task-tray-body">
+         …a `.file-batch`, a `.file-list`, or any rows of the app's own…
+       </div>
+     </details>
+
+   `data-state` on the tray — `paused`, `done`, `warn`, `failed` — colours the icon and the
+   bar, with the values an upload has. Put the tray in the layout, outside the page, so that it stays while
+   the reader moves on, and one in a window: two would lie over each other. The toasts read its height
+   as an anchor, so it stands before a stack the app writes itself. */
+.task-tray {
+    --task-tray-width: 24rem;
+    --task-tray-max: min(24rem, 50dvh);
+    --surface-here: var(--bg-elevated);
+    --muted-here: var(--muted);
+    anchor-name: --sedna-task-tray;
+    position: fixed;
+    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
+    inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
+    z-index: 60;
+    box-sizing: border-box;
+    inline-size: min(var(--task-tray-width), calc(100vw - 2 * var(--space-8)));
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+    color: var(--fg-soft);
+    font-size: var(--text-4);
+}
+.task-tray-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+    min-block-size: var(--control-height-lg);
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-edge) var(--radius-edge) 0 0;
+    cursor: pointer;
+    list-style: none;
+}
+.task-tray:not([open]) > .task-tray-head { border-radius: var(--radius-edge); }
+.task-tray-head:hover { background-color: var(--bg-hover); }
+.task-tray-head:focus-visible { outline-offset: var(--focus-ring-inset); }
+.task-tray-head::after { content: ''; rotate: 180deg; }
+.task-tray[open] > .task-tray-head::after { rotate: 0deg; }
+.task-tray-head > i { flex-shrink: 0; color: var(--brand-text); font-size: var(--text-7); }
+.task-tray-title {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-x: clip;
+    color: var(--fg);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+/* Along the foot of the line, edge to edge, and after the caret. */
+.task-tray-head > .progress {
+    flex-basis: calc(100% + 2 * var(--space-5));
+    order: 1;
+    block-size: 4px;
+    margin-inline: calc(var(--space-5) * -1);
+    border-radius: 0;
+}
+.task-tray-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-block-size: var(--task-tray-max);
+    padding: var(--space-5);
+    overflow-y: auto;
+    border-block-start: 1px solid var(--border);
+}
+.task-tray-body > * { flex-shrink: 0; }
+.task-tray-body > .file-list { margin: 0; }
+
+.task-tray[data-state="paused"] > .task-tray-head :is(i, .progress-bar) { color: var(--muted); }
+.task-tray[data-state="done"] > .task-tray-head > i { color: var(--go-fg); }
+.task-tray[data-state="done"] > .task-tray-head .progress-bar { color: var(--go-mark); }
+.task-tray[data-state="warn"] > .task-tray-head > i { color: var(--warn-fg); }
+.task-tray[data-state="warn"] > .task-tray-head .progress-bar { color: var(--warn-mark); }
+.task-tray[data-state="failed"] { border-color: var(--danger-border); }
+.task-tray[data-state="failed"] > .task-tray-head > i { color: var(--danger-fg); }
+.task-tray[data-state="failed"] > .task-tray-head .progress-bar { color: var(--danger-mark); }
 }
 
 /* ── 65-app-switcher.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -31232,13 +31589,13 @@ button.inbox-item-title {
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"]),
 .nav-area[aria-expanded="true"],
 .list-row:is([aria-current="true"], [aria-selected="true"]),
-.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
 .media-transcript li[aria-current="true"] { position: relative; }
 
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
 .nav-area[aria-expanded="true"]::before,
-.list-row:is([aria-current="true"], [aria-selected="true"])::before,
-.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before,
+.list-row:is([aria-current="true"], [aria-selected="true"]):where(:not(.list > .list-item > *))::before,
+/* In an item its `::before` is the paint under it (60-lists.css). */
+.list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::after,
 .media-transcript li[aria-current="true"]::before {
     content: "";
     position: absolute;
@@ -31259,11 +31616,9 @@ button.inbox-item-title {
 
 /* Beside an area rail the bar is the area's. */
 .sidebar--areas .nav-link[aria-current]:not([aria-current="false"])::before,
-/* The item draws it for the row in it. */
-.list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
 /* A card has its ring. */
-.list--cards > li > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
-.list--cards > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before { content: none; }
+.list--cards > li:not(.list-item) > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+.list--cards > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::after { content: none; }
 }
 
 /* ── 69-states.css → @layer sedna.paint ──────────────────────────────────────────────── */
@@ -31362,7 +31717,8 @@ a.card:active,
 a.stat:active,
 .nav-group > summary:active,
 .accordion summary:active,
-.file-tile:has(> .file-tile-open:active),
+.task-tray-head:active,
+.file-tile:has(.file-tile-open:active),
 .inbox-item:has(.inbox-item-title:active),
 .dropzone:active {
     background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
@@ -32599,7 +32955,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
         --field-border-danger: CanvasText; --field-border-warn: CanvasText;
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
         --info-solid: CanvasText; --info-hover: CanvasText; --info-active: CanvasText;
-        --go-mark: CanvasText; --warn-mark: CanvasText; --danger-mark: CanvasText; --info-mark: CanvasText; --secret-mark: CanvasText;
+        --go-mark: CanvasText; --warn-mark: CanvasText; --folder-mark: CanvasText; --danger-mark: CanvasText; --info-mark: CanvasText; --secret-mark: CanvasText;
         --info-bg-hover: Canvas;  --info-bg-active: Canvas;  --info-ring: CanvasText;
         /* The categorical hues are labels and nothing else, so they collapse as the
            semantic ones do. */
@@ -32721,7 +33077,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .tree [aria-selected="true"]:where(:not(:focus-visible)) > .tree-row:where(:not(:focus-visible)),
     .tree [aria-current]:not([aria-current="false"]):where(:not(:focus-visible)) > .tree-row:where(:not(:focus-visible)),
     .tree [role="treeitem"][data-active]:where(:not(:focus-visible)) > .tree-row:where(:not(:focus-visible)),
-    .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
+    .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+    .file-tile[aria-selected="true"]:where(:not(:focus-visible)),
     .file-tile:has(.file-tile-check :checked):where(:not(:focus-visible)):where(:not(:has(.file-tile-open:focus-visible))),
     .media-transcript li[aria-current="true"],
     .segmented-option:has(input:checked:where(:not(:focus-visible))),
@@ -32905,6 +33262,7 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .workflow-decision > [data-state="chosen"]::after,
     .editor .ql-editor li[data-list="checked"] > .ql-ui,
     [data-drag-count],
+    tr[data-drag-count] > :last-child::after,
     .sedna-mochi-check-mark,
     .choice-tile:has(> input:checked)::after,
     .switch input[type="checkbox"] { forced-color-adjust: none; }
@@ -32993,6 +33351,8 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
     .toast-stack,
     .sedna-tip,
     .fab,
+    .task-tray,
+    .drag-card,
     .back-to-top,
     .progress--route,
     .dropzone--page,
@@ -33575,6 +33935,11 @@ a.stat:is(.stat--brand, .stat--go, .stat--warn, .stat--danger, .stat--info, .sta
 }
 @container sedna-toolbar (width < 40rem) {
     .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
+}
+
+/* 57 — the levels a narrow trail folds into its menu: all but the first, the parent and the page. */
+@container sedna-breadcrumb (width < 40rem) {
+    .breadcrumb--fold > .breadcrumb-item:not(:first-child, .breadcrumb-more, :nth-last-child(-n+2)) { display: none; }
 }
 
 /* 35 — what a stuck compact toolbar does not keep. */

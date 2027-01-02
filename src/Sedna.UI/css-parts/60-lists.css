@@ -226,15 +226,26 @@ a.list-title { color: var(--accent-text); }
 }
 .list-item:has(> .list-row > .list-main > .list-meta:first-child) { --list-action-align: flex-start; --list-action-top: var(--list-pad-block); }
 
-/* The row hands its paint to the item. */
-.list > li.list-item > .list-row:is(*, :hover, :active, [aria-current="true"], [aria-selected="true"]) { background: none; }
+/* The row paints the whole item: its `::before` is laid under what stands in it, from edge to edge of
+   the item. Said on the row and not on the item with `:has()`, because a `:has()` that names
+   `aria-selected` has the browser restyle the page for every row picked anywhere in it. The actions
+   stand over the row's layer, and one before the row a step higher. */
+.list > .list-item { position: relative; }
+.list > .list-item > :where(:not(.list-row)) { position: relative; }
+.list > .list-item > :where(:not(.list-row)):has(~ .list-row) { z-index: 1; }
+.list > li.list-item > .list-row:is(*, :hover, :active, [aria-current="true"], [aria-selected="true"]) { position: static; isolation: isolate; background: none; }
 .list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"]):not(:focus-visible) { box-shadow: none; }
-.list > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { background: var(--bg-hover); }
-.list > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background: var(--btn-active-bg); }
-.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])) {
-    background: var(--brand-tint);
+.list > .list-item > .list-row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
 }
-.list > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover { background: var(--brand-tint-strong); }
+.list > .list-item:hover > :is(a, button).list-row:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"]))::before { background: var(--bg-hover); }
+.list > .list-item > button.list-row:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):active::before { background: var(--btn-active-bg); }
+.list > li.list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before { background: var(--brand-tint); }
+.list > .list-item:hover > :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])::before { background: var(--brand-tint-strong); }
 
 /* In `.list--cards` the item is the card, on the same step of the ladder. */
 .list--cards > .list-item {
@@ -257,15 +268,18 @@ a.list-title { color: var(--accent-text); }
 @scope (.list--cards > .list-item) {
     :where(.list-row) { --outer-radius: var(--radius-surface); --nest-gap: 1px; }
 }
-.list--cards > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { background-color: var(--bg-hover); border-color: var(--border-strong); }
-.list--cards > .list-item:has(> button.list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active) { background-color: var(--btn-active-bg); }
-.list--cards > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
-.list--cards > .list-item:has(> :is(a, button).list-row:is([aria-current="true"], [aria-selected="true"])):hover {
+.list--cards > .list-item:has(> :is(a, button).list-row:not(:disabled, [aria-disabled="true"], [aria-busy="true"])):hover { border-color: var(--border-strong); }
+/* Inside the border, on its corners; the selection covers the border as well. */
+.list--cards > .list-item > .list-row::before { border-radius: var(--radius-inner); }
+.list--cards > li.list-item:is(*, :hover) > .list-row:is([aria-current="true"], [aria-selected="true"])::before {
+    inset: -1px;
     background-color: var(--surface-here);
     background-image: linear-gradient(var(--brand-tint), var(--brand-tint));
-    border-color: var(--selected);
+    border: 1px solid var(--selected);
+    border-radius: var(--radius-surface);
     box-shadow: inset 0 0 0 1px var(--selected);
 }
+.list--cards.list--long > .list-item { overflow-clip-margin: 1px; }
 
 /* ── The row as a lockup ────────────────────────────────────────────────────
    `.list-row` + `.list-main` + `.list-title` + `.list-sub` + `.list-meta` is a leading

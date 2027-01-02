@@ -2317,6 +2317,12 @@
       }
     }
   },
+  "folder": {
+    "folder-mark": {
+      "$type": "color",
+      "$value": "{amber.amber-500}"
+    }
+  },
   "font": {
     "font-mono": {
       "$type": "fontFamily",

@@ -92,7 +92,8 @@ a.card:active,
 a.stat:active,
 .nav-group > summary:active,
 .accordion summary:active,
-.file-tile:has(> .file-tile-open:active),
+.task-tray-head:active,
+.file-tile:has(.file-tile-open:active),
 .inbox-item:has(.inbox-item-title:active),
 .dropzone:active {
     background-image: linear-gradient(var(--state-pressed), var(--state-pressed));

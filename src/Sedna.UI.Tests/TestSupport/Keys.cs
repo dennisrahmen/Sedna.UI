@@ -40,6 +40,9 @@ internal static class Keys
     /// order is <see cref="Tab"/>.
     /// </summary>
     public static string PageTab => "Tab";
+    /// <summary>End with a modifier, which a grid on the page handles itself.</summary>
+    public static string PageSelectToEnd => "Shift+End";
+    public static string PageMoveToEnd => "Control+End";
     public static string PageShiftTab => "Shift+Tab";
 
     /// <summary>The platform's primary modifier with <paramref name="key"/>: Command on macOS, Control elsewhere.</summary>

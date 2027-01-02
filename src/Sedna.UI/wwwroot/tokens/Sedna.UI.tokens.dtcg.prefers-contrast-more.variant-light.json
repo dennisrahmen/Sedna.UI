@@ -499,6 +499,12 @@
       "$value": "{amber.amber-900}"
     }
   },
+  "folder": {
+    "folder-mark": {
+      "$type": "color",
+      "$value": "{amber.amber-700}"
+    }
+  },
   "go": {
     "go-bg": {
       "$type": "color",

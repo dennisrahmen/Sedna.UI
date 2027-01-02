@@ -864,6 +864,12 @@
       "family": "brand-text"
     },
     "breadcrumb": {
+      "family": "breadcrumb",
+      "variants": [
+        "breadcrumb--fold"
+      ]
+    },
+    "breadcrumb--fold": {
       "family": "breadcrumb"
     },
     "breadcrumb-item": {
@@ -874,6 +880,9 @@
       "pseudoClasses": [
         ":has([aria-current=\"page\"])"
       ]
+    },
+    "breadcrumb-more": {
+      "family": "breadcrumb-more"
     },
     "btn": {
       "family": "btn",
@@ -2986,6 +2995,15 @@
         "sedna-col"
       ]
     },
+    "drag-card": {
+      "family": "drag-card",
+      "pseudoClasses": [
+        ":popover-open"
+      ]
+    },
+    "drag-card-name": {
+      "family": "drag-card-name"
+    },
     "drag-empty": {
       "family": "drag-empty"
     },
@@ -3083,6 +3101,7 @@
     "dropzone": {
       "family": "dropzone",
       "variants": [
+        "dropzone--frame",
         "dropzone--lg",
         "dropzone--over",
         "dropzone--page",
@@ -3097,6 +3116,12 @@
       ],
       "combinedWith": [
         "dropzone--over"
+      ]
+    },
+    "dropzone--frame": {
+      "family": "dropzone",
+      "combinedWith": [
+        "dropzone--page"
       ]
     },
     "dropzone--lg": {
@@ -3115,6 +3140,7 @@
     "dropzone--page": {
       "family": "dropzone",
       "combinedWith": [
+        "dropzone--frame",
         "dropzone--over"
       ]
     },
@@ -3387,6 +3413,9 @@
       "variants": [
         "file-grid--wide"
       ],
+      "attributes": [
+        "[data-row-picked]"
+      ],
       "pseudoClasses": [
         ":has(:checked)"
       ],
@@ -3397,10 +3426,14 @@
     "file-grid--wide": {
       "family": "file-grid"
     },
+    "file-grid-row": {
+      "family": "file-grid-row"
+    },
     "file-icon": {
       "family": "file-icon",
       "variants": [
         "file-icon--doc",
+        "file-icon--folder",
         "file-icon--image",
         "file-icon--lg",
         "file-icon--media",
@@ -3411,6 +3444,9 @@
       ]
     },
     "file-icon--doc": {
+      "family": "file-icon"
+    },
+    "file-icon--folder": {
       "family": "file-icon"
     },
     "file-icon--image": {
@@ -3510,6 +3546,9 @@
     },
     "file-tile": {
       "family": "file-tile",
+      "attributes": [
+        "[aria-selected=\"true\"]"
+      ],
       "pseudoClasses": [
         ":focus-visible",
         ":focus-within",
@@ -5154,10 +5193,16 @@
       ]
     },
     "list--cards": {
-      "family": "list"
+      "family": "list",
+      "combinedWith": [
+        "list--long"
+      ]
     },
     "list--long": {
-      "family": "list"
+      "family": "list",
+      "combinedWith": [
+        "list--cards"
+      ]
     },
     "list--stagger": {
       "family": "list"
@@ -5171,13 +5216,6 @@
     "list-item": {
       "family": "list-item",
       "pseudoClasses": [
-        ":has([aria-current=\"true\"])",
-        ":has([aria-selected=\"true\"])",
-        ":has(a[aria-current=\"true\"])",
-        ":has(a[aria-selected=\"true\"])",
-        ":has(button:active)",
-        ":has(button[aria-current=\"true\"])",
-        ":has(button[aria-selected=\"true\"])",
         ":hover"
       ]
     },
@@ -5652,6 +5690,9 @@
     },
     "modal-header": {
       "family": "modal-header"
+    },
+    "name-edit": {
+      "family": "name-edit"
     },
     "nav": {
       "family": "nav",
@@ -8798,6 +8839,31 @@
     },
     "task-list-item": {
       "family": "task-list-item"
+    },
+    "task-tray": {
+      "family": "task-tray",
+      "attributes": [
+        ":not([open])",
+        "[data-state=\"done\"]",
+        "[data-state=\"failed\"]",
+        "[data-state=\"paused\"]",
+        "[data-state=\"warn\"]",
+        "[open]"
+      ]
+    },
+    "task-tray-body": {
+      "family": "task-tray-body"
+    },
+    "task-tray-head": {
+      "family": "task-tray-head",
+      "pseudoClasses": [
+        ":active",
+        ":focus-visible",
+        ":hover"
+      ]
+    },
+    "task-tray-title": {
+      "family": "task-tray-title"
     },
     "test-case": {
       "family": "test-case",

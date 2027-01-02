@@ -159,6 +159,8 @@ Two consequences to keep in mind while writing a rule:
   - Nothing stands below a `:not(:has(…))`: in WebKit one such rule doubles the cost of moving a table's rows. The
     default is the state without the thing.
   - `:has(> *)`, never `:has(*)`, for a box that holds an element: the children answer it, not everything below.
+  - No `aria-selected` inside `:has()`: a single such rule makes Chromium restyle the whole page for every row picked.
+    Paint the row, or an element of it, from its own attribute; where a box has to know, the script writes one on it.
   - No `:empty` inside `:has()`, and no `:has()` that can match `<html>`: `:where(:not(:root)):has(…)`.
   - A long list as the target is written out, one selector each, not put into `:is()` or `:where()`.
 - **A token somebody declares is read by somebody** (`TokenDeclarationTests`).

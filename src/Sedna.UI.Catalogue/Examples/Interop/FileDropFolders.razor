@@ -1,0 +1,46 @@
+<div class="sedna-col sedna-gap-16" @onsedna-dropzone="Landed">
+    <div class="form-field">
+        <label class="form-label" for="fd-files">Add files to Dock 4</label>
+        <label class="form-file">
+            <InputFile id="fd-files" multiple OnChange="Take" aria-describedby="fd-hint" />
+            <span class="btn"><i class="ri-upload-2-line"></i> <span>Choose files</span></span>
+        </label>
+        <span class="form-hint" id="fd-hint">Or drop files and folders anywhere, or on one of the folders below.</span>
+    </div>
+
+    <ul role="list" class="list" aria-label="Folders">
+        @foreach (var folder in Folders)
+        {
+            <li class="list-row" data-dropzone-target="@folder">
+                <span class="file-icon file-icon--sm file-icon--folder"><i class="ri-folder-3-fill"></i></span>
+                <span class="list-main"><span class="list-title">@folder</span></span>
+            </li>
+        }
+    </ul>
+
+    <p role="status">@_said</p>
+
+    <div class="dropzone dropzone--page dropzone--frame" data-dropzone="page" data-dropzone-input="fd-files" data-dropzone-folders aria-hidden="true">
+        <span>Drop to add to Dock 4, or on a folder</span>
+    </div>
+</div>
+
+@code {
+    private static readonly string[] Folders = ["Signed delivery notes", "Photos", "Returns"];
+
+    private SednaDropzoneEventArgs? _drop;
+    private string _said = "Nothing added yet.";
+
+    // Comes first, and says where the files go and the path each had in its folder.
+    private void Landed(SednaDropzoneEventArgs e) => _drop = e;
+
+    // Then the files, as from the picker, in the order of the paths.
+    private void Take(InputFileChangeEventArgs e)
+    {
+        if (e.FileCount == 0) return;
+        var into = _drop?.Target ?? "Dock 4";
+        var names = _drop?.Paths ?? [.. e.GetMultipleFiles(1000).Select(f => f.Name)];
+        _said = $"{e.FileCount} into {into}: {string.Join(", ", names.Take(5))}";
+        _drop = null;
+    }
+}

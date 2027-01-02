@@ -46,6 +46,9 @@
 .file-icon--sheet  { --file-icon-ink: var(--viz-4); }
 .file-icon--media  { --file-icon-ink: var(--viz-5); }
 .file-icon--doc    { --file-icon-ink: var(--viz-6); }
+/* The yellow a folder has everywhere. Another colour for one folder, or for any icon, is
+   --file-icon-ink set on it. */
+.file-icon--folder { --file-icon-ink: var(--folder-mark); }
 
 /* ── A name that never runs out of its box ──────────────────────────────────
    Every file name is one box that holds its own overflow: `.file-name` here, and the
@@ -166,6 +169,17 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
     list-style: none;
 }
 .file-grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+/* One line of tiles, for a grid that is virtualized: the app renders lines instead of tiles, and
+   each keeps the grid's own columns, so a last line that is not full stays in step. The line
+   carries the gap under it, so its height is all a line takes. `data-tile-columns` on the grid is
+   how many tiles the app put in a line; see 22-row-select.js. */
+.file-grid:has(> .file-grid-row) { row-gap: 0; }
+.file-grid-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    padding-block-end: var(--space-6);
+}
 
 .file-tile {
     position: relative;
@@ -180,6 +194,11 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
     transition: border-color var(--motion-fast), background var(--motion-fast);
 }
 .file-tile:hover { border-color: var(--border-hover); }
+/* A tile that is a row of a grid holds one cell, and the cell's parts are laid out as the tile's. */
+.file-tile > [role="gridcell"] { display: contents; }
+/* A press on a row that is picked as a whole is no text cursor's. */
+[data-row-select] :is(tr, [role="row"])[data-value] { cursor: default; }
+.file-tile[aria-selected="true"],
 .file-tile:has(.file-tile-check :checked) {
     border-color: var(--selected);
     box-shadow: inset 0 0 0 1px var(--selected);
@@ -258,6 +277,7 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
 .file-tile:focus-within .file-tile-check,
 .file-tile:focus-within .file-tile-menu,
 .file-tile-check:has(:checked),
+.file-grid[data-row-picked] .file-tile-check,
 .file-grid:has(.file-tile-check :checked) .file-tile-check { opacity: 1; }
 @media (hover: none) {
     .file-tile-check,
@@ -267,7 +287,7 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
    tile is for, such as taking it back out of a selection. On the button, so the
    checkbox keeps its own rule. */
 .file-tile-menu--always { opacity: 1; }
-.file-tile > .file-meta { font-size: var(--text-2); }
+:is(.file-tile, .file-tile > [role="gridcell"]) > .file-meta { font-size: var(--text-2); }
 
 /* A label on the picture's corner — a video's duration, a page count. */
 .file-tile-badge {
