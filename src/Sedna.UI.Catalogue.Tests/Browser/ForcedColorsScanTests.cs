@@ -163,7 +163,8 @@ public class ForcedColorsScanTests(CatalogueAppFixture app, ITestOutputHelper ou
         {
             var page = await context.NewPageAsync();
             await app.GotoInteractiveAsync(page, route);
-            await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { transition: none !important; animation-play-state: paused !important; caret-color: transparent !important; } html { scrollbar-width: none !important; }" });
+            // A scroll shadow lies over what is at the edge of the window in one band and not in the next, so none is drawn.
+            await page.AddStyleTagAsync(new() { Content = "*, *::before, *::after { --scroll-shade: transparent !important; transition: none !important; animation-play-state: paused !important; caret-color: transparent !important; } html { scrollbar-width: none !important; }" });
             // The data-variant is the page's own; the system's palette follows colour scheme.
             await Js.Run(page, "v => document.documentElement.setAttribute('data-variant', v)", scheme == ColorScheme.Dark ? "dark" : "light");
             await Js.Settle(page);
