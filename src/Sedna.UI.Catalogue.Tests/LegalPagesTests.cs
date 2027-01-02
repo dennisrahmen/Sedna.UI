@@ -8,15 +8,15 @@ using Sedna.UI.Catalogue.Tests.TestSupport;
 namespace Sedna.UI.Catalogue.Tests;
 
 /// <summary>
-/// The legal notice and the privacy notice name whoever runs the deployment, from its settings. A copy
-/// that names nobody has neither page, so it cannot claim the original operator.
+/// The legal notice, the privacy notice and the terms of use name whoever runs the deployment, from its settings. A copy
+/// that names nobody has none of them, so it cannot claim the original operator.
 /// </summary>
 [Trait(Scope.Name, Scope.Site)]
 [Collection(CatalogueAppCollection.Name)]
 public class LegalPagesTests(CatalogueAppFixture app)
 {
     [Fact]
-    public async Task With_an_operator_both_pages_name_them_and_the_footer_leads_there()
+    public async Task With_an_operator_every_page_names_them_and_the_footer_leads_there()
     {
         await using var factory = new WebApplicationFactory<Program>();
         await using var site = Operated(factory);
@@ -81,6 +81,35 @@ public class LegalPagesTests(CatalogueAppFixture app)
     }
 
     [Fact]
+    public async Task The_terms_say_the_same_sections_in_both_languages()
+    {
+        var source = await File.ReadAllTextAsync(Path.Combine(CatalogueAssets.PagesDir, "Terms.razor"));
+        var languages = source.Split("<article ").Skip(1).ToList();
+        Assert.Equal(2, languages.Count);
+        Assert.Equal(Parts(languages[0]), Parts(languages[1]));
+
+        static (int Headings, int Paragraphs, int Links) Parts(string text) =>
+            (text.Split("<h2>").Length, text.Split("<p>").Length, text.Split("<CatLink ").Length);
+    }
+
+    [Fact]
+    public async Task The_domain_check_answers_exactly_the_token_and_only_where_one_is_set()
+    {
+        var address = new Uri("/.well-known/openai-apps-challenge", UriKind.Relative);
+        Assert.Equal(HttpStatusCode.NotFound, (await app.Client.GetAsync(address)).StatusCode);
+
+        await using var factory = new WebApplicationFactory<Program>();
+        await using var site = factory.WithWebHostBuilder(b => b
+            .UseSetting("ReleasedHistory:Url", "")
+            .UseSetting("OpenAI:AppsChallenge", "example-token-1"));
+        using var client = site.CreateClient();
+        using var response = await client.GetAsync(address);
+
+        Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("example-token-1", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task A_form_posted_to_a_page_is_refused()
     {
         await using var factory = new WebApplicationFactory<Program>();
@@ -106,7 +135,7 @@ public class LegalPagesTests(CatalogueAppFixture app)
     }
 
     [Fact]
-    public async Task Without_an_operator_neither_page_exists_and_nothing_links_to_them()
+    public async Task Without_an_operator_no_page_exists_and_nothing_links_to_them()
     {
         foreach (var route in SiteOperator.Routes)
             Assert.Equal(HttpStatusCode.NotFound, (await app.Client.GetAsync(new Uri(route, UriKind.Relative))).StatusCode);

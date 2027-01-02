@@ -80,6 +80,9 @@ html {
     --surface-here: var(--bottombar-surface);
     --muted-here: var(--bottombar-muted);
     color: var(--bottombar-fg);
+    /* Over the page's own positioned rows, so its shadow falls on them, and under the topbar. */
+    position: relative;
+    z-index: 3;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;

@@ -1121,7 +1121,8 @@ internal sealed class NameScanner
             {
                 if (holder is null)
                 {
-                    Add(at, "csharp", NameState.Use, name);
+                    // The app's own field or parameter can have the name of a type that went: SednaUi, of the type ISednaUi.
+                    if (!Receivers().Contains(word) || Declares(word, word)) Add(at, "csharp", NameState.Use, name);
                 }
                 else if (name.Extends is { } extends)
                 {
@@ -1165,20 +1166,25 @@ internal sealed class NameScanner
         if (!before.EndsWith(".", StringComparison.Ordinal)) return null;
         var receiver = Receiver.Match(before).Groups[1].Value;
         if (receiver == holder || receiver == extends) return NameState.Use;
-        if (_declared is null || _receivers is null)
-        {
-            _declared = [];
-            foreach (var pattern in new[] { Declared, Injected })
-                foreach (Match m in pattern.Matches(_text))
-                    _declared.Add((m.Groups[2].Value, m.Groups[1].Value.Substring(m.Groups[1].Value.LastIndexOf('.') + 1)));
-            foreach (Match m in OwnType.Matches(_text)) _declared.Add((m.Groups[1].Value, m.Groups[1].Value));
-            _receivers = [.. _declared.Select(d => d.Name)];
-        }
-        if (_receivers.Contains(receiver)) return _declared.Contains((receiver, extends)) ? NameState.Use : null;
+        if (Receivers().Contains(receiver)) return Declares(receiver, extends) ? NameState.Use : null;
         if (!Has(t, "(", PastSpace(t, at + length, t.Length), t.Length)) return null; // a property, or a method that is only named
         static string Start(string name) => name.TrimStart('_').ToLowerInvariant() is { Length: > 3 } lower ? lower.Substring(0, 3) : name.TrimStart('_').ToLowerInvariant();
         return Start(receiver) == Start(extends) ? NameState.Use : NameState.Text;
     }
+
+    /// <summary>Every name the file declares: a field, a parameter, a variable, an injected service, a type.</summary>
+    private HashSet<string> Receivers()
+    {
+        if (_receivers is not null) return _receivers;
+        _declared = [];
+        foreach (var pattern in new[] { Declared, Injected })
+            foreach (Match m in pattern.Matches(_text))
+                _declared.Add((m.Groups[2].Value, m.Groups[1].Value.Substring(m.Groups[1].Value.LastIndexOf('.') + 1)));
+        foreach (Match m in OwnType.Matches(_text)) _declared.Add((m.Groups[1].Value, m.Groups[1].Value));
+        return _receivers = [.. _declared.Select(d => d.Name)];
+    }
+
+    private bool Declares(string name, string type) => Receivers().Contains(name) && _declared!.Contains((name, type));
 
     /// <summary>What a string in code is, and whether it is joined to what stands before and after.</summary>
     /// <returns>

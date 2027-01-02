@@ -1074,7 +1074,9 @@ class Scanner:
         if cs:
             for holder, name in self.names.members.get(word, ()):
                 if holder is None:
-                    self.add(m.start(), m.end(), "csharp", USE, name)
+                    # The app's own field or parameter can have the name of a type that went: SednaUi, of the type ISednaUi.
+                    if word not in self.types() or word in self.types()[word]:
+                        self.add(m.start(), m.end(), "csharp", USE, name)
                 elif name.extends:
                     state = self.called_on(t, m, holder, name.extends)
                     if state:
@@ -1096,6 +1098,17 @@ class Scanner:
                         self.add(field.start(1), field.end(1), "attribute", USE, name, "dataset")
 
 
+    def types(self):
+        """Every name the file declares, each with the types it is declared with."""
+        if self._types is None:
+            self._types = {}
+            for pattern in (DECLARED, INJECTED):
+                for kind, name in pattern.findall(self.text):
+                    self._types.setdefault(name, set()).add(kind.rpartition(".")[2])
+            for name in OWN_TYPE.findall(self.text):
+                self._types.setdefault(name, set()).add(name)
+        return self._types
+
     def called_on(self, t, m, holder, extends):
         """What a member with the name of a removed extension method is, by what it is called on, or None for the app's own.
 
@@ -1110,15 +1123,8 @@ class Scanner:
         receiver = receiver.group(1) if receiver else ""
         if receiver in (holder, extends):
             return USE
-        if self._types is None:
-            self._types = {}
-            for pattern in (DECLARED, INJECTED):
-                for kind, name in pattern.findall(self.text):
-                    self._types.setdefault(name, set()).add(kind.rpartition(".")[2])
-            for name in OWN_TYPE.findall(self.text):
-                self._types.setdefault(name, set()).add(name)
-        if receiver in self._types:
-            return USE if extends in self._types[receiver] else None
+        if receiver in self.types():
+            return USE if extends in self.types()[receiver] else None
         if not t.startswith("(", past_space(t, m.end(), len(t))):
             return None        # a property, or a method that is only named
         return USE if receiver.lstrip("_").lower()[:3] == extends.lower()[:3] else TEXT

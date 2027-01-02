@@ -212,7 +212,7 @@ public class PageHeadCollapseTests : ScriptTestBase
             $"""<div style="padding: 20px"><div class="sedna-scroll sedna-scroll--md" id="box" style="width:{width}px">{head}<div id="next"></div>{RowsUnder}</div></div>""",
             deviceScaleFactor: (float)scale);
 
-        foreach (var y in new[] { 0, 10, 25, 40, 60, 80, 100, 140, 200, 260 })
+        foreach (var y in new[] { 0, 10, 25, 40, 60, 80, 92, 94, 100, 104, 112, 122, 140, 142, 144, 152, 200, 260 })
         {
             await Js.Run(page, "y => { document.getElementById('box').scrollTop = y; }", y);
             await Js.Frames(page);

@@ -9,32 +9,82 @@ namespace Sedna.UI.Tests.Browser;
 /// </summary>
 public class FrameFaultTests : ScriptTestBase
 {
+    /// <summary>How far the shadow at the top and the one at the bottom reach, in px, where they are drawn.</summary>
+    private const string Edges = """
+        ([id, over]) => (over ? ['::before', '::after'] : [null]).flatMap(pseudo => getComputedStyle(document.getElementById(id), pseudo).backgroundSize.split(',').map(s => parseFloat(s.trim().split(' ')[1])))
+        """;
+
+    private static Task<double[]> Shades(Microsoft.Playwright.IPage page, string id, bool over) =>
+        page.EvaluateAsync<double[]>(Edges, new object[] { id, over });
+
+    /// <summary>A panel has slid in. <c>Js.Settle</c> would finish the scroll-driven animations with it.</summary>
+    private static Task Arrived(Microsoft.Playwright.IPage page) => page.WaitForFunctionAsync(
+        "() => document.getAnimations().every(a => a.timeline !== document.timeline || a.playState !== 'running')");
+
+    /// <summary>
+    /// A scroller that holds more than it shows has a shadow at each edge with something behind it, and exactly
+    /// none at an end it stands at. In a page, a dialog and a drawer it lies over the content.
+    /// </summary>
     [BrowserTheory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task A_page_has_its_scroll_shadows_only_while_it_overflows(bool reduced)
+    [InlineData("<div class='content' id='holder' style='width:600px; height:400px'><main class='page' id='box'>{0}</main></div>", true, false)]
+    [InlineData("<div class='content' id='holder' style='width:600px; height:400px'><main class='page' id='box'>{0}</main></div>", true, true)]
+    [InlineData("<div class='bare-layout' id='holder' style='height:400px'><main class='page' id='box'>{0}</main></div>", true, false)]
+    [InlineData("<dialog class='modal' id='holder' open style='height:400px'><div class='modal-body' id='box'>{0}</div></dialog>", true, false)]
+    [InlineData("<dialog class='modal' id='holder' open style='height:400px'><form><div class='modal-body' id='box' style='max-height:300px'>{0}</div></form></dialog>", true, false)]
+    [InlineData("<dialog class='drawer' id='holder' open style='height:400px'><div class='drawer-body' id='box'>{0}</div></dialog>", true, false)]
+    [InlineData("<nav class='sidebar' style='height:400px'><div class='nav-scroll' id='box'>{0}</div></nav>", false, false)]
+    public async Task A_scroller_has_a_shadow_only_where_more_is_behind_the_edge(string markup, bool over, bool reduced)
     {
-        var (page, _) = await OpenStyled("""
-            <div class="content" style="width:600px; height:400px"><main class="page" id="page"><div id="fill" style="height:100px">Short</div><i id="shade" style="color:var(--shade-here)"></i></main></div>
-            """);
+        var (page, _) = await OpenStyled(markup.Replace("{0}", "<div id='fill' style='height:100px; flex:none'>Short</div>", StringComparison.Ordinal));
         if (reduced) await page.EmulateMediaAsync(new() { ReducedMotion = Microsoft.Playwright.ReducedMotion.Reduce });
-        async Task<double> Shade() => await ColourReader.Alpha(page,
-            await page.EvaluateAsync<string>("() => getComputedStyle(document.getElementById('shade')).color"));
-        await Js.Frames(page);
-        Assert.Equal(0, await Shade());
+        var id = over ? "holder" : "box";
+        async Task Is(bool top, bool bottom)
+        {
+            await Js.ScrollAtRest(page, "#box");
+            await Js.Frames(page, 3);
+            var edges = await Shades(page, id, over);
+            // A panel that slides in has its timeline a few frames after it has come to rest.
+            for (var i = 0; i < 20 && (edges[0] > 5 != top || edges[1] > 5 != bottom); i++)
+            {
+                await Js.Frames(page, 3);
+                edges = await Shades(page, id, over);
+            }
+            Assert.Equal(top ? 10 : 0, edges[0], 0.01);
+            Assert.Equal(bottom ? 10 : 0, edges[1], 0.01);
+        }
+        // At rest: WebKit gives a timeline that turns active while its panel slides in no progress until a scroll.
+        await Arrived(page);
+        await Is(false, false);
 
         await Js.Run(page, "() => document.getElementById('fill').style.height = '2000px'");
-        await Js.Frames(page, 3);
-        Assert.True(await Shade() > 0, "The page overflows and has no shadow.");
-
-        await Js.Run(page, "() => document.getElementById('page').scrollTop = 900");
-        await Js.Frames(page, 3);
-        Assert.True(await Shade() > 0, "The page overflows and has no shadow.");
-
+        await Is(false, true);
+        await Js.Run(page, "() => document.getElementById('box').scrollTop = 700");
+        await Is(true, true);
+        await Js.Run(page, "() => document.getElementById('box').scrollTop = 99999");
+        await Is(true, false);
         await Js.Run(page, "() => document.getElementById('fill').style.height = '100px'");
-        await Js.ScrollAtRest(page, "#page");
+        await Is(false, false);
+    }
+
+    /// <summary>The shadow of a page, a dialog and a drawer is where the scroller is, over an opaque card and under a sticky head.</summary>
+    [BrowserTheory]
+    [InlineData("<div class='content' style='width:600px; height:400px'><div style='height:40px'>Head</div><main class='page' id='box'>{0}</main></div>")]
+    [InlineData("<dialog class='modal' open style='height:400px'><div class='modal-header'>Head</div><div class='modal-body' id='box'>{0}</div><div class='modal-footer'>Foot</div></dialog>")]
+    [InlineData("<dialog class='drawer' open style='height:400px'><div class='drawer-header'>Head</div><div class='drawer-body' id='box'>{0}</div></dialog>")]
+    public async Task The_shadow_lies_over_an_opaque_card_at_the_scrollers_own_edge(string markup)
+    {
+        var (page, _) = await OpenStyled(markup.Replace("{0}", "<div id='fill' style='height:2000px; flex:none; background:white'></div>", StringComparison.Ordinal));
+        await Arrived(page);
+        await Js.Run(page, "() => { document.documentElement.style.setProperty('--scroll-shade', 'black'); document.getElementById('box').scrollTop = 700; }");
+        await Js.ScrollAtRest(page, "#box");
         await Js.Frames(page, 3);
-        Assert.Equal(0, await Shade());
+        var box = await page.EvaluateAsync<float[]>("() => { const b = document.getElementById('box'), r = b.getBoundingClientRect(), f = document.getElementById('fill').getBoundingClientRect(); return [f.left + f.width / 2, r.top, r.top + b.clientHeight]; }");
+        var shot = Ink.Png.Decode(await page.ScreenshotAsync(new() { Scale = Microsoft.Playwright.ScreenshotScale.Css }));
+        int At(float y) => shot.Pixel((int)box[0], (int)y).R;
+        var (dark, middle, foot) = (At(box[1] + 1), At((box[1] + box[2]) / 2), At(box[2] - 2));
+        Assert.InRange(middle, 254, 255);
+        Assert.InRange(dark, 0, 60);
+        Assert.InRange(foot, 0, 60);
     }
 
     [BrowserFact]
@@ -89,7 +139,7 @@ public class FrameFaultTests : ScriptTestBase
                     while (document.elementFromPoint(x, top - 1) === t) top--;
                     while (document.elementFromPoint(x, bottom + 1) === t) bottom++;
                     const s = document.getElementById('sub').getBoundingClientRect();
-                    return [t.clientHeight, parseFloat(cs.lineHeight), bottom - top, document.elementFromPoint(s.left + 5, s.top + s.height / 2)?.id === 'sub' ? 1 : 0]; }
+                    return [t.clientHeight - parseFloat(cs.paddingBottom), parseFloat(cs.lineHeight), bottom - top, document.elementFromPoint(s.left + 5, s.top + s.height / 2)?.id === 'sub' ? 1 : 0]; }
             """);
         Assert.Equal(r[1], r[0], 1.0);
         Assert.True(r[2] >= 43, $"The title's link takes {r[2]}px.");

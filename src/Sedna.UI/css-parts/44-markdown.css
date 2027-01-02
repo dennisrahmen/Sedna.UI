@@ -103,8 +103,10 @@
 }
 /* A growing source has no grip, as a growing text area has none. */
 .md-editor .md-input.form-input--grow { resize: none; }
-/* The editor's frame clips what is drawn past its edge, so the field rings inside it. */
+/* The editor's frame clips what is drawn past its edge, so the field rings inside it, with the frame's corners. */
 .md-editor .md-input:focus { outline: var(--focus-ring-width) solid var(--field-ring); outline-offset: var(--focus-ring-inset); }
+.md-editor:not([data-md-fullscreen]) .md-input:not(:has(~ :not(.md-preview, [hidden], input))):focus { border-end-start-radius: var(--radius-panel-edge); }
+.md-editor:not([data-md-fullscreen], [data-md-view="split"]) .md-input:not(:has(~ :not(.md-preview, [hidden], input))):focus { border-end-end-radius: var(--radius-panel-edge); }
 .md-editor .md-preview {
     display: none; box-sizing: border-box;
     padding: var(--space-6) var(--space-7); min-height: 8.75rem;

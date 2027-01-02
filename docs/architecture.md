@@ -79,7 +79,8 @@ between them changes the container and not the links.
 
 On a phone, `.bottombar` is the last child of `.content`: in the flow, so `.page` ends where it
 begins. Its treatments are the default line, `--tint`, `--card` and `--icons`, over one markup, and
-`.layout--bottombar` shows it below 35rem while hiding the sidebar there. It needs no z-index.
+`.layout--bottombar` shows it below 35rem while hiding the sidebar there. It sits at the local `3`, over the page's own positioned rows, so the
+shadow it draws falls on them.
 
 ### The C# surface
 
@@ -325,7 +326,9 @@ and everything behind it is inert, so the script does nothing and does not cance
   | `--control-border` | `--field-border` | the edge of a checkbox, a radio and a switch's track — held to 3:1 |
   | `--control-on` | `--brand-soft` | a checked checkbox and radio, an on switch, a slider's filled track and thumb |
   | `--rating-on`, `--rating-off` | `--field-border-warn`, `--control-border` | a `.rating`'s lit stars and the outline of the rest — both held to 3:1 |
-  | `--topbar-height` | `2.75rem` (44px) | `.topbar`, its `.topbar-btn` squares, and the sidebar's `.brand` and `.nav-area-title`, which line up with it |
+  | `--topbar-height` | `2.75rem` (44px), or `--control-height` and `--space-2` where that is taller | `.topbar`, its `.topbar-btn` squares, and the sidebar's `.brand` and `.nav-area-title`, which line up with it |
+  | `--topbar-item-gap` | `--space-6`, and `--space-2` on a phone | the margin on each side of a `.btn` in `.topbar`; set on `.topbar` |
+  | `--bare-brand-max` | `none`, and `45vw` on a phone | the widest the app's name gets in the header of `.bare-layout` before it takes a second line; set on `.bare-brand` |
   | `--modal-head-bg`, `--modal-foot-bg`, `--card-head-bg` | `transparent` | `.modal-header`, `.modal-footer` and `.card-head` as bars of their own |
   | `--disabled-fg`, `--disabled-bg`, `--disabled-border` | `--muted`, `--surface-soft`, `--border` | every disabled control with a label: `.btn`, `.btn-bare`, `.tab`, `.menu-item`, `button.list-row`, `.page-link`, a segmented option, a disabled field and a check's or switch's label. The label is held to 4.5:1 |
   | `--disabled-opacity` | `0.4` | the graphics of a disabled control that carry no text: the check mark, the radio dot, the switch, the colour swatch, the range, a disabled editor's toolbar |
@@ -611,7 +614,8 @@ so whatever z-index the engine and its plugins give their own layers stays insid
 and the empty state that cover it, `2` for its toolbar and minimap, and `3` for the tooltip, the context
 menu and the keyboard's focus ring above everything else in the frame.
 
-**A banner under the topbar uses `3`**, so the shadow it draws for the header falls over the page's own positioned rows and a table's sticky header and stays under the header at 60.
+**A banner under the topbar uses `3`**, so the shadow it draws for the header falls over the page's own positioned rows and a table's sticky header and stays under the header at 60. `.bottombar` uses `3` for the same reason. The shadow at the edge of a scrolling page, modal or
+drawer is at `1`: over what scrolls, under what sticks at an edge.
 
 **A sticky toolbar uses `3`**, as `.form-actions--sticky` does at the foot: `.toolbar--sticky` stays above a sticky table header and the pinned cells that scroll up to it, and under the topbar at 60.
 

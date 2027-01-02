@@ -13,9 +13,9 @@
    anything that still moves.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-    :where(:not(.back-to-top, .page)),
-    ::before,
-    ::after,
+    :where(.sedna-busy, [aria-busy="true"], :not(.back-to-top, .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list, .modal-body, .deck-body)),
+    :where(:not(.content, .bare-layout, .modal, .drawer, .palette, .nav, .sedna-scroll))::before,
+    :where(:not(.content, .bare-layout, .modal, .drawer, .palette, .nav, .sedna-scroll))::after,
     ::backdrop { animation: none; transition: none; }
     /* On their own: an engine that does not know a pseudo-element drops the whole rule it is in. */
     ::details-content { transition: none; }
@@ -29,8 +29,14 @@
        scrolled is what shows it, and that is an animation. */
     .back-to-top { transition: none; animation-timing-function: step-end; }
 
-    /* The page's animation moves nothing: it is how the page knows that it overflows and has
-       scroll shadows (16-frame-page-scroll.css). */
+    /* A scroller's animation moves nothing: it is how the box knows that it overflows and has
+       scroll shadows (16-frame-page-scroll.css). A busy one has the bar instead, and that stands still. */
+
+    /* A drawing shown through <use> is a copy in a tree of its own, which no rule here reaches; what
+       it inherits does. So Mochi's loops run no times and its changes take none, and a state
+       illustration is held on its first frame, which is the resting pose. */
+    .mochi { --loops: 0; --pose-d: 0s; --reach-d: 0s; --look-d: 0s; --motion-slow: 0s; --motion-mid: 0s; }
+    .state-art { --state-motion: paused; }
 
     /* The hint appears at its final position instead of sliding in. */
     .sedna-tip { transform: none; }

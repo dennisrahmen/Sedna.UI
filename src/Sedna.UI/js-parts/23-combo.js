@@ -66,7 +66,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var score = ui._.score;
+    var holds = ui._.holds;
     var MATCH = 'sedna-combo-match';
 
     /* An address has one @ and a dot in its domain. The browser's own `type=email`
@@ -230,7 +230,7 @@
         if (!fromServer(host)) {
             var q = query(host);
             options(host).forEach(function (o) {
-                var hide = !!q && score(q, labelOf(o), 0) < 0;
+                var hide = !!q && holds(q, labelOf(o)) < 0;
                 if (o.hidden !== hide) o.hidden = hide;
             });
 
@@ -263,24 +263,14 @@
         if (none) say(host, 'empty', { query: q });
     }
 
-    /* Where the query sits in a label, as [start, end) runs: the substring when
-       there is one, otherwise each character of the subsequence `score` found. */
+    /* Where the query sits in a label, as [start, end) runs: the whole of it, or else each
+       of its words. */
     function runs(q, text) {
-        var n = q.toLowerCase(), h = text.toLowerCase();
+        var n = q.toLowerCase().replace(/\s+/g, ' '), h = text.toLowerCase();
         var at = h.indexOf(n);
         if (at >= 0) return [[at, at + n.length]];
-
-        var out = [], from = 0;
-        for (var i = 0; i < n.length; i++) {
-            if (n[i] === ' ') continue;
-            var found = h.indexOf(n[i], from);
-            if (found < 0) return [];
-            var last = out[out.length - 1];
-            if (last && last[1] === found) last[1] = found + 1;
-            else out.push([found, found + 1]);
-            from = found + 1;
-        }
-        return out;
+        return n.split(' ').map(function (word) { return [h.indexOf(word), h.indexOf(word) + word.length]; })
+            .filter(function (run) { return run[0] >= 0; });
     }
 
     function rangesIn(root, spans) {
@@ -353,12 +343,14 @@
         if (modeOf(host) === 'free') { setActive(host, null); return; }
 
         var chosen = rows.filter(function (o) { return o.getAttribute('aria-selected') === 'true'; })[0];
-        // In a filtered tree the first row may be a parent kept only for its match; the
-        // keyboard starts on the first item that matches itself.
-        var q = query(host);
-        var first = q && treeOf(host)
-            ? rows.filter(function (o) { return score(q, ui._.tree.labelOf(o), 0) >= 0; })[0]
-            : null;
+        // The keyboard starts on the best match, not on the first row that has the letters somewhere:
+        // Enter picks it. A parent in a filtered tree may be there only for what is under it. Where
+        // the app filters, its own order says which is best.
+        var q = query(host), label = treeOf(host) ? ui._.tree.labelOf : labelOf, first = null, top = -1;
+        if (q && !fromServer(host)) rows.forEach(function (o) {
+            var s = holds(q, label(o));
+            if (s > top) { top = s; first = o; }
+        });
         setActive(host, (!q && chosen) || first || rows[0] || null, true);
     }
 

@@ -222,9 +222,15 @@
     function watch() {
         showCurrent();
         syncPanels();
-        // Childlist only: what is written back is a scroll position, not a node.
+        // What is written back is a scroll position, neither a node nor an attribute. A strip that stays
+        // while the app moves the current mark, for a link elsewhere on the page, follows it.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
+                if (records[i].type === 'attributes') {
+                    var tab = records[i].target, strip = tab.matches(CURRENT) && tab.closest('.tabs, .topbar-nav');
+                    if (strip) bringIn(strip, tab);
+                    continue;
+                }
                 for (var j = 0; j < records[i].addedNodes.length; j++) {
                     var node = records[i].addedNodes[j];
                     if (node.nodeType !== 1) continue;
@@ -234,7 +240,7 @@
                 }
             }
             closed();
-        }).observe(document.documentElement, { childList: true, subtree: true });
+        }).observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['aria-current', 'aria-selected'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();

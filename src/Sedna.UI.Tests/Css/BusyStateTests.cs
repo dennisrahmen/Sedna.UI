@@ -42,7 +42,7 @@ public class BusyStateTests
         "lightbox-next", "code-block-copy", "code-block-expand", "file-tile",
         "link-preview", "source-card", "gallery", "chat-reaction", "chat-emoji", "chat-jump",
         "cal-event", "cal-block", "cal-pick", "cal-day", "cal-weeknum", "datepicker-title",
-        "graph", "stat", "gantt-bar",
+        "graph", "stat", "gantt-bar", "card-resize",
         "tr-clickable",                         // rings for the link in it; a row that is loading is .tr-busy
         "form-combo-group-action",
         "choice-tile",                          // a choice, read-only not busy

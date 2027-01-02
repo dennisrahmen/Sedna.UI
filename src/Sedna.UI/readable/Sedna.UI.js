@@ -205,6 +205,20 @@ window.sednaUi = window.sednaUi || {};
         return 400 - (span - n.length) - first - penalty;
     }
 
+    /* How well a label holds every word of a query, in any order, or -1. For a field that takes a
+       value: letters scattered over a label find a command, but here they would pick a wrong value. */
+    function holds(query, label) {
+        var q = String(query).trim().replace(/\s+/g, ' ').toLowerCase(), h = String(label || '').trim().toLowerCase();
+        if (h === q) return 1001;
+        if (h.indexOf(q) >= 0) return score(q, h, 0);
+        var words = q.split(' '), sum = 0;
+        for (var i = 0; i < words.length; i++) {
+            if (h.indexOf(words[i]) < 0) return -1;
+            sum += score(words[i], h, 0);
+        }
+        return Math.max(0, sum / words.length - 50);
+    }
+
     /* The records that answer a query of one word or several, best first. `fieldsOf(record)` is
        a list of [text, penalty, names], the record's name first; the penalties are coarse and far
        apart, so a hit in the name beats the same hit in any other field.
@@ -630,7 +644,7 @@ window.sednaUi = window.sednaUi || {};
         return [byte(n[0]), byte(n[1]), byte(n[2]), n.length > 3 ? n[3] : 1];
     }
 
-    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, channelsOf: channelsOf, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, holds: holds, fill: fill, hold: HOLD, safeHref: safeHref, channelsOf: channelsOf, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;
@@ -5020,18 +5034,21 @@ window.sednaUi = window.sednaUi || {};
         var driven = document.getAnimations().filter(function (a) {
             return a.timeline && a.timeline.source === scroller && a.effect && a.effect.target;
         });
-        var targets = [];
+        // One on a pseudo-element is out of reach of a style attribute: a mark the stylesheet reads.
+        var targets = [], holders = [];
         driven.forEach(function (a) {
-            var t = a.effect.target;
-            if (targets.indexOf(t) < 0) targets.push(t);
+            var t = a.effect.target, list = a.effect.pseudoElement ? holders : targets;
+            if (list.indexOf(t) < 0) list.push(t);
         });
         targets.forEach(function (t) { t.style.animation = 'none'; });
+        holders.forEach(function (t) { t.setAttribute('data-sedna-retime', ''); });
         // One style recalculation with the animations off.
         void document.documentElement.offsetWidth;
         targets.forEach(function (t) {
             t.style.removeProperty('animation');
             if (!t.getAttribute('style')) t.removeAttribute('style');
         });
+        holders.forEach(function (t) { t.removeAttribute('data-sedna-retime'); });
     }
 
     /* Capture, because `scroll` does not bubble. */
@@ -5801,7 +5818,7 @@ window.sednaUi = window.sednaUi || {};
         for (var n = items.length - 1; n >= 0; n--) {
             var item = items[n];
             var under = childrenOf(item).some(function (c) { return !c.hidden; });
-            var keep = under || ui._.score(query, labelOf(item), 0) >= 0;
+            var keep = under || ui._.holds(query, labelOf(item)) >= 0;
             if (item.hidden === keep) item.hidden = !keep;
             if (under) setExpanded(item, true);
         }
@@ -6420,7 +6437,7 @@ window.sednaUi = window.sednaUi || {};
    ─────────────────────────────────────────────────────────────────────────── */
 (function (ui) {
 
-    var score = ui._.score;
+    var holds = ui._.holds;
     var MATCH = 'sedna-combo-match';
 
     /* An address has one @ and a dot in its domain. The browser's own `type=email`
@@ -6584,7 +6601,7 @@ window.sednaUi = window.sednaUi || {};
         if (!fromServer(host)) {
             var q = query(host);
             options(host).forEach(function (o) {
-                var hide = !!q && score(q, labelOf(o), 0) < 0;
+                var hide = !!q && holds(q, labelOf(o)) < 0;
                 if (o.hidden !== hide) o.hidden = hide;
             });
 
@@ -6617,24 +6634,14 @@ window.sednaUi = window.sednaUi || {};
         if (none) say(host, 'empty', { query: q });
     }
 
-    /* Where the query sits in a label, as [start, end) runs: the substring when
-       there is one, otherwise each character of the subsequence `score` found. */
+    /* Where the query sits in a label, as [start, end) runs: the whole of it, or else each
+       of its words. */
     function runs(q, text) {
-        var n = q.toLowerCase(), h = text.toLowerCase();
+        var n = q.toLowerCase().replace(/\s+/g, ' '), h = text.toLowerCase();
         var at = h.indexOf(n);
         if (at >= 0) return [[at, at + n.length]];
-
-        var out = [], from = 0;
-        for (var i = 0; i < n.length; i++) {
-            if (n[i] === ' ') continue;
-            var found = h.indexOf(n[i], from);
-            if (found < 0) return [];
-            var last = out[out.length - 1];
-            if (last && last[1] === found) last[1] = found + 1;
-            else out.push([found, found + 1]);
-            from = found + 1;
-        }
-        return out;
+        return n.split(' ').map(function (word) { return [h.indexOf(word), h.indexOf(word) + word.length]; })
+            .filter(function (run) { return run[0] >= 0; });
     }
 
     function rangesIn(root, spans) {
@@ -6707,12 +6714,14 @@ window.sednaUi = window.sednaUi || {};
         if (modeOf(host) === 'free') { setActive(host, null); return; }
 
         var chosen = rows.filter(function (o) { return o.getAttribute('aria-selected') === 'true'; })[0];
-        // In a filtered tree the first row may be a parent kept only for its match; the
-        // keyboard starts on the first item that matches itself.
-        var q = query(host);
-        var first = q && treeOf(host)
-            ? rows.filter(function (o) { return score(q, ui._.tree.labelOf(o), 0) >= 0; })[0]
-            : null;
+        // The keyboard starts on the best match, not on the first row that has the letters somewhere:
+        // Enter picks it. A parent in a filtered tree may be there only for what is under it. Where
+        // the app filters, its own order says which is best.
+        var q = query(host), label = treeOf(host) ? ui._.tree.labelOf : labelOf, first = null, top = -1;
+        if (q && !fromServer(host)) rows.forEach(function (o) {
+            var s = holds(q, label(o));
+            if (s > top) { top = s; first = o; }
+        });
         setActive(host, (!q && chosen) || first || rows[0] || null, true);
     }
 
@@ -8810,9 +8819,15 @@ window.sednaUi = window.sednaUi || {};
     function watch() {
         showCurrent();
         syncPanels();
-        // Childlist only: what is written back is a scroll position, not a node.
+        // What is written back is a scroll position, neither a node nor an attribute. A strip that stays
+        // while the app moves the current mark, for a link elsewhere on the page, follows it.
         new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
+                if (records[i].type === 'attributes') {
+                    var tab = records[i].target, strip = tab.matches(CURRENT) && tab.closest('.tabs, .topbar-nav');
+                    if (strip) bringIn(strip, tab);
+                    continue;
+                }
                 for (var j = 0; j < records[i].addedNodes.length; j++) {
                     var node = records[i].addedNodes[j];
                     if (node.nodeType !== 1) continue;
@@ -8822,7 +8837,7 @@ window.sednaUi = window.sednaUi || {};
                 }
             }
             closed();
-        }).observe(document.documentElement, { childList: true, subtree: true });
+        }).observe(document.documentElement, { childList: true, subtree: true, attributeFilter: ['aria-current', 'aria-selected'] });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
     else watch();
@@ -16595,7 +16610,10 @@ window.sednaUi = window.sednaUi || {};
        .NET answers a call on a disposed reference with an error, and answers no other
        call with one: ISednaSettings keeps what an app's handler throws to itself. So an
        error ends the watcher, or every navigation away would leave a dead listener
-       behind for the life of the page. An error in other words is said once.
+       behind for the life of the page. A circuit that was paused and resumed is a new one:
+       it does not know the old one's reference and says only that there was an exception, and the
+       component that starts the settings again brings a watcher of its own. An error in other
+       words is said once.
 
        A call made while the circuit's connection is down is not answered at all, so one
        with no answer is made again, with the settings as they are by then: a change the
@@ -16611,7 +16629,7 @@ window.sednaUi = window.sednaUi || {};
             clearTimeout(timer);
             if (!ui.unwatchSettings(id)) return;
             var said = String(e && e.message || e);
-            if (!/tracked object|disposed/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
+            if (!/tracked object|disposed|exception invoking 'SettingsChanged'/i.test(said)) console.error('sednaUi.watchSettings: .NET refused the settings and is not told again. ' + said);
         }
 
         function tell(settings, wait) {
@@ -17810,7 +17828,8 @@ window.sednaUi = window.sednaUi || {};
             // 42-modal-exit.js plays it, and starts it here so it can be waited for.
             if (ui._.slideOut) ui._.slideOut(d);
             getComputedStyle(d).display;
-            var running = d.getAnimations().map(function (a) {
+            // Only what the clock drives: an animation driven by a scroller never finishes.
+            var running = d.getAnimations().filter(function (a) { return a.timeline === document.timeline; }).map(function (a) {
                 return a.finished.catch(function () { /* cancelled is finished too */ });
             });
             if (!running.length) return Promise.resolve();

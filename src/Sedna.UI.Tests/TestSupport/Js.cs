@@ -31,7 +31,7 @@ internal static class Js
     /// wait: under load a frame can come later than any wait that keeps the suite fast.
     /// </summary>
     public static Task Settle(IPage page) =>
-        page.EvaluateAsync("async () => { document.getAnimations().forEach(a => { if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }");
+        page.EvaluateAsync("async () => { document.getAnimations().forEach(a => { if (a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }");
 
     /// <summary>
     /// The next frames, by the page's own clock of frames rather than by time: every event

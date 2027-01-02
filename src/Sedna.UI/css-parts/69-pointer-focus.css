@@ -20,6 +20,7 @@
 :root[data-input="pointer"] .tr-clickable:has(.tr-title:focus-visible),
 :root[data-input="pointer"] .gallery > *:focus-visible .media-frame,
 :root[data-input="pointer"] .gantt-bar:focus-visible:not([data-gantt-over], [data-gantt-source]),
+:root[data-input="pointer"] .card-resize:focus-visible::before,
 :root[data-input="pointer"] .chart:focus-visible::after,
 :root[data-input="pointer"] .graph:focus-visible::after { outline: none; }
 /* A button that looks like a field and opens a picker takes no text. */

@@ -117,6 +117,20 @@ window.sednaUi = window.sednaUi || {};
         return 400 - (span - n.length) - first - penalty;
     }
 
+    /* How well a label holds every word of a query, in any order, or -1. For a field that takes a
+       value: letters scattered over a label find a command, but here they would pick a wrong value. */
+    function holds(query, label) {
+        var q = String(query).trim().replace(/\s+/g, ' ').toLowerCase(), h = String(label || '').trim().toLowerCase();
+        if (h === q) return 1001;
+        if (h.indexOf(q) >= 0) return score(q, h, 0);
+        var words = q.split(' '), sum = 0;
+        for (var i = 0; i < words.length; i++) {
+            if (h.indexOf(words[i]) < 0) return -1;
+            sum += score(words[i], h, 0);
+        }
+        return Math.max(0, sum / words.length - 50);
+    }
+
     /* The records that answer a query of one word or several, best first. `fieldsOf(record)` is
        a list of [text, penalty, names], the record's name first; the penalties are coarse and far
        apart, so a hit in the name beats the same hit in any other field.
@@ -542,7 +556,7 @@ window.sednaUi = window.sednaUi || {};
         return [byte(n[0]), byte(n[1]), byte(n[2]), n.length > 3 ? n[3] : 1];
     }
 
-    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, fill: fill, hold: HOLD, safeHref: safeHref, channelsOf: channelsOf, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
+    ui._ = { say: say, sayText: sayText, el: el, idOf: idOf, targeting: targeting, sheetWidth: sheetWidth, scroller: scroller, scrolls: scrolls, scrollerOf: scrollerOf, followed: followed, speed: speed, onBackdrop: onBackdrop, backdropPress: backdropPress, rank: rank, zoomOf: zoomOf, msOf: msOf, coalesce: coalesce, onChecked: onChecked, reducedMotion: reducedMotion, config: config, composing: composing, language: language, cookieTail: cookieTail, key: key, readRaw: readRaw, score: score, holds: holds, fill: fill, hold: HOLD, safeHref: safeHref, channelsOf: channelsOf, typeahead: typeahead, keepsKeys: keepsKeys, keyIdle: keyIdle, clickGuard: clickGuard };
 
     ui.configure = function (opts) {
         if (!opts) return;

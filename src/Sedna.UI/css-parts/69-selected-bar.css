@@ -9,7 +9,7 @@
    bottom edge. `SelectedBarTests` fails on an inset shadow moved sideways.
 
    A row with rounded corners is a card and takes a ring instead: a straight bar bends round
-   them. A table's row draws its bar in its first cell (59-table-extensions.css), over the
+   them. A navigation link is rounded by `--nav-radius`, and its bar is then set in from the corners. A table's row draws its bar in its first cell (59-table-extensions.css), over the
    lines above and below it. */
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"]),
 .nav-area[aria-expanded="true"],
@@ -32,6 +32,12 @@
 }
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
 .nav-area[aria-expanded="true"]::before { background: var(--sidebar-active); }
+/* Between the corners of a rounded link, and at least half its height. */
+.nav-link[aria-current]:not([aria-current="false"])::before {
+    inset-block: min(var(--nav-radius), 25%);
+    border-start-end-radius: min(var(--nav-radius), 3px);
+    border-end-end-radius: min(var(--nav-radius), 3px);
+}
 
 /* Beside an area rail the bar is the area's. */
 .sidebar--areas .nav-link[aria-current]:not([aria-current="false"])::before,

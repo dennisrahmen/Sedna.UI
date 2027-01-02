@@ -199,6 +199,7 @@ public class SettingsChangeTests : ScriptTestBase
 
     [BrowserTheory]
     [InlineData("There is no tracked object with id '3'. Perhaps the DotNetObjectReference instance was already disposed.", 0)]
+    [InlineData("There was an exception invoking 'SettingsChanged'. For more details turn on detailed exceptions in 'CircuitOptions.DetailedErrors'", 0)]
     [InlineData("The settings could not be read.", 1)]
     public async Task An_error_ends_the_watcher_and_is_said_once_unless_the_object_is_only_gone(string message, int said)
     {

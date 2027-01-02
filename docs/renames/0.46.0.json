@@ -1,0 +1,10 @@
+{
+  "release": "0.46.0",
+  "from": "0.45.0",
+  "about": "A title and the line under it are always one close block, so the class that asked for it is gone. Scroll shadows no longer paint in the colour of the surface.",
+  "changes": [
+    { "kind": "class", "old": "list-main--name", "removed": "Delete it: .list-main alone sets a title and the line under it as one block." },
+    { "kind": "token", "old": "--scroll-bg", "removed": "Delete it: a scroll shadow is right on any surface without being told its colour." },
+    { "kind": "token", "old": "--shade-here", "removed": "Delete it, and set --scroll-shade for the colour of a scroll shadow." }
+  ]
+}

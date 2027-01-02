@@ -19,9 +19,12 @@
     <p>
         <code>.sedna-scroll</code> caps a block's height and scrolls the overflow.
         <code>--sm</code>, <code>--md</code> and <code>--lg</code> are 12rem, 20rem and 32rem; for
-        anything else set <code>--scroll-max</code> yourself, as the log block above does. The shadows
-        read <code>--surface-here</code>, so a scroller inside a card, a modal, a drawer or a popover
-        is already correct without being named.
+        anything else set <code>--scroll-max</code> yourself, as the log block above does. A shadow
+        shows at an edge only while there is more behind it, and lies over the content, a card included.
+        Where you give the box a padding or a column gap of your own, set <code>--scroll-pad</code> or
+        <code>--scroll-gap</code> to the same value; <code>.card-body</code>, <code>.sedna-col</code> and
+        the other classes of the library do. The library's grids and rows, such as <code>.file-grid</code>,
+        go on the box itself. A grid of your own goes inside it.
     </p>
 </CatExample>
 

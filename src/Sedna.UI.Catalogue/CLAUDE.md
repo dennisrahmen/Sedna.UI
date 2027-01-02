@@ -150,10 +150,11 @@ survives re-renders by construction.
   the What changed page, and the mark on an example that uses something no release has. Neither is written by hand.
 - **A reference table in a page's text is a `<CatTable>`**, each cell with its column's `data-label`, so it
   reads on a phone.
-- **The legal notice and the privacy notice name whoever runs the deployment.** `Navigation/SiteOperator.cs`
+- **The legal notice, the privacy notice and the terms of use name whoever runs the deployment.** `Navigation/SiteOperator.cs`
   reads name, address and email from the `Operator` settings; **never write them in the repository**. Without
-  them both pages answer 404 and the footer has no link. `Privacy.razor` states what the site processes, in
+  them the pages answer 404 and the footer has no link. `Privacy.razor` states what the site processes, in
   English and German: a new outside host, a cookie or a log changes both texts.
+  `Terms.razor` holds the terms of use, also in both.
 - **A page's search and preview metadata comes from the registry.** `Navigation/SiteMeta.cs` derives
   the description, canonical, Open Graph and X card, JSON-LD, `/sitemap.xml` and `/robots.txt` from
   `CataloguePages`, with each page's date from `build/page-dates.sh` when the build has it (`PageDates`); `Components/Layout/CatalogueHead.razor` writes them into the head. **A page's

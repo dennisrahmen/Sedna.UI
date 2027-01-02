@@ -160,6 +160,14 @@
     margin-bottom: 0;
     padding: var(--space-6) var(--space-7) var(--space-3);
 }
+/* A field with its list open fills the panel: the panel is the list's frame. */
+.popover--flush > .form-combo--inline > .form-combo-box { margin: var(--space-2) var(--space-2) 0; }
+.popover--flush > .form-combo--inline > .form-combo-panel {
+    margin-block-start: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+}
 /* The last row with cells: a virtualized table ends with an empty spacer row. */
 .popover--flush > .table tr:nth-last-child(1 of :where(:not(:empty))) > :is(td, th) { border-bottom: none; }
 

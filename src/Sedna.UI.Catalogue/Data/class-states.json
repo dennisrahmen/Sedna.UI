@@ -3389,6 +3389,9 @@
       ],
       "pseudoClasses": [
         ":has(:checked)"
+      ],
+      "combinedWith": [
+        "sedna-scroll"
       ]
     },
     "file-grid--wide": {
@@ -5179,12 +5182,6 @@
       ]
     },
     "list-main": {
-      "family": "list-main",
-      "variants": [
-        "list-main--name"
-      ]
-    },
-    "list-main--name": {
       "family": "list-main"
     },
     "list-meta": {
@@ -5196,7 +5193,8 @@
     "list-row": {
       "family": "list-row",
       "variants": [
-        "list-row--flush"
+        "list-row--flush",
+        "list-row--stack"
       ],
       "attributes": [
         "[aria-busy=\"true\"]",
@@ -5213,6 +5211,9 @@
       ]
     },
     "list-row--flush": {
+      "family": "list-row"
+    },
+    "list-row--stack": {
       "family": "list-row"
     },
     "list-status": {
@@ -6321,6 +6322,9 @@
         ":not([data-arrange])",
         "[data-arrange]",
         "[data-drop-over]"
+      ],
+      "combinedWith": [
+        "sedna-scroll"
       ]
     },
     "panel-grid-band": {
@@ -7092,6 +7096,9 @@
         "sedna-grid--fit",
         "sedna-grid--lg",
         "sedna-grid--sm"
+      ],
+      "combinedWith": [
+        "sedna-scroll"
       ]
     },
     "sedna-grid--fit": {
@@ -7117,7 +7124,8 @@
         "sedna-gap-24",
         "sedna-gap-32",
         "sedna-gap-40",
-        "sedna-gap-8"
+        "sedna-gap-8",
+        "sedna-scroll"
       ]
     },
     "sedna-grid-24--dense": {
@@ -7574,7 +7582,10 @@
       "family": "sedna-no-print"
     },
     "sedna-place-center": {
-      "family": "sedna-place-center"
+      "family": "sedna-place-center",
+      "combinedWith": [
+        "sedna-scroll"
+      ]
     },
     "sedna-print-only": {
       "family": "sedna-print-only"
@@ -7583,7 +7594,10 @@
       "family": "sedna-push"
     },
     "sedna-row": {
-      "family": "sedna-row"
+      "family": "sedna-row",
+      "combinedWith": [
+        "sedna-scroll"
+      ]
     },
     "sedna-row-span-2": {
       "family": "sedna-row-span-2"
@@ -7595,7 +7609,10 @@
       "family": "sedna-row-span-4"
     },
     "sedna-row-wrap": {
-      "family": "sedna-row-wrap"
+      "family": "sedna-row-wrap",
+      "combinedWith": [
+        "sedna-scroll"
+      ]
     },
     "sedna-safe-bottom": {
       "family": "sedna-safe-bottom"
@@ -7617,7 +7634,16 @@
         ":focus-visible"
       ],
       "combinedWith": [
-        "sedna-col"
+        "file-grid",
+        "panel-grid",
+        "sedna-col",
+        "sedna-grid",
+        "sedna-grid-24",
+        "sedna-place-center",
+        "sedna-row",
+        "sedna-row-wrap",
+        "sedna-split",
+        "sedna-stack"
       ]
     },
     "sedna-scroll--lg": {
@@ -7756,6 +7782,7 @@
         "sedna-split--sticky"
       ],
       "combinedWith": [
+        "sedna-scroll",
         "sedna-split--stack-lg",
         "sedna-split--stack-md",
         "sedna-split--stack-sm"
@@ -7821,7 +7848,10 @@
       "family": "sedna-sprite"
     },
     "sedna-stack": {
-      "family": "sedna-stack"
+      "family": "sedna-stack",
+      "combinedWith": [
+        "sedna-scroll"
+      ]
     },
     "sedna-start": {
       "family": "sedna-start"

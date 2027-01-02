@@ -68,7 +68,7 @@ public class CardHeadHeightTests : ScriptTestBase
         var (page, _) = await OpenStyled("""
             <div style="width:520px; --card-head-line: 0px">
               <div class="card"><div class="card-head" id="plain"><h3>Open orders</h3></div><div class="card-body" id="body">Text</div></div>
-              <div class="card"><div class="card-head" id="control"><h3>Open orders</h3><button class="btn btn--sm" type="button" id="btn">Refresh</button></div></div>
+              <div class="card"><div class="card-head" id="control"><h3>Open orders</h3><button class="btn btn--sm" type="button" id="btn">Refresh</button></div><div class="card-body">Text</div></div>
             </div>
             """);
         var r = await page.EvaluateAsync<double[]>("""
@@ -81,6 +81,58 @@ public class CardHeadHeightTests : ScriptTestBase
         Assert.Equal(0, r[4]);
         Assert.Equal(r[1] + r[2], r[0], 0.5);
         Assert.Equal(r[6] + r[2], r[5], 0.5);
+    }
+
+    [BrowserTheory]
+    [InlineData("<table class='table'><thead><tr><th>Order</th></tr></thead><tbody><tr><td>4190</td></tr></tbody></table>", "")]
+    [InlineData("<div class='sedna-scroll-x'><table class='table'><thead><tr><th>Order</th></tr></thead></table></div>", "")]
+    [InlineData("<ul class='list'><li class='list-item'>4190</li></ul>", "")]
+    [InlineData("<div class='card-body card-body--flush'>4190</div>", "")]
+    [InlineData("<div class='card-body'>4190</div>", " card--folded")]
+    public async Task A_title_without_a_line_has_the_same_room_above_and_below_over_what_reaches_the_edges(string content, string card)
+    {
+        var (page, _) = await OpenStyled($"""
+            <div style="width:520px; --card-head-line: 0px"><div class="card{card}"><div class="card-head" id="head"><h3 id="t">Open orders</h3><span class="badge" id="b">20</span></div>{content}</div></div>
+            """);
+        var r = await page.EvaluateAsync<double[]>("""
+            () => { const h = document.getElementById('head').getBoundingClientRect();
+                    return ['t', 'b'].flatMap(id => { const e = document.getElementById(id).getBoundingClientRect(); return [e.top - h.top, h.bottom - e.bottom]; }); }
+            """);
+        Assert.Equal(r[0], r[1], 1.0);
+        Assert.Equal(r[2], r[3], 1.0);
+        Assert.True(r[1] >= 8, $"The title stands {r[1]}px over what follows it.");
+    }
+
+    [BrowserFact]
+    public async Task A_sort_button_fills_a_taller_head_and_starts_over_its_column_beside_a_filter()
+    {
+        var (page, _) = await OpenStyled("""
+            <div class="card" style="width:640px; --card-pad-inline: 24px"><table class="table"><thead><tr>
+              <th aria-sort="none" id="c1"><div class="sedna-row sedna-gap-0"><button class="th-sort" type="button" id="s1"><span id="w1">Job</span></button><button class="th-filter" type="button" aria-label="Filter"><i class="ri-filter-3-line"></i></button></div></th>
+              <th aria-sort="descending" id="c2"><button class="th-sort" type="button" id="s2">Added</button></th>
+              <th><div style="height:60px">Tall</div></th></tr></thead>
+              <tbody><tr><td><span id="d1">Tidying</span></td><td>Today</td><td>-</td></tr></tbody></table></div>
+            """);
+        var r = await page.EvaluateAsync<double[]>("""
+            () => { const b = id => document.getElementById(id).getBoundingClientRect();
+                    return [b('c1').height - b('s1').height, b('c2').height - b('s2').height, b('w1').left - b('d1').left, b('c2').height]; }
+            """);
+        Assert.True(r[3] > 60);
+        Assert.InRange(r[0], -1.5, 1.5);
+        Assert.InRange(r[1], -1.5, 1.5);
+        Assert.Equal(0, r[2], 0.5);
+    }
+
+    [BrowserFact]
+    public async Task A_sort_button_without_aria_sort_makes_the_head_no_taller()
+    {
+        const string body = "<th>Owner</th></tr></thead><tbody><tr><td>plan.pdf</td><td>Alex Fischer</td></tr></tbody></table>";
+        var (page, _) = await OpenStyled($"""
+            <table class="table" id="with"><thead><tr><th aria-sort="none"><button class="th-sort" type="button">File</button></th>{body}
+            <table class="table" id="without"><thead><tr><th><button class="th-sort" type="button">File</button></th>{body}
+            """);
+        var r = await page.EvaluateAsync<double[]>("() => ['with', 'without'].map(id => document.querySelector('#' + id + ' thead').getBoundingClientRect().height)");
+        Assert.Equal(r[0], r[1], 0.5);
     }
 
     [BrowserFact]

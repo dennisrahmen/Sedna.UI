@@ -500,11 +500,15 @@
 /* A richer row — a model in a model picker: a leading icon, a short note on a line
    of its own under the name, and a shortcut at the end. */
 .form-combo-option > i { flex-shrink: 0; color: var(--muted); font-size: var(--text-6); }
+/* The name and the note under it are one block. */
+.form-combo-option-text:has(> .form-combo-option-note) { line-height: round(1.2em, 2px); }
 .form-combo-option-note {
     display: block;
+    margin-block-start: -1px;
     overflow-x: clip;
     color: var(--muted);
     font-size: var(--text-2);
+    line-height: round(1.2em, 2px);
     text-overflow: ellipsis;
     min-width: 0;
 }

@@ -26,7 +26,7 @@ public class SharedStateReachTests : ScriptTestBase
               const out = [at()];
               side.classList.add('collapsed');
               side.getBoundingClientRect();
-              const moves = document.getAnimations();
+              const moves = document.getAnimations().filter(a => a.timeline === document.timeline);
               for (const m of moves) m.pause();
               for (const t of [20, 60]) { for (const m of moves) m.currentTime = t; out.push(at()); }
               for (const m of moves) m.finish();

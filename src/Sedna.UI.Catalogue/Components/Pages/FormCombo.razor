@@ -173,7 +173,8 @@
 
     <CatExample TExample="Examples.FormCombo.ServerStates" Title="Server-backed states" Demo="ex-demo--block ex-demo--pad">
         <p>
-            <code>data-combo-source="server"</code> tells the script the app filters, so it hides no rows. The
+            The script keeps the rows that hold every word typed, and Enter picks the best match.
+            <code>data-combo-source="server"</code> tells it the app filters, so it hides no rows and Enter picks the first. The
             states are the app's markup: <code>.form-combo-skeleton</code> rows for the first page,
             <code>aria-busy="true"</code> on the list while a query runs &mdash; which dims the rows that are
             there and shows <code>.form-combo-busy</code> &mdash;, <code>.form-combo-empty</code> when a result

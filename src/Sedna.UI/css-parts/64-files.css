@@ -197,7 +197,7 @@ a.file-cell:where(:not([aria-disabled="true"])):hover .file-name { text-decorati
     justify-content: center;
     aspect-ratio: var(--media-ratio, 1);
     overflow: hidden;
-    border-radius: var(--radius-small);
+    border-radius: max(var(--radius-small), calc(var(--radius-surface) - var(--space-3) - 1px));
     background: var(--surface-soft);
 }
 .file-tile-thumb > img { width: 100%; height: 100%; object-fit: cover; }

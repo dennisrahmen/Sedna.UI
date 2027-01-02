@@ -111,7 +111,7 @@
 .toast-body:not(:has(> strong)) { text-box: trim-both cap alphabetic; padding-block: var(--cap-gap); }
 .toast-close {
     flex-shrink: 0;
-    background: none; border: none; padding: 0;
+    background: none; border: none; border-radius: var(--radius-small); padding: 0;
     color: var(--muted); font-size: var(--text-6); cursor: pointer;
     line-height: 1;
 }

@@ -118,11 +118,16 @@ a.topbar-version--pre:hover {
    widget's avatar, with the two reading as one object.
 
    Margin rather than `gap` on .topbar: a gap would also prise the icon buttons
-   apart, and their dividers are meant to touch. */
+   apart, and their dividers are meant to touch. --topbar-item-gap is that margin: it is less on a
+   phone, where the room is the items' own. */
+.topbar { --topbar-item-gap: var(--space-6); }
+@media (max-width: 35rem) {
+    .topbar { --topbar-item-gap: var(--space-2); }
+}
 .topbar > .health-badge,
 .topbar > .stale,
 .topbar > .topbar-version,
-.topbar > .btn { align-self: center; margin-inline: var(--space-6); }
+.topbar > .btn { align-self: center; margin-inline: var(--topbar-item-gap); }
 
 /* ── The end of the bar stays on screen ─────────────────────────────────────
    However much an app puts in its header, the user widget and the leading button stay
@@ -137,11 +142,17 @@ a.topbar-version--pre:hover {
    the middle before a button loses a pixel. On a phone, put what the bar can lose in
    `.topbar-wide` (19-frame-responsive.css), which goes under 560px; this is the floor
    under that, not a layout to design for. */
-.topbar > .user-widget,
 .topbar > .topbar-btn--start { flex-shrink: 0; }
+/* The widget's second line is the longest string in the header and the least load-bearing, so it is
+   the first thing to go: it ends in an ellipsis, down to the width of the name (15-frame-user-widget.css),
+   before anything else gives way. */
+.topbar > .user-widget { flex-shrink: 1000000000; min-width: min-content; }
 .topbar > :not(.user-widget, .topbar-btn--start) { min-width: 0; }
 .topbar > :not(.user-widget, .topbar-btn) { flex-shrink: 1000; }
 .topbar > .topbar-section { overflow-x: clip; min-width: 0; }
+/* The app's name goes as late as the controls, and never under its longest word: it takes a second
+   line first (10-frame-shell.css). */
+.topbar > .bare-brand { flex-shrink: 1; min-width: min-content; }
 /* A `.btn` straight in the bar is a control of the app's, so it goes as late as the bar's own. */
 .topbar > .btn { flex-shrink: 1; min-width: 1.5rem; }
 .topbar > .topbar-btn:not(.topbar-btn--start) { flex-shrink: 1; overflow-x: clip; min-width: max(24px, 1em + 2px); }

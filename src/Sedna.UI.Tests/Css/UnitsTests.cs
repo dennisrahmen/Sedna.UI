@@ -173,6 +173,9 @@ public class UnitsTests
         ".stack-bar--sm",
         ".stack-bar-swatch",
         ".table td > .sparkline",
+        // The shadow at a scroller's edge.
+        ":is(.content, .bare-layout, .modal, .drawer, .palette, .nav)::before, :is(.content, .bare-layout, .modal, .drawer, .palette, .nav)::after",
+        "&::before, &::after",
         ".voice-bars",
         ".voice-bars > i",
         ".voice-stage",

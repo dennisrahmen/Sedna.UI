@@ -124,6 +124,26 @@ public class ComboTests : ScriptTestBase
         Assert.Equal([false, false, false, false], server);
     }
 
+    /// <summary>Letters scattered over a label are no match, and the keyboard starts on the best one: a wrong value would be picked without notice.</summary>
+    [BrowserTheory]
+    [InlineData("rome", "Europe/Rome", 1)]
+    [InlineData("york new", "America/New_York", 1)]
+    [InlineData("new york", "America/New_York", 1)]
+    [InlineData("port", "Portland", 2)]
+    [InlineData("euro", "Europe/Amsterdam", 3)]
+    public async Task A_picker_keeps_the_rows_that_hold_every_word_and_Enter_picks_the_best(string typed, string picked, int kept)
+    {
+        var (page, errors) = await OpenStyled(Field("single", panel: Options(false, "Europe/Amsterdam", "Airport", "Europe/Rome", "America/New_York", "Portland", "Europe/Madrid")));
+        await Js.Run(page, "() => { window.picks = []; list.addEventListener('click', e => picks.push(e.target.closest('[role=option]').textContent)); }");
+        await page.Locator("#q").FocusAsync();
+        await page.Keyboard.TypeAsync(typed);
+
+        Assert.Equal(kept, await page.Locator("#list [role=option]:not([hidden])").CountAsync());
+        await page.Keyboard.PressAsync("Enter");
+        Assert.Equal([picked], await page.EvaluateAsync<string[]>("() => picks"));
+        Assert.Empty(errors);
+    }
+
     [BrowserFact]
     public async Task Enter_clicks_the_active_option_and_a_multiselect_stays_open_with_its_query_cleared()
     {

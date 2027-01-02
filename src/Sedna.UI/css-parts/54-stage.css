@@ -97,6 +97,7 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-surface);
     }
+    .stage-sheet > summary:focus-visible:focus-visible { border-radius: var(--radius-edge); }
     .stage-sheet-body { max-block-size: calc(var(--stage-height) - 2 * var(--space-4) - var(--control-height-lg)); }
 }
 

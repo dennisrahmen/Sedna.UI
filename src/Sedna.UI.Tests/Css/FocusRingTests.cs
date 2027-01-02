@@ -58,11 +58,15 @@ public class FocusRingTests
         [".editor-body [contenteditable]:focus, .editor-body[contenteditable]:focus"] = ".editor:focus-within",
         [".editor .ql-editor"] = ".editor:focus-within",
         [".form-code-input"] = ".form-code:has(> .form-code-input:focus)",
+        [".input-group .form-input:focus, .input-group .form-select:focus"] = ".input-group:has(:is(input, textarea, select, .form-input, .form-select):focus)",
+        [".chat-composer--prompt .chat-composer-row > .form-input, .chat-composer--prompt .chat-composer-row > .form-input:focus, .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input, .chat-composer--prompt .chat-composer-row > .ghost-field > .form-input:focus"]
+            = ".chat-composer--prompt:has(:is(input, textarea, [contenteditable]):focus)",
         [".form-combo-input"] = ".form-combo-box:focus-within",
         // The row the link covers rings.
         [".tr-clickable .tr-title:focus-visible"] = ".tr-clickable:has(.tr-title:focus-visible)",
         // A part of the control rings.
         [".form-section--box > summary:focus-visible"] = ".form-section--box > summary:focus-visible > .form-section-legend",
+        [".card-resize:focus-visible"] = ".card-resize:focus-visible::before",
         [".form-range:focus-visible"] = ".form-range:focus-visible::-webkit-slider-thumb",
         [".chart:focus"] = ".chart:focus-visible:not([data-chart-pointer])::after",
         [".graph:focus"] = ".graph:focus-visible:not([data-graph-pointer])::after",

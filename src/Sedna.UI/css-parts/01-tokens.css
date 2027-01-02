@@ -600,8 +600,9 @@
     --scrollbar-width: auto;
 
     /* ── Topbar ───────────────────────────────────────────────────────────── */
-    /* The header's height, and the sidebar's brand and area title, which line up with it. */
-    --topbar-height:   2.75rem;
+    /* The header's height, and the sidebar's brand and area title, which line up with it.
+       Never lower than a control and a little room, so a control set taller still fits. */
+    --topbar-height:   max(2.75rem, calc(var(--control-height) + var(--space-2)));
     /* The gap between the header and a panel that opens from it — the user menu, the app
        switcher — and, for a panel at the trailing end, between the panel and the window's
        edge. One value for both, so the panel floats level whatever the header's height. */
@@ -770,6 +771,7 @@
     --radius-panel:   8px;   /* the modal — the largest surface */
     --radius-small:   3px;   /* inline code, the checkbox */
     --radius-pill:    999px; /* badges, count pills, the progress track, the switch */
+    --nav-radius:     0px;   /* a link and a group's heading in the navigation. Rounded, the bar of the current one is a short one with round ends, set in from the corners */
 
     /* ── The cap line ───────────────────────────────────────────────────────
        What a line of text gives back above its capitals and below its baseline once
@@ -959,7 +961,9 @@
    gets `--radius-small`. `--radius-inner` is worked out on every element from its own inputs, and a part
    reads it as its `border-radius`. A part that draws a corner inside itself — a pseudo-element, a file
    input's button — has a second pair, `--inside-radius` and `--inside-gap`, and reads `--radius-inside`,
-   so one element can be both a part of its parent and a parent of its own. Not tokens: an app does not set
+   so one element can be both a part of its parent and a parent of its own. `--radius-edge` and
+   `--radius-panel-edge` are the corner one border inside a surface and a panel that cut what they hold:
+   a focus ring at such a corner takes it (83-edge-rings.css). Not tokens: an app does not set
    them; to change how round a part is, change the radius token of the parent it follows. */
 @property --outer-radius {
     syntax: '*';
@@ -980,4 +984,6 @@
 * {
     --radius-inner: max(0px, calc(var(--outer-radius, var(--radius-small)) - var(--nest-gap, 0px)));
     --radius-inside: max(0px, calc(var(--inside-radius, var(--radius-small)) - var(--inside-gap, 0px)));
+    --radius-edge: max(0px, calc(var(--radius-surface) - 1px));
+    --radius-panel-edge: max(0px, calc(var(--radius-panel) - 1px));
 }

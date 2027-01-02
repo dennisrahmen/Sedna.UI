@@ -127,7 +127,7 @@ public class StayingPanelTests : ScriptTestBase
             _ => "() => { p.addEventListener('cancel', () => p.close()); p.showModal(); }",
         });
         // While it still moves, focusing scrolls it, and a scroll closes an anchored list.
-        await Js.Run(page, "() => Promise.all(p.getAnimations({ subtree: true }).map(a => a.finished)).then(() => {})");
+        await Js.Run(page, "() => Promise.all(p.getAnimations({ subtree: true }).filter(a => a.timeline === document.timeline).map(a => a.finished)).then(() => {})");
         const string open = "p.matches(':popover-open, [open]')";
 
         // A grid makes its cells reachable when it is shown, which is the next frame.
