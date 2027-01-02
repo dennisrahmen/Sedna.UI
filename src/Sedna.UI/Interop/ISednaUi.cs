@@ -414,6 +414,14 @@ public interface ISednaUi
     Task<bool> ResizeByStepsAsync(ElementReference handle, double steps);
 
     /// <summary>
+    /// Goes to a row of a <c>data-row-select</c> grid by its number in the whole list and picks it
+    /// alone, as an arrow key does: the answer to <c>sedna-row-find</c>.
+    /// </summary>
+    /// <param name="gridId">The grid's <c>id</c>.</param>
+    /// <param name="index">The row, from 0. One that is not in the page is scrolled to.</param>
+    Task GoToRowAsync(string gridId, int index);
+
+    /// <summary>
     /// Moves an open <c>dialog.modal</c> that carries <c>data-movable</c>, as a button the app writes
     /// would, where dragging its header is not the only way to move it.
     /// </summary>

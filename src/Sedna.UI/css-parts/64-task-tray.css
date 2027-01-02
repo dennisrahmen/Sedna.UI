@@ -1,0 +1,98 @@
+/* ── A tray for work that is running ────────────────────────────────────────
+   Uploads, an export, an import: work the reader started and may leave the page with. The
+   tray stands at the window's lower end corner while it lasts, above the bottom bar, and the
+   toasts rise above the tray. A `<details>`, so it folds to one line and opens again with no
+   script, and the line still says how far the work has got.
+
+     <details class="task-tray" open>
+       <summary class="task-tray-head">
+         <i class="ri-upload-cloud-2-line"></i>
+         <span class="task-tray-title">Uploading 3 of 5</span>
+         <span class="file-meta"><span>45%</span></span>
+         <span class="progress" role="progressbar" aria-valuenow="45" aria-label="All uploads"><span class="progress-bar" style="width:45%"></span></span>
+       </summary>
+       <div class="task-tray-body">
+         …a `.file-batch`, a `.file-list`, or any rows of the app's own…
+       </div>
+     </details>
+
+   `data-state` on the tray — `paused`, `done`, `warn`, `failed` — colours the icon and the
+   bar, with the values an upload has. Put the tray in the layout, outside the page, so that it stays while
+   the reader moves on, and one in a window: two would lie over each other. The toasts read its height
+   as an anchor, so it stands before a stack the app writes itself. */
+.task-tray {
+    --task-tray-width: 24rem;
+    --task-tray-max: min(24rem, 50dvh);
+    --surface-here: var(--bg-elevated);
+    --muted-here: var(--muted);
+    anchor-name: --sedna-task-tray;
+    position: fixed;
+    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
+    inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
+    z-index: 60;
+    box-sizing: border-box;
+    inline-size: min(var(--task-tray-width), calc(100vw - 2 * var(--space-8)));
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-float);
+    color: var(--fg-soft);
+    font-size: var(--text-4);
+}
+.task-tray-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+    min-block-size: var(--control-height-lg);
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-edge) var(--radius-edge) 0 0;
+    cursor: pointer;
+    list-style: none;
+}
+.task-tray:not([open]) > .task-tray-head { border-radius: var(--radius-edge); }
+.task-tray-head:hover { background-color: var(--bg-hover); }
+.task-tray-head:focus-visible { outline-offset: var(--focus-ring-inset); }
+.task-tray-head::after { content: ''; rotate: 180deg; }
+.task-tray[open] > .task-tray-head::after { rotate: 0deg; }
+.task-tray-head > i { flex-shrink: 0; color: var(--brand-text); font-size: var(--text-7); }
+.task-tray-title {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-x: clip;
+    color: var(--fg);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--cap-gap);
+}
+/* Along the foot of the line, edge to edge, and after the caret. */
+.task-tray-head > .progress {
+    flex-basis: calc(100% + 2 * var(--space-5));
+    order: 1;
+    block-size: 4px;
+    margin-inline: calc(var(--space-5) * -1);
+    border-radius: 0;
+}
+.task-tray-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-block-size: var(--task-tray-max);
+    padding: var(--space-5);
+    overflow-y: auto;
+    border-block-start: 1px solid var(--border);
+}
+.task-tray-body > * { flex-shrink: 0; }
+.task-tray-body > .file-list { margin: 0; }
+
+.task-tray[data-state="paused"] > .task-tray-head :is(i, .progress-bar) { color: var(--muted); }
+.task-tray[data-state="done"] > .task-tray-head > i { color: var(--go-fg); }
+.task-tray[data-state="done"] > .task-tray-head .progress-bar { color: var(--go-mark); }
+.task-tray[data-state="warn"] > .task-tray-head > i { color: var(--warn-fg); }
+.task-tray[data-state="warn"] > .task-tray-head .progress-bar { color: var(--warn-mark); }
+.task-tray[data-state="failed"] { border-color: var(--danger-border); }
+.task-tray[data-state="failed"] > .task-tray-head > i { color: var(--danger-fg); }
+.task-tray[data-state="failed"] > .task-tray-head .progress-bar { color: var(--danger-mark); }

@@ -23,6 +23,13 @@ public sealed class SednaDropEventArgs : EventArgs
     /// </summary>
     public string[] Items { get; set; } = [];
 
+    /// <summary>
+    /// How many are carried: the number of <see cref="Items"/>, or the zone's <c>data-drag-total</c>
+    /// where a virtualized list has more of the selection than is in the page. Where it is more than
+    /// <see cref="Items"/> holds, move the app's own selection.
+    /// </summary>
+    public int Total { get; set; }
+
     /// <summary>The item's <c>data-drag-type</c>, or null when it has none.</summary>
     public string? Type { get; set; }
 
@@ -83,6 +90,9 @@ public sealed class SednaDragEventArgs : EventArgs
 
     /// <summary>Every item carried, in document order; see <see cref="SednaDropEventArgs.Items"/>.</summary>
     public string[] Items { get; set; } = [];
+
+    /// <summary>How many are carried; see <see cref="SednaDropEventArgs.Total"/>.</summary>
+    public int Total { get; set; }
 
     /// <summary>The item's <c>data-drag-type</c>, or null when it has none.</summary>
     public string? Type { get; set; }

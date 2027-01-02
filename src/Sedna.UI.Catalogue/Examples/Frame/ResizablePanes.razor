@@ -1,0 +1,50 @@
+<div class="layout layout--responsive">
+    <div class="content">
+        <div class="full-layout full-layout--panes">
+            <div class="layout-panes layout-panes--stack-sm" style="--pane-first:14rem; --pane-third:14rem">
+                <section class="card card--fill" id="rp-folders" aria-labelledby="rp-folders-title">
+                    <div class="card-head"><h2 id="rp-folders-title">Folders</h2></div>
+                    <div class="card-body" tabindex="0" role="group" aria-labelledby="rp-folders-title">
+                        <ul class="tree" role="tree" aria-label="Folders">
+                            <li role="treeitem" aria-expanded="true" tabindex="0">
+                                <span class="tree-row"><span class="tree-toggle"></span><i class="ri-folder-open-line"></i><span class="tree-label">Warehouse</span></span>
+                                <ul role="group">
+                                    <li role="treeitem" aria-selected="true" tabindex="-1"><span class="tree-row"><span class="tree-toggle"></span><i class="ri-folder-3-line"></i><span class="tree-label">Dock 4</span></span></li>
+                                    <li role="treeitem" tabindex="-1"><span class="tree-row"><span class="tree-toggle"></span><i class="ri-folder-3-line"></i><span class="tree-label">Returns</span></span></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+                <div class="split-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize Folders"
+                     aria-controls="rp-folders" aria-valuenow="224" aria-valuemin="192" aria-valuemax="420"
+                     data-resize="--pane-first" data-resize-measure="#rp-folders"></div>
+
+                <section class="card card--fill" aria-labelledby="rp-files-title">
+                    <div class="card-head"><h2 id="rp-files-title">Dock 4</h2><span class="badge">3 files</span></div>
+                    <div class="card-body card-body--flush" tabindex="0" role="group" aria-labelledby="rp-files-title">
+                        <table class="table table--sticky" aria-labelledby="rp-files-title">
+                            <thead><tr><th scope="col">Name</th><th scope="col" class="col-num col-fit">Size</th></tr></thead>
+                            <tbody>
+                                <tr><td><a class="file-cell" href="#"><span class="file-icon file-icon--sm file-icon--folder"><i class="ri-folder-3-fill"></i></span><span class="file-name">Signed delivery notes</span></a></td><td class="col-num col-muted">14 files</td></tr>
+                                <tr aria-selected="true"><td><a class="file-cell" href="#"><span class="file-icon file-icon--sm file-icon--pdf"><i class="ri-file-pdf-2-line"></i></span><span class="file-name">loading-plan.pdf</span></a></td><td class="col-num col-muted">84 KB</td></tr>
+                                <tr><td><a class="file-cell" href="#"><span class="file-icon file-icon--sm file-icon--sheet"><i class="ri-file-excel-2-line"></i></span><span class="file-name">stock-check.xlsx</span></a></td><td class="col-num col-muted">212 KB</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <div class="split-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize Details"
+                     aria-controls="rp-details" aria-valuenow="224" aria-valuemin="192" aria-valuemax="420"
+                     data-resize="--pane-third" data-resize-measure="#rp-details"></div>
+
+                <section class="card card--fill" id="rp-details" aria-labelledby="rp-details-title">
+                    <div class="card-head"><h2 id="rp-details-title">Details</h2></div>
+                    <div class="card-body" tabindex="0" role="group" aria-labelledby="rp-details-title">
+                        <p><strong>loading-plan.pdf</strong></p>
+                        <p>Changed by Priya Nair today at 11:20.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

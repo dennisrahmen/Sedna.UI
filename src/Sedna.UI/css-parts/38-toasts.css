@@ -52,7 +52,10 @@
        .layout--flow the bar is sticky, and anchor() reads where it would be unstuck,
        thousands of pixels down. With no bar, or one .layout--bottombar hides on a wide
        screen, the fallback is the inset alone. */
-    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end)));
+    /* And above a `.task-tray`, which has the same corner: its height and a gap, both nothing
+       without one. */
+    inset-block-end: calc(var(--space-8) + anchor-size(--sedna-bottombar block, var(--safe-block-end))
+        + anchor-size(--sedna-task-tray block, 0px) + min(var(--space-4), anchor-size(--sedna-task-tray block, 0px)));
     inset-inline-end: calc(var(--space-8) + var(--safe-inline-end));
     z-index: 600;
     display: flex;

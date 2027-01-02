@@ -37,6 +37,11 @@
     .toolbar-actions--fold > :not(.actions-more, .actions-keep) { display: none; }
 }
 
+/* 57 — the levels a narrow trail folds into its menu: all but the first, the parent and the page. */
+@container sedna-breadcrumb (width < 40rem) {
+    .breadcrumb--fold > .breadcrumb-item:not(:first-child, .breadcrumb-more, :nth-last-child(-n+2)) { display: none; }
+}
+
 /* 35 — what a stuck compact toolbar does not keep. */
 @media (max-width: 40rem) {
     .toolbar--compact[data-stuck] :not(.toolbar-keep, :has(.toolbar-keep), .toolbar-keep *, :focus-within) { display: none; }

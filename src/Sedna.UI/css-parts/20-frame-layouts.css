@@ -75,6 +75,13 @@
    `--pane-first`, `--pane-second` and `--pane-third` on `.layout-panes`: a length, a
    share such as `2fr`, or a `minmax()`. Unset, the panes are equal.
 
+   A `.split-resize` between two panes lets the reader drag them wider: `data-resize="--pane-first"`
+   after the first pane, `data-resize="--pane-third"` after the second, each with the pane it sizes in
+   `data-resize-measure="#folders"`. It is no pane and is not counted.
+   With a handle the first and the third pane are lengths, 18rem unless set, and the second
+   takes the rest; the outer two give way down to `--pane-min`, 12rem, before the second
+   is narrower than 18rem, and in a narrow layout all three give way in step. The rules are beside the handle's own, in 43-content-grids.css.
+
    The layout is a scroller and a container. The panes are never lower than 20rem, so in a
    low window it is the layout that scrolls and no pane is squeezed to its head. Below
    56.25rem of its own width — 35rem with `.layout-panes--stack-sm` — the panes stand under
@@ -103,7 +110,8 @@
     grid-template-columns: var(--pane-first) var(--pane-second);
     gap: var(--page-gap, var(--page-rhythm));
 }
-.layout-panes:has(> :nth-child(3)) { grid-template-columns: var(--pane-first) var(--pane-second) var(--pane-third); }
+/* `:where()`, so that it ranks below the stacking further down. */
+.layout-panes:has(> :nth-child(3 of :where(:not(.split-resize)))) { grid-template-columns: var(--pane-first) var(--pane-second) var(--pane-third); }
 .layout-panes-stack {
     display: grid;
     grid-auto-rows: minmax(0, 1fr);

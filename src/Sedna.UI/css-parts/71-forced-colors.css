@@ -111,7 +111,7 @@
         --field-border-danger: CanvasText; --field-border-warn: CanvasText;
         --info-bg: Canvas;   --info-border: CanvasText;   --info-fg: CanvasText;
         --info-solid: CanvasText; --info-hover: CanvasText; --info-active: CanvasText;
-        --go-mark: CanvasText; --warn-mark: CanvasText; --danger-mark: CanvasText; --info-mark: CanvasText; --secret-mark: CanvasText;
+        --go-mark: CanvasText; --warn-mark: CanvasText; --folder-mark: CanvasText; --danger-mark: CanvasText; --info-mark: CanvasText; --secret-mark: CanvasText;
         --info-bg-hover: Canvas;  --info-bg-active: Canvas;  --info-ring: CanvasText;
         /* The categorical hues are labels and nothing else, so they collapse as the
            semantic ones do. */
@@ -233,7 +233,8 @@
     .tree [aria-selected="true"]:where(:not(:focus-visible)) > .tree-row:where(:not(:focus-visible)),
     .tree [aria-current]:not([aria-current="false"]):where(:not(:focus-visible)) > .tree-row:where(:not(:focus-visible)),
     .tree [role="treeitem"][data-active]:where(:not(:focus-visible)) > .tree-row:where(:not(:focus-visible)),
-    .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
+    .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+    .file-tile[aria-selected="true"]:where(:not(:focus-visible)),
     .file-tile:has(.file-tile-check :checked):where(:not(:focus-visible)):where(:not(:has(.file-tile-open:focus-visible))),
     .media-transcript li[aria-current="true"],
     .segmented-option:has(input:checked:where(:not(:focus-visible))),
@@ -417,6 +418,7 @@
     .workflow-decision > [data-state="chosen"]::after,
     .editor .ql-editor li[data-list="checked"] > .ql-ui,
     [data-drag-count],
+    tr[data-drag-count] > :last-child::after,
     .sedna-mochi-check-mark,
     .choice-tile:has(> input:checked)::after,
     .switch input[type="checkbox"] { forced-color-adjust: none; }

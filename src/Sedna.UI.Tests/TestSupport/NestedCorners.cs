@@ -74,7 +74,7 @@ internal sealed record NestedCorner(
             $"""<dialog class="modal" open id="outer" style="{Float}"><div class="modal-body" id="t">Body</div><div class="modal-footer"><button class="btn">Ok</button></div></dialog>"""),
         new("modal body without a footer", [".modal-body:last-child"],
             $"""<dialog class="modal" open id="outer" style="{Float}"><div class="modal-header"><h2>Title</h2></div><div class="modal-body" id="t">Body</div></dialog>""", "bottom-left"),
-        new("card row beside its actions", [".list--cards > li.list-item > .list-row"],
+        new("card row beside its actions", [".list--cards > li.list-item > .list-row", ".list--cards > .list-item > .list-row::before"],
             """<ul class="list list--cards" style="width:320px"><li class="list-item" id="outer"><a class="list-row" href="#" id="t"><span class="list-main"><span class="list-title">Reports</span></span></a><button class="btn btn--sm">More</button></li></ul>""", Direct: true),
         new("menu item", [".menu-item"],
             """<div class="menu" id="outer"><button class="menu-item" id="t" type="button">Export</button><button class="menu-item" type="button">Print</button></div>"""),

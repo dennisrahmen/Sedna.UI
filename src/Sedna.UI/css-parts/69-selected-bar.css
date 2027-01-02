@@ -14,13 +14,13 @@
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"]),
 .nav-area[aria-expanded="true"],
 .list-row:is([aria-current="true"], [aria-selected="true"]),
-.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"])),
 .media-transcript li[aria-current="true"] { position: relative; }
 
 :where(.nav-link, .nav-area)[aria-current]:not([aria-current="false"])::before,
 .nav-area[aria-expanded="true"]::before,
-.list-row:is([aria-current="true"], [aria-selected="true"])::before,
-.list > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before,
+.list-row:is([aria-current="true"], [aria-selected="true"]):where(:not(.list > .list-item > *))::before,
+/* In an item its `::before` is the paint under it (60-lists.css). */
+.list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::after,
 .media-transcript li[aria-current="true"]::before {
     content: "";
     position: absolute;
@@ -41,8 +41,6 @@
 
 /* Beside an area rail the bar is the area's. */
 .sidebar--areas .nav-link[aria-current]:not([aria-current="false"])::before,
-/* The item draws it for the row in it. */
-.list > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
 /* A card has its ring. */
-.list--cards > li > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
-.list--cards > .list-item:has(> .list-row:is([aria-current="true"], [aria-selected="true"]))::before { content: none; }
+.list--cards > li:not(.list-item) > .list-row:is([aria-current="true"], [aria-selected="true"])::before,
+.list--cards > .list-item > .list-row:is([aria-current="true"], [aria-selected="true"])::after { content: none; }

@@ -71,18 +71,18 @@ public class SelectedBarTests : ScriptTestBase
             dir => {
                 const out = [], start = dir === 'rtl' ? 'right' : 'left';
                 const colour = name => { const p = document.createElement('i'); p.style.color = `var(${name})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
-                const bar = id => getComputedStyle(document.getElementById(id), '::before');
+                const bar = id => getComputedStyle(document.getElementById(id), id === 'item-row' ? '::after' : '::before');
                 const has = { link: '--sidebar-active', area: '--sidebar-active', 'area-link': '--sidebar-active',
-                    row: '--selected', item: '--selected', line: '--selected', cell: '--selected', 'stack-cell': '--selected' };
+                    row: '--selected', 'item-row': '--selected', line: '--selected', cell: '--selected', 'stack-cell': '--selected' };
                 for (const [id, token] of Object.entries(has)) {
                     const e = document.getElementById(id), s = bar(id);
                     if (s.content === 'none' || s.position !== 'absolute') { out.push(`${id}: no bar`); continue; }
                     if (s.width !== '3px' || s[start] !== '0px') out.push(`${id}: ${s.width} wide, ${s[start]} from the ${start}`);
                     if (s.backgroundColor !== colour(token)) out.push(`${id}: ${s.backgroundColor}, not ${token}`);
                     if (parseFloat(s.height) < e.clientHeight - 0.5) out.push(`${id}: ${s.height} of ${e.clientHeight}`);
-                    if (getComputedStyle(e).position === 'static') out.push(`${id}: the bar is placed against something else`);
+                    if (getComputedStyle(id === 'item-row' ? e.parentElement : e).position === 'static') out.push(`${id}: the bar is placed against something else`);
                 }
-                for (const id of ['area-off', 'in-area', 'item-row', 'card', 'card-item'])
+                for (const id of ['area-off', 'in-area', 'item', 'card', 'card-item'])
                     if (bar(id).content !== 'none') out.push(`${id}: a bar it should not have`);
                 return out;
             }

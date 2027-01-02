@@ -75,6 +75,16 @@ public class SelectorCostTests
     }
 
     [Fact]
+    public void No_has_names_the_state_of_a_picked_row()
+    {
+        // One is enough: the browser then looks again at every ancestor of a row picked anywhere, and the page
+        // is restyled, 20 to 30 ms on a large one. What the state changes is said on the row itself.
+        var offenders = Regex.Matches(Assets.StripComments(Assets.Css), @":has\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)")
+            .Select(m => m.Value).Where(v => v.Contains("aria-selected", StringComparison.Ordinal));
+        Report(offenders, "A :has() names aria-selected, which restyles the page for every row picked in it:");
+    }
+
+    [Fact]
     public void A_has_that_is_not_the_target_names_its_target_by_a_class_of_its_own()
     {
         var all = Selectors().ToList();

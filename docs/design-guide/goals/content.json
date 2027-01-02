@@ -66,10 +66,34 @@
       { "page": "/files#names-cut-in-the-middle", "role": "part" },
       { "page": "/files#tile-grid", "role": "part" },
       { "page": "/files#empty-folder", "role": "part" },
+      { "page": "/files#select-open-rename-and-move", "role": "part" },
       { "page": "/breadcrumbs#breadcrumb-trail", "role": "part" }
     ],
-    "how": "A table in a card, the path above it as breadcrumbs, folders first, and each name a .file-cell the app splits into .file-name-start and .file-name-end, which cuts it in the middle so two names that differ at the end stay apart. A folder of pictures is a grid of tiles whose checkbox, open link and menu are three controls.",
+    "how": "A table in a card, the path above it as breadcrumbs, folders first, and each name a .file-cell the app splits into .file-name-start and .file-name-end, which cuts it in the middle so two names that differ at the end stay apart. A folder of pictures is a grid of tiles whose checkbox, open link and menu are three controls. data-row-select picks whole rows or tiles with the keys and clicks of a file manager.",
     "avoid": "Cutting long file names at the end, where -signed.pdf and -unsigned.pdf both become the same ellipsis."
+  },
+  {
+    "id": "move-into-a-folder",
+    "goal": "Let the user move files into another folder by dragging",
+    "phrases": [ "drag into a folder", "move files", "drag onto a folder", "move to folder", "drop onto a tree" ],
+    "answer": [
+      { "page": "/files#select-open-rename-and-move", "role": "primary" },
+      { "page": "/drag-drop", "role": "part" },
+      { "page": "/tree", "role": "part" }
+    ],
+    "how": "data-drag-axis=\"into\" on the list and on every folder that takes files, a row, a tree item or a breadcrumb step; the rows stay where they are and a .drag-card follows the pointer with the number carried.",
+    "avoid": "Leaving dragging as the only way: a button with data-drag-handle=\"keyboard\", or a move dialog, does the same without a pointer."
+  },
+  {
+    "id": "rename-in-place",
+    "goal": "Let the user rename something where it stands",
+    "phrases": [ "rename a file", "inline rename", "edit a name in place", "rename in a list" ],
+    "answer": [
+      { "page": "/files#select-open-rename-and-move", "role": "primary" },
+      { "page": "/tree", "role": "part" }
+    ],
+    "how": "A .name-edit field in the place of the name while it is edited, in a row, a tile or a tree; Enter or leaving it saves, Escape cancels, and the name is selected up to its ending.",
+    "avoid": "Closing the field when the name is refused: keep it, with the reason in a .form-error under it, so what was typed is still there."
   },
   {
     "id": "follow-uploads",
@@ -78,10 +102,11 @@
     "answer": [
       { "page": "/files#upload-progress", "role": "primary" },
       { "page": "/files#upload-controls", "role": "part" },
+      { "page": "/files#uploads-that-stay-while-you-browse", "role": "part" },
       { "page": "/form-file#dropzone-and-file-list", "role": "part" },
       { "page": "/progress#determinate-and-indeterminate", "role": "part" }
     ],
-    "how": "The dropzone above, one .file-item per file under it with a progress bar while it goes, and data-state done or failed once it lands, the failure's reason in its meta line. A .file-batch over the list counts the whole batch in words and holds the actions on all of it.",
+    "how": "The dropzone above, one .file-item per file under it with a progress bar while it goes, and data-state done or failed once it lands, the failure's reason in its meta line. A .file-batch over the list counts the whole batch in words and holds the actions on all of it. A .task-tray in the layout keeps them in sight while the reader moves on.",
     "avoid": "Saying a failure only by its red colour: the status glyph's shape and the meta line say it too, with a retry beside it."
   },
   {

@@ -240,6 +240,37 @@
 .split-resize[data-resizing]::before { background: var(--selected); }
 .split-resize:focus-visible { border-radius: var(--radius-small); }
 
+/* Between the panes of a `.layout-panes`, in the gap after the pane it stands behind. The
+   handle is placed over the grid and takes no cell of it. Stacked, it is gone. */
+.layout-panes:has(> .split-resize) {
+    position: relative;
+    --pane-first: 18rem;
+    --pane-second: minmax(min(18rem, 33%), 1fr);
+    --pane-third: 18rem;
+    --pane-min: 12rem;
+    isolation: isolate;
+}
+.layout-panes > .split-resize { display: none; }
+@container sedna-panes (width >= 56.25rem) {
+    .layout-panes:not(.layout-panes--stack-sm):has(> .split-resize) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second); }
+    .layout-panes:not(.layout-panes--stack-sm):has(> .split-resize):has(> :nth-child(3 of :not(.split-resize))) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second) minmax(min(var(--pane-min), 25%), var(--pane-third)); }
+    .layout-panes:not(.layout-panes--stack-sm) > .split-resize { display: block; }
+}
+@container sedna-panes (width >= 35rem) {
+    .layout-panes--stack-sm:has(> .split-resize) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second); }
+    .layout-panes--stack-sm:has(> .split-resize):has(> :nth-child(3 of :not(.split-resize))) { grid-template-columns: minmax(min(var(--pane-min), 25%), var(--pane-first)) var(--pane-second) minmax(min(var(--pane-min), 25%), var(--pane-third)); }
+    .layout-panes--stack-sm > .split-resize { display: block; }
+}
+.layout-panes > .split-resize {
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset-block: 0;
+    inset-inline-end: calc((var(--page-gap, var(--page-rhythm)) + var(--space-7) * 2) / -2);
+    inline-size: calc(var(--space-7) * 2);
+    margin-inline: 0;
+}
+.layout-panes > :nth-child(2 of :not(.split-resize)) ~ .split-resize { grid-column: 2 / 3; }
+
 /* Two equal columns — a side-by-side comparison, a 50:50 workspace. Each holds at least
    --split-aside, and they stack when two of those no longer fit. */
 .sedna-split--even > *,

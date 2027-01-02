@@ -32,6 +32,7 @@ public class FlushFrameTests : ScriptTestBase
         ["search-panel"] = "the header search's dropdown, over the page and never inside another frame",
         ["inbox"] = "it is the panel of its popover, and the frame is its own",
         ["artifact"] = "a panel beside a chat; in a drawer `.drawer > .artifact` gives the frame up",
+        ["task-tray"] = "fixed in the window's corner, never inside another frame",
         ["media-frame"] = "the frame marks where a picture's edge is, inside a body's padding",
     };
 

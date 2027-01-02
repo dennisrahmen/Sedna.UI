@@ -26,7 +26,9 @@
      22-group.js
      22-listbox.js
      22-menu.js
+     22-name-edit.js
      22-popover.js
+     22-row-select.js
      22-scroll-edge.js
      22-scroll-timeline.js
      22-selection.js
@@ -2648,6 +2650,9 @@ window.sednaUi = window.sednaUi || {};
    is carried every key is the drag's. A column's resize grip keeps the arrows along its
    axis — 26-resize.js says so through `keys`.
 
+   A grid with `data-row-select` picks whole rows instead of cells, and 22-row-select.js
+   has its keys.
+
    `ui._.grid` is the core a later part extends: the selector a grid is found by, the
    row and cell walks, and `keys`, a list of `function (event, grid, cell)` consulted
    before the default keys — one that returns true has handled the key.
@@ -2662,7 +2667,7 @@ window.sednaUi = window.sednaUi || {};
     var CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]';
 
     var core = {
-        selector: 'table[role="grid"], table[role="treegrid"]',
+        selector: 'table[role="grid"]:not([data-row-select]), table[role="treegrid"]',
         keys: [],
         gridOf: gridOf,
         rows: rowsOf,
@@ -2670,7 +2675,9 @@ window.sednaUi = window.sednaUi || {};
         colOf: colOf,
         cellAt: cellAt,
         activate: activate,
-        refresh: refresh
+        refresh: refresh,
+        revealRow: revealRow,
+        open: function (row) { var g = gridOf(row.cells[0]); return !!g && isTree(g) && setOpen(g, row, true); }
     };
     ui._.grid = core;
 
@@ -2822,11 +2829,16 @@ window.sednaUi = window.sednaUi || {};
             if (r.left < left) x.scrollLeft -= (left - r.left) / zx;
             else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left) / zx;
         }
+        revealRow(cell);
+    }
+
+    /* The same along the block axis alone, for a cell, a row or a tile. */
+    function revealRow(cell) {
         var y = scroller(cell, 'y');
         if (y) {
             var yb = y.getBoundingClientRect(), zy = ui._.zoomOf(y);
             var top = yb.top + y.clientTop * zy, bottom = top + y.clientHeight * zy;
-            var table = cell.closest('table'), head = table.tHead, foot = table.tFoot;
+            var table = cell.closest('table'), head = table && table.tHead, foot = table && table.tFoot;
             if (head && !head.contains(cell) && getComputedStyle(head).position === 'sticky') top = Math.max(top, head.getBoundingClientRect().bottom);
             if (foot && !foot.contains(cell) && getComputedStyle(foot).position === 'sticky') bottom = Math.min(bottom, foot.getBoundingClientRect().top);
             var c = cell.getBoundingClientRect();
@@ -4292,7 +4304,16 @@ window.sednaUi = window.sednaUi || {};
         // panel opened then. So while a pointer is down the menu opens on its release or
         // cancel — whoever asked for it, the contextmenu handler below or the app.
         if (down.size) {
+            // The click that follows a finger's release would close it, or press what is under it.
+            if (touching) { holdGuard.arm(); mute = true; }
             waiting.push(function () { show(panel, x, y, on); });
+            return true;
+        }
+        // Asked for at the finger's release, before the click that follows it.
+        if (released) {
+            holdGuard.arm(RELEASE);
+            mute = true;
+            setTimeout(function () { show(panel, x, y, on); }, 0);
             return true;
         }
         show(panel, x, y, on);
@@ -4321,7 +4342,25 @@ window.sednaUi = window.sednaUi || {};
     ui._.menuOrigin = function (panel) { return origins.has(panel) ? origins.get(panel) : undefined; };
 
     var down = new Set();   // the pointers that are down
-    document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
+    var touching = false;   // the last press was a finger's
+    var released = false;   // a finger has lifted and its click has not come yet
+    var RELEASE = 500;      // ms that click may take
+    var releaseTimer = 0;
+    var mute = false;       // a menu was asked for in this press
+    // A browser follows a tap with the mouse's press and click, and the press alone dismisses a menu
+    // opened in between. Cancelling the touch's end is what stops them; the guard is for a click that
+    // comes all the same. On the window, after every handler of the app's own.
+    window.addEventListener('touchend', function (e) {
+        if (mute && e.cancelable) e.preventDefault();
+        mute = false;
+    }, { passive: false });
+    function settled() { clearTimeout(releaseTimer); released = false; }
+    document.addEventListener('pointerdown', function (e) {
+        down.add(e.pointerId);
+        touching = e.pointerType === 'touch';
+        mute = false;
+        settled();
+    }, true);
     var waiting = [];       // menus that open on the release
     function wake() {
         var list = waiting;
@@ -4329,7 +4368,10 @@ window.sednaUi = window.sednaUi || {};
         if (list.length) setTimeout(function () { list.forEach(function (open) { open(); }); }, 0);
     }
     function lifted(e) { down.delete(e.pointerId); wake(); }
-    document.addEventListener('pointerup', lifted, true);
+    document.addEventListener('pointerup', function (e) {
+        if (e.pointerType === 'touch') { released = true; releaseTimer = setTimeout(settled, RELEASE); }
+        lifted(e);
+    }, true);
     document.addEventListener('pointercancel', lifted, true);
     // A button let go outside the window, or over another app, has no release here. The window
     // that loses the focus or is hidden has no pointer down in it any more.
@@ -4383,6 +4425,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', cancelHold, true);
     document.addEventListener('pointercancel', cancelHold, true);
     document.addEventListener('click', function (e) {
+        settled();
         if (!holdGuard.take()) return;
         e.preventDefault();
         e.stopPropagation();
@@ -4427,6 +4470,166 @@ window.sednaUi = window.sednaUi || {};
         var panel = item.closest('.menu[popover]:not([data-menu-raised])');
         if (panel && panel.matches(':popover-open')) panel.hidePopover();
     });
+
+})(window.sednaUi);
+
+/* ── 22-name-edit.js ──────────────────────────────────────────────── */
+/* ── A name edited where it stands ───────────────────────────────────────────
+   Renaming a file, a folder, a branch of a tree: the app renders a field in the place of
+   the name, in a table's row, a `.tree-row` or a `.file-tile`, for as long as it is edited.
+
+     <span class="name-edit">
+       <input class="form-input form-input--sm" data-name-edit="f-12" value="stock-check.xlsx" aria-label="Name">
+     </span>
+
+   The value of `data-name-edit` says what is renamed. The field takes the focus when it appears, with
+   the name selected up to its ending: "stock-check" of "stock-check.xlsx", and all of a name that has none
+   or of a folder, `data-name-edit-all`. On the field, bubbling:
+
+     sedna-name-save     { item, value }   Enter, or leaving the field with a name that changed
+     sedna-name-cancel   { item }          Escape, or leaving it with a name that did not
+
+   The app saves the name and renders it in the place of the field, or keeps the field and says why under it:
+
+     <span class="name-edit">
+       <input … aria-invalid="true" aria-describedby="name-12">
+       <span class="form-error" id="name-12">There is a file with this name.</span>
+     </span>
+
+   What was typed is the reader's. It is kept by item until the edit ends, so a render that
+   draws the field again, or a virtualized list that takes the row out of the page and
+   brings it back, has the text, the caret and the focus where they were. The field is
+   filled with an `input` event, so a binding hears it.
+   A link around the name is a `<span>` while it is edited: a field cannot stand in a link.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    var FIELD = 'input[data-name-edit]';
+    var edits = new Map();        // item → { value, from, start, end, sent, field, focused, over, home }
+    var known = new WeakSet();
+
+    function itemOf(field) { return field.getAttribute('data-name-edit'); }
+
+    function send(field, name, detail) {
+        field.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail: detail }));
+    }
+
+    function stem(field) {
+        var dot = field.hasAttribute('data-name-edit-all') ? -1 : field.value.lastIndexOf('.');
+        return dot > 0 ? dot : field.value.length;
+    }
+
+    function keep(field) {
+        var edit = edits.get(itemOf(field));
+        if (!edit || edit.field !== field) return;
+        edit.value = field.value;
+        edit.start = field.selectionStart;
+        edit.end = field.selectionEnd;
+    }
+
+    function begin(field) {
+        known.add(field);
+        var item = itemOf(field), edit = edits.get(item);
+        if (!edit || edit.over) {
+            edit = { value: field.value, from: field.value, start: 0, end: stem(field), sent: null, focused: true };
+            edits.set(item, edit);
+        } else if (field.value !== edit.value) {
+            field.value = edit.value;
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        edit.field = field;
+        edit.home = field.closest('tr, [role="row"], [role="treeitem"]');
+        if (!edit.focused) return;
+        field.focus({ preventScroll: true });
+        try { field.setSelectionRange(edit.start, edit.end); } catch (e) { /* a type with no selection */ }
+    }
+
+    function save(field) {
+        var edit = edits.get(itemOf(field));
+        if (!edit) return;
+        keep(field);
+        edit.sent = field.value;
+        edit.over = true;
+        send(field, 'sedna-name-save', { item: itemOf(field), value: field.value });
+    }
+
+    function cancel(field) {
+        var edit = edits.get(itemOf(field));
+        if (edit) edit.over = true;
+        send(field, 'sedna-name-cancel', { item: itemOf(field) });
+    }
+
+    // Before the list's own keys: Enter opens a row, and Escape leaves a control for it.
+    document.addEventListener('keydown', function (e) {
+        var field = e.target;
+        if (!(field instanceof Element) || !field.matches(FIELD) || ui._.composing(e)) return;
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!e.repeat) save(field);
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            cancel(field);
+        }
+    }, true);
+
+    document.addEventListener('input', function (e) {
+        if (!(e.target instanceof Element) || !e.target.matches(FIELD)) return;
+        var edit = edits.get(itemOf(e.target));
+        // Typed on after a refusal: the edit goes on.
+        if (edit) edit.over = false;
+        keep(e.target);
+    }, true);
+
+    document.addEventListener('selectionchange', function () {
+        var field = document.activeElement;
+        if (field && field.matches(FIELD)) keep(field);
+    });
+
+    document.addEventListener('focusin', function (e) {
+        if (!(e.target instanceof Element) || !e.target.matches(FIELD)) return;
+        var edit = edits.get(itemOf(e.target));
+        if (edit) edit.focused = true;
+    });
+
+    /* Leaving the field ends the edit. A field that is being taken out of the page was not left,
+       and nor was one whose window lost the focus. */
+    document.addEventListener('focusout', function (e) {
+        var field = e.target;
+        if (!(field instanceof Element) || !field.matches(FIELD)) return;
+        var edit = edits.get(itemOf(field));
+        setTimeout(function () {
+            if (!edit || edit.over || !field.isConnected || !document.hasFocus() || document.activeElement === field) return;
+            edit.focused = false;
+            // A name the app has refused is not sent again.
+            if (field.value === edit.sent) return;
+            if (field.value === edit.from) cancel(field);
+            else save(field);
+        }, 0);
+    });
+
+    function refresh() {
+        Array.from(document.querySelectorAll(FIELD)).forEach(function (field) { if (!known.has(field)) begin(field); });
+        edits.forEach(function (edit, item) {
+            if (!edit.over || edit.field.isConnected) return;
+            edits.delete(item);
+            // The name stands where the field was; the focus goes back to its row.
+            var a = document.activeElement;
+            if (edit.focused && (a === null || a === document.body) && edit.home && edit.home.isConnected && edit.home.hasAttribute('tabindex'))
+                edit.home.focus({ preventScroll: true });
+        });
+    }
+
+    var scheduled = false;
+    function watch() {
+        refresh();
+        new MutationObserver(function () {
+            if (scheduled || (!edits.size && !document.querySelector(FIELD))) return;
+            scheduled = true;
+            Promise.resolve().then(function () { scheduled = false; refresh(); });
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 
 })(window.sednaUi);
 
@@ -4842,6 +5045,551 @@ window.sednaUi = window.sednaUi || {};
         if (!trigger || !trigger.hasAttribute('data-popover') || !expandable(trigger)) return;
         trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     }, true);
+
+})(window.sednaUi);
+
+/* ── 22-row-select.js ──────────────────────────────────────────────── */
+/* ── Whole rows, picked as a file manager picks them ─────────────────────────
+   A `role="grid"` with `data-row-select` is one tab stop over its rows, and a row is
+   picked whole: a table of files, or a `.file-grid` of tiles.
+
+     <table class="table" role="grid" aria-label="Files" aria-multiselectable="true" data-row-select>
+       <tbody>
+         <tr data-value="f-12" aria-selected="false">
+           <td><a class="file-cell" href="/files/12" data-row-open>…</a></td>
+         </tr>
+       </tbody>
+     </table>
+
+     <div class="file-grid" role="grid" aria-label="Files" aria-multiselectable="true" data-row-select>
+       <div class="file-tile" role="row" data-value="f-12" aria-selected="false">
+         <div role="gridcell">…</div>
+       </div>
+     </div>
+
+   A row is a `<tr>` or a `role="row"` with a `data-value`, which is what an event names it
+   by; `data-label` overrides the text type-to-find reads. `aria-multiselectable="true"` picks
+   several. `aria-disabled="true"` on a row is reached and not picked.
+
+     click              picks the row and drops the others
+     Ctrl or ⌘ click    adds the row, or takes it out
+     Shift click        picks from where the last pick began; with Ctrl or ⌘, adds that range
+     ↓ ↑                next and previous row, or the tile below and above, and picks it
+     ← →                previous and next tile, mirrored in RTL
+     Home End           first and last row
+     Page Up, Page Down a screenful
+     Shift with a move  extends the choice
+     Ctrl with a move   moves and picks nothing
+     Space              adds the row, or takes it out
+     Ctrl+A (⌘A)        every row
+     Escape             none; or from a control back to its row
+     a letter           type to find
+     Enter              opens the row, and so does a double-click
+     F2                 into the row's own controls, where ← → move between them
+
+   OPENING. `data-row-open` on the row's link, or on the row itself, says that the row
+   opens. A click on such a link picks the row, as one anywhere on the row does; a
+   double-click and Enter send `sedna-row-open`, and then follow the link unless a handler
+   cancelled it. A finger has no double-click: a tap opens, and while something is picked it
+   adds and takes out. Every other link and button in a row does its own job.
+
+   A CHECKBOX of the row, `<input type="checkbox" data-row-check>`, is kept in step with the
+   row and adds or takes it out.
+
+   ROWS THAT ARE NOT IN THE PAGE. A virtualized list renders a window of its rows, so each row
+   carries `aria-rowindex`, counted from 1 with a table's header row first, and the grid
+   `aria-rowcount`. A key that leads to a row outside the window scrolls there and takes the
+   focus once the row has been rendered. What is picked is said in row numbers, so a range may
+   run over rows nobody has rendered. On the grid, bubbling:
+
+     sedna-row-select   { item, reset, from, to, selected, items }
+                        The whole change, and the app keeps the choice: clear it if `reset`, then set
+                        rows `from` to `to`, both counted from 0 and both included, to
+                        `selected`. `to` is less than `from` when there is nothing to set.
+                        `item` is the row it came from, or null; `items` the picked rows that
+                        are in the page, which is every one in a list that is not virtualized.
+     sedna-row-open     { item, index }   cancelable
+     sedna-row-find     { text, index }   letters that match no row in the page, in a list
+                        with more rows than are in it: the app looks in its data and calls
+                        `sednaUi.rowSelect.go(grid, index)`
+
+   The script writes `aria-selected` on the rows in the page at once, and the app renders the
+   same from its own copy. Key each row by its value (`@key`), so a row keeps its element.
+   ─────────────────────────────────────────────────────────────────────────── */
+(function (ui) {
+
+    var SELECTOR = '[role="grid"][data-row-select]';
+    var CONTROLS = 'a[href], button, input, select, textarea, label, summary, [contenteditable=""], [contenteditable="true"]';
+    var TRIES = 20;             // renders a jump waits for before it gives up on its row
+
+    var states = new WeakMap(); // grid → { at, value, anchor, typed, pending, own, any }
+    var tamed = new WeakSet();  // controls taken out of the tab order
+    var holder = null;          // the grid the reader is in, kept while a render takes its focus away
+    var opening = false;        // the click being dispatched is ours, and opens
+    var finger = false;         // the last press was a finger's
+
+    function gridOf(el) { return el && el.closest ? el.closest(SELECTOR) : null; }
+
+    function stateOf(grid) {
+        var s = states.get(grid);
+        if (!s) states.set(grid, s = { at: null, value: null, anchor: null, typed: {}, pending: null, own: false, any: false });
+        return s;
+    }
+
+    function rowsOf(grid) {
+        return Array.from(grid.querySelectorAll('tr[data-value], [role="row"][data-value]')).filter(function (r) {
+            return gridOf(r) === grid && r.getClientRects().length > 0;
+        });
+    }
+
+    function rowOf(el) {
+        var row = el && el.closest ? el.closest('tr[data-value], [role="row"][data-value]') : null;
+        return row && gridOf(row) ? row : null;
+    }
+
+    function heads(grid) { return grid.tHead ? grid.tHead.rows.length : 0; }
+
+    /* A row's number in the whole list, from 0. */
+    function indexOf(grid, row, rows) {
+        var n = parseInt(row.getAttribute('aria-rowindex'), 10);
+        return n > 0 ? n - 1 - heads(grid) : (rows || rowsOf(grid)).indexOf(row);
+    }
+
+    function countOf(grid, rows) {
+        var n = parseInt(grid.getAttribute('aria-rowcount'), 10);
+        if (n > 0) return n - heads(grid);
+        return rows.length ? indexOf(grid, rows[rows.length - 1], rows) + 1 : 0;
+    }
+
+    function rowAt(grid, index, rows) {
+        rows = rows || rowsOf(grid);
+        for (var i = 0; i < rows.length; i++) if (indexOf(grid, rows[i], rows) === index) return rows[i];
+        return null;
+    }
+
+    function multi(grid) { return grid.getAttribute('aria-multiselectable') === 'true'; }
+    function disabled(row) { return row.getAttribute('aria-disabled') === 'true'; }
+    function selected(row) { return row.getAttribute('aria-selected') === 'true'; }
+    function valueOf(row) { return row.getAttribute('data-value'); }
+
+    function labelOf(row) {
+        if (row.hasAttribute('data-label')) return row.getAttribute('data-label');
+        var name = row.querySelector('.file-name');
+        if (name) return name.textContent;
+        var cells = row.cells || [];
+        for (var i = 0; i < cells.length; i++) if (cells[i].textContent.trim()) return cells[i].textContent;
+        return row.textContent;
+    }
+
+    function controlsIn(row) {
+        return Array.from(row.querySelectorAll(CONTROLS)).filter(function (el) {
+            return el.tagName !== 'LABEL' && rowOf(el) === row && !el.disabled && el.getClientRects().length > 0;
+        });
+    }
+
+    function opens(row) { return row.hasAttribute('data-row-open') || !!row.querySelector('[data-row-open]'); }
+
+    function send(el, name, detail, cancelable) {
+        return el.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, cancelable: !!cancelable, detail: detail }));
+    }
+
+    /* ── Picking ────────────────────────────────────────────────────────────── */
+
+    function write(row, on) {
+        var want = on ? 'true' : 'false';
+        if (row.getAttribute('aria-selected') !== want) row.setAttribute('aria-selected', want);
+        mirror(row);
+    }
+
+    function mirror(row) {
+        var box = row.querySelector('input[data-row-check]');
+        if (box && box.checked !== selected(row)) box.checked = selected(row);
+    }
+
+    function set(grid, item, reset, from, to, on) {
+        var rows = rowsOf(grid), s = stateOf(grid);
+        rows.forEach(function (row) {
+            var i = indexOf(grid, row, rows);
+            if (i >= from && i <= to) { if (!disabled(row)) write(row, on); else if (reset) write(row, false); }
+            else if (reset) write(row, false);
+        });
+        var items = rows.filter(selected).map(valueOf);
+        mark(grid, rows);
+        s.any = items.length > 0 || (on && to >= from) || (!reset && s.any && countOf(grid, rows) > rows.length);
+        send(grid, 'sedna-row-select', { item: item, reset: reset, from: from, to: to, selected: on, items: items });
+    }
+
+    /* A grid of tiles shows every checkbox while one tile is picked: a state of the grid, which costs
+       nothing where nobody asks, as a `:has()` over `aria-selected` would on every page. */
+    function mark(grid, rows) { grid.toggleAttribute('data-row-picked', rows.some(selected)); }
+
+    function only(grid, row, index) {
+        stateOf(grid).anchor = index;
+        if (row && disabled(row)) return;
+        set(grid, row ? valueOf(row) : null, true, index, index, true);
+    }
+
+    function toggle(grid, row, index, on) {
+        stateOf(grid).anchor = index;
+        if (disabled(row)) return;
+        if (!multi(grid)) { only(grid, row, index); return; }
+        set(grid, valueOf(row), false, index, index, on === undefined ? !selected(row) : on);
+    }
+
+    function extend(grid, row, index, add) {
+        var s = stateOf(grid);
+        if (s.anchor === null) s.anchor = index;
+        set(grid, row ? valueOf(row) : null, !add, Math.min(s.anchor, index), Math.max(s.anchor, index), true);
+    }
+
+    /* ── Where the reader is ────────────────────────────────────────────────── */
+
+    /* One tab stop: the row the reader is on, or the grid itself while that row is not in
+       the page. */
+    function settle(grid, rows, active) {
+        var s = stateOf(grid);
+        rows.forEach(function (r) {
+            var want = r === active ? '0' : '-1';
+            if (r.getAttribute('tabindex') !== want) r.setAttribute('tabindex', want);
+        });
+        if (!active && rows.length) {
+            if (grid.getAttribute('tabindex') !== '0') grid.setAttribute('tabindex', '0');
+            s.own = true;
+        } else if (s.own) {
+            s.own = false;
+            grid.removeAttribute('tabindex');
+        }
+    }
+
+    function scrollTowards(grid, index, rows) {
+        if (!rows.length) return;
+        var first = rows[0], last = rows[rows.length - 1];
+        var from = indexOf(grid, first, rows), to = indexOf(grid, last, rows);
+        var a = first.getBoundingClientRect(), b = last.getBoundingClientRect();
+        var box = ui._.scrollerOf(first) || document.scrollingElement;
+        var page = box === document.scrollingElement;
+        var z = page ? 1 : ui._.zoomOf(box);
+        var each = (b.bottom - a.top) / z / (to - from + 1);
+        var top = page ? 0 : box.getBoundingClientRect().top;
+        var place = box.scrollTop + (a.top - top) / z + (index - from) * each;
+        box.scrollTo({ top: Math.max(0, place - box.clientHeight / 2), behavior: 'instant' });
+    }
+
+    /* Puts the focus on a row, scrolling to it first when it is not in the page. */
+    function reach(grid, index) {
+        var s = stateOf(grid), rows = rowsOf(grid), row = rowAt(grid, index, rows);
+        s.at = index;
+        if (row) {
+            s.pending = null;
+            s.value = valueOf(row);
+            settle(grid, rows, row);
+            row.focus({ preventScroll: true });
+            row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            // And out from under a sticky header.
+            ui._.grid.revealRow(row);
+            return row;
+        }
+        s.value = null;
+        s.pending = s.pending && s.pending.index === index ? s.pending : { index: index, tries: 0 };
+        settle(grid, rows, null);
+        // The row that has the focus is about to be taken out of the page.
+        holder = grid;
+        if (document.activeElement !== grid) grid.focus({ preventScroll: true });
+        scrollTowards(grid, index, rows);
+        return null;
+    }
+
+    function lostFocus() {
+        var a = document.activeElement;
+        return (a === null || a === document.body) && document.hasFocus();
+    }
+
+    /* After a render: the controls of the new rows are out of the tab order, the stop is on
+       the reader's row, and focus that fell to the page is back in the grid. */
+    function refresh(grid) {
+        var s = stateOf(grid), rows = rowsOf(grid);
+        rows.forEach(function (row) {
+            mirror(row);
+            Array.from(row.querySelectorAll(CONTROLS)).forEach(function (el) {
+                if (el.tagName === 'LABEL' || tamed.has(el) || rowOf(el) !== row) return;
+                tamed.add(el);
+                el.setAttribute('tabindex', '-1');
+            });
+        });
+        mark(grid, rows);
+        if (!rows.length) return;
+
+        var row = null;
+        if (s.at === null) {
+            row = rows.filter(selected)[0] || rows[0];
+        } else {
+            // The same record first: a sort or a filter has given it another number.
+            if (s.value !== null) row = rows.filter(function (r) { return valueOf(r) === s.value; })[0] || null;
+            s.at = Math.min(s.at, Math.max(0, countOf(grid, rows) - 1));
+            row = row || rowAt(grid, s.at, rows);
+        }
+        if (row && s.at !== null) { s.at = indexOf(grid, row, rows); s.value = valueOf(row); }
+
+        if (s.pending) {
+            if (document.activeElement !== grid && !lostFocus()) s.pending = null;
+            else if (rowAt(grid, s.pending.index, rows)) { reach(grid, s.pending.index); return; }
+            else if (s.pending.tries++ < TRIES) { scrollTowards(grid, s.pending.index, rows); return; }
+            else s.pending = null;
+        }
+        settle(grid, rows, row);
+        if (holder === grid && lostFocus()) (row || grid).focus({ preventScroll: true });
+    }
+
+    /* How many tiles stand side by side: the most rows that share a line. */
+    function columnsOf(grid, rows) {
+        if (grid.tagName === 'TABLE') return 1;
+        var most = 1, run = 0, top = null;
+        rows.forEach(function (r) {
+            var t = r.getBoundingClientRect().top;
+            run = top !== null && Math.abs(t - top) < 2 ? run + 1 : 1;
+            top = t;
+            most = Math.max(most, run);
+        });
+        return most;
+    }
+
+    function linesShown(grid, rows) {
+        var box = ui._.scrollerOf(rows[0]);
+        var height = box ? box.clientHeight * ui._.zoomOf(box) : window.innerHeight;
+        var next = rows[columnsOf(grid, rows)];
+        var line = next ? next.getBoundingClientRect().top - rows[0].getBoundingClientRect().top : rows[0].getBoundingClientRect().height;
+        var head = grid.tHead && getComputedStyle(grid.tHead).position === 'sticky' ? grid.tHead.getBoundingClientRect().height : 0;
+        return Math.max(1, Math.floor((height - head) / Math.max(1, line)) - 1);
+    }
+
+    /* The row a key leads to, or null for a key that is no move. */
+    function target(e, grid, rows, at) {
+        var count = countOf(grid, rows), cols = columnsOf(grid, rows), last = count - 1;
+        var tiles = grid.tagName !== 'TABLE';
+        // ⌘ with an arrow and Ctrl with a page key are the browser's.
+        if (e.metaKey || (e.ctrlKey && /^Page/.test(e.key))) return null;
+        function down(lines) {
+            var line = Math.min(Math.floor(at / cols) + lines, Math.floor(last / cols));
+            return Math.max(at, Math.min(last, line * cols + at % cols));
+        }
+        function up(lines) { return Math.max(0, Math.floor(at / cols) - lines) * cols + at % cols; }
+        var forward = getComputedStyle(grid).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+        switch (e.key) {
+            case 'ArrowDown': return down(1);
+            case 'ArrowUp': return up(1);
+            case 'PageDown': return down(linesShown(grid, rows));
+            case 'PageUp': return up(linesShown(grid, rows));
+            case 'Home': return 0;
+            case 'End': return last;
+            case 'ArrowLeft':
+            case 'ArrowRight':
+                return tiles ? Math.max(0, Math.min(last, at + (e.key === forward ? 1 : -1))) : null;
+        }
+        return null;
+    }
+
+    function open(grid, row) {
+        if (disabled(row)) return;
+        if (!send(grid, 'sedna-row-open', { item: valueOf(row), index: indexOf(grid, row) }, true)) return;
+        var link = row.querySelector('a[href][data-row-open]');
+        if (!link) return;
+        opening = true;
+        try { link.click(); } finally { opening = false; }
+    }
+
+    /* ── Events ─────────────────────────────────────────────────────────────── */
+
+    function inControl(e, row) {
+        var layer = e.target.closest('[popover], [role="menu"], [role="listbox"], dialog');
+        if (layer && row.contains(layer)) return;
+        if (e.key === 'Escape') {
+            if (e.target.getAttribute('aria-expanded') === 'true') return;
+            e.preventDefault();
+            row.focus();
+            return;
+        }
+        if (ui._.keepsKeys(e.target) || e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Left|Right)$/.test(e.key)) return;
+        var all = controlsIn(row), at = all.indexOf(e.target);
+        var forward = getComputedStyle(row).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+        var next = all[at + (e.key === forward ? 1 : -1)];
+        e.preventDefault();
+        if (next) next.focus();
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.defaultPrevented || !(e.target instanceof Element) || ui._.composing(e)) return;
+        if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;
+        var grid = gridOf(e.target);
+        if (!grid) return;
+        var row = rowOf(e.target);
+        if (e.target !== grid && e.target !== row) { if (row) inControl(e, row); return; }
+
+        var rows = rowsOf(grid), s = stateOf(grid);
+        if (!rows.length || e.altKey) return;
+        if (row) { s.at = indexOf(grid, row, rows); s.value = valueOf(row); }
+        var at = s.at === null ? 0 : s.at;
+        var primary = e.ctrlKey || e.metaKey;
+
+        if (primary && (e.key === 'a' || e.key === 'A')) {
+            if (!multi(grid)) return;
+            e.preventDefault();
+            set(grid, null, true, 0, countOf(grid, rows) - 1, true);
+            return;
+        }
+        var to = target(e, grid, rows, at);
+        if (to !== null) {
+            e.preventDefault();
+            var before = s.anchor === null ? at : s.anchor;
+            var landed = reach(grid, to);
+            if (e.shiftKey && multi(grid)) { s.anchor = before; extend(grid, landed, to, e.ctrlKey); }
+            else if (!e.ctrlKey) only(grid, landed, to);
+            else s.anchor = to;
+            return;
+        }
+        if (e.key === 'Escape') {
+            if (!s.any && !rows.some(selected)) return;
+            e.preventDefault();
+            set(grid, null, true, 0, -1, false);
+            return;
+        }
+        if (!row) return;
+        if (e.key === ' ') {
+            e.preventDefault();
+            if (e.shiftKey && multi(grid)) extend(grid, row, at, primary);
+            else toggle(grid, row, at);
+        } else if (e.key === 'Enter' && !primary && !e.shiftKey) {
+            e.preventDefault();
+            if (!e.repeat) open(grid, row);
+        } else if (e.key === 'F2') {
+            var first = controlsIn(row)[0];
+            if (first) { e.preventDefault(); first.focus(); }
+        } else if (e.key.length === 1 && !primary) {
+            e.preventDefault();
+            var hit = ui._.typeahead(s.typed, e.key, rows, row, labelOf);
+            if (hit) { var i = indexOf(grid, hit, rows); reach(grid, i); only(grid, hit, i); }
+            else if (countOf(grid, rows) > rows.length) send(grid, 'sedna-row-find', { text: s.typed.text, index: at });
+        }
+    });
+
+    document.addEventListener('focusin', function (e) {
+        var grid = gridOf(e.target);
+        holder = grid;
+        if (!grid) return;
+        var s = stateOf(grid), row = rowOf(e.target);
+        if (row) {
+            var rows = rowsOf(grid);
+            s.at = indexOf(grid, row, rows);
+            s.value = valueOf(row);
+            settle(grid, rows, row);
+        } else if (e.target === grid && !s.pending && s.at !== null) reach(grid, s.at);
+    });
+
+    document.addEventListener('pointerdown', function (e) {
+        finger = e.pointerType === 'touch';
+        if (!gridOf(e.target)) holder = null;
+    }, true);
+
+    // A Shift click picks rows and must not select the text between them.
+    document.addEventListener('mousedown', function (e) {
+        if (e.shiftKey && e.button === 0 && rowOf(e.target) && !e.target.closest('input, textarea, select')) e.preventDefault();
+    });
+
+    /* The row's link picks, and opens only when `open` clicks it. Captured, so it is
+       cancelled before the app's router hears it. */
+    document.addEventListener('click', function (e) {
+        if (opening || !(e.target instanceof Element)) return;
+        var link = e.target.closest('a[data-row-open]');
+        if (link && rowOf(link)) e.preventDefault();
+    }, true);
+
+    /* What was pressed when it is a control with a job of its own, and not the row. */
+    function ownControl(target, row) {
+        var control = target.closest(CONTROLS);
+        return control && row.contains(control) && !control.matches('a[data-row-open]') ? control : null;
+    }
+
+    document.addEventListener('click', function (e) {
+        if (opening || !(e.target instanceof Element)) return;
+        var row = rowOf(e.target), grid = row && gridOf(row);
+        if (!grid) return;
+        var index = indexOf(grid, row), primary = e.ctrlKey || e.metaKey;
+        var control = ownControl(e.target, row);
+        if (control) {
+            if (!control.matches('input[data-row-check]')) return;
+            if (e.shiftKey && multi(grid)) extend(grid, row, index, true);
+            else toggle(grid, row, index, control.checked);
+            mirror(row);
+            return;
+        }
+        reach(grid, index);
+        if (finger && opens(row) && !stateOf(grid).any && !rowsOf(grid).some(selected)) open(grid, row);
+        else if (e.shiftKey && multi(grid)) extend(grid, row, index, primary);
+        else if (primary || (finger && multi(grid))) toggle(grid, row, index);
+        else only(grid, row, index);
+    });
+
+    document.addEventListener('dblclick', function (e) {
+        if (finger || e.shiftKey || e.ctrlKey || e.metaKey || !(e.target instanceof Element)) return;
+        var row = rowOf(e.target);
+        if (row && !ownControl(e.target, row)) open(gridOf(row), row);
+    });
+
+    ui.rowSelect = {
+        /* Goes to a row by its number in the whole list, from 0, and picks it alone, as an
+           arrow key does: the answer to `sedna-row-find`. */
+        go: function (grid, index) {
+            grid = ui._.el(grid);
+            if (!grid || !grid.matches(SELECTOR)) return;
+            var rows = rowsOf(grid), last = countOf(grid, rows) - 1;
+            if (last < 0) return;
+            index = Math.max(0, Math.min(last, Math.round(Number(index)) || 0));
+            only(grid, reach(grid, index), index);
+        },
+        /* The `data-value`s of the picked rows that are in the page, in document order. */
+        values: function (grid) {
+            grid = ui._.el(grid);
+            return grid ? rowsOf(grid).filter(selected).map(valueOf) : [];
+        }
+    };
+
+    /* ── How many tiles fit ─────────────────────────────────────────────────────
+       A virtualized `.file-grid` renders lines of tiles, `.file-grid-row`, so the app has to
+       know how many stand in one. `data-tile-columns` on the grid holds the number the app
+       rendered with; when the grid has room for another, `sedna-tile-columns` says it, and
+       the app renders its lines again. */
+    var sized = new WeakSet();
+
+    function measure(grid) {
+        if (!grid.isConnected || !grid.getClientRects().length) return;
+        var tracks = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(function (t) { return /px$/.test(t); }).length;
+        if (tracks && String(tracks) !== grid.getAttribute('data-tile-columns')) send(grid, 'sedna-tile-columns', { columns: tracks });
+    }
+
+    var sizes = new ResizeObserver(function (entries) { entries.forEach(function (e) { measure(e.target); }); });
+
+    function refreshAll() {
+        Array.from(document.querySelectorAll(SELECTOR)).forEach(refresh);
+        Array.from(document.querySelectorAll('[data-tile-columns]')).forEach(function (grid) {
+            if (sized.has(grid)) return;
+            sized.add(grid);
+            sizes.observe(grid);
+        });
+    }
+
+    var scheduled = false;
+    function watch() {
+        refreshAll();
+        new MutationObserver(function () {
+            if (scheduled || !document.querySelector(SELECTOR + ', [data-tile-columns]')) return;
+            scheduled = true;
+            requestAnimationFrame(function () { scheduled = false; refreshAll(); });
+        }).observe(document.documentElement, {
+            childList: true, subtree: true, attributes: true,
+            attributeFilter: ['data-value', 'aria-rowindex', 'aria-rowcount', 'aria-selected']
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 
 })(window.sednaUi);
 
@@ -5836,6 +6584,7 @@ window.sednaUi = window.sednaUi || {};
         step: step,
         pick: pick,
         picked: picked,
+        setExpanded: setExpanded,
         setSelected: setSelected,
         setChecked: setChecked,
         filter: filter,
@@ -5855,6 +6604,13 @@ window.sednaUi = window.sednaUi || {};
         });
     });
 
+    // The toggle of a row that is a link opens the branch and goes nowhere. Captured, so the link is
+    // cancelled before the app's router hears it.
+    document.addEventListener('click', function (e) {
+        var toggle = e.target instanceof Element ? e.target.closest('.tree-row .tree-toggle') : null;
+        if (toggle && toggle.closest('a[href]') && treeOf(toggle.closest('[role="treeitem"]'))) e.preventDefault();
+    }, true);
+
     document.addEventListener('click', function (e) {
         var target = e.target;
         if (!(target instanceof Element)) return;
@@ -5862,7 +6618,8 @@ window.sednaUi = window.sednaUi || {};
         var item = row && row.parentElement;
         if (!isItem(item)) return;
         var tree = treeOf(item);
-        if (!tree) return;
+        // A field in the row, where its name is edited, keeps the focus.
+        if (!tree || target.closest('[data-name-edit]')) return;
 
         if (!inCombo(tree) && document.activeElement !== item) focusItem(tree, item, { preventScroll: true });
         if (target.closest('.tree-toggle')) { setExpanded(item, !expanded(item)); return; }
@@ -9813,12 +10570,15 @@ window.sednaUi = window.sednaUi || {};
 
    A zone is the element carrying data-drag-zone; its items are its DIRECT children — or
    the children of a `.panel-grid-contents` wrapper in between, which is passed through
-   carrying data-drag-item. Anything else inside the zone — a heading, a .drag-empty —
+   carrying data-drag-item, as a `.file-grid-row` of a virtualized grid is. Anything else inside the zone — a heading, a .drag-empty —
    is not counted. An item with a [data-drag-handle] of its own drags from the handle
    and nowhere else, so the rest of it stays selectable and clickable.
    `data-drag-handle="pointer"` is a handle for the pointer alone: a control that also
    does a job of its own — a header cell's sort button — drags the item under a mouse
    or a finger and stays that control for the keyboard, which picks up the item itself.
+   `data-drag-handle="keyboard"` is the other way round: the keyboard picks the item up
+   from the handle, and a pointer takes hold of the item anywhere, for a row whose Space
+   picks it (22-row-select.js).
 
      data-drag-group="board"    zones sharing a group trade items; a zone with none
                                 only reorders its own
@@ -9828,6 +10588,7 @@ window.sednaUi = window.sednaUi || {};
      data-drag-axis="grid"      how items are laid out: y (default), x or grid. A table's
                                 header row is a zone along x, its header cells the items.
                                 `slot` is a place with no order of its own: see below.
+                                `into` is a folder's: see INTO below.
                                 `cells` is a .panel-grid, whose panels are placed on
                                 cells: 26-panels.js says what changes there
      data-drag-label="…"        what an announcement calls an item or a zone; an item
@@ -9842,9 +10603,9 @@ window.sednaUi = window.sednaUi || {};
    worse, diffed against the wrong sibling — on the next render. So a drag changes
    attributes only, and the move itself is an event the app handles:
 
-     sedna-dragstart   on the item, cancelable       { item, items, type, zone, index, keyboard, effect }
-     sedna-drop        on the zone it landed in      { item, items, type, from, to, index, fromIndex, keyboard, fromSlot, effect }
-     sedna-dragend     on the item, always, last     { item, items, type, zone, index, keyboard, dropped, effect }
+     sedna-dragstart   on the item, cancelable       { item, items, total, type, zone, index, keyboard, effect }
+     sedna-drop        on the zone it landed in      { item, items, total, type, from, to, index, fromIndex, keyboard, fromSlot, effect }
+     sedna-dragend     on the item, always, last     { item, items, total, type, zone, index, keyboard, dropped, effect }
 
    `index` in sedna-drop is where the item goes in `to` once it has left `from`, so
    the app's whole handler is a remove and an insert. A drop back where it started
@@ -9860,6 +10621,30 @@ window.sednaUi = window.sednaUi || {};
    distance between the two. Dropped back on `fromSlot` it sends no sedna-drop. From the
    keyboard the item starts on that slot, and the arrows move it to the nearest slot
    that way on screen. Every other drop has `fromSlot: null`.
+
+   INTO. data-drag-axis="into" on the zone items are dragged from — a folder's list — says
+   that they are put into something and not in an order. The same on what takes them — a
+   folder's row, a `.tree` item, a step of a breadcrumb, each a zone named by its folder —
+   makes it a place as a slot is, and a folder's row is an item and a zone at once:
+
+     <tbody data-drag-zone="inbox" data-drag-axis="into" data-drag-accept=""
+            data-drag-group="files" data-drag-card="carried">
+       <tr data-drag-item="f-3" data-drag-zone="f-3" data-drag-axis="into" data-drag-group="files">…</tr>
+       <tr data-drag-item="f-12">…</tr>
+     </tbody>
+
+   Nothing leaves its place: the item and what is picked with it are dimmed, and only the
+   place under the pointer that takes them is marked. A place named like the zone the
+   items come from, or like one of the items, takes nothing. What follows the pointer is the
+   app's own element, a `.drag-card` with `popover="manual"` that data-drag-card names by id: its
+   [data-drag-card-name] is given the item's name, its [data-drag-card-count] the number carried,
+   hidden for one, and its [data-drag-card-icon] the icon class in the item's data-drag-icon.
+   A link or a button in the item can be dragged by as well, and a click on it is still a click;
+   the browser's own drag of a link is stopped. A closed branch the pointer rests on opens, with
+   the tree's own event. The item may leave the page while it is carried, as a virtualized
+   list scrolls. From the keyboard an arrow goes to the nearest place that way on screen, → on a
+   closed branch opens it, and Page Up, Page Down, Home and End go through every place in the
+   order of the page.
 
    COPIES. data-drag-effect="copy" on the zone an item is dragged from — a palette, a
    list of templates — or on the item itself makes every drag from it a copy: `effect` is
@@ -9877,6 +10662,9 @@ window.sednaUi = window.sednaUi || {};
    it, which is a tile's own checkbox. `items` lists the ids carried, in document order,
    and is just [item] for an item lifted alone; `index` then counts `to` without any of
    them, so the handler removes all of `items` and inserts them there, in that order.
+   A virtualized list holds only some of what is picked: `data-drag-total` on the zone is how
+   many the app has picked in all, and `total` in every event is that number for a selection,
+   else how many `items` there are. Where `total` is more, the app moves its own selection.
    A zone takes them only if it takes every one. The others stay where they are, marked
    data-drag-carried, and the lifted item carries data-drag-count for the stylesheet to
    show how many are travelling. Every attribute below is cleared BEFORE the events go out, so
@@ -9895,6 +10683,7 @@ window.sednaUi = window.sednaUi || {};
      data-drag-carried                  the other selected items travelling with it
      data-drag-count="3"                on the dragged item, when it carries others
      data-drag-copy                     on the dragged item and those it carries, for a copy
+     data-drag-into                     on the dragged item, when it is put into something
 
    The lifted item, the line and the zone states are all CSS on those attributes
    (63-drag.css). Nothing is drawn: there is no ghost element and no placeholder — a
@@ -9928,6 +10717,7 @@ window.sednaUi = window.sednaUi || {};
     var EDGE = 48;         // px from a scroller's edge where auto-scroll starts
     var SPEED = 16;        // px per 60 Hz frame at the edge itself; scaled by the time a frame took
     var FRAME = 1000 / 60; // ms one such frame lasts
+    var REST = 700;        // ms the pointer rests on a closed branch before it opens
     var LONGEST = 3;       // frames of time one tick may count, so a stalled tab does not leap
 
     // A resize grip is a control too: a press on a column's grip resizes the column.
@@ -9945,9 +10735,9 @@ window.sednaUi = window.sednaUi || {};
 
     /* A `.panel-grid-contents` between a zone and its items is passed through: a wrapper
        the app needs for another layout, `display: contents` in a panel grid. */
-    var PASS = 'panel-grid-contents';
-
-    function passes(el) { return !!el && el.nodeType === 1 && el.classList.contains(PASS); }
+    function passes(el) {
+        return !!el && el.nodeType === 1 && (el.classList.contains('panel-grid-contents') || el.classList.contains('file-grid-row'));
+    }
 
     /* A zone's children, with every pass-through wrapper replaced by its own. */
     function childrenOf(zone) {
@@ -10012,6 +10802,8 @@ window.sednaUi = window.sednaUi || {};
     /* A handle for the pointer alone; the keyboard picks up the item itself. */
     function pointerOnly(handle) { return handle.getAttribute('data-drag-handle') === 'pointer'; }
 
+    function keyboardOnly(handle) { return handle.getAttribute('data-drag-handle') === 'keyboard'; }
+
     /* What a keyboard picks the item up from: its handle, else the item. */
     function keyOwner(item) {
         var handle = handleOf(item);
@@ -10048,9 +10840,26 @@ window.sednaUi = window.sednaUi || {};
         return { position: list.indexOf(p), x: p.x, y: p.y };
     }
 
-    function isSlot(zone) { return !!zone && axisOf(zone) === 'slot'; }
+    function isInto(zone) { return !!zone && axisOf(zone) === 'into'; }
 
-    function validSlot(zone) { return isSlot(zone) && zone.getAttribute('data-drop-state') === 'valid'; }
+    /* A place an item is put, with no order of its own. */
+    function isSlot(zone) { return !!zone && (axisOf(zone) === 'slot' || isInto(zone)); }
+
+    /* Whether a zone takes what is carried: "valid", "invalid", or null for one that has
+       nothing to do with it. Every zone is marked when a drag begins, except by one that
+       goes into something: its places come and go as a list scrolls and a branch opens, so
+       each is asked when it is reached. */
+    function stateOf(zone) {
+        if (!drag || !drag.into) return zone.getAttribute('data-drop-state');
+        var group = zone.getAttribute('data-drag-group');
+        if (zone === drag.from) return 'invalid';
+        if (!group || group !== drag.from.getAttribute('data-drag-group')) return null;
+        var name = zone.getAttribute('data-drag-zone');
+        if (!isSlot(zone) || name === drag.detail.zone || drag.detail.items.indexOf(name) !== -1) return 'invalid';
+        return drag.carried.every(function (el) { return accepts(zone, el, drag.from, drag.detail.effect); }) ? 'valid' : 'invalid';
+    }
+
+    function validSlot(zone) { return isSlot(zone) && stateOf(zone) === 'valid'; }
 
     /* The slot that takes the item under (x, y): the first in the stack below anything the
        item itself covers, walking out from each element hit. */
@@ -10078,10 +10887,12 @@ window.sednaUi = window.sednaUi || {};
         if (!item || !zoneOf(item) || disabled(item) || disabled(zoneOf(item)) || resting(zoneOf(item))) return null;
 
         var handle = handleOf(item);
-        if (handle) return handle.contains(target) ? item : null;
+        if (handle && !keyboardOnly(handle)) return handle.contains(target) ? item : null;
 
         var control = target.closest(CONTROL);
-        if (control && item.contains(control) && control !== item) return null;
+        if (control && item.contains(control) && control !== item) {
+            return isInto(zoneOf(item)) && control.matches('a[href], button') ? item : null;
+        }
         return item;
     }
 
@@ -10183,6 +10994,12 @@ window.sednaUi = window.sednaUi || {};
     function setOver(zone) {
         if (drag.over === zone) return;
         if (drag.over) drag.over.removeAttribute('data-drop-over');
+        if (drag.over && drag.into) drag.over.removeAttribute('data-drop-state');
+        // Only a place that takes it is marked when it goes into something.
+        if (zone && drag.into) {
+            if (stateOf(zone) !== 'valid') zone = null;
+            else zone.setAttribute('data-drop-state', 'valid');
+        }
         drag.over = zone;
         if (zone) zone.setAttribute('data-drop-over', '');
     }
@@ -10213,7 +11030,7 @@ window.sednaUi = window.sednaUi || {};
         drag.zone = zone;
         drag.index = index;
         setOver(zone);
-        var valid = !!zone && zone.getAttribute('data-drop-state') === 'valid';
+        var valid = !!zone && stateOf(zone) === 'valid';
         // A panel grid draws no line: the panels move aside for the one carried, and the
         // grid marks the cell it would land on. Off the grid, they go back.
         if (drag.cells) {
@@ -10221,7 +11038,7 @@ window.sednaUi = window.sednaUi || {};
             else ui._.panels.moveTo(drag.cells, drag.detail.item, cellOf(drag.start));
             return;
         }
-        if (valid) markEdge(zone, index, y);
+        if (valid && !isInto(zone)) markEdge(zone, index, y);
         else clearEdge();
     }
 
@@ -10238,9 +11055,11 @@ window.sednaUi = window.sednaUi || {};
         var start = first - all.slice(0, first).filter(function (el) { return carried.indexOf(el) !== -1; }).length;
         var together = all.indexOf(carried[carried.length - 1]) - first === carried.length - 1;
         var effect = effectOf(item, from);
+        var picked = selected(item) ? parseInt(from.getAttribute('data-drag-total'), 10) : NaN;
         var detail = {
             item: item.getAttribute('data-drag-item'),
             items: carried.map(function (el) { return el.getAttribute('data-drag-item'); }),
+            total: Math.max(carried.length, picked || 0),
             type: item.getAttribute('data-drag-type'),
             zone: from.getAttribute('data-drag-zone'),
             index: fromIndex,
@@ -10259,6 +11078,7 @@ window.sednaUi = window.sednaUi || {};
             left0: rect.left, top0: rect.top, width: rect.width, ref: null, unwatch: null,
             // Between the item's own pixels, which its style is written in, and the viewport's.
             zoom: ui._.zoomOf(item),
+            into: isInto(from), card: null, spring: null, springTimer: 0,
             zone: null, index: fromIndex, over: null, edge: null, zones: [], frame: 0, cells: null
         };
         if (isCells(from)) {
@@ -10269,7 +11089,7 @@ window.sednaUi = window.sednaUi || {};
 
         // Every zone this item could reach, marked either way, so the reader sees where
         // it can go before moving at all. Zones in another group are left alone.
-        Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
+        if (!drag.into) Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
             var group = zone.getAttribute('data-drag-group');
             if (zone !== from && (!group || group !== from.getAttribute('data-drag-group'))) return;
             var takes = carried.every(function (el) { return accepts(zone, el, from, effect); });
@@ -10288,10 +11108,14 @@ window.sednaUi = window.sednaUi || {};
         }
 
         item.setAttribute('data-dragging', mode);
+        if (drag.into) item.setAttribute('data-drag-into', '');
         // The control that was pressed to pick the item up shows it is held.
         if (mode === 'keyboard' && !scripted && keyOwner(item) !== item) keyOwner(item).setAttribute('aria-pressed', 'true');
         if (carried.length > 1) {
-            item.setAttribute('data-drag-count', String(carried.length));
+            if (!drag.into) {
+                item.setAttribute('data-drag-count', String(carried.length));
+                item.style.setProperty('--drag-count', '"' + carried.length + '"');
+            }
             carried.forEach(function (el) { if (el !== item) el.setAttribute('data-drag-carried', ''); });
         }
         if (drag.copy) {
@@ -10299,7 +11123,8 @@ window.sednaUi = window.sednaUi || {};
             // The words the travelling copy shows: the app's, as a CSS string for `content`.
             item.style.setProperty('--drag-name', '"' + drag.name.replace(/["\\]/g, '\\$&') + '"');
         }
-        if (mode === 'pointer') lift(item, rect);
+        if (mode === 'pointer' && drag.into) showCard();
+        else if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
         window.getSelection().removeAllRanges();
 
@@ -10320,7 +11145,7 @@ window.sednaUi = window.sednaUi || {};
         return true;
     }
 
-    var BOX = ['--drag-x', '--drag-y', '--drag-left', '--drag-top', '--drag-width', '--drag-height', '--drag-name'];
+    var BOX = ['--drag-x', '--drag-y', '--drag-left', '--drag-top', '--drag-width', '--drag-height', '--drag-name', '--drag-count'];
 
     /* Raises the carried item into the top layer, as a manual popover, where it is the
        box the reader holds: nothing clips it — not a .card's overflow, not a scrolling
@@ -10338,12 +11163,14 @@ window.sednaUi = window.sednaUi || {};
        is ever painted.
 
        A table cell is not raised: out of its row it is no longer a cell, and every cell
-       after it would shift a column. A header cell is carried along its row in place. */
+       after it would shift a column. A header cell is carried along its row in place. Nor is
+       a row: out of its table its cells have no columns to be as wide as, and the rows under
+       it would close up. */
     function lift(item, rect) {
         drag.lifted = false;
         drag.slot = null;
         if (item.hasAttribute('popover')) return;
-        if (getComputedStyle(item).display === 'table-cell') return;
+        if (/^table-(cell|row)$/.test(getComputedStyle(item).display)) return;
 
         var zone = drag.from;
         var axis = axisOf(zone);
@@ -10394,6 +11221,87 @@ window.sednaUi = window.sednaUi || {};
         follow(next || prev);
     }
 
+    /* ── Into something ──────────────────────────────────────────────────────── */
+
+    /* The app's card, filled and raised into the top layer. */
+    function showCard() {
+        var id = drag.from.getAttribute('data-drag-card');
+        var card = id && document.getElementById(id);
+        if (!card) return;
+        var name = card.querySelector('[data-drag-card-name]');
+        var count = card.querySelector('[data-drag-card-count]');
+        var icon = card.querySelector('[data-drag-card-icon]');
+        var glyph = drag.item.getAttribute('data-drag-icon');
+        if (name) name.textContent = drag.name;
+        if (count) { count.textContent = String(drag.detail.total); count.hidden = drag.detail.total < 2; }
+        drag.card = { el: card, icon: glyph && icon ? icon : null, was: icon ? icon.getAttribute('class') : null };
+        if (drag.card.icon) icon.setAttribute('class', ((drag.card.was || '') + ' ' + glyph).trim());
+        if (!card.hasAttribute('popover')) card.setAttribute('popover', 'manual');
+        try { card.showPopover(); } catch (e) { /* inside something inert */ }
+        placeCard();
+    }
+
+    /* Beside the pointer, towards the page's end, and never past the window's edge. */
+    function placeCard() {
+        if (!drag.card) return;
+        var el = drag.card.el, z = ui._.zoomOf(el), r = el.getBoundingClientRect();
+        var x = rtl(el) ? drag.x - 12 - r.width : drag.x + 12;
+        x = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));
+        var y = Math.max(8, Math.min(drag.y + 12, window.innerHeight - r.height - 8));
+        el.style.setProperty('--drag-x', x / z + 'px');
+        el.style.setProperty('--drag-y', y / z + 'px');
+    }
+
+    function hideCard(card) {
+        if (!card) return;
+        if (card.el.matches(':popover-open')) card.el.hidePopover();
+        if (card.icon) {
+            if (card.was === null) card.icon.removeAttribute('class');
+            else card.icon.setAttribute('class', card.was);
+        }
+        card.el.style.removeProperty('--drag-x');
+        card.el.style.removeProperty('--drag-y');
+    }
+
+    /* The closed branch `el` is on: a tree's item, or a tree grid's row. */
+    function closedBranch(el) {
+        var branch = el && el.closest('[role="treeitem"], [role="treegrid"] tr');
+        return branch && branch.getAttribute('aria-expanded') === 'false' && !disabled(branch) ? branch : null;
+    }
+
+    function openBranch(branch) {
+        if (branch.tagName === 'TR') ui._.grid.open(branch);
+        else ui._.tree.setExpanded(branch, true);
+    }
+
+    function rest(el) {
+        var branch = closedBranch(el);
+        if (branch === drag.spring) return;
+        clearTimeout(drag.springTimer);
+        drag.spring = branch;
+        if (!branch) return;
+        drag.springTimer = setTimeout(function () {
+            if (drag && drag.spring === branch && branch.isConnected) openBranch(branch);
+        }, REST);
+    }
+
+    /* A virtualized list took the item out of the page, or put it back. */
+    function found() {
+        if (drag.item.isConnected || !drag.from.isConnected) return;
+        var back = itemsOf(drag.from).filter(function (el) { return el.getAttribute('data-drag-item') === drag.detail.item; })[0];
+        if (!back) return;
+        drag.item = back;
+        back.setAttribute('data-dragging', drag.mode);
+        back.setAttribute('data-drag-into', '');
+    }
+
+    /* The places that take it, in the order of the page, for the keyboard. */
+    function places() {
+        return Array.from(document.querySelectorAll('[data-drag-zone][data-drag-group]')).filter(function (z) {
+            return z.getClientRects().length > 0 && stateOf(z) === 'valid';
+        });
+    }
+
     /* A copy's original is pinned in the top layer over the place it never left, so it
        follows that place when anything scrolls: by how far a neighbour still in the flow
        has moved — or the zone, less its own scrolling, when it has none. A move needs
@@ -10441,9 +11349,10 @@ window.sednaUi = window.sednaUi || {};
         var d = drag;
         cancelAnimationFrame(d.frame);
         if (d.unwatch) d.unwatch();
+        clearTimeout(d.springTimer);
 
         var zone = d.zone;
-        var landed = commit && zone && zone.getAttribute('data-drop-state') === 'valid' && d.item.isConnected;
+        var landed = commit && zone && stateOf(zone) === 'valid' && (d.into || d.item.isConnected);
         var moved = landed && (zone !== d.from || !d.together || d.index !== d.start) && zone !== d.home;
         // On a panel grid, a drop that leaves every panel where it was is no move.
         if (d.cells) moved = landed && ui._.panels.changed(d.cells);
@@ -10456,11 +11365,13 @@ window.sednaUi = window.sednaUi || {};
         setOver(null);
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
+        hideCard(d.card);
         if (d.lifted) {
             if (d.item.matches(':popover-open')) d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
+        d.item.removeAttribute('data-drag-into');
         if (d.mode === 'keyboard' && keyOwner(d.item) !== d.item) keyOwner(d.item).removeAttribute('aria-pressed');
         d.item.removeAttribute('data-drag-count');
         d.carried.forEach(function (el) {
@@ -10480,6 +11391,7 @@ window.sednaUi = window.sednaUi || {};
             var dropped = {
                 item: id,
                 items: d.detail.items,
+                total: d.detail.total,
                 type: d.detail.type,
                 from: d.detail.zone,
                 to: zone.getAttribute('data-drag-zone'),
@@ -10500,7 +11412,7 @@ window.sednaUi = window.sednaUi || {};
         // A copy's original never left: dragend names where it still is.
         var went = moved && !d.copy;
         var end = {
-            item: id, items: d.detail.items, type: d.detail.type,
+            item: id, items: d.detail.items, total: d.detail.total, type: d.detail.type,
             zone: went ? zone.getAttribute('data-drag-zone') : d.detail.zone,
             index: went ? index : d.fromIndex,
             keyboard: d.detail.keyboard,
@@ -10567,7 +11479,7 @@ window.sednaUi = window.sednaUi || {};
         var innermost = null;
         for (var zone = hit && hit.closest('[data-drag-zone]'); zone;
              zone = zone.parentElement && zone.parentElement.closest('[data-drag-zone]')) {
-            var state = zone.getAttribute('data-drop-state');
+            var state = stateOf(zone);
             if (!state) continue;
             if (state === 'valid') return zone;
             innermost = innermost || zone;
@@ -10648,6 +11560,14 @@ window.sednaUi = window.sednaUi || {};
        the slot under a pointer that is standing still. */
     function update() {
         var d = drag, z = d.zoom;
+        if (d.into) {
+            found();
+            placeCard();
+            var place = zoneAt(d.x, d.y);
+            rest(d.hit);
+            if (place !== d.zone) target(place, 0);
+            return;
+        }
         if (d.lifted && d.copy) {
             // The original stays over its place, and the copy travels from there.
             var by = shift();
@@ -10675,7 +11595,7 @@ window.sednaUi = window.sednaUi || {};
         d.item.style.setProperty('--drag-y', d.ty + 'px');
 
         var zone = zoneAt(d.x, d.y);
-        var valid = zone && zone.getAttribute('data-drop-state') === 'valid';
+        var valid = zone && stateOf(zone) === 'valid';
         if (d.cells) {
             // The cell under the corner of the box the reader holds, not under the pointer.
             var left = d.x - d.grabX, top = d.y - d.grabY;
@@ -10690,7 +11610,7 @@ window.sednaUi = window.sednaUi || {};
 
     function tick(now) {
         if (!drag || drag.mode !== 'pointer') return;
-        if (!drag.item.isConnected) { finish(false); return; }
+        if (!drag.item.isConnected && !(drag.into && drag.from.isConnected)) { finish(false); return; }
         now = typeof now === 'number' ? now : performance.now();
         // Scrolling is a speed, not a step: it follows the time a frame took.
         var frames = drag.last ? Math.min(LONGEST, Math.max(0, (now - drag.last) / FRAME)) : 1;
@@ -10730,8 +11650,9 @@ window.sednaUi = window.sednaUi || {};
         }
 
         // Stops the press starting a text selection, and a touch on a handle starting
-        // a scroll. Nothing inside a control reaches here, except the handle.
-        e.preventDefault();
+        // a scroll. A link or a button the item may be dragged by keeps its press.
+        var control = e.target.closest(CONTROL);
+        if (onHandle || !control || control === item || !item.contains(control)) e.preventDefault();
     });
 
     document.addEventListener('pointermove', function (e) {
@@ -10813,6 +11734,11 @@ window.sednaUi = window.sednaUi || {};
         if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
     });
 
+    // The browser's own drag of a link or a picture would cancel the pointer and take over.
+    document.addEventListener('dragstart', function (e) {
+        if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
+    });
+
     document.addEventListener('click', function (e) {
         if (!swallowUntil || e.timeStamp > swallowUntil) return;
         swallowUntil = 0;
@@ -10828,7 +11754,8 @@ window.sednaUi = window.sednaUi || {};
 
     /* The zones a keyboard drag may move between, in document order. */
     function reachable() {
-        return drag.zones.filter(function (z) { return z.getAttribute('data-drop-state') === 'valid'; });
+        if (drag.into) return places();
+        return drag.zones.filter(function (z) { return stateOf(z) === 'valid'; });
     }
 
     function columns(zone) {
@@ -10844,24 +11771,35 @@ window.sednaUi = window.sednaUi || {};
        same row for left and right, the same column for up and down. On screen rather than
        in the document, because a week's slots run down each day in turn. */
     function slotToward(zone, key) {
-        var r = zone.getBoundingClientRect();
+        // From where the item lies, when nothing is marked yet.
+        var r = boxOf(drag.into && zone === drag.from ? drag.item : zone);
         var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         var across = key === 'ArrowLeft' || key === 'ArrowRight';
         var sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
         var best = null, bestDistance = Infinity;
+        var aside = null, asideDistance = Infinity;
         reachable().forEach(function (z) {
             if (z === zone || !isSlot(z)) return;
-            var c = z.getBoundingClientRect();
+            var c = boxOf(z);
             var inLine = across ? c.top < r.bottom - 1 && c.bottom > r.top + 1 : c.left < r.right - 1 && c.right > r.left + 1;
+            var dx = c.left + c.width / 2 - cx, dy = c.top + c.height / 2 - cy;
+            var distance = (across ? dx : dy) * sign;
+            // A folder beside the list is reached from a row that is not on its line as well.
+            if (!inLine && drag.into && distance > 1 && Math.hypot(dx, dy) < asideDistance) { aside = z; asideDistance = Math.hypot(dx, dy); }
             if (!inLine) return;
-            var distance = (across ? c.left + c.width / 2 - cx : c.top + c.height / 2 - cy) * sign;
             if (distance > 1 && distance < bestDistance) { best = z; bestDistance = distance; }
         });
-        return best;
+        return best || aside;
+    }
+
+    /* A tree item's own row, without the branch under it. */
+    function boxOf(el) {
+        var row = el.getAttribute('role') === 'treeitem' ? ui._.tree.rowOf(el) : null;
+        return (row || el).getBoundingClientRect();
     }
 
     function move(key) {
-        var zone = drag.zone && drag.zone.getAttribute('data-drop-state') === 'valid' ? drag.zone : drag.from;
+        var zone = drag.zone && stateOf(drag.zone) === 'valid' ? drag.zone : drag.from;
         if (drag.cells) {
             // A cell across, or the next row where the panel lands somewhere else.
             var cell = ui._.panels.stepFrom(drag.cells, drag.detail.item, key);
@@ -10873,6 +11811,17 @@ window.sednaUi = window.sednaUi || {};
         }
         if (isSlot(zone)) {
             var next = /^Arrow/.test(key) ? slotToward(zone, key) : null;
+            if (drag.into) {
+                var branch = zone !== drag.from && closedBranch(zone);
+                if (branch && key === (rtl(branch) ? 'ArrowLeft' : 'ArrowRight')) { openBranch(branch); return; }
+                if (!/^Arrow/.test(key)) {
+                    var all = reachable(), now = all.indexOf(zone);
+                    if (now === -1) now = all.filter(function (z) {
+                        return !!(z.compareDocumentPosition(drag.item) & Node.DOCUMENT_POSITION_FOLLOWING);
+                    }).length - (key === 'PageUp' ? 0 : 1);
+                    next = all[key === 'Home' ? 0 : key === 'End' ? all.length - 1 : now + (key === 'PageUp' ? -1 : 1)];
+                }
+            }
             if (!next) return;
             target(next, 0);
             next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -11048,7 +11997,7 @@ window.sednaUi = window.sednaUi || {};
             scripted = true;
             try {
                 if (!begin(el, 'keyboard', 0, 0)) return false;
-                if (zone.getAttribute('data-drop-state') !== 'valid') { finish(false); return false; }
+                if (stateOf(zone) !== 'valid') { finish(false); return false; }
                 var at;
                 if (isSlot(zone)) at = 0;
                 else if (drag.cells) at = index === undefined || index === null ? drag.start : Math.max(0, Math.round(Number(index)) || 0);
@@ -11097,6 +12046,22 @@ window.sednaUi = window.sednaUi || {};
 
    Delegated from document, so a zone rendered by a later render works unwired.
 
+   ── Folders, and where a file landed ──
+   The browser hands a folder over as one file of no bytes that cannot be read, so it is never delivered
+   as one. With `data-dropzone-folders` on the zone the files in it, at any depth, are delivered in
+   its place; without, it is left out. Before the `change`, on the zone, bubbling:
+
+     sedna-dropzone   { target, paths, folders, taken }
+
+   `paths` has the path of every file delivered, in the order of `input.files`, "week-38/labels.pdf" for
+   one that came in a folder; `folders` the names of the folders dropped, and `taken` is false when they
+   were left out, which is the app's to say. Then no `change` follows when nothing else was dropped.
+
+   `target` is where in the page it landed: an element with `data-dropzone-target="week-38"`, a folder's
+   row or a branch of a tree, names a place inside the page's own target. The one under the pointer
+   carries `data-dropzone-over`, the event is sent on it, and `target` is its value, or null. Write the
+   overlay as `.dropzone--frame` then, which leaves the page in sight.
+
    ── The whole page as the target ──
    `data-dropzone="page"` marks the app's own overlay, written once in the page:
 
@@ -11139,7 +12104,7 @@ window.sednaUi = window.sednaUi || {};
 
     function setPage(on) {
         var page = pageZone();
-        if (!on) pageDepth = 0;
+        if (!on) { pageDepth = 0; setPlace(null); }
         if (page) page.classList.toggle(OVER, on);
     }
 
@@ -11163,6 +12128,82 @@ window.sednaUi = window.sednaUi || {};
         return named && named.matches('input[type="file"]') ? named : page.querySelector('input[type="file"]');
     }
 
+    /* What was dropped: its files with their paths, and the folders among it. The entries are
+       only there while the event is, so they are asked for at once; a folder is read after. */
+    function dropped(transfer, folders) {
+        var files = Array.from(transfer.files), paths = files.map(function (f) { return f.name; }), names = [];
+        var entries = Array.from(transfer.items || []).filter(function (i) { return i.kind === 'file'; })
+            .map(function (i) { return i.webkitGetAsEntry ? i.webkitGetAsEntry() : null; });
+        if (!entries.some(function (e) { return e && e.isDirectory; }))
+            return { now: true, files: files, paths: paths, folders: names };
+
+        // One entry per file, in the same order.
+        var parts = entries.map(function (entry, i) {
+            if (!entry || !entry.isDirectory) return Promise.resolve(files[i] ? [{ file: files[i], path: files[i].name }] : []);
+            names.push(entry.name);
+            return folders ? read(entry, '') : Promise.resolve([]);
+        });
+        return {
+            folders: names,
+            then: function (done) {
+                Promise.all(parts).then(function (lists) {
+                    var all = [].concat.apply([], lists);
+                    done(all.map(function (x) { return x.file; }), all.map(function (x) { return x.path; }));
+                });
+            }
+        };
+    }
+
+    /* Every file under an entry. What the browser refuses to read is left out. */
+    function read(entry, under) {
+        var path = under + entry.name;
+        if (entry.isFile) return new Promise(function (resolve) {
+            entry.file(function (f) { resolve([{ file: f, path: path }]); }, function () { resolve([]); });
+        });
+        var reader = entry.createReader(), found = [];
+        return new Promise(function (resolve) {
+            // A hundred at a time, until it hands over none.
+            (function more() {
+                reader.readEntries(function (batch) {
+                    if (batch.length) { found = found.concat(Array.from(batch)); more(); }
+                    else resolve(found);
+                }, function () { resolve(found); });
+            })();
+        }).then(function (list) {
+            return Promise.all(list.map(function (e) { return read(e, path + '/'); }));
+        }).then(function (lists) { return [].concat.apply([], lists); });
+    }
+
+    /* Says what was dropped, on the zone or the place in the page, and hands the files over. */
+    function take(zone, place, input, transfer) {
+        if (!transfer || (input && !takes(input))) return;
+        var folders = zone.hasAttribute('data-dropzone-folders');
+        var what = dropped(transfer, folders);
+        function done(files, paths) {
+            if (input && !input.multiple) { files = files.slice(0, 1); paths = paths.slice(0, 1); }
+            (place && place.isConnected ? place : zone).dispatchEvent(new CustomEvent('sedna-dropzone', {
+                bubbles: true, composed: true,
+                detail: {
+                    target: place ? place.getAttribute('data-dropzone-target') : null,
+                    paths: paths, folders: what.folders, taken: folders || !what.folders.length
+                }
+            }));
+            deliver(input, files);
+        }
+        if (what.now) done(what.files, what.paths);
+        else what.then(done);
+    }
+
+    /* The place in the page under the pointer. */
+    var place = null;
+    function setPlace(el) {
+        if (el === place) return;
+        if (place) place.removeAttribute('data-dropzone-over');
+        place = el;
+        if (el) el.setAttribute('data-dropzone-over', '');
+    }
+    function placeOf(target) { return target instanceof Element ? target.closest('[data-dropzone-target]') : null; }
+
     function zoneInput(zone) { return zone.querySelector('input[type="file"]'); }
 
     // Cancelled whether the files are wanted or not: otherwise the browser opens the file,
@@ -11184,6 +12225,7 @@ window.sednaUi = window.sednaUi || {};
             var zones = document.querySelectorAll('.dropzone.' + OVER);
             for (var i = 0; i < zones.length; i++) setOver(zones[i], false);
             pageDepth = 0;
+            setPlace(null);
         }
     };
 
@@ -11213,7 +12255,7 @@ window.sednaUi = window.sednaUi || {};
         if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
         setOver(zone, false);
-        deliver(zoneInput(zone), e.dataTransfer.files);
+        take(zone, null, zoneInput(zone), e.dataTransfer);
     });
 
     /* ── The page ─────────────────────────────────────────────────────────────
@@ -11231,10 +12273,11 @@ window.sednaUi = window.sednaUi || {};
 
     document.addEventListener('dragover', function (e) {
         var page = pageZone();
-        if (!page || !carriesFiles(e) || zoneOf(e.target)) return;
+        if (!page || !carriesFiles(e)) return;
+        if (zoneOf(e.target)) { setPlace(null); return; }
         var input = pageInput(page);
         over(e, input);
-        if (takes(input)) setPage(true);
+        if (takes(input)) { setPage(true); setPlace(placeOf(e.target)); }
     });
 
     document.addEventListener('dragleave', function (e) {
@@ -11246,10 +12289,11 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('drop', function (e) {
         var page = pageZone();
         if (!page || !carriesFiles(e)) return;
+        var at = placeOf(e.target);
         setPage(false);
         if (zoneOf(e.target)) return;    // an ordinary zone took it
         e.preventDefault();
-        deliver(pageInput(page), e.dataTransfer && e.dataTransfer.files);
+        take(page, at, pageInput(page), e.dataTransfer);
     });
 
     document.addEventListener('dragend', function () { if (pageDepth) setPage(false); });

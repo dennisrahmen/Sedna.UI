@@ -27,6 +27,8 @@ const events = [
     'sedna-selection', 'sedna-popover-fill', 'sedna-listbox-select', 'sedna-transfer',
     'sedna-md-file',
     'sedna-qr-download', 'sedna-qr-error',
+    'sedna-row-select', 'sedna-row-open', 'sedna-row-find', 'sedna-tile-columns',
+    'sedna-name-save', 'sedna-name-cancel', 'sedna-dropzone',
 ];
 
 /* The buttons of the reconnect and error bars, written by the app as

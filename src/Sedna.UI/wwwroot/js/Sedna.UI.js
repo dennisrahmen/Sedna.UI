@@ -1429,7 +1429,7 @@ window.sednaUi = window.sednaUi || {};
     var holder = null;              // the grid the reader is in, kept while a render takes its focus away
     var CONTROLS = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]';
     var core = {
-        selector: 'table[role="grid"], table[role="treegrid"]',
+        selector: 'table[role="grid"]:not([data-row-select]), table[role="treegrid"]',
         keys: [],
         gridOf: gridOf,
         rows: rowsOf,
@@ -1437,7 +1437,9 @@ window.sednaUi = window.sednaUi || {};
         colOf: colOf,
         cellAt: cellAt,
         activate: activate,
-        refresh: refresh
+        refresh: refresh,
+        revealRow: revealRow,
+        open: function (row) { var g = gridOf(row.cells[0]); return !!g && isTree(g) && setOpen(g, row, true); }
     };
     ui._.grid = core;
     function gridOf(el) {
@@ -1553,11 +1555,14 @@ window.sednaUi = window.sednaUi || {};
             if (r.left < left) x.scrollLeft -= (left - r.left) / zx;
             else if (r.right > right) x.scrollLeft += Math.min(r.right - right, r.left - left) / zx;
         }
+        revealRow(cell);
+    }
+    function revealRow(cell) {
         var y = scroller(cell, 'y');
         if (y) {
             var yb = y.getBoundingClientRect(), zy = ui._.zoomOf(y);
             var top = yb.top + y.clientTop * zy, bottom = top + y.clientHeight * zy;
-            var table = cell.closest('table'), head = table.tHead, foot = table.tFoot;
+            var table = cell.closest('table'), head = table && table.tHead, foot = table && table.tFoot;
             if (head && !head.contains(cell) && getComputedStyle(head).position === 'sticky') top = Math.max(top, head.getBoundingClientRect().bottom);
             if (foot && !foot.contains(cell) && getComputedStyle(foot).position === 'sticky') bottom = Math.min(bottom, foot.getBoundingClientRect().top);
             var c = cell.getBoundingClientRect();
@@ -2610,7 +2615,14 @@ window.sednaUi = window.sednaUi || {};
         on = ui._.el(on);
         if (!panel) return false;
         if (down.size) {
+            if (touching) { holdGuard.arm(); mute = true; }
             waiting.push(function () { show(panel, x, y, on); });
+            return true;
+        }
+        if (released) {
+            holdGuard.arm(RELEASE);
+            mute = true;
+            setTimeout(function () { show(panel, x, y, on); }, 0);
             return true;
         }
         show(panel, x, y, on);
@@ -2632,7 +2644,22 @@ window.sednaUi = window.sednaUi || {};
     ui.menu.openAt = openAt;
     ui._.menuOrigin = function (panel) { return origins.has(panel) ? origins.get(panel) : undefined; };
     var down = new Set();   // the pointers that are down
-    document.addEventListener('pointerdown', function (e) { down.add(e.pointerId); }, true);
+    var touching = false;   // the last press was a finger's
+    var released = false;   // a finger has lifted and its click has not come yet
+    var RELEASE = 500;      // ms that click may take
+    var releaseTimer = 0;
+    var mute = false;       // a menu was asked for in this press
+    window.addEventListener('touchend', function (e) {
+        if (mute && e.cancelable) e.preventDefault();
+        mute = false;
+    }, { passive: false });
+    function settled() { clearTimeout(releaseTimer); released = false; }
+    document.addEventListener('pointerdown', function (e) {
+        down.add(e.pointerId);
+        touching = e.pointerType === 'touch';
+        mute = false;
+        settled();
+    }, true);
     var waiting = [];       // menus that open on the release
     function wake() {
         var list = waiting;
@@ -2640,7 +2667,10 @@ window.sednaUi = window.sednaUi || {};
         if (list.length) setTimeout(function () { list.forEach(function (open) { open(); }); }, 0);
     }
     function lifted(e) { down.delete(e.pointerId); wake(); }
-    document.addEventListener('pointerup', lifted, true);
+    document.addEventListener('pointerup', function (e) {
+        if (e.pointerType === 'touch') { released = true; releaseTimer = setTimeout(settled, RELEASE); }
+        lifted(e);
+    }, true);
     document.addEventListener('pointercancel', lifted, true);
     function away() { down.clear(); wake(); }
     window.addEventListener('blur', away);
@@ -2677,6 +2707,7 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('pointerup', cancelHold, true);
     document.addEventListener('pointercancel', cancelHold, true);
     document.addEventListener('click', function (e) {
+        settled();
         if (!holdGuard.take()) return;
         e.preventDefault();
         e.stopPropagation();
@@ -2716,6 +2747,114 @@ window.sednaUi = window.sednaUi || {};
         var panel = item.closest('.menu[popover]:not([data-menu-raised])');
         if (panel && panel.matches(':popover-open')) panel.hidePopover();
     });
+})(window.sednaUi);
+(function (ui) {
+    var FIELD = 'input[data-name-edit]';
+    var edits = new Map();        // item → { value, from, start, end, sent, field, focused, over, home }
+    var known = new WeakSet();
+    function itemOf(field) { return field.getAttribute('data-name-edit'); }
+    function send(field, name, detail) {
+        field.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail: detail }));
+    }
+    function stem(field) {
+        var dot = field.hasAttribute('data-name-edit-all') ? -1 : field.value.lastIndexOf('.');
+        return dot > 0 ? dot : field.value.length;
+    }
+    function keep(field) {
+        var edit = edits.get(itemOf(field));
+        if (!edit || edit.field !== field) return;
+        edit.value = field.value;
+        edit.start = field.selectionStart;
+        edit.end = field.selectionEnd;
+    }
+    function begin(field) {
+        known.add(field);
+        var item = itemOf(field), edit = edits.get(item);
+        if (!edit || edit.over) {
+            edit = { value: field.value, from: field.value, start: 0, end: stem(field), sent: null, focused: true };
+            edits.set(item, edit);
+        } else if (field.value !== edit.value) {
+            field.value = edit.value;
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        edit.field = field;
+        edit.home = field.closest('tr, [role="row"], [role="treeitem"]');
+        if (!edit.focused) return;
+        field.focus({ preventScroll: true });
+        try { field.setSelectionRange(edit.start, edit.end); } catch (e) { /* a type with no selection */ }
+    }
+    function save(field) {
+        var edit = edits.get(itemOf(field));
+        if (!edit) return;
+        keep(field);
+        edit.sent = field.value;
+        edit.over = true;
+        send(field, 'sedna-name-save', { item: itemOf(field), value: field.value });
+    }
+    function cancel(field) {
+        var edit = edits.get(itemOf(field));
+        if (edit) edit.over = true;
+        send(field, 'sedna-name-cancel', { item: itemOf(field) });
+    }
+    document.addEventListener('keydown', function (e) {
+        var field = e.target;
+        if (!(field instanceof Element) || !field.matches(FIELD) || ui._.composing(e)) return;
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!e.repeat) save(field);
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            cancel(field);
+        }
+    }, true);
+    document.addEventListener('input', function (e) {
+        if (!(e.target instanceof Element) || !e.target.matches(FIELD)) return;
+        var edit = edits.get(itemOf(e.target));
+        if (edit) edit.over = false;
+        keep(e.target);
+    }, true);
+    document.addEventListener('selectionchange', function () {
+        var field = document.activeElement;
+        if (field && field.matches(FIELD)) keep(field);
+    });
+    document.addEventListener('focusin', function (e) {
+        if (!(e.target instanceof Element) || !e.target.matches(FIELD)) return;
+        var edit = edits.get(itemOf(e.target));
+        if (edit) edit.focused = true;
+    });
+    document.addEventListener('focusout', function (e) {
+        var field = e.target;
+        if (!(field instanceof Element) || !field.matches(FIELD)) return;
+        var edit = edits.get(itemOf(field));
+        setTimeout(function () {
+            if (!edit || edit.over || !field.isConnected || !document.hasFocus() || document.activeElement === field) return;
+            edit.focused = false;
+            if (field.value === edit.sent) return;
+            if (field.value === edit.from) cancel(field);
+            else save(field);
+        }, 0);
+    });
+    function refresh() {
+        Array.from(document.querySelectorAll(FIELD)).forEach(function (field) { if (!known.has(field)) begin(field); });
+        edits.forEach(function (edit, item) {
+            if (!edit.over || edit.field.isConnected) return;
+            edits.delete(item);
+            var a = document.activeElement;
+            if (edit.focused && (a === null || a === document.body) && edit.home && edit.home.isConnected && edit.home.hasAttribute('tabindex'))
+                edit.home.focus({ preventScroll: true });
+        });
+    }
+    var scheduled = false;
+    function watch() {
+        refresh();
+        new MutationObserver(function () {
+            if (scheduled || (!edits.size && !document.querySelector(FIELD))) return;
+            scheduled = true;
+            Promise.resolve().then(function () { scheduled = false; refresh(); });
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 })(window.sednaUi);
 (function (ui) {
     var triggers = new WeakMap();
@@ -2980,6 +3119,399 @@ window.sednaUi = window.sednaUi || {};
         if (!trigger || !trigger.hasAttribute('data-popover') || !expandable(trigger)) return;
         trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
     }, true);
+})(window.sednaUi);
+(function (ui) {
+    var SELECTOR = '[role="grid"][data-row-select]';
+    var CONTROLS = 'a[href], button, input, select, textarea, label, summary, [contenteditable=""], [contenteditable="true"]';
+    var TRIES = 20;             // renders a jump waits for before it gives up on its row
+    var states = new WeakMap(); // grid → { at, value, anchor, typed, pending, own, any }
+    var tamed = new WeakSet();  // controls taken out of the tab order
+    var holder = null;          // the grid the reader is in, kept while a render takes its focus away
+    var opening = false;        // the click being dispatched is ours, and opens
+    var finger = false;         // the last press was a finger's
+    function gridOf(el) { return el && el.closest ? el.closest(SELECTOR) : null; }
+    function stateOf(grid) {
+        var s = states.get(grid);
+        if (!s) states.set(grid, s = { at: null, value: null, anchor: null, typed: {}, pending: null, own: false, any: false });
+        return s;
+    }
+    function rowsOf(grid) {
+        return Array.from(grid.querySelectorAll('tr[data-value], [role="row"][data-value]')).filter(function (r) {
+            return gridOf(r) === grid && r.getClientRects().length > 0;
+        });
+    }
+    function rowOf(el) {
+        var row = el && el.closest ? el.closest('tr[data-value], [role="row"][data-value]') : null;
+        return row && gridOf(row) ? row : null;
+    }
+    function heads(grid) { return grid.tHead ? grid.tHead.rows.length : 0; }
+    function indexOf(grid, row, rows) {
+        var n = parseInt(row.getAttribute('aria-rowindex'), 10);
+        return n > 0 ? n - 1 - heads(grid) : (rows || rowsOf(grid)).indexOf(row);
+    }
+    function countOf(grid, rows) {
+        var n = parseInt(grid.getAttribute('aria-rowcount'), 10);
+        if (n > 0) return n - heads(grid);
+        return rows.length ? indexOf(grid, rows[rows.length - 1], rows) + 1 : 0;
+    }
+    function rowAt(grid, index, rows) {
+        rows = rows || rowsOf(grid);
+        for (var i = 0; i < rows.length; i++) if (indexOf(grid, rows[i], rows) === index) return rows[i];
+        return null;
+    }
+    function multi(grid) { return grid.getAttribute('aria-multiselectable') === 'true'; }
+    function disabled(row) { return row.getAttribute('aria-disabled') === 'true'; }
+    function selected(row) { return row.getAttribute('aria-selected') === 'true'; }
+    function valueOf(row) { return row.getAttribute('data-value'); }
+    function labelOf(row) {
+        if (row.hasAttribute('data-label')) return row.getAttribute('data-label');
+        var name = row.querySelector('.file-name');
+        if (name) return name.textContent;
+        var cells = row.cells || [];
+        for (var i = 0; i < cells.length; i++) if (cells[i].textContent.trim()) return cells[i].textContent;
+        return row.textContent;
+    }
+    function controlsIn(row) {
+        return Array.from(row.querySelectorAll(CONTROLS)).filter(function (el) {
+            return el.tagName !== 'LABEL' && rowOf(el) === row && !el.disabled && el.getClientRects().length > 0;
+        });
+    }
+    function opens(row) { return row.hasAttribute('data-row-open') || !!row.querySelector('[data-row-open]'); }
+    function send(el, name, detail, cancelable) {
+        return el.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, cancelable: !!cancelable, detail: detail }));
+    }
+    function write(row, on) {
+        var want = on ? 'true' : 'false';
+        if (row.getAttribute('aria-selected') !== want) row.setAttribute('aria-selected', want);
+        mirror(row);
+    }
+    function mirror(row) {
+        var box = row.querySelector('input[data-row-check]');
+        if (box && box.checked !== selected(row)) box.checked = selected(row);
+    }
+    function set(grid, item, reset, from, to, on) {
+        var rows = rowsOf(grid), s = stateOf(grid);
+        rows.forEach(function (row) {
+            var i = indexOf(grid, row, rows);
+            if (i >= from && i <= to) { if (!disabled(row)) write(row, on); else if (reset) write(row, false); }
+            else if (reset) write(row, false);
+        });
+        var items = rows.filter(selected).map(valueOf);
+        mark(grid, rows);
+        s.any = items.length > 0 || (on && to >= from) || (!reset && s.any && countOf(grid, rows) > rows.length);
+        send(grid, 'sedna-row-select', { item: item, reset: reset, from: from, to: to, selected: on, items: items });
+    }
+    function mark(grid, rows) { grid.toggleAttribute('data-row-picked', rows.some(selected)); }
+    function only(grid, row, index) {
+        stateOf(grid).anchor = index;
+        if (row && disabled(row)) return;
+        set(grid, row ? valueOf(row) : null, true, index, index, true);
+    }
+    function toggle(grid, row, index, on) {
+        stateOf(grid).anchor = index;
+        if (disabled(row)) return;
+        if (!multi(grid)) { only(grid, row, index); return; }
+        set(grid, valueOf(row), false, index, index, on === undefined ? !selected(row) : on);
+    }
+    function extend(grid, row, index, add) {
+        var s = stateOf(grid);
+        if (s.anchor === null) s.anchor = index;
+        set(grid, row ? valueOf(row) : null, !add, Math.min(s.anchor, index), Math.max(s.anchor, index), true);
+    }
+    function settle(grid, rows, active) {
+        var s = stateOf(grid);
+        rows.forEach(function (r) {
+            var want = r === active ? '0' : '-1';
+            if (r.getAttribute('tabindex') !== want) r.setAttribute('tabindex', want);
+        });
+        if (!active && rows.length) {
+            if (grid.getAttribute('tabindex') !== '0') grid.setAttribute('tabindex', '0');
+            s.own = true;
+        } else if (s.own) {
+            s.own = false;
+            grid.removeAttribute('tabindex');
+        }
+    }
+    function scrollTowards(grid, index, rows) {
+        if (!rows.length) return;
+        var first = rows[0], last = rows[rows.length - 1];
+        var from = indexOf(grid, first, rows), to = indexOf(grid, last, rows);
+        var a = first.getBoundingClientRect(), b = last.getBoundingClientRect();
+        var box = ui._.scrollerOf(first) || document.scrollingElement;
+        var page = box === document.scrollingElement;
+        var z = page ? 1 : ui._.zoomOf(box);
+        var each = (b.bottom - a.top) / z / (to - from + 1);
+        var top = page ? 0 : box.getBoundingClientRect().top;
+        var place = box.scrollTop + (a.top - top) / z + (index - from) * each;
+        box.scrollTo({ top: Math.max(0, place - box.clientHeight / 2), behavior: 'instant' });
+    }
+    function reach(grid, index) {
+        var s = stateOf(grid), rows = rowsOf(grid), row = rowAt(grid, index, rows);
+        s.at = index;
+        if (row) {
+            s.pending = null;
+            s.value = valueOf(row);
+            settle(grid, rows, row);
+            row.focus({ preventScroll: true });
+            row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            ui._.grid.revealRow(row);
+            return row;
+        }
+        s.value = null;
+        s.pending = s.pending && s.pending.index === index ? s.pending : { index: index, tries: 0 };
+        settle(grid, rows, null);
+        holder = grid;
+        if (document.activeElement !== grid) grid.focus({ preventScroll: true });
+        scrollTowards(grid, index, rows);
+        return null;
+    }
+    function lostFocus() {
+        var a = document.activeElement;
+        return (a === null || a === document.body) && document.hasFocus();
+    }
+    function refresh(grid) {
+        var s = stateOf(grid), rows = rowsOf(grid);
+        rows.forEach(function (row) {
+            mirror(row);
+            Array.from(row.querySelectorAll(CONTROLS)).forEach(function (el) {
+                if (el.tagName === 'LABEL' || tamed.has(el) || rowOf(el) !== row) return;
+                tamed.add(el);
+                el.setAttribute('tabindex', '-1');
+            });
+        });
+        mark(grid, rows);
+        if (!rows.length) return;
+        var row = null;
+        if (s.at === null) {
+            row = rows.filter(selected)[0] || rows[0];
+        } else {
+            if (s.value !== null) row = rows.filter(function (r) { return valueOf(r) === s.value; })[0] || null;
+            s.at = Math.min(s.at, Math.max(0, countOf(grid, rows) - 1));
+            row = row || rowAt(grid, s.at, rows);
+        }
+        if (row && s.at !== null) { s.at = indexOf(grid, row, rows); s.value = valueOf(row); }
+        if (s.pending) {
+            if (document.activeElement !== grid && !lostFocus()) s.pending = null;
+            else if (rowAt(grid, s.pending.index, rows)) { reach(grid, s.pending.index); return; }
+            else if (s.pending.tries++ < TRIES) { scrollTowards(grid, s.pending.index, rows); return; }
+            else s.pending = null;
+        }
+        settle(grid, rows, row);
+        if (holder === grid && lostFocus()) (row || grid).focus({ preventScroll: true });
+    }
+    function columnsOf(grid, rows) {
+        if (grid.tagName === 'TABLE') return 1;
+        var most = 1, run = 0, top = null;
+        rows.forEach(function (r) {
+            var t = r.getBoundingClientRect().top;
+            run = top !== null && Math.abs(t - top) < 2 ? run + 1 : 1;
+            top = t;
+            most = Math.max(most, run);
+        });
+        return most;
+    }
+    function linesShown(grid, rows) {
+        var box = ui._.scrollerOf(rows[0]);
+        var height = box ? box.clientHeight * ui._.zoomOf(box) : window.innerHeight;
+        var next = rows[columnsOf(grid, rows)];
+        var line = next ? next.getBoundingClientRect().top - rows[0].getBoundingClientRect().top : rows[0].getBoundingClientRect().height;
+        var head = grid.tHead && getComputedStyle(grid.tHead).position === 'sticky' ? grid.tHead.getBoundingClientRect().height : 0;
+        return Math.max(1, Math.floor((height - head) / Math.max(1, line)) - 1);
+    }
+    function target(e, grid, rows, at) {
+        var count = countOf(grid, rows), cols = columnsOf(grid, rows), last = count - 1;
+        var tiles = grid.tagName !== 'TABLE';
+        if (e.metaKey || (e.ctrlKey && /^Page/.test(e.key))) return null;
+        function down(lines) {
+            var line = Math.min(Math.floor(at / cols) + lines, Math.floor(last / cols));
+            return Math.max(at, Math.min(last, line * cols + at % cols));
+        }
+        function up(lines) { return Math.max(0, Math.floor(at / cols) - lines) * cols + at % cols; }
+        var forward = getComputedStyle(grid).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+        switch (e.key) {
+            case 'ArrowDown': return down(1);
+            case 'ArrowUp': return up(1);
+            case 'PageDown': return down(linesShown(grid, rows));
+            case 'PageUp': return up(linesShown(grid, rows));
+            case 'Home': return 0;
+            case 'End': return last;
+            case 'ArrowLeft':
+            case 'ArrowRight':
+                return tiles ? Math.max(0, Math.min(last, at + (e.key === forward ? 1 : -1))) : null;
+        }
+        return null;
+    }
+    function open(grid, row) {
+        if (disabled(row)) return;
+        if (!send(grid, 'sedna-row-open', { item: valueOf(row), index: indexOf(grid, row) }, true)) return;
+        var link = row.querySelector('a[href][data-row-open]');
+        if (!link) return;
+        opening = true;
+        try { link.click(); } finally { opening = false; }
+    }
+    function inControl(e, row) {
+        var layer = e.target.closest('[popover], [role="menu"], [role="listbox"], dialog');
+        if (layer && row.contains(layer)) return;
+        if (e.key === 'Escape') {
+            if (e.target.getAttribute('aria-expanded') === 'true') return;
+            e.preventDefault();
+            row.focus();
+            return;
+        }
+        if (ui._.keepsKeys(e.target) || e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Left|Right)$/.test(e.key)) return;
+        var all = controlsIn(row), at = all.indexOf(e.target);
+        var forward = getComputedStyle(row).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+        var next = all[at + (e.key === forward ? 1 : -1)];
+        e.preventDefault();
+        if (next) next.focus();
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.defaultPrevented || !(e.target instanceof Element) || ui._.composing(e)) return;
+        if (ui.drag && ui.drag.active && ui.drag.active() !== null) return;
+        var grid = gridOf(e.target);
+        if (!grid) return;
+        var row = rowOf(e.target);
+        if (e.target !== grid && e.target !== row) { if (row) inControl(e, row); return; }
+        var rows = rowsOf(grid), s = stateOf(grid);
+        if (!rows.length || e.altKey) return;
+        if (row) { s.at = indexOf(grid, row, rows); s.value = valueOf(row); }
+        var at = s.at === null ? 0 : s.at;
+        var primary = e.ctrlKey || e.metaKey;
+        if (primary && (e.key === 'a' || e.key === 'A')) {
+            if (!multi(grid)) return;
+            e.preventDefault();
+            set(grid, null, true, 0, countOf(grid, rows) - 1, true);
+            return;
+        }
+        var to = target(e, grid, rows, at);
+        if (to !== null) {
+            e.preventDefault();
+            var before = s.anchor === null ? at : s.anchor;
+            var landed = reach(grid, to);
+            if (e.shiftKey && multi(grid)) { s.anchor = before; extend(grid, landed, to, e.ctrlKey); }
+            else if (!e.ctrlKey) only(grid, landed, to);
+            else s.anchor = to;
+            return;
+        }
+        if (e.key === 'Escape') {
+            if (!s.any && !rows.some(selected)) return;
+            e.preventDefault();
+            set(grid, null, true, 0, -1, false);
+            return;
+        }
+        if (!row) return;
+        if (e.key === ' ') {
+            e.preventDefault();
+            if (e.shiftKey && multi(grid)) extend(grid, row, at, primary);
+            else toggle(grid, row, at);
+        } else if (e.key === 'Enter' && !primary && !e.shiftKey) {
+            e.preventDefault();
+            if (!e.repeat) open(grid, row);
+        } else if (e.key === 'F2') {
+            var first = controlsIn(row)[0];
+            if (first) { e.preventDefault(); first.focus(); }
+        } else if (e.key.length === 1 && !primary) {
+            e.preventDefault();
+            var hit = ui._.typeahead(s.typed, e.key, rows, row, labelOf);
+            if (hit) { var i = indexOf(grid, hit, rows); reach(grid, i); only(grid, hit, i); }
+            else if (countOf(grid, rows) > rows.length) send(grid, 'sedna-row-find', { text: s.typed.text, index: at });
+        }
+    });
+    document.addEventListener('focusin', function (e) {
+        var grid = gridOf(e.target);
+        holder = grid;
+        if (!grid) return;
+        var s = stateOf(grid), row = rowOf(e.target);
+        if (row) {
+            var rows = rowsOf(grid);
+            s.at = indexOf(grid, row, rows);
+            s.value = valueOf(row);
+            settle(grid, rows, row);
+        } else if (e.target === grid && !s.pending && s.at !== null) reach(grid, s.at);
+    });
+    document.addEventListener('pointerdown', function (e) {
+        finger = e.pointerType === 'touch';
+        if (!gridOf(e.target)) holder = null;
+    }, true);
+    document.addEventListener('mousedown', function (e) {
+        if (e.shiftKey && e.button === 0 && rowOf(e.target) && !e.target.closest('input, textarea, select')) e.preventDefault();
+    });
+    document.addEventListener('click', function (e) {
+        if (opening || !(e.target instanceof Element)) return;
+        var link = e.target.closest('a[data-row-open]');
+        if (link && rowOf(link)) e.preventDefault();
+    }, true);
+    function ownControl(target, row) {
+        var control = target.closest(CONTROLS);
+        return control && row.contains(control) && !control.matches('a[data-row-open]') ? control : null;
+    }
+    document.addEventListener('click', function (e) {
+        if (opening || !(e.target instanceof Element)) return;
+        var row = rowOf(e.target), grid = row && gridOf(row);
+        if (!grid) return;
+        var index = indexOf(grid, row), primary = e.ctrlKey || e.metaKey;
+        var control = ownControl(e.target, row);
+        if (control) {
+            if (!control.matches('input[data-row-check]')) return;
+            if (e.shiftKey && multi(grid)) extend(grid, row, index, true);
+            else toggle(grid, row, index, control.checked);
+            mirror(row);
+            return;
+        }
+        reach(grid, index);
+        if (finger && opens(row) && !stateOf(grid).any && !rowsOf(grid).some(selected)) open(grid, row);
+        else if (e.shiftKey && multi(grid)) extend(grid, row, index, primary);
+        else if (primary || (finger && multi(grid))) toggle(grid, row, index);
+        else only(grid, row, index);
+    });
+    document.addEventListener('dblclick', function (e) {
+        if (finger || e.shiftKey || e.ctrlKey || e.metaKey || !(e.target instanceof Element)) return;
+        var row = rowOf(e.target);
+        if (row && !ownControl(e.target, row)) open(gridOf(row), row);
+    });
+    ui.rowSelect = {
+        go: function (grid, index) {
+            grid = ui._.el(grid);
+            if (!grid || !grid.matches(SELECTOR)) return;
+            var rows = rowsOf(grid), last = countOf(grid, rows) - 1;
+            if (last < 0) return;
+            index = Math.max(0, Math.min(last, Math.round(Number(index)) || 0));
+            only(grid, reach(grid, index), index);
+        },
+        values: function (grid) {
+            grid = ui._.el(grid);
+            return grid ? rowsOf(grid).filter(selected).map(valueOf) : [];
+        }
+    };
+    var sized = new WeakSet();
+    function measure(grid) {
+        if (!grid.isConnected || !grid.getClientRects().length) return;
+        var tracks = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(function (t) { return /px$/.test(t); }).length;
+        if (tracks && String(tracks) !== grid.getAttribute('data-tile-columns')) send(grid, 'sedna-tile-columns', { columns: tracks });
+    }
+    var sizes = new ResizeObserver(function (entries) { entries.forEach(function (e) { measure(e.target); }); });
+    function refreshAll() {
+        Array.from(document.querySelectorAll(SELECTOR)).forEach(refresh);
+        Array.from(document.querySelectorAll('[data-tile-columns]')).forEach(function (grid) {
+            if (sized.has(grid)) return;
+            sized.add(grid);
+            sizes.observe(grid);
+        });
+    }
+    var scheduled = false;
+    function watch() {
+        refreshAll();
+        new MutationObserver(function () {
+            if (scheduled || !document.querySelector(SELECTOR + ', [data-tile-columns]')) return;
+            scheduled = true;
+            requestAnimationFrame(function () { scheduled = false; refreshAll(); });
+        }).observe(document.documentElement, {
+            childList: true, subtree: true, attributes: true,
+            attributeFilter: ['data-value', 'aria-rowindex', 'aria-rowcount', 'aria-selected']
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+    else watch();
 })(window.sednaUi);
 (function (ui) {
     var SELECTOR = '.sedna-scroll-x, .sedna-scroll-fit';
@@ -3597,6 +4129,7 @@ window.sednaUi = window.sednaUi || {};
         step: step,
         pick: pick,
         picked: picked,
+        setExpanded: setExpanded,
         setSelected: setSelected,
         setChecked: setChecked,
         filter: filter,
@@ -3613,13 +4146,17 @@ window.sednaUi = window.sednaUi || {};
         });
     });
     document.addEventListener('click', function (e) {
+        var toggle = e.target instanceof Element ? e.target.closest('.tree-row .tree-toggle') : null;
+        if (toggle && toggle.closest('a[href]') && treeOf(toggle.closest('[role="treeitem"]'))) e.preventDefault();
+    }, true);
+    document.addEventListener('click', function (e) {
         var target = e.target;
         if (!(target instanceof Element)) return;
         var row = target.closest('.tree-row');
         var item = row && row.parentElement;
         if (!isItem(item)) return;
         var tree = treeOf(item);
-        if (!tree) return;
+        if (!tree || target.closest('[data-name-edit]')) return;
         if (!inCombo(tree) && document.activeElement !== item) focusItem(tree, item, { preventScroll: true });
         if (target.closest('.tree-toggle')) { setExpanded(item, !expanded(item)); return; }
         if (pick(item)) return;
@@ -6161,6 +6698,7 @@ window.sednaUi = window.sednaUi || {};
     var EDGE = 48;         // px from a scroller's edge where auto-scroll starts
     var SPEED = 16;        // px per 60 Hz frame at the edge itself; scaled by the time a frame took
     var FRAME = 1000 / 60; // ms one such frame lasts
+    var REST = 700;        // ms the pointer rests on a closed branch before it opens
     var LONGEST = 3;       // frames of time one tick may count, so a stalled tab does not leap
     var CONTROL = 'a[href], button, input, select, textarea, label, summary, [contenteditable], [data-resize]';
     var drag = null;           // the drag in progress
@@ -6170,8 +6708,9 @@ window.sednaUi = window.sednaUi || {};
     var scripted = false;      // the drag in progress was asked for by ui.drag.move
     var cancelledPointer = null; // a pointer drag Escape ended, whose release is still to come
     function isZone(el) { return !!el && el.nodeType === 1 && el.hasAttribute('data-drag-zone'); }
-    var PASS = 'panel-grid-contents';
-    function passes(el) { return !!el && el.nodeType === 1 && el.classList.contains(PASS); }
+    function passes(el) {
+        return !!el && el.nodeType === 1 && (el.classList.contains('panel-grid-contents') || el.classList.contains('file-grid-row'));
+    }
     function childrenOf(zone) {
         var out = [];
         Array.from(zone.children).forEach(function (el) {
@@ -6219,6 +6758,7 @@ window.sednaUi = window.sednaUi || {};
         return null;
     }
     function pointerOnly(handle) { return handle.getAttribute('data-drag-handle') === 'pointer'; }
+    function keyboardOnly(handle) { return handle.getAttribute('data-drag-handle') === 'keyboard'; }
     function keyOwner(item) {
         var handle = handleOf(item);
         return handle && !pointerOnly(handle) ? handle : item;
@@ -6238,8 +6778,18 @@ window.sednaUi = window.sednaUi || {};
         var p = ui._.panels.find(list, drag.detail.item);
         return { position: list.indexOf(p), x: p.x, y: p.y };
     }
-    function isSlot(zone) { return !!zone && axisOf(zone) === 'slot'; }
-    function validSlot(zone) { return isSlot(zone) && zone.getAttribute('data-drop-state') === 'valid'; }
+    function isInto(zone) { return !!zone && axisOf(zone) === 'into'; }
+    function isSlot(zone) { return !!zone && (axisOf(zone) === 'slot' || isInto(zone)); }
+    function stateOf(zone) {
+        if (!drag || !drag.into) return zone.getAttribute('data-drop-state');
+        var group = zone.getAttribute('data-drag-group');
+        if (zone === drag.from) return 'invalid';
+        if (!group || group !== drag.from.getAttribute('data-drag-group')) return null;
+        var name = zone.getAttribute('data-drag-zone');
+        if (!isSlot(zone) || name === drag.detail.zone || drag.detail.items.indexOf(name) !== -1) return 'invalid';
+        return drag.carried.every(function (el) { return accepts(zone, el, drag.from, drag.detail.effect); }) ? 'valid' : 'invalid';
+    }
+    function validSlot(zone) { return isSlot(zone) && stateOf(zone) === 'valid'; }
     function slotAt(x, y, from) {
         var stack = document.elementsFromPoint(x, y);
         for (var i = from || 0; i < stack.length; i++) {
@@ -6259,9 +6809,11 @@ window.sednaUi = window.sednaUi || {};
         var item = target.closest('[data-drag-item]');
         if (!item || !zoneOf(item) || disabled(item) || disabled(zoneOf(item)) || resting(zoneOf(item))) return null;
         var handle = handleOf(item);
-        if (handle) return handle.contains(target) ? item : null;
+        if (handle && !keyboardOnly(handle)) return handle.contains(target) ? item : null;
         var control = target.closest(CONTROL);
-        if (control && item.contains(control) && control !== item) return null;
+        if (control && item.contains(control) && control !== item) {
+            return isInto(zoneOf(item)) && control.matches('a[href], button') ? item : null;
+        }
         return item;
     }
     function text(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
@@ -6319,6 +6871,11 @@ window.sednaUi = window.sednaUi || {};
     function setOver(zone) {
         if (drag.over === zone) return;
         if (drag.over) drag.over.removeAttribute('data-drop-over');
+        if (drag.over && drag.into) drag.over.removeAttribute('data-drop-state');
+        if (zone && drag.into) {
+            if (stateOf(zone) !== 'valid') zone = null;
+            else zone.setAttribute('data-drop-state', 'valid');
+        }
         drag.over = zone;
         if (zone) zone.setAttribute('data-drop-over', '');
     }
@@ -6342,13 +6899,13 @@ window.sednaUi = window.sednaUi || {};
         drag.zone = zone;
         drag.index = index;
         setOver(zone);
-        var valid = !!zone && zone.getAttribute('data-drop-state') === 'valid';
+        var valid = !!zone && stateOf(zone) === 'valid';
         if (drag.cells) {
             if (valid) ui._.panels.moveTo(drag.cells, drag.detail.item, cellOf(index));
             else ui._.panels.moveTo(drag.cells, drag.detail.item, cellOf(drag.start));
             return;
         }
-        if (valid) markEdge(zone, index, y);
+        if (valid && !isInto(zone)) markEdge(zone, index, y);
         else clearEdge();
     }
     function begin(item, mode, x, y, id) {
@@ -6360,9 +6917,11 @@ window.sednaUi = window.sednaUi || {};
         var start = first - all.slice(0, first).filter(function (el) { return carried.indexOf(el) !== -1; }).length;
         var together = all.indexOf(carried[carried.length - 1]) - first === carried.length - 1;
         var effect = effectOf(item, from);
+        var picked = selected(item) ? parseInt(from.getAttribute('data-drag-total'), 10) : NaN;
         var detail = {
             item: item.getAttribute('data-drag-item'),
             items: carried.map(function (el) { return el.getAttribute('data-drag-item'); }),
+            total: Math.max(carried.length, picked || 0),
             type: item.getAttribute('data-drag-type'),
             zone: from.getAttribute('data-drag-zone'),
             index: fromIndex,
@@ -6379,13 +6938,14 @@ window.sednaUi = window.sednaUi || {};
             grabX: x - rect.left, grabY: y - rect.top, x: x, y: y, x0: x, y0: y, tx: 0, ty: 0,
             left0: rect.left, top0: rect.top, width: rect.width, ref: null, unwatch: null,
             zoom: ui._.zoomOf(item),
+            into: isInto(from), card: null, spring: null, springTimer: 0,
             zone: null, index: fromIndex, over: null, edge: null, zones: [], frame: 0, cells: null
         };
         if (isCells(from)) {
             drag.cells = ui._.panels.begin(from);
             start = drag.start = drag.index = indexOfCell(ui._.panels.find(drag.cells.start, detail.item));
         }
-        Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
+        if (!drag.into) Array.from(document.querySelectorAll('[data-drag-zone]')).forEach(function (zone) {
             var group = zone.getAttribute('data-drag-group');
             if (zone !== from && (!group || group !== from.getAttribute('data-drag-group'))) return;
             var takes = carried.every(function (el) { return accepts(zone, el, from, effect); });
@@ -6400,16 +6960,21 @@ window.sednaUi = window.sednaUi || {};
                 : slotAt(x, y);
         }
         item.setAttribute('data-dragging', mode);
+        if (drag.into) item.setAttribute('data-drag-into', '');
         if (mode === 'keyboard' && !scripted && keyOwner(item) !== item) keyOwner(item).setAttribute('aria-pressed', 'true');
         if (carried.length > 1) {
-            item.setAttribute('data-drag-count', String(carried.length));
+            if (!drag.into) {
+                item.setAttribute('data-drag-count', String(carried.length));
+                item.style.setProperty('--drag-count', '"' + carried.length + '"');
+            }
             carried.forEach(function (el) { if (el !== item) el.setAttribute('data-drag-carried', ''); });
         }
         if (drag.copy) {
             carried.forEach(function (el) { el.setAttribute('data-drag-copy', ''); });
             item.style.setProperty('--drag-name', '"' + drag.name.replace(/["\\]/g, '\\$&') + '"');
         }
-        if (mode === 'pointer') lift(item, rect);
+        if (mode === 'pointer' && drag.into) showCard();
+        else if (mode === 'pointer') lift(item, rect);
         if (ui.tips && ui.tips.hide) ui.tips.hide();
         window.getSelection().removeAllRanges();
         if (mode === 'keyboard' && ui._.layer) {
@@ -6425,12 +6990,12 @@ window.sednaUi = window.sednaUi || {};
         }
         return true;
     }
-    var BOX = ['--drag-x', '--drag-y', '--drag-left', '--drag-top', '--drag-width', '--drag-height', '--drag-name'];
+    var BOX = ['--drag-x', '--drag-y', '--drag-left', '--drag-top', '--drag-width', '--drag-height', '--drag-name', '--drag-count'];
     function lift(item, rect) {
         drag.lifted = false;
         drag.slot = null;
         if (item.hasAttribute('popover')) return;
-        if (getComputedStyle(item).display === 'table-cell') return;
+        if (/^table-(cell|row)$/.test(getComputedStyle(item).display)) return;
         var zone = drag.from;
         var axis = axisOf(zone);
         var items = itemsOf(zone);
@@ -6473,6 +7038,72 @@ window.sednaUi = window.sednaUi || {};
         }
         follow(next || prev);
     }
+    function showCard() {
+        var id = drag.from.getAttribute('data-drag-card');
+        var card = id && document.getElementById(id);
+        if (!card) return;
+        var name = card.querySelector('[data-drag-card-name]');
+        var count = card.querySelector('[data-drag-card-count]');
+        var icon = card.querySelector('[data-drag-card-icon]');
+        var glyph = drag.item.getAttribute('data-drag-icon');
+        if (name) name.textContent = drag.name;
+        if (count) { count.textContent = String(drag.detail.total); count.hidden = drag.detail.total < 2; }
+        drag.card = { el: card, icon: glyph && icon ? icon : null, was: icon ? icon.getAttribute('class') : null };
+        if (drag.card.icon) icon.setAttribute('class', ((drag.card.was || '') + ' ' + glyph).trim());
+        if (!card.hasAttribute('popover')) card.setAttribute('popover', 'manual');
+        try { card.showPopover(); } catch (e) { /* inside something inert */ }
+        placeCard();
+    }
+    function placeCard() {
+        if (!drag.card) return;
+        var el = drag.card.el, z = ui._.zoomOf(el), r = el.getBoundingClientRect();
+        var x = rtl(el) ? drag.x - 12 - r.width : drag.x + 12;
+        x = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));
+        var y = Math.max(8, Math.min(drag.y + 12, window.innerHeight - r.height - 8));
+        el.style.setProperty('--drag-x', x / z + 'px');
+        el.style.setProperty('--drag-y', y / z + 'px');
+    }
+    function hideCard(card) {
+        if (!card) return;
+        if (card.el.matches(':popover-open')) card.el.hidePopover();
+        if (card.icon) {
+            if (card.was === null) card.icon.removeAttribute('class');
+            else card.icon.setAttribute('class', card.was);
+        }
+        card.el.style.removeProperty('--drag-x');
+        card.el.style.removeProperty('--drag-y');
+    }
+    function closedBranch(el) {
+        var branch = el && el.closest('[role="treeitem"], [role="treegrid"] tr');
+        return branch && branch.getAttribute('aria-expanded') === 'false' && !disabled(branch) ? branch : null;
+    }
+    function openBranch(branch) {
+        if (branch.tagName === 'TR') ui._.grid.open(branch);
+        else ui._.tree.setExpanded(branch, true);
+    }
+    function rest(el) {
+        var branch = closedBranch(el);
+        if (branch === drag.spring) return;
+        clearTimeout(drag.springTimer);
+        drag.spring = branch;
+        if (!branch) return;
+        drag.springTimer = setTimeout(function () {
+            if (drag && drag.spring === branch && branch.isConnected) openBranch(branch);
+        }, REST);
+    }
+    function found() {
+        if (drag.item.isConnected || !drag.from.isConnected) return;
+        var back = itemsOf(drag.from).filter(function (el) { return el.getAttribute('data-drag-item') === drag.detail.item; })[0];
+        if (!back) return;
+        drag.item = back;
+        back.setAttribute('data-dragging', drag.mode);
+        back.setAttribute('data-drag-into', '');
+    }
+    function places() {
+        return Array.from(document.querySelectorAll('[data-drag-zone][data-drag-group]')).filter(function (z) {
+            return z.getClientRects().length > 0 && stateOf(z) === 'valid';
+        });
+    }
     function follow(ref) {
         drag.ref = null;
         if (!drag.copy) return;
@@ -6510,8 +7141,9 @@ window.sednaUi = window.sednaUi || {};
         var d = drag;
         cancelAnimationFrame(d.frame);
         if (d.unwatch) d.unwatch();
+        clearTimeout(d.springTimer);
         var zone = d.zone;
-        var landed = commit && zone && zone.getAttribute('data-drop-state') === 'valid' && d.item.isConnected;
+        var landed = commit && zone && stateOf(zone) === 'valid' && (d.into || d.item.isConnected);
         var moved = landed && (zone !== d.from || !d.together || d.index !== d.start) && zone !== d.home;
         if (d.cells) moved = landed && ui._.panels.changed(d.cells);
         var landing = d.cells ? panelNow(!moved) : null;
@@ -6521,11 +7153,13 @@ window.sednaUi = window.sednaUi || {};
         setOver(null);
         d.zones.forEach(function (z) { z.removeAttribute('data-drop-state'); });
         clearSlot();
+        hideCard(d.card);
         if (d.lifted) {
             if (d.item.matches(':popover-open')) d.item.hidePopover();
             d.item.removeAttribute('popover');
         }
         d.item.removeAttribute('data-dragging');
+        d.item.removeAttribute('data-drag-into');
         if (d.mode === 'keyboard' && keyOwner(d.item) !== d.item) keyOwner(d.item).removeAttribute('aria-pressed');
         d.item.removeAttribute('data-drag-count');
         d.carried.forEach(function (el) {
@@ -6542,6 +7176,7 @@ window.sednaUi = window.sednaUi || {};
             var dropped = {
                 item: id,
                 items: d.detail.items,
+                total: d.detail.total,
                 type: d.detail.type,
                 from: d.detail.zone,
                 to: zone.getAttribute('data-drag-zone'),
@@ -6560,7 +7195,7 @@ window.sednaUi = window.sednaUi || {};
         }
         var went = moved && !d.copy;
         var end = {
-            item: id, items: d.detail.items, type: d.detail.type,
+            item: id, items: d.detail.items, total: d.detail.total, type: d.detail.type,
             zone: went ? zone.getAttribute('data-drag-zone') : d.detail.zone,
             index: went ? index : d.fromIndex,
             keyboard: d.detail.keyboard,
@@ -6607,7 +7242,7 @@ window.sednaUi = window.sednaUi || {};
         var innermost = null;
         for (var zone = hit && hit.closest('[data-drag-zone]'); zone;
              zone = zone.parentElement && zone.parentElement.closest('[data-drag-zone]')) {
-            var state = zone.getAttribute('data-drop-state');
+            var state = stateOf(zone);
             if (!state) continue;
             if (state === 'valid') return zone;
             innermost = innermost || zone;
@@ -6666,6 +7301,14 @@ window.sednaUi = window.sednaUi || {};
     }
     function update() {
         var d = drag, z = d.zoom;
+        if (d.into) {
+            found();
+            placeCard();
+            var place = zoneAt(d.x, d.y);
+            rest(d.hit);
+            if (place !== d.zone) target(place, 0);
+            return;
+        }
         if (d.lifted && d.copy) {
             var by = shift();
             d.item.style.setProperty('--drag-left', (d.left0 + by.x) / z + 'px');
@@ -6687,7 +7330,7 @@ window.sednaUi = window.sednaUi || {};
         d.item.style.setProperty('--drag-x', d.tx + 'px');
         d.item.style.setProperty('--drag-y', d.ty + 'px');
         var zone = zoneAt(d.x, d.y);
-        var valid = zone && zone.getAttribute('data-drop-state') === 'valid';
+        var valid = zone && stateOf(zone) === 'valid';
         if (d.cells) {
             var left = d.x - d.grabX, top = d.y - d.grabY;
             var cell = valid ? indexOfCell(ui._.panels.cellAt(d.cells, d.detail.item,
@@ -6700,7 +7343,7 @@ window.sednaUi = window.sednaUi || {};
     }
     function tick(now) {
         if (!drag || drag.mode !== 'pointer') return;
-        if (!drag.item.isConnected) { finish(false); return; }
+        if (!drag.item.isConnected && !(drag.into && drag.from.isConnected)) { finish(false); return; }
         now = typeof now === 'number' ? now : performance.now();
         var frames = drag.last ? Math.min(LONGEST, Math.max(0, (now - drag.last) / FRAME)) : 1;
         drag.last = now;
@@ -6730,7 +7373,8 @@ window.sednaUi = window.sednaUi || {};
             }, ui._.hold);
             return;
         }
-        e.preventDefault();
+        var control = e.target.closest(CONTROL);
+        if (onHandle || !control || control === item || !item.contains(control)) e.preventDefault();
     });
     document.addEventListener('pointermove', function (e) {
         if (drag && drag.mode === 'pointer') {
@@ -6792,6 +7436,9 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('contextmenu', function (e) {
         if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
     });
+    document.addEventListener('dragstart', function (e) {
+        if (press || (drag && drag.mode === 'pointer')) e.preventDefault();
+    });
     document.addEventListener('click', function (e) {
         if (!swallowUntil || e.timeStamp > swallowUntil) return;
         swallowUntil = 0;
@@ -6802,7 +7449,8 @@ window.sednaUi = window.sednaUi || {};
         if (drag || press) e.preventDefault();
     });
     function reachable() {
-        return drag.zones.filter(function (z) { return z.getAttribute('data-drop-state') === 'valid'; });
+        if (drag.into) return places();
+        return drag.zones.filter(function (z) { return stateOf(z) === 'valid'; });
     }
     function columns(zone) {
         var items = itemsOf(zone);
@@ -6813,23 +7461,30 @@ window.sednaUi = window.sednaUi || {};
         return Math.max(1, n);
     }
     function slotToward(zone, key) {
-        var r = zone.getBoundingClientRect();
+        var r = boxOf(drag.into && zone === drag.from ? drag.item : zone);
         var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         var across = key === 'ArrowLeft' || key === 'ArrowRight';
         var sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
         var best = null, bestDistance = Infinity;
+        var aside = null, asideDistance = Infinity;
         reachable().forEach(function (z) {
             if (z === zone || !isSlot(z)) return;
-            var c = z.getBoundingClientRect();
+            var c = boxOf(z);
             var inLine = across ? c.top < r.bottom - 1 && c.bottom > r.top + 1 : c.left < r.right - 1 && c.right > r.left + 1;
+            var dx = c.left + c.width / 2 - cx, dy = c.top + c.height / 2 - cy;
+            var distance = (across ? dx : dy) * sign;
+            if (!inLine && drag.into && distance > 1 && Math.hypot(dx, dy) < asideDistance) { aside = z; asideDistance = Math.hypot(dx, dy); }
             if (!inLine) return;
-            var distance = (across ? c.left + c.width / 2 - cx : c.top + c.height / 2 - cy) * sign;
             if (distance > 1 && distance < bestDistance) { best = z; bestDistance = distance; }
         });
-        return best;
+        return best || aside;
+    }
+    function boxOf(el) {
+        var row = el.getAttribute('role') === 'treeitem' ? ui._.tree.rowOf(el) : null;
+        return (row || el).getBoundingClientRect();
     }
     function move(key) {
-        var zone = drag.zone && drag.zone.getAttribute('data-drop-state') === 'valid' ? drag.zone : drag.from;
+        var zone = drag.zone && stateOf(drag.zone) === 'valid' ? drag.zone : drag.from;
         if (drag.cells) {
             var cell = ui._.panels.stepFrom(drag.cells, drag.detail.item, key);
             if (!cell) return;
@@ -6840,6 +7495,17 @@ window.sednaUi = window.sednaUi || {};
         }
         if (isSlot(zone)) {
             var next = /^Arrow/.test(key) ? slotToward(zone, key) : null;
+            if (drag.into) {
+                var branch = zone !== drag.from && closedBranch(zone);
+                if (branch && key === (rtl(branch) ? 'ArrowLeft' : 'ArrowRight')) { openBranch(branch); return; }
+                if (!/^Arrow/.test(key)) {
+                    var all = reachable(), now = all.indexOf(zone);
+                    if (now === -1) now = all.filter(function (z) {
+                        return !!(z.compareDocumentPosition(drag.item) & Node.DOCUMENT_POSITION_FOLLOWING);
+                    }).length - (key === 'PageUp' ? 0 : 1);
+                    next = all[key === 'Home' ? 0 : key === 'End' ? all.length - 1 : now + (key === 'PageUp' ? -1 : 1)];
+                }
+            }
             if (!next) return;
             target(next, 0);
             next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -6973,7 +7639,7 @@ window.sednaUi = window.sednaUi || {};
             scripted = true;
             try {
                 if (!begin(el, 'keyboard', 0, 0)) return false;
-                if (zone.getAttribute('data-drop-state') !== 'valid') { finish(false); return false; }
+                if (stateOf(zone) !== 'valid') { finish(false); return false; }
                 var at;
                 if (isSlot(zone)) at = 0;
                 else if (drag.cells) at = index === undefined || index === null ? drag.start : Math.max(0, Math.round(Number(index)) || 0);
@@ -7004,7 +7670,7 @@ window.sednaUi = window.sednaUi || {};
     var pageDepth = 0;
     function setPage(on) {
         var page = pageZone();
-        if (!on) pageDepth = 0;
+        if (!on) { pageDepth = 0; setPlace(null); }
         if (page) page.classList.toggle(OVER, on);
     }
     function deliver(input, list) {
@@ -7020,6 +7686,70 @@ window.sednaUi = window.sednaUi || {};
         var named = id ? document.getElementById(id) : null;
         return named && named.matches('input[type="file"]') ? named : page.querySelector('input[type="file"]');
     }
+    function dropped(transfer, folders) {
+        var files = Array.from(transfer.files), paths = files.map(function (f) { return f.name; }), names = [];
+        var entries = Array.from(transfer.items || []).filter(function (i) { return i.kind === 'file'; })
+            .map(function (i) { return i.webkitGetAsEntry ? i.webkitGetAsEntry() : null; });
+        if (!entries.some(function (e) { return e && e.isDirectory; }))
+            return { now: true, files: files, paths: paths, folders: names };
+        var parts = entries.map(function (entry, i) {
+            if (!entry || !entry.isDirectory) return Promise.resolve(files[i] ? [{ file: files[i], path: files[i].name }] : []);
+            names.push(entry.name);
+            return folders ? read(entry, '') : Promise.resolve([]);
+        });
+        return {
+            folders: names,
+            then: function (done) {
+                Promise.all(parts).then(function (lists) {
+                    var all = [].concat.apply([], lists);
+                    done(all.map(function (x) { return x.file; }), all.map(function (x) { return x.path; }));
+                });
+            }
+        };
+    }
+    function read(entry, under) {
+        var path = under + entry.name;
+        if (entry.isFile) return new Promise(function (resolve) {
+            entry.file(function (f) { resolve([{ file: f, path: path }]); }, function () { resolve([]); });
+        });
+        var reader = entry.createReader(), found = [];
+        return new Promise(function (resolve) {
+            (function more() {
+                reader.readEntries(function (batch) {
+                    if (batch.length) { found = found.concat(Array.from(batch)); more(); }
+                    else resolve(found);
+                }, function () { resolve(found); });
+            })();
+        }).then(function (list) {
+            return Promise.all(list.map(function (e) { return read(e, path + '/'); }));
+        }).then(function (lists) { return [].concat.apply([], lists); });
+    }
+    function take(zone, place, input, transfer) {
+        if (!transfer || (input && !takes(input))) return;
+        var folders = zone.hasAttribute('data-dropzone-folders');
+        var what = dropped(transfer, folders);
+        function done(files, paths) {
+            if (input && !input.multiple) { files = files.slice(0, 1); paths = paths.slice(0, 1); }
+            (place && place.isConnected ? place : zone).dispatchEvent(new CustomEvent('sedna-dropzone', {
+                bubbles: true, composed: true,
+                detail: {
+                    target: place ? place.getAttribute('data-dropzone-target') : null,
+                    paths: paths, folders: what.folders, taken: folders || !what.folders.length
+                }
+            }));
+            deliver(input, files);
+        }
+        if (what.now) done(what.files, what.paths);
+        else what.then(done);
+    }
+    var place = null;
+    function setPlace(el) {
+        if (el === place) return;
+        if (place) place.removeAttribute('data-dropzone-over');
+        place = el;
+        if (el) el.setAttribute('data-dropzone-over', '');
+    }
+    function placeOf(target) { return target instanceof Element ? target.closest('[data-dropzone-target]') : null; }
     function zoneInput(zone) { return zone.querySelector('input[type="file"]'); }
     function over(e, input) {
         e.preventDefault();
@@ -7034,6 +7764,7 @@ window.sednaUi = window.sednaUi || {};
             var zones = document.querySelectorAll('.dropzone.' + OVER);
             for (var i = 0; i < zones.length; i++) setOver(zones[i], false);
             pageDepth = 0;
+            setPlace(null);
         }
     };
     document.addEventListener('dragenter', function (e) {
@@ -7059,7 +7790,7 @@ window.sednaUi = window.sednaUi || {};
         if (!zone || !carriesFiles(e)) return;
         e.preventDefault();
         setOver(zone, false);
-        deliver(zoneInput(zone), e.dataTransfer.files);
+        take(zone, null, zoneInput(zone), e.dataTransfer);
     });
     document.addEventListener('dragenter', function (e) {
         var page = pageZone();
@@ -7071,10 +7802,11 @@ window.sednaUi = window.sednaUi || {};
     });
     document.addEventListener('dragover', function (e) {
         var page = pageZone();
-        if (!page || !carriesFiles(e) || zoneOf(e.target)) return;
+        if (!page || !carriesFiles(e)) return;
+        if (zoneOf(e.target)) { setPlace(null); return; }
         var input = pageInput(page);
         over(e, input);
-        if (takes(input)) setPage(true);
+        if (takes(input)) { setPage(true); setPlace(placeOf(e.target)); }
     });
     document.addEventListener('dragleave', function (e) {
         if (!pageZone() || !carriesFiles(e)) return;
@@ -7084,10 +7816,11 @@ window.sednaUi = window.sednaUi || {};
     document.addEventListener('drop', function (e) {
         var page = pageZone();
         if (!page || !carriesFiles(e)) return;
+        var at = placeOf(e.target);
         setPage(false);
         if (zoneOf(e.target)) return;    // an ordinary zone took it
         e.preventDefault();
-        deliver(pageInput(page), e.dataTransfer && e.dataTransfer.files);
+        take(page, at, pageInput(page), e.dataTransfer);
     });
     document.addEventListener('dragend', function () { if (pageDepth) setPage(false); });
     document.addEventListener('keydown', function (e) {

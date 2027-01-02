@@ -337,6 +337,7 @@
         step: step,
         pick: pick,
         picked: picked,
+        setExpanded: setExpanded,
         setSelected: setSelected,
         setChecked: setChecked,
         filter: filter,
@@ -356,6 +357,13 @@
         });
     });
 
+    // The toggle of a row that is a link opens the branch and goes nowhere. Captured, so the link is
+    // cancelled before the app's router hears it.
+    document.addEventListener('click', function (e) {
+        var toggle = e.target instanceof Element ? e.target.closest('.tree-row .tree-toggle') : null;
+        if (toggle && toggle.closest('a[href]') && treeOf(toggle.closest('[role="treeitem"]'))) e.preventDefault();
+    }, true);
+
     document.addEventListener('click', function (e) {
         var target = e.target;
         if (!(target instanceof Element)) return;
@@ -363,7 +371,8 @@
         var item = row && row.parentElement;
         if (!isItem(item)) return;
         var tree = treeOf(item);
-        if (!tree) return;
+        // A field in the row, where its name is edited, keeps the focus.
+        if (!tree || target.closest('[data-name-edit]')) return;
 
         if (!inCombo(tree) && document.activeElement !== item) focusItem(tree, item, { preventScroll: true });
         if (target.closest('.tree-toggle')) { setExpanded(item, !expanded(item)); return; }

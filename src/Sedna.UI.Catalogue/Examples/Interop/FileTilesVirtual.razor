@@ -1,0 +1,41 @@
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+<p role="status">@_picked.Count.ToString("N0") of @Total.ToString("N0") photos selected</p>
+<div class="sedna-scroll" style="--scroll-max: 26rem">
+    <div class="file-grid" role="grid" aria-label="Photos" aria-multiselectable="true" aria-rowcount="@Total"
+         data-row-select data-tile-columns="@_columns" @onsedna-row-select="Select" @onsedna-tile-columns="e => _columns = e.Columns">
+        <Virtualize Items="Lines" ItemSize="179" Context="line">
+            <div class="file-grid-row" role="rowgroup" @key="line">
+                @for (var i = line * _columns; i < Math.Min(Total, (line + 1) * _columns); i++)
+                {
+                    var name = $"dock-{i + 1:00000}.jpg";
+                    <div class="file-tile" role="row" @key="i" data-value="@i" aria-rowindex="@(i + 1)" aria-selected="@(_picked.Contains(i) ? "true" : "false")">
+                        <div role="gridcell">
+                            <label class="form-check file-tile-check"><input type="checkbox" data-row-check checked="@_picked.Contains(i)" aria-label="Select @name" /></label>
+                            <span class="file-tile-thumb"><span class="file-icon file-icon--image"><i class="ri-image-line"></i></span></span>
+                            <span class="file-name">@name</span>
+                            <span class="file-meta"><span>@(1 + i % 7).@(i % 10) MB</span></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </Virtualize>
+    </div>
+</div>
+
+@code {
+    private const int Total = 10_000;
+    private readonly HashSet<int> _picked = [];
+    private int _columns = 4;
+
+    // One item per line of tiles; sedna-tile-columns says how many fit.
+    private List<int> Lines => Enumerable.Range(0, (Total + _columns - 1) / _columns).ToList();
+
+    // Shift and Ctrl+A reach rows that were never rendered, so the event names them by number.
+    private void Select(SednaRowSelectEventArgs e)
+    {
+        if (e.Reset) _picked.Clear();
+        for (var i = e.From; i <= e.To; i++)
+            if (e.Selected) _picked.Add(i); else _picked.Remove(i);
+    }
+}

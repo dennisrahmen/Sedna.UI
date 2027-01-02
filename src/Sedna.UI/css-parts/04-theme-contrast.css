@@ -63,6 +63,7 @@
     --brand-text:      var(--coral-300);
     --go-mark: var(--green-400);
     --warn-mark: var(--amber-400);
+    --folder-mark: var(--amber-400);
     --danger-mark: var(--crimson-400);
     --info-mark: var(--sky-400);
     --secret-mark: var(--violet-400);
@@ -188,6 +189,7 @@
     --brand-text:      var(--coral-900);
     --go-mark: var(--green-700);
     --warn-mark: var(--amber-700);
+    --folder-mark: var(--amber-700);
     --danger-mark: var(--crimson-700);
     --info-mark: var(--sky-700);
     --secret-mark: var(--violet-700);
@@ -313,6 +315,7 @@
         --brand-text:      var(--coral-300);
         --go-mark: var(--green-400);
         --warn-mark: var(--amber-400);
+        --folder-mark: var(--amber-400);
         --danger-mark: var(--crimson-400);
         --info-mark: var(--sky-400);
         --secret-mark: var(--violet-400);
@@ -417,6 +420,7 @@
         --brand-text:      var(--coral-900);
         --go-mark: var(--green-700);
         --warn-mark: var(--amber-700);
+        --folder-mark: var(--amber-700);
         --danger-mark: var(--crimson-700);
         --info-mark: var(--sky-700);
         --secret-mark: var(--violet-700);

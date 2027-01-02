@@ -16,7 +16,7 @@
       { "text": "A video with its title and transcript", "instead": "/video" }
     ],
     "goals": [ "look-through-pictures", "view-a-picture-large", "frame-an-image-of-any-size", "preview-a-link", "read-a-pdf" ],
-    "stamp": "fefbc969508f18d6"
+    "stamp": "7752ee0aba162fab"
   },
   {
     "page": "/stage",
@@ -47,12 +47,14 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "a6dd111aea84d92e"
+    "stamp": "986a3cbf9440704a"
   },
   {
     "page": "/files",
-    "useFor": "A folder as a table or a grid of tiles, the files attached to a record, and uploads on their way up with their progress.",
+    "useFor": "A folder as a table or a grid of tiles, rows or tiles picked, opened, renamed and moved as in a file manager, the files attached to a record, and uploads with their progress.",
     "combineWith": [
+      { "page": "/drag-drop", "how": "Files go into a folder with data-drag-axis=\"into\" on the list and on each folder's row, and everything picked goes along." },
+      { "page": "/frame#panes-the-reader-resizes", "how": "A tree of folders, the files and their details stand in panes whose widths the reader drags." },
       { "page": "/table", "how": "A folder is a table in a card whose name column is a .file-cell, folders first, sorted and selected as any table is." },
       { "page": "/breadcrumbs#breadcrumb-trail", "how": "The path above the folder is a .breadcrumb, so the reader always knows which folder this is." },
       { "page": "/form-file#dropzone-and-file-list", "how": "The dropzone above, and one .file-item per file under it while it uploads." },
@@ -65,8 +67,8 @@
       { "text": "Pictures looked at rather than managed", "instead": "/media#gallery-of-attachments" },
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
-    "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "5b9499f51dea71ca"
+    "goals": [ "move-into-a-folder", "rename-in-place", "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
+    "stamp": "808427dbf5d880ee"
   },
   {
     "page": "/video",
@@ -80,7 +82,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "ff0028b12773c35b"
+    "stamp": "00ec011e83ae75e0"
   },
   {
     "page": "/audio",
@@ -96,7 +98,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "7366efbfe0f2a204"
+    "stamp": "9b94ae9935f766b4"
   },
   {
     "page": "/prose",
@@ -112,7 +114,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "23210ea6bcdc65cd"
+    "stamp": "4e2dc40b58a845a2"
   },
   {
     "page": "/markdown",
@@ -129,7 +131,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "742885b9d474e90c"
+    "stamp": "1a565eea52fa7ba2"
   },
   {
     "page": "/diff",
@@ -144,7 +146,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "cb908efd2d6833d6"
+    "stamp": "98fc4678b5a4a961"
   },
   {
     "page": "/code-blocks",
@@ -160,7 +162,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "00b665449e747903"
+    "stamp": "4adc6d4028c88789"
   },
   {
     "page": "/json-view",
@@ -175,7 +177,7 @@
       { "text": "Structure the reader picks from", "instead": "/tree" }
     ],
     "goals": [ "read-a-json-document" ],
-    "stamp": "aca0561438589918"
+    "stamp": "e7ee83110e2a8aad"
   },
   {
     "page": "/pdf",
@@ -235,7 +237,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "f359ce2b5f507278"
+    "stamp": "7e5fd12dced0cdbb"
   },
   {
     "page": "/chat",
@@ -254,6 +256,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "9c2b6e8df732840d"
+    "stamp": "849bdcc98e7f87f2"
   }
 ]
