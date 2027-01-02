@@ -53,7 +53,7 @@
       { "text": "What a person did, in order", "instead": "/timeline#avatar-markers" }
     ],
     "goals": [ "change-a-value-in-place", "show-who", "show-several-people", "show-presence", "show-acting-as", "list-people", "manage-their-account", "chat-with-people", "pick-a-conversation" ],
-    "stamp": "d594f411e64631cd"
+    "stamp": "fdea767025480371"
   },
   {
     "page": "/status-dot",
@@ -85,7 +85,7 @@
       { "text": "Whether a person is available", "instead": "/avatar#presence-mark" }
     ],
     "goals": [ "show-an-unread-count" ],
-    "stamp": "595178a7e7cb5d0a"
+    "stamp": "7b8ca5db89ee60f5"
   },
   {
     "page": "/kbd",

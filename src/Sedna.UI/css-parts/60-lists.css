@@ -92,19 +92,13 @@ button.list-row[aria-disabled="true"] { cursor: not-allowed; pointer-events: non
 }
 .list-title { color: var(--fg); font-weight: 500; }
 /* A title and the line under it are one block, as close as the name and the address in the topbar's
-   user widget, and the block's ink stands on the middle of the avatar or icon beside it. Lines that may
-   wrap are set a little wider among themselves, and the pair stays as close. */
+   user widget, and the block's ink stands on the middle of the avatar or icon beside it. That is a
+   line of 1.2em; but each hides its overflow, and so tight a line would cut the tail of a g, or show
+   the top of a line that is cut off below it. So a line is a little taller and gives the rest back
+   at both ends, which also sets lines that wrap wider among themselves and keeps the pair as close. */
 .list-title,
-.list-sub { line-height: round(1.2em, 2px); }
-/* So tight a line is shorter than its letters, and it hides its overflow: room for the tail of a g, given back. */
-.list-title,
-.list-sub { padding-block-end: 0.15em; margin-block-end: -0.15em; }
-.list-title + .list-sub { margin-block-start: calc(var(--space-1) * -1 - 1px); }
-@container not style(--list-lines: 1) {
-    .list-title,
-    .list-sub { line-height: round(1.4em, 2px); }
-    .list-title + .list-sub { margin-block-start: calc(var(--space-1) * -1 - 1px - 0.2em); }
-}
+.list-sub { line-height: calc(round(1.2em, 2px) + 0.3em); margin-block: -0.15em; }
+.list-title + .list-sub { margin-block-start: calc(var(--space-1) * -1 - 1px - 0.15em); }
 /* The name is the link where the row itself cannot be one, because it holds further links. */
 a.list-title { color: var(--accent-text); }
 .list-sub { color: var(--muted); font-size: var(--text-3); }
@@ -153,7 +147,7 @@ a.list-title { color: var(--accent-text); }
    clipped at its edge. The tint is a layer over the opaque surface, not the
    background itself — `--brand-tint` is translucent and would show the page through
    the card. */
-.list--cards { display: flex; flex-direction: column; gap: var(--list-gap); }
+.list--cards { display: flex; flex-direction: column; gap: var(--list-gap); --scroll-gap: var(--list-gap); }
 .list--cards > li + li { border-top: none; }
 .list--cards > li > .list-row {
     --surface-here: var(--surface-raised-1);

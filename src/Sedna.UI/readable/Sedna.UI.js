@@ -17828,7 +17828,8 @@ window.sednaUi = window.sednaUi || {};
             // 42-modal-exit.js plays it, and starts it here so it can be waited for.
             if (ui._.slideOut) ui._.slideOut(d);
             getComputedStyle(d).display;
-            var running = d.getAnimations().map(function (a) {
+            // Only what the clock drives: an animation driven by a scroller never finishes.
+            var running = d.getAnimations().filter(function (a) { return a.timeline === document.timeline; }).map(function (a) {
                 return a.finished.catch(function () { /* cancelled is finished too */ });
             });
             if (!running.length) return Promise.resolve();

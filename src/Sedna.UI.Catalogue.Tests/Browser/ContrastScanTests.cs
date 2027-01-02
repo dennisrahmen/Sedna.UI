@@ -76,7 +76,7 @@ public class ContrastScanTests(CatalogueAppFixture app)
           sheet.replaceSync('*, *::before, *::after { transition: none !important; }');
           document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
           for (const el of document.querySelectorAll('*'))
-            if (getComputedStyle(el).backgroundAttachment.includes('local')) el.style.setProperty('background-image', 'none', 'important');
+            if (getComputedStyle(el).animationName.includes('sedna-scroll-edge')) el.style.setProperty('background-image', 'none', 'important');
         }
         """;
 

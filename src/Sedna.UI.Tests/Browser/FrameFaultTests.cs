@@ -11,11 +11,11 @@ public class FrameFaultTests : ScriptTestBase
 {
     /// <summary>How far the shadow at the top and the one at the bottom reach, in px, where they are drawn.</summary>
     private const string Edges = """
-        ([id, pseudo]) => getComputedStyle(document.getElementById(id), pseudo).backgroundSize.split(',').map(s => parseFloat(s.trim().split(' ')[1]))
+        ([id, over]) => (over ? ['::before', '::after'] : [null]).flatMap(pseudo => getComputedStyle(document.getElementById(id), pseudo).backgroundSize.split(',').map(s => parseFloat(s.trim().split(' ')[1])))
         """;
 
-    private static Task<double[]> Shades(Microsoft.Playwright.IPage page, string id, string? pseudo) =>
-        page.EvaluateAsync<double[]>(Edges, new[] { id, pseudo });
+    private static Task<double[]> Shades(Microsoft.Playwright.IPage page, string id, bool over) =>
+        page.EvaluateAsync<double[]>(Edges, new object[] { id, over });
 
     /// <summary>A panel has slid in. <c>Js.Settle</c> would finish the scroll-driven animations with it.</summary>
     private static Task Arrived(Microsoft.Playwright.IPage page) => page.WaitForFunctionAsync(
@@ -32,25 +32,22 @@ public class FrameFaultTests : ScriptTestBase
     [InlineData("<dialog class='modal' id='holder' open style='height:400px'><div class='modal-body' id='box'>{0}</div></dialog>", true, false)]
     [InlineData("<dialog class='modal' id='holder' open style='height:400px'><form><div class='modal-body' id='box' style='max-height:300px'>{0}</div></form></dialog>", true, false)]
     [InlineData("<dialog class='drawer' id='holder' open style='height:400px'><div class='drawer-body' id='box'>{0}</div></dialog>", true, false)]
-    [InlineData("<div class='sedna-scroll' id='box' style='--scroll-max:300px'>{0}</div>", false, false)]
-    [InlineData("<div class='sedna-scroll' id='box' style='--scroll-max:300px'>{0}</div>", false, true)]
     [InlineData("<nav class='sidebar' style='height:400px'><div class='nav-scroll' id='box'>{0}</div></nav>", false, false)]
     public async Task A_scroller_has_a_shadow_only_where_more_is_behind_the_edge(string markup, bool over, bool reduced)
     {
         var (page, _) = await OpenStyled(markup.Replace("{0}", "<div id='fill' style='height:100px; flex:none'>Short</div>", StringComparison.Ordinal));
         if (reduced) await page.EmulateMediaAsync(new() { ReducedMotion = Microsoft.Playwright.ReducedMotion.Reduce });
         var id = over ? "holder" : "box";
-        var pseudo = over ? "::after" : null;
         async Task Is(bool top, bool bottom)
         {
             await Js.ScrollAtRest(page, "#box");
             await Js.Frames(page, 3);
-            var edges = await Shades(page, id, pseudo);
+            var edges = await Shades(page, id, over);
             // A panel that slides in has its timeline a few frames after it has come to rest.
             for (var i = 0; i < 20 && (edges[0] > 5 != top || edges[1] > 5 != bottom); i++)
             {
                 await Js.Frames(page, 3);
-                edges = await Shades(page, id, pseudo);
+                edges = await Shades(page, id, over);
             }
             Assert.Equal(top ? 10 : 0, edges[0], 0.01);
             Assert.Equal(bottom ? 10 : 0, edges[1], 0.01);

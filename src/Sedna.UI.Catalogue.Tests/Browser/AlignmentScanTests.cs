@@ -790,7 +790,7 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
           await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           // A colour a transition is still moving to is read where it has got to, and the picture then shows where it arrived: every
           // running transition and finite animation is finished before a colour is read.
-          document.getAnimations().forEach(a => { if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
+          document.getAnimations().forEach(a => { if (a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
           await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
           draw();
           document.body.normalize();
@@ -933,7 +933,8 @@ public class AlignmentScanTests(CatalogueAppFixture app, ITestOutputHelper outpu
             return (anchor ? '#' + anchor.id + ' ' : '') + parts.join(' > ');
           };
           const visible = el => {
-            if (!el.getClientRects().length) return false;
+            // What a closed <details> holds has a box and is not drawn.
+            if (!el.getClientRects().length || !el.checkVisibility()) return false;
             const cs = getComputedStyle(el);
             return cs.visibility !== 'hidden' && cs.opacity !== '0';
           };

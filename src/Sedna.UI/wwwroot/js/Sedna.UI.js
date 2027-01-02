@@ -11303,7 +11303,7 @@ window.sednaUi = window.sednaUi || {};
             if (document.visibilityState === 'hidden') return Promise.resolve();
             if (ui._.slideOut) ui._.slideOut(d);
             getComputedStyle(d).display;
-            var running = d.getAnimations().map(function (a) {
+            var running = d.getAnimations().filter(function (a) { return a.timeline === document.timeline; }).map(function (a) {
                 return a.finished.catch(function () { /* cancelled is finished too */ });
             });
             if (!running.length) return Promise.resolve();

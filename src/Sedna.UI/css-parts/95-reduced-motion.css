@@ -14,8 +14,8 @@
    ─────────────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
     :where(.sedna-busy, [aria-busy="true"], :not(.back-to-top, .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list, .modal-body, .deck-body)),
-    ::before,
-    :where(:not(.content, .bare-layout, .modal, .drawer))::after,
+    :where(:not(.content, .bare-layout, .modal, .drawer, .palette, .nav, .sedna-scroll))::before,
+    :where(:not(.content, .bare-layout, .modal, .drawer, .palette, .nav, .sedna-scroll))::after,
     ::backdrop { animation: none; transition: none; }
     /* On their own: an engine that does not know a pseudo-element drops the whole rule it is in. */
     ::details-content { transition: none; }

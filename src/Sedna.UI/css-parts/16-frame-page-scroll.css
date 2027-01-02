@@ -103,6 +103,8 @@
     .deck-body, .drawer-body, .editor-body, .editor-slash, .editor-mention, .form-check-list--scroll, .form-combo-list, .form-combo-panel > .tree,
     .menu, .chart-empty, .graph-empty, .chart[data-surface-fallback], .graph[data-surface-fallback], .page-toc, .listbox, .drag-board, .palette-list, .cal-week, .chat-pane > .chat, .chat-flyover > .chat, .inbox-list, .artifact-body, .stage-sheet-body, .json-view-tree, .gantt, .output, .workflow,
     .sedna-scroll, .sedna-scroll-fit[data-scroll-fit])) > :where(:not(.sedna-scroll, .sedna-scroll-fit, .card--fill)) { flex-shrink: 0; }
+/* A grid that scrolls does the same to its rows: one that clips has no height a row stops at. */
+:where(.sedna-scroll):where(.file-grid, .sedna-grid, .sedna-grid-24, .sedna-stack, .sedna-place-center) { grid-auto-rows: max-content; }
 
 /* ── How far sticky parts reach ─────────────────────────────────────────────
    A box that sticks to an edge of what scrolls covers whatever scrolls under it, and
@@ -253,24 +255,40 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
    a smudge in the middle of the edge, which on a narrow panel read as a shadow cast by
    something inside it.
 
-   OVER THE CONTENT where the frame knows the scroller's holder: the page in `.content` or
-   `.bare-layout`, and the body of a `.modal` or a `.drawer`. What they hold is opaque as a
-   rule, a card or a table, and would cover a background. The holder's ::after lies over
-   the scroller, anchored to its box, and takes no pointer. At z-index 1 and last in the
-   holder, it is over what scrolls and under what sticks at an edge, which is 2 or 3.
+   OVER THE CONTENT where the library knows what holds the scroller: a page, a dialog's body, a
+   drawer's, the command list and a nav. What they hold is opaque as a rule, a card or a table, and
+   would cover a background. Each of these holders is a column, so the shadow is a strip in that
+   column, at the scroller's own edge: the holder's ::before right before it and its ::after right
+   after it, each pulled back over it by its own height, so neither takes any room. `order` puts
+   them there and changes nothing else: what stands before the scroller stays before it, and what
+   follows it after it. Nothing is measured and nothing is anchored: in WebKit an anchored box gives
+   a dialog that is opening the height of all it holds. A strip takes no pointer, and is over what
+   scrolls and under what sticks at an edge, which is 2 or 3: the first comes before that in the
+   column, so at 2 it is still under it.
 
-   AS THE SCROLLER'S OWN BACKGROUND everywhere else: a `.sedna-scroll` stands in any
-   element, next to another one, and its holder is the app's.
+   A `.sedna-scroll` stands in any element, and its holder is the app's. So it has the same two
+   strips inside itself, each sticking to its edge. The strip reaches over the box's padding and takes
+   back what it adds, the gap of a column included, so nothing moves: `--scroll-pad` is the padding at
+   the top and bottom and `--scroll-gap` the gap between the items. The library's own classes set
+   both; an app that pads or spaces the box itself sets them with it. The shadow is drawn as a border
+   image, which reaches past the strip to both sides and adds nothing to what scrolls.
+
+   A `.sedna-scroll` that is itself one of the library's grids or rows has the two strips too, out of
+   its layout: in it, each would be one more item with a gap of its own. What is out of the layout does
+   not stick, so the scroller's position moves it: over a range given as a length the strip moves by what
+   was scrolled, and stays at its edge.
+
+   AS THE SCROLLER'S OWN BACKGROUND everywhere else.
 
    The two properties are not inherited, so a scroll restyles the one box and nothing in it. */
 @property --scroll-edge-start { syntax: '<number>'; inherits: false; initial-value: 0; }
 @property --scroll-edge-end { syntax: '<number>'; inherits: false; initial-value: 0; }
 @keyframes sedna-scroll-edge-start { from { --scroll-edge-start: 0; } to { --scroll-edge-start: 1; } }
+@keyframes sedna-scroll-follow { from { transform: none; } to { transform: translateY(62500rem); } }
 @keyframes sedna-scroll-edge-end { from { --scroll-edge-end: 1; } to { --scroll-edge-end: 0; } }
 
 .page, .nav-scroll, .sedna-scroll, .drawer-body, .palette-list, .form-combo-list,
-.modal-body, .deck-body,
-.content::after, .bare-layout::after, .modal::after, .drawer::after {
+.modal-body, .deck-body {
     background:
         linear-gradient(to bottom, var(--scroll-shade), transparent) center top,
         linear-gradient(to top, var(--scroll-shade), transparent) center bottom;
@@ -281,27 +299,91 @@ a[href], area[href], button, input:not([type="hidden"]), select, textarea, summa
     animation-range: 0 1.625rem, calc(100% - 1.625rem) 100%;
 }
 
-/* The holder draws it: the scroller gives its box and its position by name, and the holder
-   keeps the names to itself, so a dialog inside a page has its own. */
-.content, .bare-layout, .modal, .drawer { timeline-scope: --sedna-scroll-edge; anchor-scope: --sedna-scroll-edge; }
-.content, .bare-layout, .modal:not(dialog) { position: relative; }
-:is(.content, .bare-layout) > .page, .modal .modal-body, .drawer .drawer-body {
+/* The scroller gives its position by name, and the holder keeps the name to itself, so a dialog
+   inside a page has its own. */
+.content, .bare-layout, .modal, .drawer, .palette, .nav { timeline-scope: --sedna-scroll-edge; }
+:is(.content, .bare-layout) > .page,
+:is(.modal, .modal > form) > :is(.modal-body, .deck-body),
+.drawer > .drawer-body, .palette > .palette-list, .nav > .nav-scroll {
     scroll-timeline: --sedna-scroll-edge;
-    anchor-name: --sedna-scroll-edge;
     background: none;
     animation: none;
+    order: 2;
+    & ~ * { order: 4; }
 }
-.content::after, .bare-layout::after, .modal::after, .drawer::after {
+:is(.content, .bare-layout, .modal, .drawer, .palette, .nav)::before,
+:is(.content, .bare-layout, .modal, .drawer, .palette, .nav)::after {
     content: '';
-    position: absolute;
-    position-anchor: --sedna-scroll-edge;
-    inset: anchor(inside);
-    z-index: 1;
+    flex: none;
+    height: 10px;
+    background: no-repeat center top / 100% calc(10px * var(--scroll-edge-start)) linear-gradient(to bottom, var(--scroll-shade), transparent);
     pointer-events: none;
-    animation-timeline: --sedna-scroll-edge, --sedna-scroll-edge;
+    animation: sedna-scroll-edge-start linear both;
+    animation-timeline: --sedna-scroll-edge;
+    animation-range: 0 1.625rem;
+}
+:is(.content, .bare-layout, .modal, .drawer, .palette, .nav)::before { order: 1; margin-block-end: -10px; z-index: 2; }
+:is(.content, .bare-layout, .modal, .drawer, .palette, .nav)::after {
+    order: 3;
+    margin-block-start: -10px;
+    z-index: 1;
+    background: no-repeat center bottom / 100% calc(10px * var(--scroll-edge-end)) linear-gradient(to top, var(--scroll-shade), transparent);
+    animation-name: sedna-scroll-edge-end;
+    animation-range: calc(100% - 1.625rem) 100%;
+}
+.sedna-scroll {
+    --scroll-pad: 0px;
+    --scroll-gap: 0px;
+    background: none;
+    animation: none;
+    &::before, &::after {
+        content: '';
+        display: block;
+        flex: none;
+        position: sticky;
+        inset-inline-start: 0;
+        height: calc(var(--scroll-pad) + 10px);
+        pointer-events: none;
+        animation: sedna-scroll-edge-start linear both;
+        animation-timeline: scroll(nearest);
+        animation-range: 0 1.625rem;
+    }
+    &::before {
+        top: calc(var(--scroll-pad) * -1);
+        z-index: 2;
+        margin-block: calc(var(--scroll-pad) * -1) calc(-10px - var(--scroll-gap));
+        border-image: linear-gradient(to bottom, var(--scroll-shade), transparent calc(10px * var(--scroll-edge-start))) 0 fill / 0 / 0 100vw;
+    }
+    &::after {
+        bottom: calc(var(--scroll-pad) * -1);
+        z-index: 1;
+        margin-block: calc(-10px - var(--scroll-gap)) calc(var(--scroll-pad) * -1);
+        border-image: linear-gradient(to top, var(--scroll-shade), transparent calc(10px * var(--scroll-edge-end))) 0 fill / 0 / 0 100vw;
+        animation-name: sedna-scroll-edge-end;
+        animation-range: calc(100% - 1.625rem) 100%;
+    }
+}
+.sedna-scroll:is(.file-grid, .panel-grid, .sedna-grid, .sedna-grid-24, .sedna-place-center, .sedna-row, .sedna-row-wrap, .sedna-split, .sedna-stack) {
+    &::before, &::after {
+        position: absolute;
+        inset-inline: 0;
+        height: 10px;
+        margin: 0;
+        justify-self: stretch;
+        animation: sedna-scroll-edge-start linear both, sedna-scroll-follow linear;
+        animation-timeline: scroll(nearest), scroll(nearest);
+        animation-range: 0 1.625rem, 0 62500rem;
+    }
+    &::before { top: 0; border-image-outset: 0 62500rem; }
+    &::after {
+        bottom: 0;
+        border-image-outset: 0 62500rem;
+        animation-name: sedna-scroll-edge-end, sedna-scroll-follow;
+        animation-range: calc(100% - 1.625rem) 100%, 0 62500rem;
+    }
 }
 /* 22-scroll-timeline.js writes this for one style recalculation, to start them again. */
-[data-sedna-retime]::after { animation: none; }
+[data-sedna-retime][data-sedna-retime]::before, [data-sedna-retime][data-sedna-retime]::after { animation: none; }
 
 /* The command list stands on a surface its own markup need not contain — a palette rendered
    inline rather than as a <dialog> — and so do a drawer's body and a combo's list. A nav's

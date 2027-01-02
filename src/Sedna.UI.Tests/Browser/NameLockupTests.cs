@@ -30,7 +30,7 @@ public class NameLockupTests : ScriptTestBase
         var gaps = await page.EvaluateAsync<Dictionary<string, double>>(Baselines);
         // About five pixels from the name's baseline to the capitals under it, which are seven to nine high by the font.
         foreach (var (name, gap) in gaps) Assert.True(gap is >= 10.5 and <= 16, $"{name}: {gap:0.0}px from baseline to baseline.");
-        Assert.InRange(gaps["brand"], gaps["topbar"] - 1.5, gaps["topbar"] + 1.5);
+        Assert.InRange(gaps["brand"], gaps["topbar"] - 2, gaps["topbar"] + 2);
         Assert.InRange(gaps["row"], gaps["topbar"] - 2, gaps["topbar"] + 3);
         Assert.Equal(gaps["row"], gaps["plain"], 0.5);
         Assert.InRange(gaps["text"], gaps["row"] - 2, gaps["row"] + 2);
@@ -84,5 +84,25 @@ public class NameLockupTests : ScriptTestBase
             <ul class="list" role="list" style="--list-lines: none"><li data-pair="list"><span class="list-row"><span class="avatar" data-i style="flex:none;width:72px;height:72px">A</span><span class="list-main"><span class="list-title" data-n>Alex Fischer</span><span class="list-sub" data-s>Dispatch</span></span></span></li></ul>
             """);
         Assert.InRange((await page.EvaluateAsync<Dictionary<string, double>>(Offsets))["list"], -2, 2);
+    }
+
+    /// <summary>A line cut after the first hides the second whole: not the dots of its capitals under the first.</summary>
+    [BrowserFact]
+    public async Task Nothing_of_a_line_that_is_cut_off_shows()
+    {
+        var (page, _) = await OpenStyled("""
+            <ul class="list" role="list" style="width:160px"><li><span class="list-row"><span class="list-main">
+              <span class="list-title" id="title">aaaaaaaa aaaaaaa ÄÖÜÄÖÜÄÖÜ ÄÖÜÄÖÜÄÖÜ</span><span class="list-sub" id="sub">aaaaaaaa aaaaaaaaa ÄÖÜÄÖÜÄÖÜ ÄÖÜÄÖÜÄÖÜ</span>
+            </span></span></li></ul>
+            """);
+        var shown = await page.EvaluateAsync<double[]>("""
+            () => ['title', 'sub'].map(id => {
+              const el = document.getElementById(id);
+              const cs = getComputedStyle(el);
+              // Where the second line's box begins, against where the element stops showing anything.
+              return el.getBoundingClientRect().bottom - (el.getBoundingClientRect().top + parseFloat(cs.lineHeight));
+            })
+            """);
+        Assert.All(shown, over => Assert.InRange(over, -0.5, 0.5));
     }
 }

@@ -47,7 +47,7 @@
       { "text": "Pictures the reader looks through and opens", "instead": "/media#gallery-of-attachments" }
     ],
     "goals": [ "step-through-slides", "open-a-page-on-a-big-picture" ],
-    "stamp": "69484118e121d343"
+    "stamp": "a6dd111aea84d92e"
   },
   {
     "page": "/files",
@@ -66,7 +66,7 @@
       { "text": "Reading a PDF without downloading it", "instead": "/pdf" }
     ],
     "goals": [ "browse-a-folder", "upload-files", "show-attachments", "follow-uploads" ],
-    "stamp": "562c5f5d7bcb5691"
+    "stamp": "5b9499f51dea71ca"
   },
   {
     "page": "/video",
@@ -80,7 +80,7 @@
       { "text": "A still picture opened large", "instead": "/media#looking-at-one-large" }
     ],
     "goals": [ "play-a-video" ],
-    "stamp": "20ab0216e8ff5248"
+    "stamp": "ff0028b12773c35b"
   },
   {
     "page": "/audio",
@@ -96,7 +96,7 @@
       { "text": "A recording with pictures", "instead": "/video" }
     ],
     "goals": [ "play-a-recording" ],
-    "stamp": "eea93f5d23e64be7"
+    "stamp": "7366efbfe0f2a204"
   },
   {
     "page": "/prose",
@@ -112,7 +112,7 @@
       { "text": "Formatted text the reader writes", "instead": "/editor" }
     ],
     "goals": [ "show-text-from-elsewhere", "highlight-found-words", "mark-changed-words", "withhold-a-value", "compare-two-versions" ],
-    "stamp": "f1e880563701e19b"
+    "stamp": "23210ea6bcdc65cd"
   },
   {
     "page": "/markdown",
@@ -129,7 +129,7 @@
       { "text": "Formatted text for readers who do not write Markdown", "instead": "/editor" }
     ],
     "goals": [ "write-markdown", "write-markdown-beside-its-preview", "upload-files-pasted-into-markdown", "render-markdown", "put-pictures-in-text" ],
-    "stamp": "6367e1a9ff3fb296"
+    "stamp": "742885b9d474e90c"
   },
   {
     "page": "/diff",
@@ -144,7 +144,7 @@
       { "text": "Code shown once, with nothing to compare", "instead": "/code-blocks#copyable-block" }
     ],
     "goals": [ "mark-changed-words", "compare-two-versions" ],
-    "stamp": "339a9a0214adf601"
+    "stamp": "cb908efd2d6833d6"
   },
   {
     "page": "/code-blocks",
@@ -160,7 +160,7 @@
       { "text": "A value the reader copies from a field", "instead": "/form-text" }
     ],
     "goals": [ "copy-a-command", "check-the-tools-an-agent-ran" ],
-    "stamp": "6c5dd4edf4ad2f2e"
+    "stamp": "00b665449e747903"
   },
   {
     "page": "/json-view",
@@ -175,7 +175,7 @@
       { "text": "Structure the reader picks from", "instead": "/tree" }
     ],
     "goals": [ "read-a-json-document" ],
-    "stamp": "2af12c9629a6fc1a"
+    "stamp": "aca0561438589918"
   },
   {
     "page": "/pdf",
@@ -235,7 +235,7 @@
       { "text": "A message in a conversation", "instead": "/chat#composer" }
     ],
     "goals": [ "write-formatted-text", "insert-blocks-with-a-slash", "put-pictures-in-text", "mention-someone", "format-as-you-type", "limit-rich-text-length", "edit-tables-in-text", "write-in-full-screen" ],
-    "stamp": "ff9a71f87e861d32"
+    "stamp": "f359ce2b5f507278"
   },
   {
     "page": "/chat",
@@ -254,6 +254,6 @@
       { "text": "Messages the reader comes back to later", "instead": "/notifications" }
     ],
     "goals": [ "show-an-answer-being-written", "preview-a-link", "render-markdown", "chat-with-people", "follow-a-channel", "react-to-a-message", "open-a-chat-from-any-page", "pick-a-conversation", "ask-an-agent", "rate-an-answer", "dock-an-assistant" ],
-    "stamp": "e091c2af10aa192c"
+    "stamp": "9c2b6e8df732840d"
   }
 ]

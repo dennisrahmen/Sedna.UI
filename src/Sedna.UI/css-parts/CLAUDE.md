@@ -143,6 +143,13 @@ Two consequences to keep in mind while writing a rule:
   - *The caret* of a control that opens something is the shared one in `06-base-elements.css` (`CaretTests`).
   - *Motion.* A duration is a `--motion-*` token. `95-reduced-motion.css` stops every transition and animation with one
     rule; a part that must still move says so there.
+- **A shadow at a scroller's edge is the holder's.** `.content`, `.bare-layout`, `.modal`, `.drawer`, `.palette` and
+  `.nav` draw it with their `::before` and `::after`, a strip in the column beside the scroller
+  (`16-frame-page-scroll.css`), so no part gives those pseudo-elements another use. Nothing in a dialog is placed with
+  CSS anchor positioning against a part of that dialog: WebKit then gives the opening dialog the height of all it
+  holds. A `.sedna-scroll` has the two strips inside itself, sticking to its edges: a class that gives such a box a
+  block padding or a column gap sets `--scroll-pad` or `--scroll-gap` beside it, and one that makes it a grid or a row
+  goes on the list in that part, where the strips stand outside the layout. `ScrollShadowTests` reads every frame.
 - **No text is faded with `opacity`.** Quiet text has a colour that was measured; opacity is for graphics.
 - **A selector says what it is about in its last part.** Engines sort rules by the class, attribute or tag of the last
   part, and keep for every `:has()` what to look at again when something under it changes. `SelectorCostTests` holds the

@@ -79,7 +79,7 @@ public class DrawerExitTests : ScriptTestBase
             const v = m[1].split(',').map(Number);
             return Math.abs(v[4]) + Math.abs(v[5]);
           };
-          const running = () => document.getAnimations().filter(a => a.effect?.getComputedTiming().endTime !== Infinity
+          const running = () => document.getAnimations().filter(a => a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity
             && a.effect.getComputedTiming().endTime > 0 && a.playState !== 'finished');
           // The exit is started by the close: in the next style update, or in WebKit by the close event.
           // A frame count, not a time, and a limit: a close that starts no exit must fail the

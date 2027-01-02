@@ -134,7 +134,9 @@ public class TextSizeScanTests(CatalogueAppFixture app)
                 if (p.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip, .guard, .chat-jump, .workflow-label') || q.el.closest('.ribbon, .count-badge, .form-actions--save-bar, .spotlight-tip, .guard, .chat-jump, .workflow-label')) continue;
                 const ix = Math.min(p.r.right, q.r.right) - Math.max(p.r.left, q.r.left);
                 const iy = Math.min(p.r.bottom, q.r.bottom) - Math.max(p.r.top, q.r.top);
-                if (ix > 2 && iy > 2) found.add(where + 'overlap: ' + [p.label, q.label].sort().join(' / '));
+                // Two pixels at 16, and as much of a larger size: a pair set close is as close at every size.
+                const near = parseFloat(getComputedStyle(document.documentElement).fontSize) / 8;
+                if (ix > near && iy > near) found.add(where + 'overlap: ' + [p.label, q.label].sort().join(' / '));
               }
             }
             const root = document.documentElement;
@@ -210,7 +212,7 @@ public class TextSizeScanTests(CatalogueAppFixture app)
           for (const size of sizes) {
             document.documentElement.style.fontSize = size + 'px';
             emulate(size);
-            document.getAnimations().forEach(a => { if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
+            document.getAnimations().forEach(a => { if (a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity) a.finish(); });
             await frames();
             result[size] = [...(await everything())];
           }
